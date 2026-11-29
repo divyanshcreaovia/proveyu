@@ -1,7 +1,7 @@
 -- =====================================================================================================
 -- finaluseddbschema.sql : ProveYu database (MySQL 8, utf8mb4): SCHEMA ONLY (no data)
--- Flyway version 50 (V1..V50 applied). 67 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=50;
--- Flyway then runs only newer migrations (V51, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
+-- Flyway version 51 (V1..V51 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=51;
+-- Flyway then runs only newer migrations (V52, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
 --
 -- The same schema with complete showcase data (20 platform mock tests and the LTCE college with batches 2025, 2026 and 2027)
 -- is in 25nov/finaluseddbschema.sql.
@@ -315,6 +315,16 @@ CREATE TABLE `code_ground_schedule` (
   PRIMARY KEY (`day`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `code_ground_tests`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `code_ground_tests` (
+  `problem_key` varchar(60) NOT NULL,
+  `hidden_tests` longtext NOT NULL,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`problem_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `code_ground_topics`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -323,6 +333,8 @@ CREATE TABLE `code_ground_topics` (
   `title` varchar(120) NOT NULL,
   `summary` varchar(300) NOT NULL,
   `guide` mediumtext NOT NULL,
+  `position` int NOT NULL DEFAULT '0',
+  `prerequisites` varchar(300) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`topic_key`)
