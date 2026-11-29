@@ -1,0 +1,63 @@
+{
+ "key": "boundary-traversal",
+ "order": 19,
+ "title": "Boundary traversal of a binary tree",
+ "difficulty": "MEDIUM",
+ "statement": "Return the boundary of the tree in anti-clockwise order: the root, then the left boundary from top to bottom (without its leaf), then all leaves from left to right, then the right boundary from bottom to top (without its leaf). The left boundary starts at the root's left child (it is empty if the root has no left child) and moves to the left child when there is one, otherwise to the right child, until it reaches a leaf. The right boundary is the mirror: it starts at the root's right child and prefers the right child. The root itself is not a leaf, unless it is the only node: then return just the root.\n\nConstraints: 1 <= nodes <= 10^4, -100 <= value <= 100",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child"
+ ],
+ "hint": "Do the three parts separately and make sure a leaf is never added twice.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "29 -17 -8 35",
+   "output": "29 -17 35 -8"
+  },
+  {
+   "input": "-8 33 21 32 null 2",
+   "output": "-8 33 32 2 21"
+  },
+  {
+   "input": "25 23 27 null 44",
+   "output": "25 23 44 27"
+  },
+  {
+   "input": "59 null 36",
+   "output": "59 36"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-9 null -18 22",
+   "output": "-9 22 -18"
+  },
+  {
+   "input": "4 6 40 null null 32 null 53 null 48 -17 null null null 43 null 39",
+   "output": "4 6 48 39 43 -17 53 32 40"
+  },
+  {
+   "input": "16 7 41 56 8 6 null null 5 null -5 null null 15 null null 57 -13 -10 null null 4 null null null null 55",
+   "output": "16 7 56 5 15 -13 4 55 -10 57 6 41"
+  },
+  {
+   "input": "-16 null 31 6 -19 54 null 20 16 10 null null 46 9 23 52 null 40 11 null 9 -14 26 null null 14 -6 null 24 null 13 null null 59 44 null null 23 null null null 44 null null null null 56 null 5 null null -1 null 22",
+   "output": "-16 52 14 22 24 44 -14 59 -1 56 44 26 23 16 -19 31"
+  },
+  {
+   "input": "-3 32 24 55 -4 55 50 15 20 8 32 58 -15 60 34 42 21 42 47 49 -19 null 22 53 8 -20 40 -9 4 -19 26 40 null null 9 38 -18 13 22 59 36 null 57 41 15 41 null null -19 51 51 23 -1 null null 46 23 29 -20 null 52 31 53 43 30 8 55 5 null -8 32 null 10 57 25 38 18 1 null 18 29 49 3 0 45 -19 35 -13 -16 null 26 60 37 24 null 8 -7 -14 5 -18 31 41 22 42 57 30 30 8 null 28 1 null null 51 null null null -11 23 null 24 null null null null 15 51 30 -17 null null -4 46 null null 57 -8 2 46 null 35 -3 39 47 18 14 38 null null 1 33 -17 null null 23 52 null null null -4 3 7 null null 38 14 30 39 18 null null -18 null null null 25 47 24 37 null 2 21 null 36 null 29 19 null null null 50 null 2 null null null null 13 null 50 41 10 null 37 5 29 60 -13 -16 38 45 24 null null 58 null null -1 -12 null -15 null 60 6 12 21 38 56 -7 26 -11 27 46 -3 null 56 null null null 60 21 null 29 60 5 null 12 -3 6 null 17 null null 25 null null null -6 28 null null null null 35 59 null null null -13 null null null null -9 -6 null null -18 null 27 25 null null -12 25 -20 32 null null null null -2 -18 null null 10 null 38 54 19 -11 -7 51 15 16 null null null null null null null 8 null 25 8 49 null 22 null null 37 54 17 null null null -2 -1 7 53 null -1 -5 46 null null null null null null 6 null 44 null 5 14 null null 48 null null -2 null null null null -1 null 14 0 12 -8 null null -8 58 null 39 -3 -2 12 null 25 51 null null null 41 null null null null null null null null null null null null 54 null 11 null 46 50 55 27 45 null null null 32 null 35 58 5 47 null 56 null 20 2 6 null null null null -17 null -5 24 null null 56 null null 36 null null 49 58 null 39 null 34 null 22 38 -18 39 null 5 1 null null 28 null 47 null null 20 19 null 50 -11 27 null 4 null null null 17 -12 null null 42 null null -9 null null null null null null 40 null null null null null null null null 32 null 9 1 -18 null 20 null 41 null null null null -9 50 -20 null null 58 48 47 13 null null null -18 null 57 8 null null 18 26 5 null null -15 null null null -12 57 null null 23 null null null null null null null null 14 null 52 null null null null 34 null null null null null null null null null null null -7 49 20 48 null 44 null 2 11 -17 null null null null null null null 53 11 null null 45 null null 43 null -13 -13 null null null null 55 null 33 null 58 null 11 null -18 -19 10 17 34 48 20 1 24 15 null 26 -15 null null null null null 11 null null null -8 null null null null null null 40 null null 3 null null null null null null null 20 48 null null null null null 52 -15 null null null null 10 null null null null null null null null 56 44 -16 null null null null 36 -2 null 45 37 null -14 45 null null -8 46 null 42 -18 -9 45 55 null null null null null null null null null -17 null null null 40 null 56 null null null null null null null null -18 60 -12 22 null 35 null null -13 null null null null null null 29 null null 21 null 56 42 null -6 13 null 47 -19 55 null null null 52 26 null null null -20 31 26 null null null null null null -18 35 null 57 -6 42 null null null null null null 54 null null null -8 -10 2 -1 13 7 null -13 null null null null null 13 null null null 18 39 null 32 null null null null null null null null 39 null null null null null null null 59 8 51 null null null null null null 38",
+   "output": "-3 32 55 15 42 40 31 30 36 -18 27 25 8 50 -12 25 30 51 55 -11 -20 32 50 41 32 10 53 11 1 55 56 43 37 -13 27 45 54 10 50 55 33 58 56 44 -16 56 -19 10 -8 -10 2 39 60 13 7 -13 26 35 37 -13 45 6 38 38 45 24 1 8 -8 25 1 -8 29 42 -18 38 57 8 51 39 -6 13 -15 22 60 56 -12 17 21 11 23 39 34 22 38 -8 52 5 34 -11 27 46 6 -19 28 33 47 20 21 19 50 -7 5 60 12 40 3 48 0 44 2 47 32 -8 -9 38 25 30 48 -9 39 18 5 -18 31 -3 -2 40 47 25 51 37 2 -9 41 -6 21 57 52 26 34 50 24"
+  }
+ ]
+}

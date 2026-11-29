@@ -1,0 +1,59 @@
+{
+ "key": "valid-palindrome",
+ "order": 4,
+ "title": "Valid palindrome",
+ "difficulty": "EASY",
+ "statement": "Ignoring every character that is not a letter or digit, and ignoring case, return true if s reads the same forwards and backwards.\n\nConstraints: 1 <= |s| <= 2 x 10^5, printable ASCII",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Two pointers from both ends that skip non-alphanumeric characters.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "A man, a plan, a canal: Panama",
+   "output": "true"
+  },
+  {
+   "input": "race a car",
+   "output": "false"
+  },
+  {
+   "input": "a.",
+   "output": "true"
+  },
+  {
+   "input": "0P",
+   "output": "false"
+  },
+  {
+   "input": "No 'x' in Nixon",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "Z ,1 2 aa2,A2bBb 2a, B.21abbb.B.b . ,bA..1a.1A. .2bA ,AAAA1.A.ab.,bab.1A1B2a,B21a,B12,2bB.AA 221B12b,,AbbA2Abba1b A ,B1aaa.,AbbB  2.., AA,22B,,12 A .B1.a2.b.,1,2,1. BBb,BbB2Aba12,1A .Ba Aa,2   .a B1B1.2  1  ,B.AB b21aB2ab.Bb,B1.. BbB.ABbAbb2aaaa2A1,111A  .1BbAAB,,2 1A b1aA .,aA  a2,b,.1 b. b2B BbbBBbBAa .B,..1B,A1aA1,,,2,a1,B Bb21A,bB1B,ab,A11...112222B, , b,a.2A,A,12.bb AA b BBB,2 Ab,1  A.2b 21ba2baba1aabB 2A2,Ba1B21..1,BB,a,a,b, BA,,bAB2A1B baB.aa 2A 1 aa 1a,bA ba b A,b.B1A2b2AA1.a,1  11a2b..a 1 ,bba a.b1.b1 2ABbAbA b1aa.B. 21A,B1 11bB, 2,2   b .11A.aB.2A b,,.A 2..bBaAAa.a.,.a2,11. 1A.a.a .bb2 , A ,1BA ab2A,1Baba AbAa2a2Bb .a1Ab.1a.B.,bb b,A2b2,,abA222, B222..bbAABb11A1,2,....12a.,B,aBaa bB. aA,AB1B11Ba1Bb,b,B.a bA,1..aA..1,A B..1a.2,bbab.b.b1aBba,A AA.B.1a,bA b 2a B,A2A ,Bb,b.AB2a2A,. A BbAa .a,A,a,BB b,.A ,b a2,A.2b2,1b,,11.2.1.211AA1 B22b2ab aab1b 22b,B.,bB2,.aB,B 11 abB12B a,.BBa.2 a1b.,,1B.aa1BbbBbaAAbb.bb.A2 B  .11.bB.bb,b11bAAb .,ABbB.2 .A2,aBBA.b 11A2A,AA2BBA1,1Ab.2,A2. 2,bB b A1B,2,12 A..a1A1B1BABB2Ab 2bA1 .22. b2BBB ab2b 2AA2a.B2 A,a.bA 1Ab.1 ,ab B.b 1b2AAa . a,,A bb11.2..,aa2bBb a,aBBaa2A1 ba,Ab ,  AB1.b2A11.1A.1Ab 12A,a 2.A, a.,bBB.1A BaBb.ab,,aa,b.Ab2aaa1ABb1,b1B  ,.aaAA,AA2 baB,Ab,bAaB2B2.Ab .Bb11,bA, b.B  12BB bB  ,b,A.1BA1 A2B22B1,.bb BA,b1 1 b,1.A2BB1a21a.aa.2B B2bA 2Bb b.a2 12. 1a1A,Ba1BA1B1B.1.AB2a2.11,a...ABa1. 2A2.Ab,1A,Ab., B1Bb,aB 2 bB B,1..A.aBb21.A ab.a A1, 1,Aa.a bb1a2Aa 1,aa.1a,.A112b2,.BaA2a1A,bb 2AAA1.2.,AbA,A,bB12.1B2. ,bA2Ba.111,.,a2A..A aaB,a11.a1BAB.2B.2AAbbbbA bbaa2b1Abb 1..A,bAA1 a2ABb..AA,B11b. b212 a ,bb2,b..1aA,21A,..A,A.,b,a,,,bbA2abb11aaaB2,bb2B12bA  .a,,AA.1bbBB,, b, BA1 B2aa B.Aa2 .1b a.aA2b2b.BA2.AAAbA a2.1b a,12 ,2,.A1 2A  ..A 1A2A,  ,A2. .  ,.aBA,2.B,,aBABA 1AA.a  Ab. aaa..1B1 12Ba2b ,B1,2,B aaB Ab,bA1aBaB .Ab A2 B2aa ,aa 1..bB.,2 A   .B baA2a,Abaa bA,Aa  2, ,BbAB22.BBA,bB,,,221bBBb21A1ba1.ba.B,2, ,bb.AbbbBa 2b2BbBB,1b2b2  B BbAAB1..2,a2,B121B.,b, A,bb,,bBB a,..Ab 1A,B.b22  1 . 2,aab1,a.B1bB.1 1.,abb ,b12a 1B Baaa..122ABA ab,aB.a22bB 11., BA  1AbA. 1BA.,2,b.2B..121.,1 A B2,b2a22AAaB2.b Aa ,a1.Bbb12B,.B,2,BBAB,A12 b11,A.Aa bA, 2 BB aB121,B..a1 a2,1 b22aaa .,aBABaa2B1ba.A  ,1a.  Aa11aaBb,AAB,B1.Ba,bbB .1.21a22B 221b2 ...2,B1,A.A1AA2.2A2,1bAa1,,  A A B,1,1Ab,abA.a.b,baaa.,aB.AAB,a2 2B2 bba1.2B a,A2 ,aa,B b1B2,B.1122222 aAB2b2bBA .a,11aB1.1,a,B.aA2 A.22 ,A,222b,.b,AA1b.2b1a22 A.11A,Aa1A Ba ba .A .bb ,.1,aa,A, Aab2BA21bb11Ab b.B.B.bAa..b,aA,A, Ba1bb2 ..BA21, aB.B 1Aab1A,2a1,.a2  Bb.aBAaB,.2aAAAB,  Bb,A2 B12A.1,b2aBb.a  2 , b2A. .A1BB ,2 2b,b 2A11,.a. . ,A2b1.BB21 ,2BBb bb.B12,BaBa2aa2a.1bBB.b22A..1,a A ,2BAaB bbAB22 2 a21 BB 12,aA2bBaAab2Bab 2aA2,2212 1B,bA1a2.A A  B.,A,a  2b.A  aa BbBBbA A1  Ba,AaA,.1bAB. bB21bABB A2,b.B ..2A,ab ,abA1, 11a..BB1 1AbaB A,221 ,A..B1a.abb,b ,B2BBbb.2A1A .aB, B12A bBa,Aa abB, .B12b,,1ABbb,BBAa BA,,bb,.1A b 2AA 222aa,.2A2b A2A 1b,2aBba12Ab12 bb22a,A.A211B2 .,2,B ,b21Bab2.1b.,,bb 1..,.aa1A,A2a12ABB A.,A.,. a.b,a,aAa,1a.21b.,2 .BBB,2.1,,2,BB1b1..a,A22bBb.2bA. B1ba b.,Ab ,bB1B.B ,, B.B1Bb, bA,.b ab1B .Ab2.bBb22A,a..1b1BB,2,,1.2,BBB. 2,.b12.a1,aAa,a,b.a .,.A,.A BBA21a2A,A1aa.,..1 bb,,.b1.2baB12b, B,2,. 2B112A.A,a22bb 21bA21abBa2,b1 A2A b2A2.,aa222 AA2 b A1.,bb,,AB aABB,bbBA1,,b21B. ,Bba aA,aBb A21B ,Ba. A1A2.bbBB2B, b,bba.a1B..A, 122,A BabA1 1BB..a11 ,1Aba, ba,A2.. B.b,2A BBAb12Bb .BAb1.,AaA,aB  1A AbBBbB aa  A.b2  a,A,.B  A A.2a1Ab,B1 2122,2Aa2 baB2baAaBb2Aa,21 BB 12a 2 22BAbb BaAB2, A a,1..A22b.BBb1.a2aa2aBaB,21B.bb bBB2, 12BB.1b2A, . .a.,11A2 b,b2 2, BB1A. .A2b , 2  a.bBa2b,1.A21B 2A,bB  ,BAAAa2.,BaABa.bB  2a.,1a2,A1baA1 B.Ba ,12AB.. 2bb1aB ,A,Aa,b..aAb.B.B.b bA11bb12AB2baA ,A,aa,1., bb. A. ab aB A1aA,A11.A 22a1b2.b1AA,b.,b222,A, 22.A 2Aa.B,a,1.1Ba11,a. ABb2b2BAa 2222211.B,2B1b B,aa, 2A,a B2.1abb 2B2 2a,BAA.Ba,.aaab,b.a.Aba,bA1,1,B A A  ,,1aAb1,2A2.2AA1A.A,1B,2... 2b122 B22a12.1. Bbb,aB.1B,BAA,bBaa11aA  .a1,  A.ab1B2aaBABa,. aaa22b 1,2a 1a..B,121Ba BB 2 ,Ab aA.A,11b 21A,BABB,2,B.,B21bbB.1a, aA b.2BaAA22a2b,2B A 1,.121..B2.b,2,.AB1 .AbA1  AB ,.11 Bb22a.Ba,ba ABA221..aaaB B1 a21b, bba,.1 1.Bb1B.a,1baa,2 . 1  22b.B,A1 bA..,a BBb,,bb,A ,b,.B121B,2a,2..1BAAbB B  2b2b1,BBbB2b2 aBbbbA.bb, ,2,B.ab.1ab1A12bBBb122,,,Bb,ABB.22BAbB, ,2  aA,Ab aabA,a2Aab B.   A 2,.Bb..1 aa, aa2B 2A bA. BaBa1Ab,bA Baa B,2,1B, b2aB21 1B1..aaa .bA  a.AA1 ABABa,,B.2,ABa.,  . .2A,  ,A2A1 A..  A2 1A.,2, 21,a b1.2a AbAAA.2AB.b2b2Aa.a b1. 2aA.B aa2B 1AB ,b ,,BBbb1.AA,,a.  Ab21B2bb,2Baaa11bba2Abb,,,a,b,.A,A..,A12,Aa1..b,2bb, a 212b .b11B,AA..bBA2a 1AAb,A..1 bbA1b2aabb AbbbbAA2.B2.BAB1a.11a,Baa A..A2a,.,111.aB2Ab, .2B1.21Bb,A,AbA,.2.1AAA2 bb,A1a2AaB.,2b211A.,a1.aa,1 aA2a1bb a.aA,1 ,1A a.ba A.12bBa.A..1,B Bb 2 Ba,bB1B ,.bA,A1,bA.2A2 .1aBA...a,11.2a2BA.1.B1B1AB1aB,A1a1 .21 2a.b bB2 Ab2B B2.aa.a12a1BB2A.1,b 1 1b,AB bb.,1B22B2A 1AB1.A,b,  Bb BB21  B.b ,Ab,11bB. bA.2B2BaAb,bA,Bab 2AA,AAaa.,  B1b,1bBA1aaa2bA.b,aa,,ba.bBaB A1.BBb,.a ,A.2 a,A21 bA1.A1.11A2b.1BA  , bA,ab 1A2aaBBa,a bBb2aa,..2.11bb A,,a . aAA2b1 b.B ba, 1.bA1 Ab.a,A 2B.a2AA2 b2ba BBB2b .22. 1Ab2 bA2BBAB1B1A1a..A 21,2,B1A b Bb,2 .2A,2.bA1,1ABB2AA,A2A11 b.ABBa,2A. 2.BbBA,. bAAb11b,bb.Bb.11.  B 2A.bb.bbAAabBbbB1aa.B1,,.b1a 2.aBB.,a B21Bba 11 B,Ba.,2Bb,.B,b22 b1baa ba2b22B 1AA112.1.2.11,,b1,2b2.A,2a b, A.,b BB,a,A,a. aAbB A .,A2a2BA.b,bB, A2A,B a2 b Ab,a1.B.AA A,abBa1b.b.babb,2.a1..B A,1..Aa..1,Ab a.B,b,bB1aB11B1BA,Aa .Bb aaBa,B,.a21....,2,1A11bBAAbb..222B ,222Aba,,2b2A,b bb,.B.a1.bA1a. bB2a2aAbA abaB1,A2ba AB1, A , 2bb. a.a.A1 .11,2a.,.a.aAAaBb..2 A.,,b A2.Ba.A11. b   2,2 ,Bb11 1B,A12 .B.aa1b AbAbBA2 1b.1b.a abb, 1 a..b2a11  1,a.1AA2b2A1B.b,A b ab Ab,a1 aa 1 A2 aa.Bab B1A2BAb,,AB ,b,a,a,BB,1..12B1aB,2A2 Bbaa1abab2ab12 b2.A  1,bA 2,BBB b AA bb.21,A,A2.a,b , ,B222211...11A,ba,B1Bb,A12bB B,1a,2,,,1Aa1A,B1..,B. aABbBBbbB B2b .b 1.,b,2a  Aa,. Aa1b A1 2,,BAAbB1.  A111,1A2aaaa2bbAbBA.BbB ..1B,bB.ba2Ba12b BA.B,  1  2.1B1B a.   2,aA aB. A1,21abA2BbB,bBB .1,2,1,.b.2a.1B. A 21,,B22,AA ,..2  BbbA,.aaa1B, A b1abbA2AbbA,,b21B122 AA.Bb2,21B,a12B,a2B1A1.bab,.ba.A.1AAAA, Ab2. .A1.a1..Ab, . b.B.bbba12.B ,a2 bBb2A,2aa 2 1, z",
+   "output": "true"
+  },
+  {
+   "input": "ab_a",
+   "output": "true"
+  },
+  {
+   "input": "..",
+   "output": "true"
+  }
+ ]
+}

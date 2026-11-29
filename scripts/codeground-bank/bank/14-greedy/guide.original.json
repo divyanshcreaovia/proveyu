@@ -1,0 +1,91 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Make the best local choice, and never look back",
+  "points": [
+   "A greedy algorithm builds the answer step by step, always taking the choice that looks best right now. When it is correct, the code is short and very fast.",
+   "The hard part is the proof: you must be able to explain why the local choice can never hurt. Interviewers ask for that explanation.",
+   "Interval problems, jump games, gas station, candy and meeting rooms appear in nearly every sheet (Striver A2Z, Babbar, NeetCode, LeetCode 150)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Giving change with the fewest notes and coins (for the usual denominations, always take the biggest one that fits).",
+   "Scheduling the most events in one hall or one machine: pick the event that ends first.",
+   "Huffman coding (file compression like ZIP) and Kruskal's and Prim's minimum spanning trees are greedy algorithms."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Sort, then take the best fit",
+  "points": [
+   "Most greedy solutions are \"sort by the right key, then scan once\". Finding the right key (end time, ratio, deadline, profit) is the whole problem.",
+   "Greedy choice property: some optimal answer contains your first choice. Optimal substructure: what is left is the same kind of problem.",
+   "Test your idea on small examples. If you can find one example where it fails (coin change with coins 1, 3, 4 and amount 6), greedy is wrong and you need DP.",
+   "Exchange argument (the usual proof): take any optimal answer, swap in your greedy choice, and show it is not worse."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Sorting with a custom order",
+  "points": [
+   "Greedy starts with a sort by a key. Here: shortest word first, and alphabetical order for words of the same length."
+  ],
+  "code": {
+   "javascript": "const words = ['pear', 'fig', 'apple', 'kiwi'];\nwords.sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));\nconsole.log(words.join(' '));   // fig kiwi pear apple",
+   "python": "words = ['pear', 'fig', 'apple', 'kiwi']\nwords.sort(key=lambda w: (len(w), w))\nprint(*words)   # fig kiwi pear apple",
+   "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        String[] words = {\"pear\", \"fig\", \"apple\", \"kiwi\"};\n        Arrays.sort(words, Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));\n        System.out.println(String.join(\" \", words));   // fig kiwi pear apple\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<string> words = {\"pear\", \"fig\", \"apple\", \"kiwi\"};\n    sort(words.begin(), words.end(), [](const string& a, const string& b) {\n        return a.size() != b.size() ? a.size() < b.size() : a < b;\n    });\n    string out;\n    for (auto& w : words) out += (out.empty() ? \"\" : \" \") + w;\n    cout << out << endl;   // fig kiwi pear apple\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Interval scheduling: earliest end first",
+  "points": [
+   "To fit the most non-overlapping intervals, sort them by END time and take every interval that starts at or after the end of the last one you took.",
+   "Why it works: finishing earliest leaves the most room for the rest. The same idea solves \"minimum arrows\" and \"non-overlapping intervals\"."
+  ],
+  "code": {
+   "javascript": "const iv = [[1, 3], [2, 4], [3, 5], [0, 6], [5, 7], [8, 9], [5, 9]];\niv.sort((a, b) => a[1] - b[1]);\nlet last = -Infinity, count = 0;\nfor (const [s, e] of iv) if (s >= last) { count++; last = e; }\nconsole.log(count);   // 4",
+   "python": "iv = [(1, 3), (2, 4), (3, 5), (0, 6), (5, 7), (8, 9), (5, 9)]\niv.sort(key=lambda x: x[1])\nlast, count = float('-inf'), 0\nfor s, e in iv:\n    if s >= last:\n        count += 1\n        last = e\nprint(count)   # 4",
+   "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[][] iv = {{1, 3}, {2, 4}, {3, 5}, {0, 6}, {5, 7}, {8, 9}, {5, 9}};\n        Arrays.sort(iv, (a, b) -> Integer.compare(a[1], b[1]));\n        int last = Integer.MIN_VALUE, count = 0;\n        for (int[] x : iv) if (x[0] >= last) { count++; last = x[1]; }\n        System.out.println(count);   // 4\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<pair<int, int>> iv = {{1, 3}, {2, 4}, {3, 5}, {0, 6}, {5, 7}, {8, 9}, {5, 9}};\n    sort(iv.begin(), iv.end(), [](auto& a, auto& b) { return a.second < b.second; });\n    int last = INT_MIN, count = 0;\n    for (auto& [s, e] : iv) if (s >= last) { count++; last = e; }\n    cout << count << endl;   // 4\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "The sort dominates: O(n log n). The scan after it is O(n). Many greedy solutions need O(1) extra space.",
+   "Greedy without a sort (jump game, buy and sell stock II, gas station) is usually a single O(n) pass.",
+   "A heap-based greedy (task scheduler, connect ropes, meeting rooms II) is O(n log n)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Using greedy where it is not correct. Always try a small counter-example: 0/1 knapsack and coin change with arbitrary coins need DP.",
+   "Sorting by the wrong key (start time instead of end time for interval scheduling).",
+   "Not handling ties: two intervals that only touch, equal profits, equal ratings.",
+   "Giving a greedy answer without a reason. In an interview, say the exchange argument out loud in one sentence."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Candy (two passes), gas station (restart after a negative tank) and jump game II (BFS by ranges) are the classic \"hard greedy\" problems.",
+   "Huffman coding and fractional knapsack show greedy on ratios and frequencies.",
+   "When greedy fails, the next tool is dynamic programming: the coin change (minimum coins) problem is the usual first example."
+  ],
+  "code": null
+ }
+]

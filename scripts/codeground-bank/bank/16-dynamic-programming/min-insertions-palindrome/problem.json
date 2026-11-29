@@ -1,0 +1,63 @@
+{
+ "key": "min-insertions-palindrome",
+ "order": 25,
+ "title": "Minimum insertions to make a palindrome",
+ "difficulty": "MEDIUM",
+ "statement": "Return the minimum number of letters you must insert (anywhere) to make s a palindrome.\n\nConstraints: 1 <= |s| <= 500, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "The letters of the longest palindromic subsequence can stay; every other letter needs a partner: answer = n - LPS.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "caac",
+   "output": "0"
+  },
+  {
+   "input": "bb",
+   "output": "0"
+  },
+  {
+   "input": "cca",
+   "output": "1"
+  },
+  {
+   "input": "bab",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bbccca",
+   "output": "3"
+  },
+  {
+   "input": "acab",
+   "output": "1"
+  },
+  {
+   "input": "bccbbca",
+   "output": "3"
+  },
+  {
+   "input": "abbbbabc",
+   "output": "2"
+  },
+  {
+   "input": "caabcbccbcbbcbcccbcaaaccbbcaaaacaacbac",
+   "output": "15"
+  }
+ ]
+}

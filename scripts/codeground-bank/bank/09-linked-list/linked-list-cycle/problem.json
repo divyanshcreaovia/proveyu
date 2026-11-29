@@ -1,0 +1,63 @@
+{
+ "key": "linked-list-cycle",
+ "order": 7,
+ "title": "Linked list cycle",
+ "difficulty": "EASY",
+ "statement": "Return true if the list has a cycle (some node can be reached again by following next). The input gives the values and pos, the 0-based index of the node that the last node links to (-1 means no cycle).\n\nConstraints: 1 <= nodes <= 10^4, -1 <= pos < nodes, -10^5 <= value <= 10^5",
+ "inputFormat": [
+  "head: the list values on one line, then a line with pos, the 0-based index of the node that the last node links to (-1 for no cycle)"
+ ],
+ "hint": "Floyd: a slow pointer (1 step) and a fast pointer (2 steps) meet if and only if there is a cycle.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "head",
+   "type": "ListNode"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": true,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "55 75\n0",
+   "output": "true"
+  },
+  {
+   "input": "17 -8 -3 80\n2",
+   "output": "true"
+  },
+  {
+   "input": "-2 7 7 61 70\n2",
+   "output": "true"
+  },
+  {
+   "input": "12 79\n0",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "99 48 98 83 15\n0",
+   "output": "true"
+  },
+  {
+   "input": "74 20 43 95 45 20 43 39 3 45\n7",
+   "output": "true"
+  },
+  {
+   "input": "97 61 30 69 26 11 -6 27 73 55 14\n-1",
+   "output": "false"
+  },
+  {
+   "input": "22 18 68 29 77 27 -4 87 12 16 91 66 25 97 -1 29 44 27 77 31 -4 20 3 88 88 -6 8 29 54 39 0 32 59\n12",
+   "output": "true"
+  },
+  {
+   "input": "-6 98 70 61 4 38 -2 96 69 66 93 42 14 -5 55 27 93 19 92 82 91 85 31 12 42 34 85 74 24 71 97 31 10 6 55 89 79 71 86 41 97 81 41 18 95 29 75 57 42 42 71 62 14 54 30 60 -5 48 12 38 55 45 -3 10 66\n19",
+   "output": "true"
+  }
+ ]
+}

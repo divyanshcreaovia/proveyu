@@ -1,0 +1,84 @@
+{
+ "problems": {
+  "largest-of-three": {
+   "order": 1,
+   "pattern": "Conditions and a running answer"
+  },
+  "fizz-buzz": {
+   "order": 2,
+   "pattern": "Conditions and a running answer"
+  },
+  "factorial": {
+   "order": 3,
+   "pattern": "Conditions and a running answer"
+  },
+  "sum-of-digits": {
+   "order": 4,
+   "pattern": "Digit extraction"
+  },
+  "armstrong-number": {
+   "order": 5,
+   "pattern": "Digit extraction"
+  },
+  "palindrome-number": {
+   "order": 6,
+   "pattern": "Build the reversed number"
+  },
+  "reverse-integer": {
+   "order": 7,
+   "pattern": "Build the reversed number"
+  },
+  "check-prime": {
+   "order": 8,
+   "pattern": "Divisors up to the square root"
+  },
+  "all-divisors": {
+   "order": 9,
+   "pattern": "Divisors up to the square root"
+  },
+  "gcd-lcm": {
+   "order": 10,
+   "pattern": "Euclid's GCD"
+  },
+  "prime-factors": {
+   "order": 11,
+   "pattern": "Prime factorisation"
+  },
+  "count-primes": {
+   "order": 12,
+   "pattern": "Sieve of Eratosthenes"
+  },
+  "happy-number": {
+   "order": 13,
+   "pattern": "Cycle detection on a sequence"
+  },
+  "excel-column-title": {
+   "order": 14,
+   "pattern": "Base conversion"
+  },
+  "pascal-row": {
+   "order": 15,
+   "pattern": "Binomial coefficients"
+  },
+  "power-mod": {
+   "order": 16,
+   "pattern": "Fast power"
+  },
+  "trailing-zeroes-factorial": {
+   "order": 17,
+   "pattern": "Legendre's formula"
+  },
+  "nth-digit": {
+   "order": 18,
+   "pattern": "Digit blocks"
+  },
+  "count-digit-one": {
+   "order": 19,
+   "pattern": "Count by digit position"
+  },
+  "number-to-words": {
+   "order": 20,
+   "pattern": "Groups of three digits"
+  }
+ }
+}

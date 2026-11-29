@@ -1,0 +1,95 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Every program is built from these pieces",
+  "points": [
+   "Loops, conditions and integer arithmetic are what every other topic is made of: arrays, strings and DP are just loops with a smarter plan.",
+   "The first online round of mass recruiters (TCS NQT, Infosys, Wipro, Accenture, Cognizant) almost always has digits, primes, divisors or number conversions.",
+   "Solving these fast and without silly mistakes leaves you time for the harder questions in the same test."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Card and ID checks: payment pages validate a card number with the Luhn algorithm, which walks the digits one by one.",
+   "Money: apps store ₹12.50 as 1250 paise (an integer), so rounding errors never creep into a bill.",
+   "Modular arithmetic: hashing, OTP generation and encryption all work with remainders and fast powers.",
+   "Number formatting: showing 1234567 as 12,34,567 in an Indian app is digit splitting."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Repeat, test, accumulate",
+  "points": [
+   "Keep a variable for the answer you are building (a sum, a count, a flag) and update it inside a loop.",
+   "Digits: n % 10 is the last digit and n / 10 (integer division) removes it. Repeat while n > 0.",
+   "Divisors come in pairs (i, n / i), so you only need to check i up to √n. That is why a prime check is fast.",
+   "Beginner check: walk the loop on paper for a tiny input such as 12 or 4521 before typing."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Prime check in your language",
+  "points": [
+   "Same idea everywhere: try divisors from 2 while i x i <= n.",
+   "Writing the condition as i <= n / i avoids overflow in Java and C++ when n is close to 2^31 - 1."
+  ],
+  "code": {
+   "javascript": "const n = 97;\nlet isPrime = n >= 2;\nfor (let i = 2; i <= n / i; i++) {\n  if (n % i === 0) { isPrime = false; break; }\n}\nconsole.log(isPrime);   // true",
+   "python": "n = 97\nis_prime = n >= 2\ni = 2\nwhile i * i <= n:       # Python ints never overflow\n    if n % i == 0:\n        is_prime = False\n        break\n    i += 1\nprint(is_prime)         # True",
+   "java": "int n = 97;\nboolean isPrime = n >= 2;\nfor (int i = 2; i <= n / i; i++) {   // i <= n / i never overflows\n    if (n % i == 0) { isPrime = false; break; }\n}\nSystem.out.println(isPrime);         // true",
+   "cpp": "int n = 97;\nbool isPrime = n >= 2;\nfor (int i = 2; i <= n / i; i++) {   // i <= n / i never overflows\n    if (n % i == 0) { isPrime = false; break; }\n}\ncout << boolalpha << isPrime;        // true"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Sieve of Eratosthenes",
+  "points": [
+   "To find all primes up to n, start with everything marked prime and cross out the multiples of each prime.",
+   "Start crossing out at i x i: smaller multiples were already crossed out by smaller primes."
+  ],
+  "code": {
+   "javascript": "const n = 50;\nconst isPrime = new Array(n + 1).fill(true);\nisPrime[0] = isPrime[1] = false;\nfor (let i = 2; i * i <= n; i++) {\n  if (!isPrime[i]) continue;\n  for (let j = i * i; j <= n; j += i) isPrime[j] = false;\n}\nconsole.log(isPrime.filter(Boolean).length);   // 15",
+   "python": "n = 50\nis_prime = [True] * (n + 1)\nis_prime[0] = is_prime[1] = False\nfor i in range(2, int(n ** 0.5) + 1):\n    if is_prime[i]:\n        for j in range(i * i, n + 1, i):\n            is_prime[j] = False\nprint(sum(is_prime))   # 15",
+   "java": "int n = 50;\nboolean[] isPrime = new boolean[n + 1];\nArrays.fill(isPrime, true);\nisPrime[0] = isPrime[1] = false;\nfor (int i = 2; i <= n / i; i++) {\n    if (!isPrime[i]) continue;\n    for (int j = i * i; j <= n; j += i) isPrime[j] = false;\n}\nint count = 0;\nfor (boolean p : isPrime) if (p) count++;\nSystem.out.println(count);   // 15",
+   "cpp": "int n = 50;\nvector<bool> isPrime(n + 1, true);\nisPrime[0] = isPrime[1] = false;\nfor (int i = 2; i <= n / i; i++) {\n    if (!isPrime[i]) continue;\n    for (int j = i * i; j <= n; j += i) isPrime[j] = false;\n}\ncout << count(isPrime.begin(), isPrime.end(), true);   // 15"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "A digit loop runs once per digit: about log₁₀(n) steps, so even 10¹⁸ needs only 18 steps.",
+   "A prime check up to √n takes about 46,000 steps for n = 2^31 - 1. The sieve finds all primes up to 10⁶ in a few milliseconds.",
+   "Fast power (square the base, halve the exponent) computes a^b in about log₂(b) steps: 30 steps for b = 10⁹.",
+   "Number sizes: int holds about ±2.1 x 10⁹ in Java and C++, long / long long about ±9.2 x 10¹⁸. JavaScript is exact up to 2⁵³; Python integers never overflow."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "1 is not prime, and 0 has one digit. Always test the smallest inputs.",
+   "Overflow: 13! does not fit in int, and i * i overflows int near i = 46341. Use long, or compare i <= n / i.",
+   "Negative numbers: -7 % 10 is -7 in Java, C++ and JavaScript but 3 in Python. Decide how to treat the sign first.",
+   "Division: 5 / 2 is 2 for ints in Java and C++, but 2.5 in JavaScript and Python (use Math.floor or //)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Answers modulo 10⁹ + 7: take the remainder after every multiplication. In JavaScript the product of two such numbers passes 2⁵³, so use BigInt.",
+   "Counting problems (how many 1s appear from 0 to n, the n-th digit of 123456789101112...) are solved position by position, not by looping to n.",
+   "Before coding, say the input range aloud and choose int or long; interviewers notice.",
+   "Next step: Arrays, where the same loop walks over many numbers at once."
+  ],
+  "code": null
+ }
+]

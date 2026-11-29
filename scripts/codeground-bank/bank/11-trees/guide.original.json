@@ -1,0 +1,92 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Recursion on a real structure",
+  "points": [
+   "Trees are where recursion becomes natural: the answer for a node comes from the answers of its two subtrees.",
+   "Binary trees and BSTs are 15 to 20 percent of the questions on every DSA sheet, and almost every product-company loop has at least one.",
+   "The traversal orders (preorder, inorder, postorder, level order) are reused as building blocks in a lot of other problems."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "The folder structure of your laptop, the HTML DOM of a web page and a company org chart are all trees.",
+   "Databases (B-trees) and file systems use balanced search trees so a lookup in millions of records takes a few steps.",
+   "Autocomplete, expression evaluators in calculators and decision trees in machine learning are trees too."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Solve for the children, then combine",
+  "points": [
+   "A tree node has a value, a left child and a right child. An empty subtree is null, and that is your base case.",
+   "Recursive template: if node is null return the base value; get the answer of the left and the right subtree; combine them with the node.",
+   "Binary search tree (BST): left subtree values are smaller, right subtree values are larger. Inorder traversal of a BST gives the sorted order.",
+   "For level by level questions use BFS with a queue. For path questions use DFS and pass information down (a sum, a range) or return it up (a height)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "A tree node and a recursive function",
+  "points": [
+   "Define a node with left and right, then write the recursion: height = 1 + the larger height of the two children."
+  ],
+  "code": {
+   "javascript": "class TreeNode {\n  constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }\n}\nconst root = new TreeNode(1, new TreeNode(2, new TreeNode(4)), new TreeNode(3));\nconst height = (n) => (n ? 1 + Math.max(height(n.left), height(n.right)) : 0);\nconsole.log(height(root));   // 3",
+   "python": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\nroot = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3))\n\n\ndef height(n):\n    return 1 + max(height(n.left), height(n.right)) if n else 0\n\n\nprint(height(root))   # 3",
+   "java": "public class Main {\n    static class TreeNode {\n        int val; TreeNode left, right;\n        TreeNode(int val, TreeNode left, TreeNode right) { this.val = val; this.left = left; this.right = right; }\n    }\n    static int height(TreeNode n) { return n == null ? 0 : 1 + Math.max(height(n.left), height(n.right)); }\n    public static void main(String[] args) {\n        TreeNode root = new TreeNode(1, new TreeNode(2, new TreeNode(4, null, null), null), new TreeNode(3, null, null));\n        System.out.println(height(root));   // 3\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nstruct TreeNode {\n    int val; TreeNode *left, *right;\n    TreeNode(int v, TreeNode* l = nullptr, TreeNode* r = nullptr) : val(v), left(l), right(r) {}\n};\nint height(TreeNode* n) { return n ? 1 + max(height(n->left), height(n->right)) : 0; }\nint main() {\n    TreeNode* root = new TreeNode(1, new TreeNode(2, new TreeNode(4)), new TreeNode(3));\n    cout << height(root) << endl;   // 3\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Level order traversal with a queue",
+  "points": [
+   "Put the root in a queue. Repeatedly take the front node, record it, and add its children. This visits the tree level by level.",
+   "To work level by level (zigzag, right side view, width), process exactly len(queue) nodes in each round."
+  ],
+  "code": {
+   "javascript": "class TreeNode {\n  constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }\n}\nconst root = new TreeNode(1, new TreeNode(2, new TreeNode(4)), new TreeNode(3));\nconst q = [root], out = [];\nfor (let i = 0; i < q.length; i++) {\n  out.push(q[i].val);\n  if (q[i].left) q.push(q[i].left);\n  if (q[i].right) q.push(q[i].right);\n}\nconsole.log(out.join(' '));   // 1 2 3 4",
+   "python": "from collections import deque\n\n\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n\nroot = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3))\nq, out = deque([root]), []\nwhile q:\n    n = q.popleft()\n    out.append(n.val)\n    if n.left:\n        q.append(n.left)\n    if n.right:\n        q.append(n.right)\nprint(*out)   # 1 2 3 4",
+   "java": "import java.util.*;\n\npublic class Main {\n    static class TreeNode {\n        int val; TreeNode left, right;\n        TreeNode(int val, TreeNode left, TreeNode right) { this.val = val; this.left = left; this.right = right; }\n    }\n    public static void main(String[] args) {\n        TreeNode root = new TreeNode(1, new TreeNode(2, new TreeNode(4, null, null), null), new TreeNode(3, null, null));\n        Deque<TreeNode> q = new ArrayDeque<>(); q.add(root);\n        StringBuilder sb = new StringBuilder();\n        while (!q.isEmpty()) {\n            TreeNode n = q.poll();\n            sb.append(sb.length() > 0 ? \" \" : \"\").append(n.val);\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n        System.out.println(sb);   // 1 2 3 4\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nstruct TreeNode {\n    int val; TreeNode *left, *right;\n    TreeNode(int v, TreeNode* l = nullptr, TreeNode* r = nullptr) : val(v), left(l), right(r) {}\n};\nint main() {\n    TreeNode* root = new TreeNode(1, new TreeNode(2, new TreeNode(4)), new TreeNode(3));\n    queue<TreeNode*> q; q.push(root);\n    string out;\n    while (!q.empty()) {\n        TreeNode* n = q.front(); q.pop();\n        out += (out.empty() ? \"\" : \" \") + to_string(n->val);\n        if (n->left) q.push(n->left);\n        if (n->right) q.push(n->right);\n    }\n    cout << out << endl;   // 1 2 3 4\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Visiting every node once is O(n). Recursion uses O(height) stack space.",
+   "Height is about log2(n) for a balanced tree but n for a skewed one (a chain). A BST search is O(height).",
+   "BFS needs O(width) memory for the queue: up to n / 2 nodes on the widest level of a complete tree."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Forgetting the null base case, or reading node.left.val when left is null.",
+   "Checking a BST only against the parent. Every node must fit in the allowed range (low, high) coming from all its ancestors.",
+   "Treating a node with one child as a leaf (minimum depth, root-to-leaf paths): a leaf has no children at all.",
+   "Deep recursion on a chain of 10^5 nodes can overflow the stack in Java or Python; use an explicit stack or a queue there."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Combine the answers of the two subtrees: diameter, maximum path sum, balanced check, and largest BST inside a tree all use the same bottom-up recursion.",
+   "Build a tree from two traversals (preorder + inorder) with a hash map from value to inorder index.",
+   "Lowest common ancestor, nodes at distance k and burning a tree turn the tree into a graph by adding parent links.",
+   "Morris traversal does inorder in O(1) extra space by temporarily threading the tree."
+  ],
+  "code": null
+ }
+]

@@ -1,0 +1,68 @@
+{
+ "key": "egg-dropping",
+ "order": 39,
+ "title": "Egg dropping puzzle",
+ "difficulty": "HARD",
+ "statement": "You have k identical eggs and a building with n floors. There is a critical floor f (0 <= f <= n): an egg dropped from a floor above f breaks, from f or below it survives, and a surviving egg can be used again. Return the minimum number of drops that is enough to find f in the worst case.\n\nConstraints: 1 <= k <= 100, 1 <= n <= 10^4",
+ "inputFormat": [
+  "eggs: an integer",
+  "floors: an integer"
+ ],
+ "hint": "Flip the question: dp[m][e] = the most floors that can be solved with m drops and e eggs = dp[m - 1][e - 1] + dp[m - 1][e] + 1.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "eggs",
+   "type": "int"
+  },
+  {
+   "name": "floors",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3\n6",
+   "output": "3"
+  },
+  {
+   "input": "2\n17",
+   "output": "6"
+  },
+  {
+   "input": "4\n19",
+   "output": "5"
+  },
+  {
+   "input": "1\n7",
+   "output": "7"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2\n23",
+   "output": "7"
+  },
+  {
+   "input": "5\n17",
+   "output": "5"
+  },
+  {
+   "input": "4\n7",
+   "output": "3"
+  },
+  {
+   "input": "6\n60",
+   "output": "6"
+  },
+  {
+   "input": "6\n195",
+   "output": "8"
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "problems": {
+  "count-vowels": {
+   "order": 1,
+   "pattern": "Scan and classify"
+  },
+  "title-case": {
+   "order": 2,
+   "pattern": "Scan and classify"
+  },
+  "length-of-last-word": {
+   "order": 3,
+   "pattern": "Scan from the right"
+  },
+  "largest-odd-number": {
+   "order": 4,
+   "pattern": "Scan from the right"
+  },
+  "reverse-string": {
+   "order": 5,
+   "pattern": "Two pointers from both ends"
+  },
+  "valid-palindrome": {
+   "order": 6,
+   "pattern": "Two pointers from both ends"
+  },
+  "reverse-words": {
+   "order": 7,
+   "pattern": "Split and join words"
+  },
+  "is-subsequence": {
+   "order": 8,
+   "pattern": "Walk two strings"
+  },
+  "longest-common-prefix": {
+   "order": 9,
+   "pattern": "Walk two strings"
+  },
+  "remove-outer-parentheses": {
+   "order": 10,
+   "pattern": "Depth counter"
+  },
+  "isomorphic-strings": {
+   "order": 11,
+   "pattern": "Character counts and maps"
+  },
+  "sort-characters-by-frequency": {
+   "order": 12,
+   "pattern": "Character counts and maps"
+  },
+  "string-compression": {
+   "order": 13,
+   "pattern": "Runs of equal characters"
+  },
+  "count-and-say": {
+   "order": 14,
+   "pattern": "Runs of equal characters"
+  },
+  "add-binary": {
+   "order": 15,
+   "pattern": "Digit-by-digit addition"
+  },
+  "multiply-strings": {
+   "order": 16,
+   "pattern": "Long multiplication"
+  },
+  "string-to-integer-atoi": {
+   "order": 17,
+   "pattern": "Parse step by step"
+  },
+  "roman-to-integer": {
+   "order": 18,
+   "pattern": "Symbol table"
+  },
+  "integer-to-roman": {
+   "order": 19,
+   "pattern": "Symbol table"
+  },
+  "zigzag-conversion": {
+   "order": 20,
+   "pattern": "Simulate the layout"
+  },
+  "find-first-occurrence": {
+   "order": 21,
+   "pattern": "Brute-force matching"
+  },
+  "rotate-string": {
+   "order": 22,
+   "pattern": "Brute-force matching"
+  },
+  "longest-unique-substring": {
+   "order": 23,
+   "pattern": "Sliding window"
+  },
+  "palindromic-substrings": {
+   "order": 24,
+   "pattern": "Expand around centre"
+  },
+  "longest-palindromic-substring": {
+   "order": 25,
+   "pattern": "Expand around centre"
+  },
+  "min-window-substring": {
+   "order": 26,
+   "pattern": "Minimum window"
+  },
+  "longest-prefix-suffix": {
+   "order": 27,
+   "pattern": "KMP prefix function"
+  },
+  "find-all-occurrences": {
+   "order": 28,
+   "pattern": "KMP prefix function"
+  },
+  "shortest-palindrome": {
+   "order": 29,
+   "pattern": "Palindromic prefix with KMP"
+  }
+ }
+}

@@ -8,8 +8,9 @@ import java.util.stream.Collectors;
 
 /**
  * Starter programs (an empty solve() plus the code that reads the input and prints the answer) in the four languages, for problems
- * added by an admin. The built-in problems get theirs from {@code scripts/codeground/lib.mjs}; the two must give identical text,
- * which CodeGroundAdminIT checks for every built-in problem.
+ * added by an admin (one test per run). Problem-bank problems carry their own starters (scripts/codeground-bank/lib/harness.py,
+ * all tests in one run). The built-in problems kept for the tests (src/test/resources/codeground) were made with the same text, which
+ * CodeGroundAdminIT checks.
  */
 public final class CodeGroundStarters {
 

@@ -1,0 +1,93 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "The topic that separates good from great",
+  "points": [
+   "DP questions are common in product company rounds and in the coding section of higher-package tests.",
+   "They test whether you can define a state clearly and connect it to smaller states.",
+   "Once you see DP as \"recursion + remembering\", most standard problems become a few lines."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Spell checkers and \"did you mean\" use edit distance between words.",
+   "git diff and file comparison tools use the longest common subsequence.",
+   "Choosing which ads, tasks or items to fit into a budget is the knapsack problem.",
+   "Route and pricing engines compute minimum-cost paths over grids and graphs."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "State, transition, base case",
+  "points": [
+   "State: what dp[i] (or dp[i][j]) means, in one sentence. For example: dp[a] = fewest coins that make amount a.",
+   "Transition: how dp[i] is built from smaller states. For example: dp[a] = 1 + min(dp[a - coin]).",
+   "Base case: the smallest states you know directly. For example: dp[0] = 0.",
+   "Memoisation (top-down) adds a cache to recursion; tabulation (bottom-up) fills an array in order. Both give the same answers."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Memoised Fibonacci",
+  "points": [
+   "Plain recursive fib(40) makes about 3 x 10⁸ calls. With a cache each value is computed once: 41 values."
+  ],
+  "code": {
+   "javascript": "const memo = new Map();\nfunction fib(n) {\n  if (n <= 1) return n;\n  if (memo.has(n)) return memo.get(n);   // already solved\n  const v = fib(n - 1) + fib(n - 2);\n  memo.set(n, v);\n  return v;\n}\nconsole.log(fib(40));   // 102334155",
+   "python": "from functools import lru_cache\n\n@lru_cache(maxsize=None)   # remembers every answer\ndef fib(n):\n    return n if n <= 1 else fib(n - 1) + fib(n - 2)\n\nprint(fib(40))   # 102334155",
+   "java": "static long[] memo = new long[91];\n\nstatic long fib(int n) {\n    if (n <= 1) return n;\n    if (memo[n] != 0) return memo[n];   // already solved\n    return memo[n] = fib(n - 1) + fib(n - 2);\n}\n\nSystem.out.println(fib(40));   // 102334155",
+   "cpp": "long long memo[91];\n\nlong long fib(int n) {\n    if (n <= 1) return n;\n    if (memo[n]) return memo[n];   // already solved\n    return memo[n] = fib(n - 1) + fib(n - 2);\n}\n\ncout << fib(40);   // 102334155"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Bottom-up: coin change",
+  "points": [
+   "Fill dp from 0 up to the amount; each entry tries every coin as the last coin used.",
+   "Greedy fails here: for coins [1, 3, 4] and amount 6, greedy picks 4 + 1 + 1 (3 coins) but 3 + 3 needs only 2."
+  ],
+  "code": {
+   "javascript": "const coins = [1, 3, 4], amount = 6;\nconst dp = new Array(amount + 1).fill(Infinity);\ndp[0] = 0;   // 0 coins make 0\nfor (let a = 1; a <= amount; a++)\n  for (const c of coins)\n    if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);\nconsole.log(dp[amount] === Infinity ? -1 : dp[amount]);   // 2 (3 + 3)",
+   "python": "coins, amount = [1, 3, 4], 6\nINF = float('inf')\ndp = [0] + [INF] * amount   # 0 coins make 0\nfor a in range(1, amount + 1):\n    for c in coins:\n        if c <= a:\n            dp[a] = min(dp[a], dp[a - c] + 1)\nprint(dp[amount] if dp[amount] != INF else -1)   # 2 (3 + 3)",
+   "java": "int[] coins = {1, 3, 4};\nint amount = 6;\nint INF = amount + 1;   // not Integer.MAX_VALUE: MAX_VALUE + 1 overflows\nint[] dp = new int[amount + 1];\nArrays.fill(dp, INF);\ndp[0] = 0;   // 0 coins make 0\nfor (int a = 1; a <= amount; a++)\n    for (int c : coins)\n        if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);\nSystem.out.println(dp[amount] >= INF ? -1 : dp[amount]);   // 2 (3 + 3)",
+   "cpp": "vector<int> coins = {1, 3, 4};\nint amount = 6;\nint INF = amount + 1;   // not INT_MAX: INT_MAX + 1 overflows\nvector<int> dp(amount + 1, INF);\ndp[0] = 0;   // 0 coins make 0\nfor (int a = 1; a <= amount; a++)\n    for (int c : coins)\n        if (c <= a) dp[a] = min(dp[a], dp[a - c] + 1);\ncout << (dp[amount] >= INF ? -1 : dp[amount]);   // 2 (3 + 3)"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Time = number of states x work per state. Coin change: amount x coins. LCS of two 1000-character strings: 10⁶ states.",
+   "Memory can often shrink: when dp[i] only needs row i - 1, keep two rows (or one) instead of a full table.",
+   "If states x transitions is more than about 10⁸, look for a better state or a faster transition (for example, LIS in O(n log n))."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Not writing down what dp[i] means, then mixing two meanings in one table.",
+   "0/1 knapsack with a 1D array must loop capacity from high to low; looping upwards reuses the same item.",
+   "Using INT_MAX as infinity and then adding 1 to it, which overflows to a negative number.",
+   "Off-by-one between \"first i items\" (size n + 1) and \"item i\" (size n) indexing."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Rebuild the actual answer (which coins, which characters) by walking back through the table.",
+   "Longest increasing subsequence in O(n log n) with a tails array and binary search.",
+   "Interval DP (matrix chain multiplication) and DP on strings (edit distance) are standard hard rounds.",
+   "Next step: Math and Bit tricks, small tools that make many solutions faster."
+  ],
+  "code": null
+ }
+]

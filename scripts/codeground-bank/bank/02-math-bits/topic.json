@@ -1,0 +1,9 @@
+{
+ "key": "math-bits",
+ "title": "Math and Bit tricks",
+ "summary": "Read numbers in binary and use bit masks: test and set bits, count set bits, cancel pairs with XOR, count each bit position, add and divide without operators, Gray code, range formulas and a binary trie for maximum XOR.",
+ "order": 2,
+ "prerequisites": [
+  "basics"
+ ]
+}

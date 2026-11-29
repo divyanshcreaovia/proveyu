@@ -1,0 +1,76 @@
+{
+ "problems": {
+  "check-kth-bit": {
+   "order": 1,
+   "pattern": "Single-bit masks"
+  },
+  "count-set-bits": {
+   "order": 2,
+   "pattern": "Lowest set bit"
+  },
+  "power-of-two": {
+   "order": 3,
+   "pattern": "Lowest set bit"
+  },
+  "single-number": {
+   "order": 4,
+   "pattern": "XOR cancellation"
+  },
+  "missing-number": {
+   "order": 5,
+   "pattern": "XOR cancellation"
+  },
+  "min-bit-flips": {
+   "order": 6,
+   "pattern": "XOR cancellation"
+  },
+  "reverse-bits": {
+   "order": 7,
+   "pattern": "Shift in, shift out"
+  },
+  "single-number-thrice": {
+   "order": 8,
+   "pattern": "Per-bit counting"
+  },
+  "total-hamming-distance": {
+   "order": 9,
+   "pattern": "Per-bit counting"
+  },
+  "two-odd-occurring": {
+   "order": 10,
+   "pattern": "Split by a set bit"
+  },
+  "count-bits-upto-n": {
+   "order": 11,
+   "pattern": "Bits DP"
+  },
+  "sum-of-two-integers": {
+   "order": 12,
+   "pattern": "XOR and carry addition"
+  },
+  "bitwise-and-range": {
+   "order": 13,
+   "pattern": "Common prefix"
+  },
+  "xor-l-to-r": {
+   "order": 14,
+   "pattern": "XOR prefix formula"
+  },
+  "divide-two-integers": {
+   "order": 15,
+   "pattern": "Doubling division"
+  },
+  "gray-code": {
+   "order": 16,
+   "pattern": "Gray code"
+  },
+  "count-set-bits-1-to-n": {
+   "order": 17,
+   "pattern": "Bit blocks"
+  },
+  "max-xor-pair": {
+   "order": 18,
+   "pattern": "Binary trie"
+  }
+ }
+}

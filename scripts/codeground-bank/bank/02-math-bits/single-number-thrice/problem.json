@@ -1,0 +1,55 @@
+{
+ "key": "single-number-thrice",
+ "order": 8,
+ "title": "Single number (others appear three times)",
+ "difficulty": "MEDIUM",
+ "statement": "Every value in nums appears three times except one, which appears once. Return that one, in O(n) time and O(1) extra space.\n\nConstraints: 1 <= n <= 3 x 10^4, -2^31 <= nums[i] <= 2^31 - 1",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Count how many numbers have each of the 32 bits set; the bits whose count is not a multiple of 3 belong to the answer.",
+ "note": "In Python, rebuild the 32-bit answer and subtract 2^32 when bit 31 is set, or negative answers come out wrong.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2 2 3 2",
+   "output": "3"
+  },
+  {
+   "input": "0 1 0 1 0 1 99",
+   "output": "99"
+  },
+  {
+   "input": "-2 -2 1 1 -3 1 -2",
+   "output": "-3"
+  },
+  {
+   "input": "5",
+   "output": "5"
+  },
+  {
+   "input": "-1 4 4 4",
+   "output": "-1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-2147483648 7 7 7",
+   "output": "-2147483648"
+  },
+  {
+   "input": "2147483647 -1 -1 -1",
+   "output": "2147483647"
+  }
+ ]
+}

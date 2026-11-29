@@ -1,0 +1,68 @@
+{
+ "key": "gcd-lcm",
+ "order": 7,
+ "title": "GCD and LCM",
+ "difficulty": "EASY",
+ "statement": "Return [gcd, lcm] of the two positive integers a and b.\n\nConstraints: 1 <= a, b <= 30000",
+ "inputFormat": [
+  "a: an integer",
+  "b: an integer"
+ ],
+ "hint": "Euclid: gcd(a, b) = gcd(b, a % b). Then lcm = a / gcd x b.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "int"
+  },
+  {
+   "name": "b",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "12\n18",
+   "output": "6 36"
+  },
+  {
+   "input": "7\n13",
+   "output": "1 91"
+  },
+  {
+   "input": "30000\n30000",
+   "output": "30000 30000"
+  },
+  {
+   "input": "1\n1",
+   "output": "1 1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "19\n35",
+   "output": "1 665"
+  },
+  {
+   "input": "89\n39",
+   "output": "1 3471"
+  },
+  {
+   "input": "61\n85",
+   "output": "1 5185"
+  },
+  {
+   "input": "277\n317",
+   "output": "1 87809"
+  },
+  {
+   "input": "952\n395",
+   "output": "1 376040"
+  }
+ ]
+}

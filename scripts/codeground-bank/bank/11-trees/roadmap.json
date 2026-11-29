@@ -1,0 +1,160 @@
+{
+ "problems": {
+  "preorder-traversal": {
+   "order": 1,
+   "pattern": "DFS traversals"
+  },
+  "inorder-traversal": {
+   "order": 2,
+   "pattern": "DFS traversals"
+  },
+  "postorder-traversal": {
+   "order": 3,
+   "pattern": "DFS traversals"
+  },
+  "tree-max-depth": {
+   "order": 4,
+   "pattern": "Bottom-up recursion (height)"
+  },
+  "minimum-depth": {
+   "order": 5,
+   "pattern": "Bottom-up recursion (height)"
+  },
+  "level-order-traversal": {
+   "order": 6,
+   "pattern": "Level order BFS"
+  },
+  "right-side-view": {
+   "order": 7,
+   "pattern": "Level order BFS"
+  },
+  "zigzag-level-order": {
+   "order": 8,
+   "pattern": "Level order BFS"
+  },
+  "same-tree": {
+   "order": 9,
+   "pattern": "Two trees in lockstep"
+  },
+  "symmetric-tree": {
+   "order": 10,
+   "pattern": "Two trees in lockstep"
+  },
+  "subtree-of-another-tree": {
+   "order": 11,
+   "pattern": "Two trees in lockstep"
+  },
+  "invert-binary-tree": {
+   "order": 12,
+   "pattern": "Change the links"
+  },
+  "flatten-binary-tree": {
+   "order": 13,
+   "pattern": "Change the links"
+  },
+  "path-sum": {
+   "order": 14,
+   "pattern": "Top-down DFS (carry path state)"
+  },
+  "root-to-leaf-paths": {
+   "order": 15,
+   "pattern": "Top-down DFS (carry path state)"
+  },
+  "sum-root-to-leaf-numbers": {
+   "order": 16,
+   "pattern": "Top-down DFS (carry path state)"
+  },
+  "count-good-nodes": {
+   "order": 17,
+   "pattern": "Top-down DFS (carry path state)"
+  },
+  "balanced-binary-tree": {
+   "order": 18,
+   "pattern": "Bottom-up with a global answer"
+  },
+  "diameter-of-binary-tree": {
+   "order": 19,
+   "pattern": "Bottom-up with a global answer"
+  },
+  "maximum-width-of-binary-tree": {
+   "order": 20,
+   "pattern": "Level order with positions"
+  },
+  "top-view-of-binary-tree": {
+   "order": 21,
+   "pattern": "Columns with BFS (top and bottom view)"
+  },
+  "bottom-view-of-binary-tree": {
+   "order": 22,
+   "pattern": "Columns with BFS (top and bottom view)"
+  },
+  "boundary-traversal": {
+   "order": 23,
+   "pattern": "Boundary traversal"
+  },
+  "lowest-common-ancestor": {
+   "order": 24,
+   "pattern": "Lowest common ancestor"
+  },
+  "nodes-at-distance-k": {
+   "order": 25,
+   "pattern": "Tree as a graph (parent links + BFS)"
+  },
+  "time-to-burn-tree": {
+   "order": 26,
+   "pattern": "Tree as a graph (parent links + BFS)"
+  },
+  "bst-insert": {
+   "order": 27,
+   "pattern": "BST walk"
+  },
+  "lca-of-bst": {
+   "order": 28,
+   "pattern": "BST walk"
+  },
+  "two-sum-bst": {
+   "order": 29,
+   "pattern": "BST inorder is sorted"
+  },
+  "kth-smallest-in-bst": {
+   "order": 30,
+   "pattern": "BST inorder is sorted"
+  },
+  "validate-bst": {
+   "order": 31,
+   "pattern": "BST range check"
+  },
+  "sorted-array-to-bst": {
+   "order": 32,
+   "pattern": "Build from a sorted range"
+  },
+  "bst-delete": {
+   "order": 33,
+   "pattern": "BST delete"
+  },
+  "build-tree-preorder-inorder": {
+   "order": 34,
+   "pattern": "Build from two traversals"
+  },
+  "build-tree-inorder-postorder": {
+   "order": 35,
+   "pattern": "Build from two traversals"
+  },
+  "count-complete-tree-nodes": {
+   "order": 36,
+   "pattern": "Complete tree: compare heights"
+  },
+  "max-path-sum": {
+   "order": 37,
+   "pattern": "Max path sum (drop negative gains)"
+  },
+  "largest-bst-subtree": {
+   "order": 38,
+   "pattern": "Return a tuple from each subtree"
+  },
+  "vertical-order-traversal": {
+   "order": 39,
+   "pattern": "Vertical order (sort by column, row, value)"
+  }
+ }
+}

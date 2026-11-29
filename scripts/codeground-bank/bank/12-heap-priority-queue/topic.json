@@ -1,0 +1,11 @@
+{
+ "key": "heap-priority-queue",
+ "title": "Heap and Priority Queue",
+ "summary": "Use a heap to get the smallest or largest item fast: k-th largest and top k, merging k sorted lists, nearly sorted arrays, greedy scheduling and the running median; and build a heap yourself with sift up and sift down.",
+ "order": 12,
+ "prerequisites": [
+  "arrays",
+  "searching-sorting",
+  "trees"
+ ]
+}

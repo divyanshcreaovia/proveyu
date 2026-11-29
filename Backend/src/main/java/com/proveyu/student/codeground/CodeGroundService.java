@@ -38,11 +38,11 @@ public class CodeGroundService {
     private static final int MAX_ERROR_CHARS = 1_500;
 
     /** attempted = run at least once without passing every test (and not solved since). */
-    public record ProblemCard(String key, String title, String difficulty, boolean solved, boolean attempted) {}
+    public record ProblemCard(String key, String title, String difficulty, boolean solved, boolean attempted, String pattern) {}
 
     /** done / total count the problems and the learning guide together (the progress ring). */
     public record TopicCard(String key, String title, String summary, int guideSlides, boolean guideRead, int solved, int done, int total,
-                            List<ProblemCard> problems) {}
+                            List<ProblemCard> problems, List<String> prerequisites) {}
 
     public record Overview(List<Language> languages, List<TopicCard> topics, DailyProblem daily) {}
 
@@ -69,23 +69,35 @@ public class CodeGroundService {
 
     public record Guide(String topicKey, String title, List<Slide> slides, boolean read) {}
 
+    /**
+     * examples: the visible tests (example is the first). timeLimitMs: the C++ limit of one run; limits: the limit in each language
+     * (ms), null for admin-written problems, which use the judge's default.
+     */
     public record ProblemView(String key, String topicKey, String title, String difficulty, String statement, List<String> inputFormat,
                               IoCase example, String hint, String note, Map<String, String> starters, int testCount, int hiddenCount, boolean solved,
-                              Map<String, String> drafts) {}
+                              Map<String, String> drafts, List<IoCase> examples, Integer timeLimitMs, Map<String, Long> limits, String pattern) {}
 
-    /** One visible test. actual is what the program answered; printed is what the student printed while debugging. */
-    public record Case(int index, boolean passed, String input, String expected, String actual, String printed, String error, boolean timedOut) {}
+    /**
+     * One visible test. actual is what the program answered; printed is what the student printed while debugging.
+     * status: PASSED, WRONG_ANSWER, TIME_LIMIT, RUNTIME_ERROR or NOT_RUN (a test after the one that stopped the program); ms: time in solve().
+     */
+    public record Case(int index, boolean passed, String input, String expected, String actual, String printed, String error, boolean timedOut,
+                       String status, Double ms) {}
 
-    /** A hidden test says only whether it passed: never the input, the answer, the output or an error message. */
-    public record HiddenCase(int index, boolean passed, boolean timedOut) {}
+    /** A hidden test says only how it went: never the input, the answer, the output or an error message. */
+    public record HiddenCase(int index, boolean passed, boolean timedOut, String status) {}
 
-    /** Submit: hidden is empty until every visible test passes. */
-    /** bonus: problem-of-the-day points earned by this submission (0 if none). */
-    public record RunResult(String compileError, List<Case> cases, List<HiddenCase> hidden, boolean allPassed, boolean solved, int bonus) {}
+    /**
+     * Submit. Admin-written problems: hidden is empty until every visible test passes. Bank problems: every test runs (as on LeetCode)
+     * and verdict is decided by the first test that did not pass. runtimeMs: the slowest solve() call (bank problems). bonus:
+     * problem-of-the-day points earned by this submission (0 if none).
+     */
+    public record RunResult(String compileError, List<Case> cases, List<HiddenCase> hidden, boolean allPassed, boolean solved, int bonus,
+                            String verdict, int passedCount, int totalCount, Double runtimeMs) {}
 
     /** Run: one input, the example or the student's own. expected and passed are null when the answer is not known (own input). */
     public record Sample(String compileError, String input, String expected, String actual, String printed, String error, boolean timedOut,
-                         Boolean passed) {}
+                         Boolean passed, Double ms) {}
 
     private static final int MAX_INPUT_BYTES = 65_536;
 
@@ -97,9 +109,14 @@ public class CodeGroundService {
     private final CodeGroundHistory history;
     private final CodeGroundSchedule schedule;
     private final CodeGroundLeaderboard leaderboard;
+    private final CodeGroundJudge judge;
+    private final CodeGroundTests bankTests;
 
     public CodeGroundService(CodeGroundContent content, CodeGroundProgress progress, CodeExecutionService runner, CodeRunRateLimiter rateLimiter,
-                             CodeGroundDrafts drafts, CodeGroundHistory history, CodeGroundSchedule schedule, CodeGroundLeaderboard leaderboard) {
+                             CodeGroundDrafts drafts, CodeGroundHistory history, CodeGroundSchedule schedule, CodeGroundLeaderboard leaderboard,
+                             CodeGroundJudge judge, CodeGroundTests bankTests) {
+        this.judge = judge;
+        this.bankTests = bankTests;
         this.leaderboard = leaderboard;
         this.schedule = schedule;
         this.history = history;
@@ -114,12 +131,13 @@ public class CodeGroundService {
         CodeGroundProgress.Done done = progress.done(userId);
         List<TopicCard> cards = content.topics().stream().map(t -> {
             List<ProblemCard> problems = t.problems().stream()
-                    .map(p -> new ProblemCard(p.key(), p.title(), p.difficulty(), done.problems().contains(p.key()), done.attempted().contains(p.key()))).toList();
+                    .map(p -> new ProblemCard(p.key(), p.title(), p.difficulty(), done.problems().contains(p.key()), done.attempted().contains(p.key()),
+                            p.pattern())).toList();
             int solved = (int) problems.stream().filter(ProblemCard::solved).count();
             boolean hasGuide = !t.guide().isEmpty();
             boolean read = hasGuide && done.guides().contains(t.key());
             return new TopicCard(t.key(), t.title(), t.summary(), t.guide().size(), read, solved, solved + (read ? 1 : 0),
-                    problems.size() + (hasGuide ? 1 : 0), problems);
+                    problems.size() + (hasGuide ? 1 : 0), problems, t.prerequisites());
         }).toList();
         return new Overview(LANGUAGES, cards, daily(userId));
     }
@@ -138,7 +156,8 @@ public class CodeGroundService {
         Located l = located(key);
         Problem p = l.problem();
         return new ProblemView(p.key(), l.topic().key(), p.title(), p.difficulty(), p.statement(), p.inputFormat(), p.tests().get(0), p.hint(),
-                p.note(), p.starters(), p.tests().size(), p.hiddenTests().size(), progress.done(userId).problems().contains(p.key()), drafts.of(userId, p.key()));
+                p.note(), p.starters(), p.tests().size(), p.hiddenTotal(), progress.done(userId).problems().contains(p.key()), drafts.of(userId, p.key()),
+                p.tests(), p.bank() ? p.timeLimitMs() : null, p.bank() ? CodeGroundJudge.limits(p.timeLimitMs()) : null, p.pattern());
     }
 
     /**
@@ -156,13 +175,22 @@ public class CodeGroundService {
         rateLimiter.check(userId, CodeRunRateLimiter.Action.CODE_GROUND);
         String expected = p.tests().stream().filter(t -> t.input().stripTrailing().equals(in.stripTrailing())).map(IoCase::output)
                 .findFirst().orElse(null);
+        if (p.bank()) {
+            // one case: the student's text as typed (missing lines read as empty, extra lines are ignored)
+            CodeGroundJudge.Judged j = judge.judge(lang, code, p.timeLimitMs(), List.of(new IoCase(in, expected)));
+            progress.attempt(userId, p.key(), false);
+            if (j.compileError() != null) return new Sample(j.compileError(), in, expected, "", "", null, false, null, null);
+            CodeGroundJudge.Outcome o = j.outcomes().get(0);
+            return new Sample(null, in, expected, cut(o.actual()), cut(o.printed()), cut(o.error()), o.status() == CodeGroundJudge.Status.TIME_LIMIT,
+                    expected == null ? null : o.passed(), o.ms());
+        }
         CodeExecutionService.Result result = runner.run(lang, code, List.of(in));
         progress.attempt(userId, p.key(), false);
-        if (result.compileError() != null) return new Sample(result.compileError(), in, expected, "", "", null, false, null);
+        if (result.compileError() != null) return new Sample(result.compileError(), in, expected, "", "", null, false, null, null);
         CodeExecutionService.Output o = result.outputs().get(0);
         CodeGroundOutput.Parts out = CodeGroundOutput.split(o);
         Boolean passed = expected == null ? null : CodeGroundOutput.passed(o, expected);
-        return new Sample(null, in, expected, cut(out.actual()), cut(out.printed()), errorOf(o), o.timedOut(), passed);
+        return new Sample(null, in, expected, cut(out.actual()), cut(out.printed()), errorOf(o), o.timedOut(), passed, null);
     }
 
     /**
@@ -174,6 +202,7 @@ public class CodeGroundService {
         String lang = languageOf(language);
         checkCode(code);
         rateLimiter.check(userId, CodeRunRateLimiter.Action.CODE_GROUND_SUBMIT);
+        if (p.bank()) return submitBank(userId, p, lang, code);
         CodeExecutionService.Result result = runner.run(lang, code, p.tests().stream().map(IoCase::input).toList());
         List<Case> cases = new ArrayList<>();
         if (result.compileError() == null) {
@@ -181,8 +210,9 @@ public class CodeGroundService {
                 IoCase test = p.tests().get(i);
                 CodeExecutionService.Output o = result.outputs().get(i);
                 CodeGroundOutput.Parts out = CodeGroundOutput.split(o);
-                cases.add(new Case(i + 1, CodeGroundOutput.passed(o, test.output()), test.input(), test.output(), cut(out.actual()), cut(out.printed()),
-                        errorOf(o), o.timedOut()));
+                boolean ok = CodeGroundOutput.passed(o, test.output());
+                cases.add(new Case(i + 1, ok, test.input(), test.output(), cut(out.actual()), cut(out.printed()), errorOf(o), o.timedOut(),
+                        ok ? "PASSED" : o.timedOut() ? "TIME_LIMIT" : o.exitCode() != 0 ? "RUNTIME_ERROR" : "WRONG_ANSWER", null));
             }
         }
         boolean visible = !cases.isEmpty() && cases.stream().allMatch(Case::passed);
@@ -191,11 +221,58 @@ public class CodeGroundService {
         progress.attempt(userId, p.key(), all);
         boolean solved = all || progress.done(userId).problems().contains(p.key());
         int passedCount = (int) (cases.stream().filter(Case::passed).count() + hidden.stream().filter(HiddenCase::passed).count());
-        history.record(userId, p.key(), lang, code, verdict(result.compileError(), cases, hidden, all), passedCount,
-                p.tests().size() + p.hiddenTests().size());
+        String verdict = verdict(result.compileError(), cases, hidden, all);
+        history.record(userId, p.key(), lang, code, verdict, passedCount, p.tests().size() + p.hiddenTests().size());
         int bonus = all ? dailyBonus(userId, p) : 0;
         if (all) leaderboard.changed(userId); // the points moved: the board must show them now
-        return new RunResult(result.compileError(), cases, hidden, all, solved, bonus);
+        return new RunResult(result.compileError(), cases, hidden, all, solved, bonus, verdict, passedCount,
+                p.tests().size() + p.hiddenTests().size(), null);
+    }
+
+    /** A bank problem: every test in one go, compiled once per run; the first test that did not pass gives the verdict. */
+    private RunResult submitBank(UUID userId, Problem p, String lang, String code) {
+        List<IoCase> hiddenTests = bankTests.hidden(p.key());
+        List<IoCase> all = new ArrayList<>(p.tests());
+        all.addAll(hiddenTests);
+        CodeGroundJudge.Judged j = judge.judge(lang, code, p.timeLimitMs(), all);
+        int total = all.size();
+        List<Case> cases = new ArrayList<>();
+        List<HiddenCase> hidden = new ArrayList<>();
+        String verdict;
+        int passedCount = 0;
+        Double runtime = null;
+        if (j.compileError() != null) {
+            verdict = "COMPILE_ERROR";
+        } else {
+            CodeGroundJudge.Status first = null;
+            for (int i = 0; i < total; i++) {
+                CodeGroundJudge.Outcome o = j.outcomes().get(i);
+                if (o.passed()) passedCount++;
+                else if (first == null) first = o.status();
+                if (o.ms() != null) runtime = runtime == null ? o.ms() : Math.max(runtime, o.ms());
+                boolean timedOut = o.status() == CodeGroundJudge.Status.TIME_LIMIT;
+                if (i < p.tests().size()) {
+                    IoCase t = p.tests().get(i);
+                    cases.add(new Case(i + 1, o.passed(), t.input(), t.output(), cut(o.actual()), cut(o.printed()), cut(o.error()), timedOut,
+                            o.status().name(), o.ms()));
+                } else {
+                    hidden.add(new HiddenCase(i - p.tests().size() + 1, o.passed(), timedOut, o.status().name()));
+                }
+            }
+            verdict = first == null ? "ACCEPTED" : switch (first) {
+                case TIME_LIMIT -> "TIME_LIMIT";
+                case RUNTIME_ERROR, NOT_RUN -> "RUNTIME_ERROR";
+                default -> "WRONG_ANSWER";
+            };
+        }
+        boolean allPassed = "ACCEPTED".equals(verdict);
+        progress.attempt(userId, p.key(), allPassed);
+        boolean solved = allPassed || progress.done(userId).problems().contains(p.key());
+        history.record(userId, p.key(), lang, code, verdict, passedCount, total);
+        int bonus = allPassed ? dailyBonus(userId, p) : 0;
+        if (allPassed) leaderboard.changed(userId);
+        return new RunResult(j.compileError(), cases, hidden, allPassed, solved, bonus, verdict, passedCount, total,
+                runtime == null ? null : Math.round(runtime * 10) / 10.0);
     }
 
     public List<CodeGroundHistory.Submission> submissions(UUID userId, String key) {
@@ -324,12 +401,12 @@ public class CodeGroundService {
         List<HiddenCase> cases = new ArrayList<>();
         for (int i = 0; i < tests.size(); i++) {
             if (result.compileError() != null) {
-                cases.add(new HiddenCase(i + 1, false, false));
+                cases.add(new HiddenCase(i + 1, false, false, "NOT_RUN"));
                 continue;
             }
             CodeExecutionService.Output o = result.outputs().get(i);
             boolean passed = CodeGroundOutput.passed(o, tests.get(i).output());
-            cases.add(new HiddenCase(i + 1, passed, o.timedOut()));
+            cases.add(new HiddenCase(i + 1, passed, o.timedOut(), passed ? "PASSED" : o.timedOut() ? "TIME_LIMIT" : o.exitCode() != 0 ? "RUNTIME_ERROR" : "WRONG_ANSWER"));
         }
         return cases;
     }

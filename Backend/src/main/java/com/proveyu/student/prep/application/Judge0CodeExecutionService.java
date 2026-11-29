@@ -41,6 +41,12 @@ public class Judge0CodeExecutionService implements CodeExecutionService {
 
     @Override
     public Result run(String language, String code, List<String> inputs) {
+        CodeExecutionProperties.Judge0 cfg = props.judge0();
+        return run(language, code, inputs, new Limits(cfg.cpuLimit(), cfg.wallLimit(), props.maxOutputBytes(), null));
+    }
+
+    @Override
+    public Result run(String language, String code, List<String> inputs, Limits limits) {
         int languageId = languageId(language);
         checkSource(code);
         List<String> stdins = inputs == null ? List.of() : inputs;
@@ -54,18 +60,20 @@ public class Judge0CodeExecutionService implements CodeExecutionService {
         acquireSlot();
         try {
             CodeExecutionProperties.Judge0 cfg = props.judge0();
+            double cpu = Math.min(limits.cpuSeconds() > 0 ? limits.cpuSeconds() : cfg.cpuLimit(), cfg.maxCpuTimeLimitSeconds());
+            double wall = Math.min(limits.wallSeconds() > 0 ? limits.wallSeconds() : cfg.wallLimit(), cfg.maxWallTimeLimitSeconds());
             List<Submission> subs = new ArrayList<>(stdins.size());
             for (String in : stdins) {
-                subs.add(new Submission(code, in == null ? "" : in, languageId, cfg.cpuLimit(), cfg.wallLimit(), cfg.memoryLimit()));
+                subs.add(new Submission(code, in == null ? "" : in, languageId, cpu, wall, cfg.memoryLimit(), limits.compilerOptions()));
             }
             List<String> tokens = client.createBatch(subs);
-            return toResult(client.awaitBatch(tokens));
+            return toResult(client.awaitBatch(tokens), limits.maxOutputBytes() > 0 ? limits.maxOutputBytes() : props.maxOutputBytes());
         } finally {
             slots.release();
         }
     }
 
-    private Result toResult(List<Judgement> js) {
+    private Result toResult(List<Judgement> js, int maxOutputBytes) {
         for (Judgement j : js) {
             if (j.verdict() == Judge0Verdict.COMPILATION_ERROR) {
                 String msg = truncate(j.compileOutput(), MAX_COMPILE_CHARS);
@@ -83,12 +91,12 @@ public class Judge0CodeExecutionService implements CodeExecutionService {
             }
         }
         List<Output> outs = new ArrayList<>(js.size());
-        for (Judgement j : js) outs.add(output(j));
+        for (Judgement j : js) outs.add(output(j, maxOutputBytes));
         return new Result(null, outs);
     }
 
-    private Output output(Judgement j) {
-        String stdout = truncateBytes(j.stdout(), props.maxOutputBytes());
+    private Output output(Judgement j, int maxOutputBytes) {
+        String stdout = truncateBytes(j.stdout(), maxOutputBytes);
         return switch (j.verdict()) {
             case TIME_LIMIT_EXCEEDED -> new Output(stdout, truncateBytes(j.stderr(), MAX_STDERR_BYTES), 124, true);
             case RUNTIME_ERROR -> {

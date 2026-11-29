@@ -1,0 +1,63 @@
+{
+ "key": "longest-word-in-dictionary",
+ "order": 3,
+ "title": "Longest word with all prefixes",
+ "difficulty": "MEDIUM",
+ "statement": "Return the longest word in words such that every prefix of it (of length 1, 2, ..., length - 1) is also in words. If several words have the same length, return the smallest one in alphabetical order. Return an empty string if there is none.\n\nConstraints: 1 <= n <= 1000, 1 <= |word| <= 30, lowercase letters",
+ "inputFormat": [
+  "words: words on one line, separated by spaces"
+ ],
+ "hint": "Sort the words, or insert them in a trie, and only extend words whose previous prefix is a word.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "words",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "aab ababbb bb bbab",
+   "output": ""
+  },
+  {
+   "input": "baaaab",
+   "output": ""
+  },
+  {
+   "input": "abb",
+   "output": ""
+  },
+  {
+   "input": "aaaabb ba abb babaa",
+   "output": ""
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "ab bba ba baab a abaaa",
+   "output": "ab"
+  },
+  {
+   "input": "b abbb aab bbbaa a aabaa babba bbbaa bbba aa bbbba abb",
+   "output": "aab"
+  },
+  {
+   "input": "bababa ab baa a aabaa bab a",
+   "output": "ab"
+  },
+  {
+   "input": "aaaaaa abbb babb bab a aaab a baa aababb aabb ab aaaaa babaa ababa abaaab a bbaaa aabaab abb abbaba aa aababa bbbb baaa bb a b abb abbaaa babaaa bb babbb bbb aababa",
+   "output": "abbb"
+  },
+  {
+   "input": "abbb ababaa bbaa abb b bb babb bbbbaa abbbba ba bbaa aba bbb a aaaa bbbab aaaab abab aababa babbab b a aaba ab ababa aaabbb aab b aabb bbaab aabaa aa",
+   "output": "ababaa"
+  }
+ ]
+}

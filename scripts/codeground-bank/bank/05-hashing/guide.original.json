@@ -1,0 +1,93 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "The fastest way from O(n²) to O(n)",
+  "points": [
+   "Many brute-force solutions compare every pair. A hash map answers \"have I seen this before?\" in O(1), removing one loop.",
+   "Two Sum, the most famous interview question, is a hashing question.",
+   "Counting frequencies with a map is the first step of a large share of string and array problems."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Caches such as Redis are giant hash maps: key in, value out, in constant time.",
+   "Sign-up checks whether an email is already registered with a hashed index, not by scanning every user.",
+   "Analytics count events per user or per page with frequency maps.",
+   "Database indexes and session stores rely on hashing for instant lookup."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Key in, answer out",
+  "points": [
+   "A set answers \"is x present?\"; a map stores a value for each key, such as a count or an index.",
+   "Frequency map: for each item, count[item] += 1. Two strings are anagrams when their counts match.",
+   "Prefix sum + map: a subarray (i..j] has sum k when prefix[j] - k appeared earlier, so count earlier prefixes in a map.",
+   "Choose the key carefully: sorted letters group anagrams, and a value-to-index map solves Two Sum."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Frequency count in your language",
+  "points": [
+   "JavaScript: use Map (object keys always become strings). Python: dict or Counter. Java: HashMap. C++: unordered_map."
+  ],
+  "code": {
+   "javascript": "const freq = new Map();\nfor (const c of \"banana\") freq.set(c, (freq.get(c) || 0) + 1);\nconsole.log(freq.get('a'), freq.get('b'), freq.get('n'));   // 3 1 2",
+   "python": "from collections import Counter\nfreq = Counter(\"banana\")\nprint(freq['a'], freq['b'], freq['n'])   # 3 1 2",
+   "java": "Map<Character, Integer> freq = new HashMap<>();\nfor (char c : \"banana\".toCharArray()) freq.merge(c, 1, Integer::sum);\nSystem.out.println(freq.get('a') + \" \" + freq.get('b') + \" \" + freq.get('n'));   // 3 1 2",
+   "cpp": "unordered_map<char, int> freq;\nfor (char c : string(\"banana\")) freq[c]++;\ncout << freq['a'] << \" \" << freq['b'] << \" \" << freq['n'];   // 3 1 2"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Two Sum with a map",
+  "points": [
+   "For each value x, the partner you need is target - x. Look it up among the values already seen.",
+   "Store a value only after checking it, so an element is never paired with itself."
+  ],
+  "code": {
+   "javascript": "const nums = [2, 7, 11, 15], target = 9;\nconst seen = new Map();   // value -> index\nfor (let i = 0; i < nums.length; i++) {\n  const need = target - nums[i];\n  if (seen.has(need)) { console.log(seen.get(need), i); break; }   // 0 1\n  seen.set(nums[i], i);\n}",
+   "python": "nums, target = [2, 7, 11, 15], 9\nseen = {}   # value -> index\nfor i, x in enumerate(nums):\n    if target - x in seen:\n        print(seen[target - x], i)   # 0 1\n        break\n    seen[x] = i",
+   "java": "int[] nums = {2, 7, 11, 15};\nint target = 9;\nMap<Integer, Integer> seen = new HashMap<>();   // value -> index\nfor (int i = 0; i < nums.length; i++) {\n    Integer j = seen.get(target - nums[i]);\n    if (j != null) { System.out.println(j + \" \" + i); break; }   // 0 1\n    seen.put(nums[i], i);\n}",
+   "cpp": "vector<int> nums = {2, 7, 11, 15};\nint target = 9;\nunordered_map<int, int> seen;   // value -> index\nfor (int i = 0; i < (int)nums.size(); i++) {\n    auto it = seen.find(target - nums[i]);\n    if (it != seen.end()) { cout << it->second << \" \" << i; break; }   // 0 1\n    seen[nums[i]] = i;\n}"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Insert, lookup and delete are O(1) on average; a bad hash or many collisions can make them O(n).",
+   "Sorted maps (TreeMap, std::map) are O(log n) per operation but keep keys in order.",
+   "A map of 10⁶ entries uses tens of MB in Java or Python, more than a plain array. For small integer keys, an array of counts is better."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Expecting a HashMap or unordered_map to keep keys sorted or in insertion order; it does not. Sort the keys if order matters.",
+   "Using an array as a key: Java compares int[] by reference. Convert it to a String or List first.",
+   "Python: reading a missing key with d[k] raises KeyError. Use d.get(k, 0), defaultdict or Counter.",
+   "JavaScript: plain objects turn every key into a string (1 and \"1\" collide). Use Map for real keys."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Count subarrays with sum k or XOR k: prefix value + map of how often each prefix appeared.",
+   "Longest subarray with sum k (negatives allowed): store only the first index of each prefix sum.",
+   "Longest consecutive sequence in O(n): start counting only from values whose predecessor is missing.",
+   "Next step: Stack and Queue, structures that control the order you process items."
+  ],
+  "code": null
+ }
+]

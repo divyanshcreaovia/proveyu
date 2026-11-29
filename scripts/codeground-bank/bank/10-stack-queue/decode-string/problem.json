@@ -1,0 +1,59 @@
+{
+ "key": "decode-string",
+ "order": 11,
+ "title": "Decode string",
+ "difficulty": "MEDIUM",
+ "statement": "Decode s, where k[text] means text repeated k times. Brackets can be nested, e.g. \"3[a2[c]]\" -> \"accaccacc\".\n\nConstraints: 1 <= |s| <= 100; s is valid: it has lowercase letters, brackets and digits, every number k (1 <= k <= 300, no leading zeros) is directly followed by [text] with a non-empty text, and every bracket belongs to such a k[text]; decoded length <= 10^5",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Two stacks: one for counts and one for the text built before each '['.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3[a]2[bc]",
+   "output": "aaabcbc"
+  },
+  {
+   "input": "3[a2[c]]",
+   "output": "accaccacc"
+  },
+  {
+   "input": "2[abc]3[cd]ef",
+   "output": "abcabccdcdcdef"
+  },
+  {
+   "input": "abc",
+   "output": "abc"
+  },
+  {
+   "input": "10[x]",
+   "output": "xxxxxxxxxx"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2[a2[b2[c2[d]]]]",
+   "output": "abcddcddbcddcddabcddcddbcddcdd"
+  },
+  {
+   "input": "300[ab]",
+   "output": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+  },
+  {
+   "input": "x3[y]z",
+   "output": "xyyyz"
+  }
+ ]
+}

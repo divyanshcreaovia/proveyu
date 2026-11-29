@@ -1,0 +1,68 @@
+{
+ "key": "wildcard-matching",
+ "order": 36,
+ "title": "Wildcard matching",
+ "difficulty": "HARD",
+ "statement": "Return true if the whole string s matches the pattern p. In p, \"?\" matches any single letter and \"*\" matches any sequence of letters (also an empty one).\n\nConstraints: 0 <= |s|, |p| <= 500, s has lowercase letters, p has lowercase letters, ? and *",
+ "inputFormat": [
+  "s: one line of text",
+  "p: one line of text"
+ ],
+ "hint": "dp[i][j]: do the first i letters match the first j pattern characters? A star can match nothing (dp[i][j - 1]) or one more letter (dp[i - 1][j]).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "p",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "ba\nbab?",
+   "output": "false"
+  },
+  {
+   "input": "baaab\n**a*",
+   "output": "true"
+  },
+  {
+   "input": "bb\n*",
+   "output": "true"
+  },
+  {
+   "input": "aab\nab",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "abba\na*b*ba*?",
+   "output": "false"
+  },
+  {
+   "input": "abbbbaba\nb*bbbab?",
+   "output": "false"
+  },
+  {
+   "input": "aabbab\n?a*a*ab?*a",
+   "output": "false"
+  },
+  {
+   "input": "abaaabaaaaaaaababbbaaaababbbababa\n*abaa",
+   "output": "false"
+  },
+  {
+   "input": "bbabbabaaabbabbb\n****ab**a??",
+   "output": "false"
+  }
+ ]
+}

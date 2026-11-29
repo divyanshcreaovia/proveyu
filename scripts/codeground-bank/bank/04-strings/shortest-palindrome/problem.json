@@ -1,0 +1,51 @@
+{
+ "key": "shortest-palindrome",
+ "order": 29,
+ "title": "Shortest palindrome by adding in front",
+ "difficulty": "HARD",
+ "statement": "Add the fewest characters to the front of s to make it a palindrome and return the result.\n\nConstraints: 1 <= |s| <= 2 x 10^5, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Find the longest palindromic prefix of s using the KMP failure function of s + \"#\" + reverse(s).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "aacecaaa",
+   "output": "aaacecaaa"
+  },
+  {
+   "input": "abcd",
+   "output": "dcbabcd"
+  },
+  {
+   "input": "a",
+   "output": "a"
+  },
+  {
+   "input": "aba",
+   "output": "aba"
+  },
+  {
+   "input": "ab",
+   "output": "bab"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "abbacd",
+   "output": "dcabbacd"
+  }
+ ]
+}

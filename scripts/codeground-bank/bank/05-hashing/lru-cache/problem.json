@@ -1,0 +1,63 @@
+{
+ "key": "lru-cache",
+ "order": 16,
+ "title": "LRU cache",
+ "difficulty": "MEDIUM",
+ "statement": "Simulate an LRU (least recently used) cache. The first row is [capacity]. Each next row is an operation: [1, key, value] stores the value (if the key exists, update it; if the cache is full, first remove the least recently used key) and [2, key] reads the value, or -1 if the key is missing. Both operations make the key the most recently used. Return the results of the reads in order. Every operation must be O(1).\n\nConstraints: 1 <= capacity <= 2 x 10^4, 1 <= operations <= 5 x 10^4, 0 <= key, value <= 10^5, at least one read",
+ "inputFormat": [
+  "ops: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "A hash map from key to node plus a doubly linked list ordered by use. Move a node to the front on every access.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "ops",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "7\n2\n1 1 89\n1 1 3\n2 2\n2 2\n2 2\n2 2",
+   "output": "-1 -1 -1 -1"
+  },
+  {
+   "input": "4\n2\n1 5 39\n2 5\n2 3",
+   "output": "39 -1"
+  },
+  {
+   "input": "7\n1\n1 2 82\n1 1 90\n1 2 69\n1 2 31\n2 1\n2 2",
+   "output": "-1 31"
+  },
+  {
+   "input": "4\n2\n2 2\n2 1\n2 1",
+   "output": "-1 -1 -1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "5\n1\n2 1\n2 3\n1 4 80\n2 4",
+   "output": "-1 -1 80"
+  },
+  {
+   "input": "14\n3\n2 3\n2 4\n2 1\n2 4\n2 2\n2 1\n1 4 30\n1 4 92\n1 2 41\n1 1 69\n2 4\n2 2\n2 4",
+   "output": "-1 -1 -1 -1 -1 -1 92 41 92"
+  },
+  {
+   "input": "11\n3\n2 3\n2 2\n2 4\n2 4\n1 2 0\n1 1 54\n2 2\n2 2\n1 2 22\n2 3",
+   "output": "-1 -1 -1 -1 0 0 -1"
+  },
+  {
+   "input": "13\n6\n2 3\n2 2\n1 3 25\n2 2\n2 2\n1 3 32\n2 2\n2 1\n1 1 76\n2 3\n1 3 53\n2 1",
+   "output": "-1 -1 -1 -1 -1 -1 32 76"
+  },
+  {
+   "input": "203\n2\n2 3\n2 2\n1 1 52\n2 3\n1 3 9\n1 1 39\n1 3 13\n1 3 58\n2 3\n1 2 42\n2 1\n1 3 88\n2 1\n1 2 40\n1 3 71\n1 3 13\n2 3\n1 1 49\n2 3\n2 3\n1 2 99\n1 2 3\n2 1\n1 1 94\n1 2 63\n1 2 56\n1 3 13\n1 2 31\n2 3\n1 2 24\n2 1\n2 2\n1 2 90\n2 2\n2 2\n2 2\n2 3\n2 1\n2 2\n1 1 39\n1 1 41\n1 1 41\n1 2 43\n2 1\n1 2 65\n2 1\n1 1 55\n1 1 48\n1 2 51\n2 3\n2 1\n2 3\n2 2\n2 3\n2 3\n2 1\n2 2\n1 3 99\n2 1\n2 1\n1 2 88\n2 2\n1 3 94\n2 1\n2 1\n1 3 88\n1 1 87\n1 3 29\n1 1 86\n2 2\n2 1\n2 1\n2 2\n1 2 70\n2 3\n2 2\n2 3\n1 1 33\n1 2 80\n2 3\n2 2\n2 2\n1 1 66\n2 3\n1 2 61\n2 3\n2 2\n1 3 46\n1 2 50\n2 3\n2 3\n2 1\n2 3\n2 2\n2 1\n1 3 18\n1 2 65\n2 2\n2 1\n1 3 32\n2 2\n1 3 21\n1 1 41\n2 3\n2 3\n1 3 49\n1 2 18\n1 2 70\n2 2\n2 3\n2 2\n2 2\n1 1 89\n2 2\n1 2 60\n1 1 19\n1 2 54\n2 3\n2 2\n1 3 72\n2 1\n2 2\n1 2 59\n1 2 44\n1 2 65\n1 2 0\n2 3\n1 2 36\n1 2 68\n1 1 83\n1 2 42\n1 3 60\n1 2 6\n1 2 59\n2 3\n1 3 29\n2 2\n1 2 39\n1 1 98\n2 3\n1 2 23\n2 3\n1 3 73\n1 2 46\n2 1\n1 2 37\n2 2\n1 2 30\n1 1 95\n2 2\n2 2\n2 3\n1 1 35\n1 1 76\n1 3 79\n2 3\n1 3 21\n1 1 15\n2 2\n1 1 43\n1 2 45\n1 2 63\n2 3\n1 2 83\n1 3 86\n1 3 37\n1 2 8\n2 1\n1 2 87\n1 2 49\n2 1\n1 1 38\n1 1 30\n1 2 57\n1 3 10\n1 3 8\n1 1 93\n2 2\n2 1\n1 1 63\n2 3\n2 1\n2 3\n1 1 80\n2 1\n1 3 69\n1 3 57\n2 2\n1 3 98\n1 3 55\n2 1\n2 2\n2 3\n1 3 8\n2 1\n1 1 1\n1 3 22\n1 2 64\n1 3 59\n2 3\n1 2 95\n2 1",
+   "output": "-1 -1 -1 58 -1 -1 13 13 13 -1 13 -1 24 90 90 90 13 -1 90 41 41 -1 48 -1 51 -1 -1 48 51 -1 -1 88 -1 -1 -1 86 86 -1 -1 70 -1 -1 80 80 -1 -1 61 46 46 -1 46 50 -1 65 -1 65 21 21 70 49 70 70 70 -1 54 -1 54 72 60 59 -1 -1 -1 37 30 30 -1 79 -1 -1 -1 -1 -1 93 8 63 8 80 -1 80 -1 55 80 59 -1"
+  }
+ ]
+}

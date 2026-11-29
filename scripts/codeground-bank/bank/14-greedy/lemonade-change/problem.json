@@ -1,0 +1,63 @@
+{
+ "key": "lemonade-change",
+ "order": 2,
+ "title": "Lemonade change",
+ "difficulty": "EASY",
+ "statement": "Each lemonade costs 5. Customers pay with a 5, 10 or 20 bill, one by one, and you start with no money. Return true if you can give correct change to every customer.\n\nConstraints: 1 <= n <= 10^5, bills[i] is 5, 10 or 20",
+ "inputFormat": [
+  "bills: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Keep counts of 5 and 10 bills. For 20, prefer giving one 10 and one 5 before three 5s.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "bills",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "5 5",
+   "output": "true"
+  },
+  {
+   "input": "20",
+   "output": "false"
+  },
+  {
+   "input": "5 10 5 5",
+   "output": "true"
+  },
+  {
+   "input": "5 5 10 20",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "10 20 10 20",
+   "output": "false"
+  },
+  {
+   "input": "10 5 10 5 20 5 5",
+   "output": "false"
+  },
+  {
+   "input": "20 20 10 5 5 20 5 20 5 5 5 5 5 5 10 5",
+   "output": "false"
+  },
+  {
+   "input": "5 5 10",
+   "output": "true"
+  },
+  {
+   "input": "10 5 5 10 10 5 5 10 5 5 10 10 5 5 5 10 20 20 5 10 20 10 20 5 5 5 20 5 10 5 20 5 20 10 5 10 5 5 5 5 5 5 5 20 20 5 5 10 5 5 20 5 5 5 20 5 10 5 20 5 10 5 5 5 5 20 20 5 10 5 5 10 10 5 5 10 10 10 20 5 5 20 20 10 5 5 5 5 5 10 20 5 10 5 5 5 5 10 5 10 20 10 5 5 5 5 20 5 5 10 5 5 20 5 5 5 5 5 5 5 5 10 5 5 5 5 20 10 20 5 20 20 5 20 5 5 5 5 5 5 10 5 20 5 5 5 10 20 5 5 5 10 5 5 10 20 5 10 10 5 5 5 5 5 20 20 5 10 5 5 20 5 5 10 5 20 5 5 5 5 20 10 5 5 10 20 5 5 5 20 5 5 5 20 5 5 20 5 5 5 5 5 5 5 10 5 20 20 10 5 20 10 20 5 5 5 10 5 20 10 5 5 10 20 5 5 5 5 10 10 5 5 5 5 10 5 10 5 5 5 5 20 20 5 5 5 5 20 5 5 20 20 5 5 10 20 5 5 20 10 5 5 5 20 5 5 20 20 5 5 5 10 10 20 5 5 10 5 5 20 5 5 5 10 5 5 20 5 10 10 10 5 20 20 5 20 10 5 10 5 10 10 5 20 5 5 20 5 20 5 5 10 5 5 5 5 10 20 20 10 20 20 5 10 10 5 10 5 10 10 5 5 5 5 5 5 5 5 5 5 5 5 5 10 5 10 5 10 5 10 20 5 20 5",
+   "output": "false"
+  }
+ ]
+}

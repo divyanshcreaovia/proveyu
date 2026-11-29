@@ -1,0 +1,63 @@
+{
+ "key": "largest-number",
+ "order": 22,
+ "title": "Largest number from an array",
+ "difficulty": "MEDIUM",
+ "statement": "Arrange the non-negative integers of nums so that their concatenation forms the largest possible number. Return it as a string (no leading zeros; return \"0\" if every value is 0).\n\nConstraints: 1 <= n <= 100, 0 <= nums[i] <= 10^9",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Sort with a custom order: x goes before y when the text x+y is larger than y+x.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "10 2",
+   "output": "210"
+  },
+  {
+   "input": "3 30 34 5 9",
+   "output": "9534330"
+  },
+  {
+   "input": "0 0",
+   "output": "0"
+  },
+  {
+   "input": "432622600 803148784 969245183",
+   "output": "969245183803148784432622600"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "8 7 5",
+   "output": "875"
+  },
+  {
+   "input": "477 939 22",
+   "output": "93947722"
+  },
+  {
+   "input": "7 8 1 6 4 0 8 8 4",
+   "output": "888764410"
+  },
+  {
+   "input": "34 99 77 93 58 4 93 13 37 43 95 84 54 54 40 18 53 50 84 32 76 34 82 86 9 58 47 94",
+   "output": "999959493938684848277765858545453504744340373434321813"
+  },
+  {
+   "input": "993224408 31715324 291322862 481032073 268168604 429931670 986450895 176728896 533986633 832730151 470357996 195439450 464159344 568062610 899953509 64815824 411022969 107502233 780291056 28062475 981146458 432245317 964364589 863664999 749598491 986672258 927573930 814730125 338070031 245476729 984558709 345399308 565150175 141466811 105505229 988616296 511569297 403765712 603842998 980845052 921875517",
+   "output": "993224408988616296986672258986450895984558709981146458980845052964364589927573930921875517899953509863664999832730151814730125780291056749598491648158246038429985680626105651501755339866335115692974810320734703579964641593444322453174299316704110229694037657123453993083380700313171532429132286228062475268168604245476729195439450176728896141466811107502233105505229"
+  }
+ ]
+}

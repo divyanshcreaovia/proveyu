@@ -1,0 +1,68 @@
+{
+ "key": "word-break",
+ "order": 14,
+ "title": "Word break",
+ "difficulty": "MEDIUM",
+ "statement": "Return true if s can be split into a sequence of one or more words from wordDict (a word can be used many times).\n\nConstraints: 1 <= |s| <= 300, 1 <= words <= 1000, 1 <= |word| <= 20, lowercase letters",
+ "inputFormat": [
+  "s: one line of text",
+  "wordDict: words on one line, separated by spaces"
+ ],
+ "hint": "dp[i] is true if some j < i has dp[j] true and s[j..i) is a word.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "wordDict",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "baaba\nbba bb bba ba baa",
+   "output": "true"
+  },
+  {
+   "input": "bbab\naaba bba",
+   "output": "false"
+  },
+  {
+   "input": "aaabb\naab bb abbb",
+   "output": "false"
+  },
+  {
+   "input": "bbbba\naba a ba",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bab\nbaa ab bba aaa bba",
+   "output": "false"
+  },
+  {
+   "input": "abbbabab\nbaab",
+   "output": "false"
+  },
+  {
+   "input": "babcbaaccababacbcb\naab",
+   "output": "false"
+  },
+  {
+   "input": "bbaabbaababaababbbbbbbabbababaaabababb\nbba b baaa bbb",
+   "output": "false"
+  },
+  {
+   "input": "bbabbaabaababababbaaaaabbaaaababaabbaabbbbabaaaaaaaaaaabaababbbabbaaabaaabbababbbbbababbabbbbababaaaabbabababaabbaababaaabaabbbbabbbaabaabbaaaaaaabbbbabbaaab\nabbb ab aa bb",
+   "output": "false"
+  }
+ ]
+}

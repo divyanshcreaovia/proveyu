@@ -1,0 +1,10 @@
+{
+ "key": "hashing",
+ "title": "Hashing",
+ "summary": "Use sets, maps and counting arrays to turn O(n^2) searches into O(n): find duplicates, count frequencies, match pairs, group items by a key, count or measure subarrays with prefix sums plus a map, and build an O(1) LRU cache.",
+ "order": 5,
+ "prerequisites": [
+  "arrays",
+  "strings"
+ ]
+}

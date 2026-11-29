@@ -1,0 +1,68 @@
+{
+ "key": "word-pattern",
+ "order": 8,
+ "title": "Word pattern",
+ "difficulty": "EASY",
+ "statement": "pattern is a string of letters and words is a list of words. Return true if words has exactly one word per letter of pattern and there is a one-to-one match between letters and words: the same letter always stands for the same word, and different letters stand for different words.\n\nConstraints: 1 <= |pattern| <= 300, 1 <= number of words <= 300, 1 <= |word| <= 10, lowercase letters",
+ "inputFormat": [
+  "pattern: one line of text",
+  "words: words on one line, separated by spaces"
+ ],
+ "hint": "Like isomorphic strings, but one side is a whole word. Check both directions with two maps.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "pattern",
+   "type": "string"
+  },
+  {
+   "name": "words",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "b\ncat",
+   "output": "true"
+  },
+  {
+   "input": "b\ndog dog",
+   "output": "false"
+  },
+  {
+   "input": "dcdca\nbird fish bird cat cat",
+   "output": "false"
+  },
+  {
+   "input": "a\ncat",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "c\nfish",
+   "output": "true"
+  },
+  {
+   "input": "dddadcaca\ndog bird fish dog bird fish fish fish dog",
+   "output": "false"
+  },
+  {
+   "input": "cbac\nfish cat cat fish",
+   "output": "false"
+  },
+  {
+   "input": "dbcadcdaadcdaaba\nbird cat fish dog bird fish fish dog dog bird fish bird dog dog cat dog",
+   "output": "false"
+  },
+  {
+   "input": "dcabcbbcdabcaadccdaaddcdaabbacacaddbbddbbddacdaaddddcaadabbbbbaababacbacbbdddbcddbacdaccbbcaaacacdcadbcdcabddaacbaadcddbdaccacacdadddccdbcdbcdbdabcacacaacbaddcbddadbbcdbbdadacada\nbird fish cat fish fish cat cat fish bird dog cat fish dog dog bird fish fish bird dog dog bird bird fish bird dog dog dog cat dog dog fish fish cat bird bird cat cat fish cat dog dog bird dog dog dog bird fish cat bird bird cat bird dog dog dog bird dog dog cat cat cat cat dog dog cat dog fish dog dog fish dog dog cat cat bird bird bird cat fish bird bird cat dog fish bird dog cat fish dog cat fish dog dog dog fish dog fish fish dog dog dog cat cat bird dog fish fish bird cat dog dog fish cat dog dog bird fish bird dog fish bird dog fish fish dog fish cat fish bird dog bird bird bird fish fish cat cat dog fish dog dog bird dog bird cat cat fish dog fish dog fish cat dog fish cat dog bird bird fish cat fish dog dog bird dog dog fish cat cat cat cat cat fish dog dog cat cat dog",
+   "output": "false"
+  }
+ ]
+}

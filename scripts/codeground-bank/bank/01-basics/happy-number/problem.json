@@ -1,0 +1,63 @@
+{
+ "key": "happy-number",
+ "order": 10,
+ "title": "Happy number",
+ "difficulty": "EASY",
+ "statement": "Replace n by the sum of the squares of its digits again and again. n is happy if this reaches 1, and not happy if it loops forever. Return true if n is happy.\n\nConstraints: 1 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Remember the values you have seen, or use slow and fast pointers on the sequence.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "19",
+   "output": "true"
+  },
+  {
+   "input": "2",
+   "output": "false"
+  },
+  {
+   "input": "1",
+   "output": "true"
+  },
+  {
+   "input": "7",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "76",
+   "output": "false"
+  },
+  {
+   "input": "79",
+   "output": "true"
+  },
+  {
+   "input": "159",
+   "output": "false"
+  },
+  {
+   "input": "10",
+   "output": "true"
+  },
+  {
+   "input": "1057",
+   "output": "false"
+  }
+ ]
+}

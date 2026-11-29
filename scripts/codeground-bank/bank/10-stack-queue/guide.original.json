@@ -1,0 +1,94 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Order of processing decides the answer",
+  "points": [
+   "Many problems are really about which item to handle next: the most recent one (stack) or the oldest one (queue).",
+   "Bracket matching, expression evaluation and next greater element are interview favourites built on stacks.",
+   "Queues power BFS, which you need for graphs and shortest paths later."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Undo/redo in editors and the browser's back button are stacks.",
+   "Every function call is pushed on the call stack; a StackOverflowError is that stack running out of space.",
+   "Print queues, message queues (Kafka, RabbitMQ) and job schedulers process work first in, first out.",
+   "Compilers and calculators use stacks to evaluate expressions with brackets."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "LIFO and FIFO",
+  "points": [
+   "Stack: last in, first out. push adds on top, pop removes from the top, peek reads the top.",
+   "Queue: first in, first out. Add at the back, remove from the front. A deque allows both ends.",
+   "Brackets: push every opening bracket; a closing bracket must match the top of the stack.",
+   "Monotonic stack: keep elements in increasing (or decreasing) order; whatever gets popped has just found its next greater (or smaller) element."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Stack and queue in your language",
+  "points": [
+   "Java: use ArrayDeque for both (the old Stack class is slow). C++: stack and queue. Python: list as stack, collections.deque as queue.",
+   "JavaScript arrays have push and pop; shift() is O(n), so move a head index for big queues."
+  ],
+  "code": {
+   "javascript": "const stack = [];\nstack.push(1); stack.push(2); stack.push(3);\nconst popped = stack.pop();            // 3 (last in, first out)\nconst top = stack[stack.length - 1];   // 2\nconst queue = [1, 2, 3];\nlet head = 0;                          // shift() is O(n): move a head index instead\nconst front = queue[head++];           // 1 (first in, first out)\nconsole.log(popped, top, front);       // 3 2 1",
+   "python": "from collections import deque\nstack = [1, 2, 3]\npopped = stack.pop()        # 3 (last in, first out)\ntop = stack[-1]             # 2\nqueue = deque([1, 2, 3])\nfront = queue.popleft()     # 1 (first in, first out); list.pop(0) is O(n)\nprint(popped, top, front)   # 3 2 1",
+   "java": "Deque<Integer> stack = new ArrayDeque<>();   // faster than the old Stack class\nstack.push(1); stack.push(2); stack.push(3);\nint popped = stack.pop();                    // 3\nint top = stack.peek();                      // 2\nQueue<Integer> queue = new ArrayDeque<>(List.of(1, 2, 3));\nint front = queue.poll();                    // 1\nSystem.out.println(popped + \" \" + top + \" \" + front);   // 3 2 1",
+   "cpp": "stack<int> st;\nst.push(1); st.push(2); st.push(3);\nint popped = st.top(); st.pop();   // 3: pop() returns nothing, read top() first\nint top = st.top();                // 2\nqueue<int> q;\nq.push(1); q.push(2); q.push(3);\nint front = q.front(); q.pop();    // 1\ncout << popped << \" \" << top << \" \" << front;   // 3 2 1"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Monotonic stack: next greater element",
+  "points": [
+   "Keep indices of elements still waiting for a greater value. A new value pops every smaller waiting element and becomes its answer.",
+   "Each index is pushed and popped at most once, so the whole loop is O(n)."
+  ],
+  "code": {
+   "javascript": "const a = [2, 1, 5, 3];\nconst res = new Array(a.length).fill(-1);\nconst st = [];   // indices still waiting for a greater value\nfor (let i = 0; i < a.length; i++) {\n  while (st.length && a[st[st.length - 1]] < a[i]) res[st.pop()] = a[i];\n  st.push(i);\n}\nconsole.log(res.join(' '));   // 5 5 -1 -1",
+   "python": "a = [2, 1, 5, 3]\nres = [-1] * len(a)\nst = []   # indices still waiting for a greater value\nfor i, x in enumerate(a):\n    while st and a[st[-1]] < x:\n        res[st.pop()] = x\n    st.append(i)\nprint(*res)   # 5 5 -1 -1",
+   "java": "int[] a = {2, 1, 5, 3};\nint[] res = new int[a.length];\nArrays.fill(res, -1);\nDeque<Integer> st = new ArrayDeque<>();   // indices still waiting\nfor (int i = 0; i < a.length; i++) {\n    while (!st.isEmpty() && a[st.peek()] < a[i]) res[st.pop()] = a[i];\n    st.push(i);\n}\nStringBuilder out = new StringBuilder();\nfor (int x : res) out.append(out.length() > 0 ? \" \" : \"\").append(x);\nSystem.out.println(out);   // 5 5 -1 -1",
+   "cpp": "vector<int> a = {2, 1, 5, 3};\nvector<int> res(a.size(), -1);\nstack<int> st;   // indices still waiting\nfor (int i = 0; i < (int)a.size(); i++) {\n    while (!st.empty() && a[st.top()] < a[i]) { res[st.top()] = a[i]; st.pop(); }\n    st.push(i);\n}\nfor (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];   // 5 5 -1 -1"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "push, pop, peek, enqueue and dequeue are all O(1) with the right structure.",
+   "A loop with a while-pop inside looks O(n²) but is O(n) amortised: every element is popped at most once.",
+   "Removing from the front of an array list (JavaScript shift, Python list.pop(0), Java ArrayList.remove(0)) is O(n). Use a deque."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Popping or peeking an empty stack: always check isEmpty first.",
+   "In C++, pop() returns nothing. Read top() or front() before popping.",
+   "Duplicates in monotonic stacks: decide between < and <=, or equal values get counted twice or not at all.",
+   "Forgetting to process what is left in the stack after the loop ends."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Sliding window maximum: a deque of indices with decreasing values, O(n).",
+   "Largest rectangle in a histogram, and maximal rectangle in a 0/1 matrix built on top of it.",
+   "Min stack: store (value, minimum so far) pairs so getMin is O(1).",
+   "Next step: Recursion and Backtracking, which uses the call stack for you."
+  ],
+  "code": null
+ }
+]

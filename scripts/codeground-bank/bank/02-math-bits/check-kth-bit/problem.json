@@ -1,0 +1,64 @@
+{
+ "key": "check-kth-bit",
+ "order": 1,
+ "title": "Check the k-th bit",
+ "difficulty": "EASY",
+ "statement": "Return true if bit k of n is 1 (bit 0 is the least significant bit).\n\nConstraints: 0 <= n <= 2^31 - 1, 0 <= k <= 30",
+ "inputFormat": [
+  "n: an integer",
+  "k: an integer"
+ ],
+ "hint": "(n >> k) & 1, or n & (1 << k).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "5\n0",
+   "output": "true"
+  },
+  {
+   "input": "5\n1",
+   "output": "false"
+  },
+  {
+   "input": "8\n3",
+   "output": "true"
+  },
+  {
+   "input": "0\n0",
+   "output": "false"
+  },
+  {
+   "input": "2147483647\n30",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "1073741824\n30",
+   "output": "true"
+  },
+  {
+   "input": "1073741823\n30",
+   "output": "false"
+  },
+  {
+   "input": "6\n2",
+   "output": "true"
+  }
+ ]
+}

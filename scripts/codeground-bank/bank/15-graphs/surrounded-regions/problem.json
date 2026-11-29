@@ -1,0 +1,63 @@
+{
+ "key": "surrounded-regions",
+ "order": 14,
+ "title": "Surrounded regions",
+ "difficulty": "MEDIUM",
+ "statement": "board is a grid of X and O given as one word per row. Every region of O cells that is completely surrounded by X (not touching the border, connected up/down/left/right) is captured: change it to X. Return the board.\n\nConstraints: 1 <= rows, cols <= 200, all rows have the same length, every character is 'X' or 'O'",
+ "inputFormat": [
+  "board: words on one line, separated by spaces"
+ ],
+ "hint": "Start from the O cells on the border and mark every O connected to them as safe. Everything else that is O gets captured.",
+ "note": "A recursive DFS can go about 2 x 10^4 calls deep on a 200 x 200 board and overflow the stack in Java or JavaScript. An explicit stack or a BFS queue is safer.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "board",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "string[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "XOX",
+   "output": "XOX"
+  },
+  {
+   "input": "XOOXX XXOOO OOOXX OXOXO",
+   "output": "XOOXX XXOOO OOOXX OXOXO"
+  },
+  {
+   "input": "X O X O X",
+   "output": "X O X O X"
+  },
+  {
+   "input": "XOOXO OXXOO OOOOO OXOXX",
+   "output": "XOOXO OXXOO OOOOO OXOXX"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "OXXOO XOXXX XXXXO OOXXX",
+   "output": "OXXOO XXXXX XXXXO OOXXX"
+  },
+  {
+   "input": "OOOOOOXOO XOOOXXXOX XXOOOXXXX XOOXOOXOX XXXXOOXXO OOXOOXOXX OOXXXXOOX",
+   "output": "OOOOOOXOO XOOOXXXOX XXOOOXXXX XOOXOOXXX XXXXOOXXO OOXOOXOXX OOXXXXOOX"
+  },
+  {
+   "input": "OXOOOOXXOXXXOX XXXOOOOXXOXOOO OOOXOOXXOOXOXO OOOOOXXXOOXXXX",
+   "output": "OXOOOOXXOXXXOX XXXOOOOXXOXOOO OOOXOOXXOOXOXO OOOOOXXXOOXXXX"
+  },
+  {
+   "input": "OX OX OX OX XO XO OX OX OX XX XX OO XX OO XO",
+   "output": "OX OX OX OX XO XO OX OX OX XX XX OO XX OO XO"
+  },
+  {
+   "input": "XOXXXOOXOXOXXXXXX XOOOXXXOOOOXOXXXX XOXOXOXOXXXXXXXXO OXXOXXOXOOXOXXXXO XOOOOOXXOXXOOXOOO OOXXOXOOXOOXOXXOX XOOXOOXOOOOOXXOXX XXXOOOOXOOOOOXOOX XXOXOXXXXOOXOOOOX OXXXOOOOOXXOOXXOX XXOXOXOXOOXXOOXXO XXXOOXXOOXXOOXOOO OXOOOXOOXXOOOOXOX OOOXXXXXOOOOOOXOX XXXOOXOOOOXOOOXXX XOOXXOOOOOXOOXXXO XOOXOOXXOXXOOXOXO XOOOXXXXXOOOXXOOO OXXOXXXOOXXOXOXXX XXXOOOXXOXOOXOXOX OXXXXOOOOXXOOXXOO OXOXOXOOOXOOOOOOO XOOXXXOOOXOXOOXOO XOOOOOXOOXXXOOOXO XXOXXOOXXOOXXXOXO OOXOXOXOXXOXXOOOX",
+   "output": "XOXXXOOXOXOXXXXXX XOOOXXXOOOOXXXXXX XOXOXXXOXXXXXXXXO OXXOXXXXXXXXXXXXO XOOOOOXXXXXXXXOOO OOXXOXOOXOOXXXXOX XOOXOOXOOOOOXXOXX XXXOOOOXOOOOOXOOX XXXXOXXXXOOXOOOOX OXXXOOOOOXXOOXXOX XXXXOXOXOOXXOOXXO XXXOOXXOOXXOOXOOO OXOOOXOOXXOOOOXOX OOOXXXXXOOOOOOXOX XXXXXXOOOOXOOOXXX XXXXXOOOOOXOOXXXO XXXXOOXXOXXOOXOXO XXXXXXXXXOOOXXOOO OXXXXXXXXXXOXXXXX XXXXXXXXXXOOXXXOX OXXXXXXXXXXOOXXOO OXOXXXXXXXOOOOOOO XOOXXXXXXXOXOOXOO XOOOOOXXXXXXOOOXO XXOXXOOXXOOXXXOXO OOXOXOXOXXOXXOOOX"
+  }
+ ]
+}

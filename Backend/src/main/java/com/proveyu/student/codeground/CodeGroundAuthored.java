@@ -12,7 +12,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CodeGroundAuthored {
 
-    public record TopicRow(String key, String title, String summary, String guide) {}
+    /** prerequisites: topic keys to learn first (bank topics). */
+    public record TopicRow(String key, String title, String summary, String guide, List<String> prerequisites) {}
 
     public record ProblemRow(String key, String topicKey, String spec, String publishedSpec) {}
 
@@ -21,8 +22,8 @@ public class CodeGroundAuthored {
     private final JdbcTemplate jdbc;
 
     public List<TopicRow> topics() {
-        return jdbc.query("select topic_key, title, summary, guide from code_ground_topics order by created_at, topic_key",
-                (rs, n) -> new TopicRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)));
+        return jdbc.query("select topic_key, title, summary, guide, prerequisites from code_ground_topics order by position, created_at, topic_key",
+                (rs, n) -> new TopicRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), keys(rs.getString(5))));
     }
 
     public void saveTopic(String key, String title, String summary, String guide) {
@@ -57,7 +58,13 @@ public class CodeGroundAuthored {
     }
 
     public void deleteProblem(String key) {
+        jdbc.update("delete from code_ground_tests where problem_key = ?", key);
         jdbc.update("delete from code_ground_problems where problem_key = ?", key);
+    }
+
+    private static List<String> keys(String commaSeparated) {
+        if (commaSeparated == null || commaSeparated.isBlank()) return List.of();
+        return Arrays.stream(commaSeparated.split(",")).map(String::strip).filter(k -> !k.isEmpty()).toList();
     }
 
     /** True when a student has run, submitted or saved code for this problem. */

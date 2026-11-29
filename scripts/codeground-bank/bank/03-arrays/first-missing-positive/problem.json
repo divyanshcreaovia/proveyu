@@ -1,0 +1,51 @@
+{
+ "key": "first-missing-positive",
+ "order": 32,
+ "title": "First missing positive",
+ "difficulty": "HARD",
+ "statement": "Return the smallest positive integer that does not appear in nums. Aim for O(n) time and O(1) extra space.\n\nConstraints: 1 <= n <= 10^5, -2^31 <= nums[i] <= 2^31 - 1",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "The answer is in 1..n+1. Place each value v (1 <= v <= n) at index v - 1 by swapping, then scan.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 0",
+   "output": "3"
+  },
+  {
+   "input": "3 4 -1 1",
+   "output": "2"
+  },
+  {
+   "input": "7 8 9 11 12",
+   "output": "1"
+  },
+  {
+   "input": "1",
+   "output": "2"
+  },
+  {
+   "input": "2 2",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2147483647 -2147483648 1",
+   "output": "2"
+  }
+ ]
+}

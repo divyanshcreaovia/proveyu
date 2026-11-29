@@ -1,0 +1,63 @@
+{
+ "key": "count-good-nodes",
+ "order": 31,
+ "title": "Count good nodes in a binary tree",
+ "difficulty": "MEDIUM",
+ "statement": "A node is good if no node on the path from the root to it has a larger value. Return the number of good nodes.\n\nConstraints: 1 <= nodes <= 5 * 10^4, -10^4 <= value <= 10^4",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "DFS that carries the maximum value seen on the path so far.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "-7",
+   "output": "1"
+  },
+  {
+   "input": "-4",
+   "output": "1"
+  },
+  {
+   "input": "-2 -4 7 null null null -7",
+   "output": "2"
+  },
+  {
+   "input": "-7 -6 null 6 null 9 3",
+   "output": "4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-3 4",
+   "output": "2"
+  },
+  {
+   "input": "-9",
+   "output": "1"
+  },
+  {
+   "input": "4 null -9 5 7 -8 null -3 -3 null null null -7",
+   "output": "3"
+  },
+  {
+   "input": "-1 -6 7 -5 7 null -3 null null 3",
+   "output": "3"
+  },
+  {
+   "input": "3 6 0 -7 -6 8 6 4 5 8 3 -3 -9 3 2 null -1 5 null null null -8 2 4 4 8 2 4 -1 6 -3 null 4 null null -9 4 8 null 8 -6 3 1 8 -5 9 8 null -2 -3 null 6 null 6 -1 -3 7 2 -1 null null null null 3 -8 8 7 null 7 -6 9 -9 7 4 4 -8 -9 4 8 1 null null -8 7 -1 -7 8 -5 -6 null null null 0 9 -7 0 -3 4 -2 4 null -7 -8 null null -3 null -4 -3 null null null null -1 null -2 7 -5 0 3 -9 7 3 4 -7 5 null null 2 null null -2 5 -6 8 -3 0 8 2 3 null null null 8 0 null null null null null null null -5 2 9 -3 4 null null null null -3 null null -1 5 7 4 0 null -2 7 9 4 -5 -7 null 3 -1 -3 null -7 -3 null null null null null null -7 null null -5 null null -7 7 null null 5 -3 -9 null null -5 8 null 9 -8 -5 null -2 3 null 4 null null null -9 7 null 2 null null -4 -1 0 6 -9 null null null -5 -9 -9 null null -3 -5 null -4 6 -5 -1 null 5 4 null 5 null null null -4 null 4 2 null null -5 null -7 -9 0 -5 8 9 -3 null -1 null 3 null null -2 -4 8 9 null null null -9 null null -6 null 5 -7 null null null null null null 4 7 2 6 null 2 3 -8 -2 9 null null -4 null -6 -8 null -9 -1 null null null null 3 null -2 -1 null null -3 -6 -2 -4 null null 9 null null null null null -7 null null null null null null null null null null 3 null null null null 7 null -6 null null -3 9 8 1 0 -6 null null null 8 8 -9 null null null null 5 null null -4 null null null null null 3 6 0 null null -5 7 null 5 2 4 null null null null 4 null null -2 5 null null null null null null 7 null null -2 null null null null null -8 null null null null -2 null null null -2 null null null null -8 null null -8 -9 null 7 null null null 2 8 null null null null 3 -2 null null null null null -1 -2 -9 -2 null null 7 null null null -7 null null 9 null null -1 null -2 null null null null null null null -3 null null null null null null 4 null null null null null null null null null null null null null null null null null 1 null null 9",
+   "output": "39"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "key": "merge-intervals",
+ "order": 16,
+ "title": "Merge overlapping intervals",
+ "difficulty": "MEDIUM",
+ "statement": "Each row is an interval [start, end]. Merge all intervals that overlap or touch ([1,4] and [4,5] become [1,5]) and return the result sorted by start.\n\nConstraints: 1 <= rows <= 10^4, 0 <= start <= end <= 10^9",
+ "inputFormat": [
+  "intervals: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Sort by start. Then each interval either extends the last merged one or starts a new one.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "intervals",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int[][]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "4\n1 3\n2 6\n8 10\n15 18",
+   "output": "1 6\n8 10\n15 18"
+  },
+  {
+   "input": "2\n1 4\n4 5",
+   "output": "1 5"
+  },
+  {
+   "input": "2\n1 4\n0 4",
+   "output": "0 4"
+  },
+  {
+   "input": "1\n5 7",
+   "output": "5 7"
+  },
+  {
+   "input": "3\n1 10\n2 3\n4 5",
+   "output": "1 10"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2\n3 4\n1 2",
+   "output": "1 2\n3 4"
+  },
+  {
+   "input": "3\n0 0\n0 0\n1 1",
+   "output": "0 0\n1 1"
+  }
+ ]
+}

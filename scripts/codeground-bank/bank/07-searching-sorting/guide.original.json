@@ -1,0 +1,94 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "From O(n) to O(log n)",
+  "points": [
+   "Binary search is a must-know: interviewers expect a bug-free version and its variants.",
+   "\"Binary search on the answer\" turns many optimisation problems (minimum speed, maximum distance) into simple yes/no checks.",
+   "Knowing how sorting works (merge sort, quick sort) shows up in theory rounds and in problems like counting inversions."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Finding log lines by timestamp in sorted logs, or the first bad commit with git bisect, is binary search.",
+   "Database indexes (B-trees) keep data sorted so lookups take a handful of steps among millions of rows.",
+   "Capacity planning, such as the fewest servers that can handle the load, is binary search on the answer.",
+   "Feeds and leaderboards sort by score or time before showing results."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Halve the range every step",
+  "points": [
+   "Binary search needs something monotonic: a sorted array, or a yes/no check that flips once.",
+   "Keep an invariant such as \"the answer is in [lo, hi]\" and shrink the range while keeping it true.",
+   "Lower bound: the first index with a[i] >= x. Most variants (first and last position, insert position) are built from it.",
+   "On the answer: if speed k works, every larger speed works too, so search for the smallest k that works."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Sort and search in your language",
+  "points": [
+   "Library sorts are O(n log n). Java has Arrays.binarySearch, C++ has lower_bound and Python has bisect; in JavaScript, write the loop.",
+   "Give JavaScript's sort a comparator, or numbers are sorted as text."
+  ],
+  "code": {
+   "javascript": "const a = [5, 2, 9, 1];\na.sort((x, y) => x - y);   // without a comparator, [10, 9, 1] sorts as [1, 10, 9]\nlet lo = 0, hi = a.length - 1, idx = -1;\nwhile (lo <= hi) {\n  const mid = (lo + hi) >> 1;\n  if (a[mid] === 5) { idx = mid; break; }\n  if (a[mid] < 5) lo = mid + 1; else hi = mid - 1;\n}\nconsole.log(a.join(' '), '->', idx);   // 1 2 5 9 -> 2",
+   "python": "from bisect import bisect_left\na = sorted([5, 2, 9, 1])\ni = bisect_left(a, 5)   # first index with a[i] >= 5\nidx = i if i < len(a) and a[i] == 5 else -1\nprint(*a, '->', idx)    # 1 2 5 9 -> 2",
+   "java": "int[] a = {5, 2, 9, 1};\nArrays.sort(a);\nint idx = Arrays.binarySearch(a, 5);   // negative when not found\nStringBuilder s = new StringBuilder();\nfor (int x : a) s.append(x).append(' ');\nSystem.out.println(s + \"-> \" + idx);   // 1 2 5 9 -> 2",
+   "cpp": "vector<int> a = {5, 2, 9, 1};\nsort(a.begin(), a.end());\nauto it = lower_bound(a.begin(), a.end(), 5);   // first element >= 5\nint idx = (it != a.end() && *it == 5) ? int(it - a.begin()) : -1;\nfor (int x : a) cout << x << \" \";\ncout << \"-> \" << idx;   // 1 2 5 9 -> 2"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Binary search on the answer",
+  "points": [
+   "Koko eats bananas at speed k; hours(k) goes down as k goes up. Find the smallest k with hours(k) <= h.",
+   "The same template solves aggressive cows, book allocation and split array largest sum."
+  ],
+  "code": {
+   "javascript": "const piles = [3, 6, 7, 11], h = 8;\nconst hours = k => piles.reduce((t, p) => t + Math.ceil(p / k), 0);\nlet lo = 1, hi = Math.max(...piles);\nwhile (lo < hi) {                  // invariant: the answer is in [lo, hi]\n  const mid = Math.floor((lo + hi) / 2);\n  if (hours(mid) <= h) hi = mid;   // mid works: try smaller\n  else lo = mid + 1;               // too slow: go faster\n}\nconsole.log(lo);                   // 4",
+   "python": "piles, h = [3, 6, 7, 11], 8\n\ndef hours(k):\n    return sum((p + k - 1) // k for p in piles)   # ceil without floats\n\nlo, hi = 1, max(piles)\nwhile lo < hi:              # invariant: the answer is in [lo, hi]\n    mid = (lo + hi) // 2\n    if hours(mid) <= h:\n        hi = mid            # mid works: try smaller\n    else:\n        lo = mid + 1        # too slow: go faster\nprint(lo)                   # 4",
+   "java": "static int[] piles = {3, 6, 7, 11};\n\nstatic long hours(int k) {\n    long t = 0;\n    for (int p : piles) t += (p + k - 1L) / k;   // ceil without floats, in long\n    return t;\n}\n\nint h = 8, lo = 1, hi = Arrays.stream(piles).max().getAsInt();\nwhile (lo < hi) {                // invariant: the answer is in [lo, hi]\n    int mid = lo + (hi - lo) / 2;\n    if (hours(mid) <= h) hi = mid;\n    else lo = mid + 1;\n}\nSystem.out.println(lo);          // 4",
+   "cpp": "vector<int> piles = {3, 6, 7, 11};\n\nlong long hours(int k) {\n    long long t = 0;\n    for (int p : piles) t += (p + k - 1LL) / k;   // ceil without floats, in long long\n    return t;\n}\n\nint h = 8, lo = 1, hi = *max_element(piles.begin(), piles.end());\nwhile (lo < hi) {                // invariant: the answer is in [lo, hi]\n    int mid = lo + (hi - lo) / 2;\n    if (hours(mid) <= h) hi = mid;\n    else lo = mid + 1;\n}\ncout << lo;                      // 4"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Binary search takes about log₂(n) steps: 17 for 10⁵ elements and only about 30 for a range of 10⁹.",
+   "Binary search on the answer costs log(range) x (cost of one check), for example 30 x O(n).",
+   "Comparison sorts are O(n log n). Counting sort is O(n + k) when values are small integers in [0, k]."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "(lo + hi) / 2 can overflow int; write lo + (hi - lo) / 2.",
+   "Infinite loops: with lo = mid you must round mid up, or the range stops shrinking.",
+   "Mixing up while (lo <= hi) and while (lo < hi) templates. Pick one and keep its invariant.",
+   "Java comparators written as a - b overflow for large values. Use Integer.compare(a, b)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Rotated sorted arrays: one half around mid is always sorted; check whether the target lies inside it.",
+   "Median of two sorted arrays: binary search a cut in the shorter array, O(log(min(m, n))).",
+   "Merge sort counts inversions while merging, a classic hard question.",
+   "Next step: Dynamic Programming, where you stop solving the same subproblem twice."
+  ],
+  "code": null
+ }
+]

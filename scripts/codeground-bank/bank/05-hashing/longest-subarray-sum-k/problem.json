@@ -1,0 +1,56 @@
+{
+ "key": "longest-subarray-sum-k",
+ "order": 19,
+ "title": "Longest subarray with sum K",
+ "difficulty": "HARD",
+ "statement": "Return the length of the longest contiguous subarray whose sum is k, or 0 if there is none. nums can contain negative numbers.\n\nConstraints: 1 <= n <= 10^5, -10^4 <= nums[i] <= 10^4, -10^9 <= k <= 10^9",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)",
+  "k: an integer"
+ ],
+ "hint": "Store only the first index of each prefix sum; the longest subarray ending at i starts right after first[prefix - k].",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "10 5 2 7 1 9\n15",
+   "output": "4"
+  },
+  {
+   "input": "-1 2 3\n6",
+   "output": "0"
+  },
+  {
+   "input": "1 -1 5 -2 3\n3",
+   "output": "4"
+  },
+  {
+   "input": "-2 -1 2 1\n1",
+   "output": "2"
+  },
+  {
+   "input": "0 0 0\n0",
+   "output": "3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "1 2 3\n100",
+   "output": "0"
+  }
+ ]
+}

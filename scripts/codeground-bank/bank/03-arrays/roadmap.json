@@ -1,0 +1,140 @@
+{
+ "problems": {
+  "is-sorted": {
+   "order": 1,
+   "pattern": "One pass with running state"
+  },
+  "max-consecutive-ones": {
+   "order": 2,
+   "pattern": "One pass with running state"
+  },
+  "second-largest": {
+   "order": 3,
+   "pattern": "One pass with running state"
+  },
+  "check-sorted-rotated": {
+   "order": 4,
+   "pattern": "One pass with running state"
+  },
+  "buy-sell-stock": {
+   "order": 5,
+   "pattern": "One pass with running state"
+  },
+  "leaders-in-array": {
+   "order": 6,
+   "pattern": "Scan from the right"
+  },
+  "plus-one": {
+   "order": 7,
+   "pattern": "Scan from the right"
+  },
+  "remove-element": {
+   "order": 8,
+   "pattern": "Read and write pointers"
+  },
+  "remove-duplicates-sorted": {
+   "order": 9,
+   "pattern": "Read and write pointers"
+  },
+  "move-zeroes": {
+   "order": 10,
+   "pattern": "Read and write pointers"
+  },
+  "remove-duplicates-ii": {
+   "order": 11,
+   "pattern": "Read and write pointers"
+  },
+  "rearrange-by-sign": {
+   "order": 12,
+   "pattern": "Read and write pointers"
+  },
+  "union-sorted-arrays": {
+   "order": 13,
+   "pattern": "Merge two sorted arrays"
+  },
+  "pascals-triangle": {
+   "order": 14,
+   "pattern": "Build row by row"
+  },
+  "rotate-array": {
+   "order": 15,
+   "pattern": "Reversal"
+  },
+  "next-permutation": {
+   "order": 16,
+   "pattern": "Next permutation"
+  },
+  "sort-colors": {
+   "order": 17,
+   "pattern": "Dutch national flag"
+  },
+  "max-subarray-sum": {
+   "order": 18,
+   "pattern": "Kadane"
+  },
+  "max-product-subarray": {
+   "order": 19,
+   "pattern": "Kadane with max and min"
+  },
+  "product-except-self": {
+   "order": 20,
+   "pattern": "Prefix and suffix"
+  },
+  "majority-element": {
+   "order": 21,
+   "pattern": "Boyer-Moore voting"
+  },
+  "majority-element-ii": {
+   "order": 22,
+   "pattern": "Boyer-Moore voting"
+  },
+  "h-index": {
+   "order": 23,
+   "pattern": "Counting array"
+  },
+  "missing-and-repeating": {
+   "order": 24,
+   "pattern": "Mark by negating"
+  },
+  "rotate-image": {
+   "order": 25,
+   "pattern": "Transpose and reverse"
+  },
+  "spiral-matrix": {
+   "order": 26,
+   "pattern": "Shrinking boundaries"
+  },
+  "set-matrix-zeroes": {
+   "order": 27,
+   "pattern": "Mark first, change later"
+  },
+  "merge-intervals": {
+   "order": 28,
+   "pattern": "Merge intervals"
+  },
+  "insert-interval": {
+   "order": 29,
+   "pattern": "Merge intervals"
+  },
+  "trapping-rain-water": {
+   "order": 30,
+   "pattern": "Two pointers with running maximums"
+  },
+  "first-missing-positive": {
+   "order": 31,
+   "pattern": "Cyclic sort"
+  },
+  "find-duplicate-number": {
+   "order": 32,
+   "pattern": "Floyd cycle on indexes"
+  },
+  "count-inversions": {
+   "order": 33,
+   "pattern": "Merge sort counting"
+  },
+  "count-reverse-pairs": {
+   "order": 34,
+   "pattern": "Merge sort counting"
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "key": "invert-binary-tree",
+ "order": 10,
+ "title": "Invert a binary tree",
+ "difficulty": "EASY",
+ "statement": "Swap the left and right child of every node and return the new tree. The tree is written in level order, with null for missing children.\n\nConstraints: 0 <= nodes <= 100, -100 <= value <= 100",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "Recursively invert both children, then swap them.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "TreeNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "52 69 13 80 16",
+   "output": "52 13 69 null null 16 80"
+  },
+  {
+   "input": "31 null 3",
+   "output": "31 3"
+  },
+  {
+   "input": "64 90 null null 44",
+   "output": "64 null 90 44"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "69 5 63 null null -7 66 null null 45 null null 6",
+   "output": "69 63 5 66 -7 null null null 45 null null 6"
+  },
+  {
+   "input": "96 36 80 null null null 94",
+   "output": "96 80 36 94"
+  },
+  {
+   "input": "32 44 50 96 79 null null 51 null null 72 null null 18",
+   "output": "32 50 44 null null 79 96 72 null null 51 null 18"
+  },
+  {
+   "input": "64 72 34 6 89 95 4 null 31 63 null 90 null 15 79 null null null 40 89 33 null null 18 81 89 null 57 null -1 null null null null null -4 null null null -4 69 null null null null 4 67 null null 74 11 null null 8 null null 73",
+   "output": "64 34 72 4 95 89 6 79 15 null 90 null 63 31 null 81 18 null null 33 89 40 null null null null null null null null -1 null 57 null 89 69 -4 null null null -4 67 4 null null null null 11 74 null null null 8 null null 73"
+  },
+  {
+   "input": "30",
+   "output": "30"
+  }
+ ]
+}

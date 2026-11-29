@@ -1,0 +1,67 @@
+{
+ "key": "check-prime",
+ "order": 4,
+ "title": "Check prime",
+ "difficulty": "EASY",
+ "statement": "Return true if n is a prime number.\n\nConstraints: 1 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Only test divisors up to the square root of n.",
+ "note": "Write the loop as i <= n / i. i * i <= n overflows int when n is close to 2^31 - 1.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "7",
+   "output": "true"
+  },
+  {
+   "input": "1",
+   "output": "false"
+  },
+  {
+   "input": "2",
+   "output": "true"
+  },
+  {
+   "input": "15",
+   "output": "false"
+  },
+  {
+   "input": "97",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2147483647",
+   "output": "true"
+  },
+  {
+   "input": "1000000007",
+   "output": "true"
+  },
+  {
+   "input": "999999999",
+   "output": "false"
+  },
+  {
+   "input": "4",
+   "output": "false"
+  },
+  {
+   "input": "49",
+   "output": "false"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Text is everywhere in real code",
+  "points": [
+   "Parsing input, validating forms and formatting output are all string work, so interviewers test it often.",
+   "Many string questions are array techniques in disguise: two pointers, sliding window and counting.",
+   "Language details (immutability, char codes, equals vs ==) cause bugs that interviewers like to probe."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Search boxes suggest completions by prefix, and Ctrl+F finds a pattern inside a page.",
+   "Sign-up forms validate usernames, emails and passwords character by character.",
+   "Diff tools and plagiarism checkers compare two texts (longest common subsequence).",
+   "Spell checkers suggest the closest word (edit distance)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Characters, counts and windows",
+  "points": [
+   "A string is an array of characters: you can index it, walk it with two pointers and slice it.",
+   "For lowercase letters, an int array of 26 counts (index c - 'a') is faster and simpler than a map.",
+   "Sliding window: grow the right end, and shrink the left end while the window breaks the rule.",
+   "Strings are immutable in Java, Python and JavaScript: build results with StringBuilder, a list joined at the end, or an array."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Reverse and length in your language",
+  "points": [
+   "Each language has a short way to reverse; in an interview, also be ready to do it with two pointers."
+  ],
+  "code": {
+   "javascript": "const s = \"ProveYu\";\nconst rev = s.split('').reverse().join('');\nconsole.log(rev, s.length);   // uYevorP 7",
+   "python": "s = \"ProveYu\"\nprint(s[::-1], len(s))   # uYevorP 7",
+   "java": "String s = \"ProveYu\";\nString rev = new StringBuilder(s).reverse().toString();\nSystem.out.println(rev + \" \" + s.length());   // uYevorP 7",
+   "cpp": "string s = \"ProveYu\";\nstring rev(s.rbegin(), s.rend());\ncout << rev << \" \" << s.size();   // uYevorP 7"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Sliding window: longest substring without repeats",
+  "points": [
+   "Remember the last index of every character. When the new character was already inside the window, move the left end just past it.",
+   "Every character enters and leaves the window once: O(n)."
+  ],
+  "code": {
+   "javascript": "const s = \"abcabcbb\";\nconst last = new Map();   // char -> last index seen\nlet left = 0, best = 0;\nfor (let right = 0; right < s.length; right++) {\n  const c = s[right];\n  if (last.has(c) && last.get(c) >= left) left = last.get(c) + 1;\n  last.set(c, right);\n  best = Math.max(best, right - left + 1);\n}\nconsole.log(best);   // 3 (\"abc\")",
+   "python": "s = \"abcabcbb\"\nlast = {}   # char -> last index seen\nleft = best = 0\nfor right, c in enumerate(s):\n    if c in last and last[c] >= left:\n        left = last[c] + 1\n    last[c] = right\n    best = max(best, right - left + 1)\nprint(best)   # 3 (\"abc\")",
+   "java": "String s = \"abcabcbb\";\nint[] last = new int[128];   // char code -> last index seen\nArrays.fill(last, -1);\nint left = 0, best = 0;\nfor (int right = 0; right < s.length(); right++) {\n    char c = s.charAt(right);\n    if (last[c] >= left) left = last[c] + 1;\n    last[c] = right;\n    best = Math.max(best, right - left + 1);\n}\nSystem.out.println(best);   // 3 (\"abc\")",
+   "cpp": "string s = \"abcabcbb\";\nvector<int> last(128, -1);   // char code -> last index seen\nint left = 0, best = 0;\nfor (int right = 0; right < (int)s.size(); right++) {\n    char c = s[right];\n    if (last[c] >= left) left = last[c] + 1;\n    last[c] = right;\n    best = max(best, right - left + 1);\n}\ncout << best;   // 3 (\"abc\")"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Comparing, copying or slicing a string costs O(length), not O(1).",
+   "result = result + c inside a loop copies the whole string every time: O(n²) in Java, JavaScript and Python. Use a builder or join.",
+   "Checking a pattern at every start position is O(n x m); KMP or the Z-algorithm do it in O(n + m).",
+   "A count array of 26 or 128 is O(1) extra space."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "In Java, compare strings with equals(), never ==.",
+   "Case and spaces: decide whether \"A\" equals \"a\" and whether spaces count before you start.",
+   "Char arithmetic: c - 'a' gives 0 to 25 only for lowercase letters; check the input range.",
+   "Off-by-one in substring calls: substring(i, j) excludes index j in Java and JavaScript, and so does s[i:j] in Python."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Longest palindromic substring: expand around each of the 2n - 1 centres.",
+   "Minimum window substring: a sliding window with a count of characters still missing.",
+   "KMP's failure function also solves \"shortest palindrome by adding in front\" and repeated-pattern questions.",
+   "Next step: Hashing, which makes counting and lookups O(1)."
+  ],
+  "code": null
+ }
+]

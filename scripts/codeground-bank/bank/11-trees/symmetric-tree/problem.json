@@ -1,0 +1,63 @@
+{
+ "key": "symmetric-tree",
+ "order": 9,
+ "title": "Symmetric tree",
+ "difficulty": "EASY",
+ "statement": "Return true if the tree is a mirror image of itself around its center.\n\nConstraints: 1 <= nodes <= 1000, -100 <= value <= 100",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "Compare the left subtree with the right subtree: left.left with right.right and left.right with right.left.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "0",
+   "output": "true"
+  },
+  {
+   "input": "3 1 1",
+   "output": "true"
+  },
+  {
+   "input": "3",
+   "output": "true"
+  },
+  {
+   "input": "0 1 1 null 1 1",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "3 2 2 2 null null 2 null 1 1",
+   "output": "true"
+  },
+  {
+   "input": "2",
+   "output": "true"
+  },
+  {
+   "input": "3 0 1",
+   "output": "false"
+  },
+  {
+   "input": "0 2 2 2 null null 2 0 2 2 0 0 0 null null null null 0 0 0 null null null null null null 0 null 3 3",
+   "output": "true"
+  },
+  {
+   "input": "1 null 4",
+   "output": "false"
+  }
+ ]
+}

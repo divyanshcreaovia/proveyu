@@ -1,0 +1,136 @@
+def shape(rng, n, kind="random", path=4000):
+    """Children of a binary tree with n nodes (root 0): L[i], R[i] are indexes or None.
+    kind: random, complete, left, right, zigzag, caterpillar (a path of `path` nodes with a random part under its end)."""
+    L, R = [None] * n, [None] * n
+    if kind == "complete":
+        for i in range(n):
+            if 2 * i + 1 < n:
+                L[i] = 2 * i + 1
+            if 2 * i + 2 < n:
+                R[i] = 2 * i + 2
+        return L, R
+    if kind in ("left", "right", "zigzag"):
+        for i in range(n - 1):
+            if kind == "left" or (kind == "zigzag" and i % 2 == 0):
+                L[i] = i + 1
+            else:
+                R[i] = i + 1
+        return L, R
+    start = 1
+    free = [(0, 0), (0, 1)]
+    if kind == "caterpillar":
+        p = min(path, n)
+        for i in range(p - 1):
+            if rng.random() < 0.5:
+                L[i] = i + 1
+            else:
+                R[i] = i + 1
+        start, free = p, [(p - 1, 0), (p - 1, 1)]
+    for i in range(start, n):
+        k = rng.randrange(len(free))
+        par, side = free[k]
+        free[k] = free[-1]
+        free.pop()
+        (L if side == 0 else R)[par] = i
+        free.append((i, 0))
+        free.append((i, 1))
+    return L, R
+
+
+def level(vals, L, R):
+    """Level order (None for a missing child) of the tree with root 0."""
+    if not vals:
+        return []
+    out, q, i = [], [0], 0
+    while i < len(q):
+        x = q[i]
+        i += 1
+        if x is None:
+            out.append(None)
+            continue
+        out.append(vals[x])
+        q.append(L[x])
+        q.append(R[x])
+    while out and out[-1] is None:
+        out.pop()
+    return out
+
+
+def inorder(L, R):
+    out, st, x = [], [], 0 if L else None
+    while st or x is not None:
+        while x is not None:
+            st.append(x)
+            x = L[x]
+        x = st.pop()
+        out.append(x)
+        x = R[x]
+    return out
+
+
+def preorder(L, R):
+    out, st = [], [0] if L else []
+    while st:
+        x = st.pop()
+        out.append(x)
+        if R[x] is not None:
+            st.append(R[x])
+        if L[x] is not None:
+            st.append(L[x])
+    return out
+
+
+def postorder(L, R):
+    out, st = [], [0] if L else []
+    while st:  # reverse of (root, right, left) preorder
+        x = st.pop()
+        out.append(x)
+        if L[x] is not None:
+            st.append(L[x])
+        if R[x] is not None:
+            st.append(R[x])
+    return out[::-1]
+
+
+def bst_vals(L, R, sorted_values):
+    """Values that make the shape a BST: the k-th node in inorder gets the k-th value."""
+    vals = [0] * len(L)
+    for k, x in enumerate(inorder(L, R)):
+        vals[x] = sorted_values[k]
+    return vals
+
+
+def depth(L, R):
+    if not L:
+        return 0
+    best, st = 0, [(0, 1)]
+    while st:
+        x, d = st.pop()
+        best = max(best, d)
+        for c in (L[x], R[x]):
+            if c is not None:
+                st.append((c, d + 1))
+    return best
+
+
+def traversals(rng, n, kind, lo=1, hi=3000):
+    L, R = shape(rng, n, kind)
+    vals = rng.sample(range(lo, hi + 1), n)
+    return [vals[x] for x in preorder(L, R)], [vals[x] for x in inorder(L, R)]
+
+
+def generate(rng, h):
+    tests = [h.case([1], [1]), h.case([3000], [3000]), h.case([1, 2], [2, 1]), h.case([1, 2], [1, 2]),
+             h.case([2, 1, 3], [1, 2, 3]), h.case([3, 2, 1], [1, 2, 3]), h.case([1, 2, 3], [1, 2, 3]),
+             h.case([1, 2, 3], [3, 2, 1]), h.case([1, 2, 3], [2, 1, 3]), h.case([3000, 1, 2999, 2], [1, 3000, 2, 2999])]
+    for kind in ("left", "right", "zigzag", "complete"):
+        tests.append(h.case(*traversals(rng, rng.randint(4, 8), kind)))
+    for _ in range(30):
+        tests.append(h.case(*traversals(rng, rng.randint(2, 10), "random")))
+    for kind in ("left", "right", "zigzag", "complete"):
+        tests.append(h.case(*traversals(rng, rng.randint(100, 400), kind)))
+    for _ in range(8):
+        tests.append(h.case(*traversals(rng, rng.randint(50, 1000), "random")))
+    for kind in ("left", "random", "zigzag"):
+        tests.append(h.stress(h.case(*traversals(rng, 3000, kind))))
+    return tests

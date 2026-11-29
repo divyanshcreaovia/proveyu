@@ -1,0 +1,63 @@
+{
+ "key": "integer-to-roman",
+ "order": 19,
+ "title": "Integer to Roman",
+ "difficulty": "MEDIUM",
+ "statement": "Convert the integer n to a Roman numeral (I, V, X, L, C, D, M with the subtractive forms IV, IX, XL, XC, CD, CM).\n\nConstraints: 1 <= n <= 3999",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Go through the values 1000, 900, 500, ..., 4, 1 in order and take each one as many times as it fits.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3",
+   "output": "III"
+  },
+  {
+   "input": "58",
+   "output": "LVIII"
+  },
+  {
+   "input": "1994",
+   "output": "MCMXCIV"
+  },
+  {
+   "input": "3999",
+   "output": "MMMCMXCIX"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "47",
+   "output": "XLVII"
+  },
+  {
+   "input": "44",
+   "output": "XLIV"
+  },
+  {
+   "input": "76",
+   "output": "LXXVI"
+  },
+  {
+   "input": "378",
+   "output": "CCCLXXVIII"
+  },
+  {
+   "input": "1138",
+   "output": "MCXXXVIII"
+  }
+ ]
+}

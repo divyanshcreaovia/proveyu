@@ -1,0 +1,64 @@
+{
+ "problems": {
+  "minimum-coins": {
+   "order": 1,
+   "pattern": "Largest first"
+  },
+  "lemonade-change": {
+   "order": 2,
+   "pattern": "Largest first"
+  },
+  "assign-cookies": {
+   "order": 3,
+   "pattern": "Sort and match"
+  },
+  "best-time-to-buy-sell-stock-ii": {
+   "order": 4,
+   "pattern": "Collect every gain"
+  },
+  "n-meetings-in-one-room": {
+   "order": 5,
+   "pattern": "Earliest end first"
+  },
+  "non-overlapping-intervals": {
+   "order": 6,
+   "pattern": "Earliest end first"
+  },
+  "minimum-arrows-balloons": {
+   "order": 7,
+   "pattern": "Earliest end first"
+  },
+  "minimum-platforms": {
+   "order": 8,
+   "pattern": "Sweep line"
+  },
+  "jump-game": {
+   "order": 9,
+   "pattern": "Farthest reach"
+  },
+  "jump-game-ii": {
+   "order": 10,
+   "pattern": "Farthest reach"
+  },
+  "partition-labels": {
+   "order": 11,
+   "pattern": "Last occurrence"
+  },
+  "job-sequencing": {
+   "order": 12,
+   "pattern": "Latest free slot"
+  },
+  "gas-station": {
+   "order": 13,
+   "pattern": "Running balance"
+  },
+  "candy": {
+   "order": 14,
+   "pattern": "Two passes"
+  },
+  "valid-parenthesis-string": {
+   "order": 15,
+   "pattern": "Range of possibilities"
+  }
+ }
+}

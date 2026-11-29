@@ -1,0 +1,73 @@
+{
+ "key": "lowest-common-ancestor",
+ "order": 23,
+ "title": "Lowest common ancestor of a binary tree",
+ "difficulty": "MEDIUM",
+ "statement": "All values in the tree are different. p and q are values that exist in the tree (they may be equal). Return the value of their lowest common ancestor: the deepest node that has both p and q in its subtree (a node counts as a descendant of itself).\n\nConstraints: 1 <= nodes <= 5 x 10^4, 0 <= value <= 10^5, all values different",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child",
+  "p: an integer",
+  "q: an integer"
+ ],
+ "hint": "Recursion: if both sides return a node, the current node is the answer; otherwise pass up the one that is not empty.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "p",
+   "type": "int"
+  },
+  {
+   "name": "q",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3280 2636 1601 null null null 3866\n2636\n2636",
+   "output": "2636"
+  },
+  {
+   "input": "4673 3717 3654 549 2252\n3654\n2252",
+   "output": "4673"
+  },
+  {
+   "input": "2667 4043 1469 null null null 1558\n4043\n2667",
+   "output": "2667"
+  },
+  {
+   "input": "3476 null 375 1680 4280 null 4321\n3476\n3476",
+   "output": "3476"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "3262 1463 347 null null 1923 null null 639 null 3665\n3262\n1923",
+   "output": "3262"
+  },
+  {
+   "input": "4835 2609 3023 null null 4622 1122 null 538 null 3612 1700 3124 null null 3878 null null null 2473\n538\n1700",
+   "output": "538"
+  },
+  {
+   "input": "412 4805 3495 null 3034 null null 3873 4461\n4805\n412",
+   "output": "412"
+  },
+  {
+   "input": "1637 599 3012 1247 null 1385 2677 430 null 4609 null 2425 2143 null 3008\n2425\n1385",
+   "output": "3012"
+  },
+  {
+   "input": "3439 2394 208 796 1786 1799 4177 524 2826 1536 4313 3094 2434 1475 4820 4547 2963 4722 1164 3821 3725 4193 2990 2217 1664 3371 3604 null 765 1118 1173 1563 1248 900 894 3273 3373 571 null 3351 1733 4426 1953 3330 2191 4288 1171 75 1412 2458 3524 null 4734 2974 3058 null 2007 null null 1696 4105 220 2009 4481 3791 1692 3645 null null 1955 135 1999 1490 1925 null 1752 2567 2744 3852 3526 2687 1378 null 4063 4736 331 3595 4794 680 1238 null null 4759 4379 560 null 194 null 4377 1346 null 1467 2145 null 3257 null null 4854 4839 null 823 4607 2853 998 463 4431 2036 3233 337 null null 3600 890 1726 2298 1655 3326 4915 4443 3988 2782 3212 null 4422 695 3161 2942 4572 3176 598 2146 2621 4827 2101 1362 null 4039 856 2053 760 2484 null 2877 3164 null 56 3906 4667 1373 4552 3978 16 2828 2263 1973 2801 545 2404 1109 2642 2229 2556 null 1662 110 1027 3863 null 4797 3781 3649 null null null 4247 2751 2123 2374 2137 1286 2330 null null 1020 119 2050 null 801 2933 2032 2550 null null 277 null 2816 4645 1462 116 936 2792 null 3124 1968 4174 null 4393 2849 null 2962 2304 null null 2466 2507 4201 null null null null 394 3802 2548 866 null 2018 3424 2337 2296 1559 2081 621 4327 null null null 2727 null null 1535 4812 1166 3232 228 3185 2135 547 1717 3533 3223 561 1538 2561 4202 3986 4975 3248 3763 3793 353 641 3255 1303 null 2344 233 1926 2693 3211 779 151 34 1158 4555 2325 null null null 218 4260 2312 4153 3338 null null 3840 4702 1219 4522 1443 4101 null null null 475 157 2491 8 1964 null null null 214 4496 null 4495 2482 2541 3956 627 null 3066 null null 224 null 4800 831 1848 2631 1771 2250 null 1656 2443 3976 3292 3567 32 null null null null 3361 null 4877 null 1175 2376 3008 3056 null 3183 3670 1693 1759 3560 1737 2557 882 null 3739 3873 2274 1895 null null 1233 null 2083 4822 null null 4609 1531 null null 1296 2719 656 4740 2847 2165 1350 4881 4918 null null 3843 null null null 3133 3685 2657 2823 2813 453 null null 2544 2525 1002 null 1856 1470 2411 3959 null 2261 null 458 2763 4545 null 2156 null 3205 3596 230 395 3627 3594 1700 1966 1599 4109 4483 null 881 3932 2994 4614 518 3207 2012 3496 3916 2055 3669 2289 1967 null null null null 4150 2329 2624 280 null 1276 1387 1405 4458 2211 3775 131 287 402 2671 null null 3765 553 4436 4589 null null 1139 4460 null 2656 1411 3135 2913 3114 2978 null 445 1931 3671 4395 3454 2380 3054 null 816 316 null null null null 1161 3451 null null 4652 2203 null 2982 null null 4961 2967 364 null 3394 3948 null null null null null 2558 null 2149 null 3227 1703 196 3808 620 3303 2581 2529 205 null 2371 3366 null 3992 1687 1140 499 4895 727 4208 null null 1866 2245 982 4942 4671 null null 1835 null null 708 3254 783 941 null null 2918 null null null null null null null null null 1510 1282 3689 null null 811 2439 250 3534 null null null null null 1042 421 null 3564 null null null null 325 3814 null null 365 1479 2869 3989 3425 null 2058 2460 401 1557 null null null null null null null null 3013 null null 3494 null null 2340 null null 3693 1297 4311 null 4945 684 1780 1310 1293 757 3517 1294 null 685 null 1544 null 3971 121 3891 null 3493 2124 393 2172 3155 null null 1858 4604 554 1574 4498 2912 2992 2188 1209 492 2044 477 4619 3222 null null 2855 null 3272 2455 589 4017 2092 null 3483 2505 null 285 null 4489 1392 2409 2063 2586 3332 3173 null null 1428 719 null null null 1258 369 null null null null null null null 2817 2180 115 1507 null 3422 null null null null 3675 95 null 4775 3282 4968 1176 2215 667 4853 60 null null null 1824 2665 null null 1198 3480 null null 2897 4580 122 null 143 670 null 788 383 1499 1593 null 2685 2104 2516 880 294 2177 404 4013 3429 2494 3951 201 null null null null null null 603 null 435 1501 null null 3970 null 1407 null 1061 2723 null 222 null 1009 1517 2736 1961 4973 null null 655 null null null 2777 1551 null null 1083 838 2144 null null null null null 2610 1218 2176 1185 null null null null 2282 3544 null 892 null 4665 373 1236 null null null 1360 null null 3677 null null null null null null 4841 null null null null 4480 2842 null 1336 3874 3491 2065 259 3536 3131 null null 4335 995 null null null null null null 3990 4777 1984 2265 null 4705 null null null 2814 null null null null null 616 4605 null null null null null 1840 null null null null null 4816 4672 null null null null null null null 4022 null null null null null null null null 2476 3672 null null null 3884 null null 2882 153 4913 3448 null null 3703 3848 4292 null null null 775 null null null null 3868 null null null null 3890 null 2473 null null null 2089 null 967 null 2429 null null null null 4613 null null null 3358 3151 2597 2056 null 2230 null null null null null null null null null 3652 2523 4167 3810 null 3123 3274 1212 2485 3993 540 1729 null 1994 1948 4366 2527 null 461 4658 682 2118 643 4537 555 361 1473 1108 null 1353 3736 3446 3035 3512 null null 3228 null null null 1852 2920 null 2979 null 4253 4733 null 4400 null 2300 null null 4271 null null null 1606 null 4897 1989 2775 null 1023 1624 2887 699 3116 4365 2743 3235 940 3601 null null 1677 3026 4296 null 4720 null 4568 null 1583 918 2465 3137 1264 null 1415 4769 1621 782 null null 1255 2959 null 3335 4528 null null 1586 4855 1063 null 723 null null 3178 4921 null 2951 3006 341 921 null 1941 4830 1119 2927 null null null null null null 1784 null null null null null 647 null null null 630 null 4706 null 1081 1918 359 842 null 4155 1452 3396 null null 3728 3592 null null null null null 2870 173 2841 null null null 3803 2232 4696 591 null null 211 null 1289 null null null 4149 21 3737 1337 null 4573 null null null 3556 null null null 1653 2578 null null null null 2615 null null 606 4927 null 741 null null 2006 1011 null null 221 null null null 4737 null null null null null null 751 null 994 null null null 4995 null null null null null null null null 3612 null 2251 3355 1880 622 null 3994 null null null 1325 3919 null null 3259 null null 1132 null 575 null 1767 null null null 1923 null 2512 null null null null 2472 1591 1921 null 223 null null 2735 1130 null 1306 2940 1540 null null 2202 null 2626 4064 null null 1704 4290 null 2070 4774 4491 null null 2764 3462 2781 null 496 1340 null null 3126 3461 null null 4383 null 1580 2155 4712 3475 663 295 178 3270 2332 1710 849 1263 657 null 1210 4664 2899 null 3111 2749 1898 1374 null null null null 4112 4884 1839 4808 null 4089 177 876 null 526 3831 null null null 2845 null null null 2852 4541 null null 1106 2592 null 2160 null null null null 298 2120 3539 null 4092 3481 1257 2457 null 2117 null 2295 null 1036 1141 null null 3979 958 4849 null null 790 4965 null null null null null 4692 1058 null 2310 1566 null 1184 638 1600 null 2024 4466 1442 4285 null null null null 2718 null 863 3664 null null 2354 null null 4932 null null null null 2742 4750 null 1194 null 3247 2375 4939 1794 null null 1611 464 4252 420 2938 null null null 4507 4038 4601 3823 311 null 806 4140 null 1673 37 null null null null 1798 3479 1235 68 null null 2441 null 2147 null null null null null null 4044 3329 null 1825 null null null 3450 null null 2206 null null null null 4444 null null null null null null null null null null 4030 null 2111 2636 null null null null null null null null null null null null null null 3147 null null null null null null null null 1646 null null null 2832 null null null null null null null null null 23 null 2125 null null null null null null null 1363 null 2034 945 null 243 1427 624 1714 1865 3911 3337 null null null null null null null 4226 null 4409 63 4492 515 4511 3858 1295 4621 3059 2799 3872 2695 4057 2929 4833 null 3820 4811 null null null null null null 735 null null null null 1595 2341 2199 1644 1343 null null 4165 4735 3638 4903 1254 1590 1815 2917 4641 null null 3576 1735 4499 null 1309 null 2402 null null 4206 4274 3076 4523 100 null null 386 null null null 381 3246 1435 null null null 3370 4452 null 3611 2316 375 2001 null null null null 787 null null null null null 1933 null 1496 239 895 2731 2696 null null 758 null null null null null 1459 1660 null 2365 null null null null null null null null null null 4977 null 4682 null null null null null null null null null null null null 3463 null null null null null null null 3591 4982 null null 4649 null 4277 826 null 1316 null 2267 null 3903 null null 2707 null null null null null 409 1996 null 4192 null null null 3171 null null 988 4416 null null 90 null null null null null 1651 null null null null null null null null null 1124 1137 null null 4565 null null null 3221 null null 4025 null null null 4768 null 467 null null null 2628 2883 null 1831 null 4350 null null null null 4700 null null null null null null 2769 null null null 2475 null null null null null null null null null null null 3984 null null null null null 3258 4448 null null null 367 null 455 null null 3219 1315 3998 3488 null 2895 null 4599 null null 2258 null 3961 1951 4867 null 3558 null null null null 4399 null 2926 2518 471 1464 3055 3244 1044 null 411 null null 3844 null 1493 3809 null 3607 null null null null 1388 null null null 76 2850 null null 273 null null null null null 3209 3435 4630 null null 3115 null null 4104 3007 null null 4204 null 2752 969 217 2889 null null null null null 123 525 3787 null null 3898 null null null null 4578 null 427 null null null null null null 512 4865 4644 1399 2223 4837 35 null null null null 2606 null null null null null 3825 3785 3177 null 2549 null null null null 558 null null null null null null null null null null null 3837 914 null null null null 2655 3432 null 3867 null null null 4032 1721 null 612 3310 1695 null 3388 2306 null null 4118 null null null 3181 null 4009 null null null null null null null 3169 null null 3701 null 3153 null null 1155 null null null 113 null null null null 3648 null null null null null 4751 null null null null null null null null null 1054 734 3815 352 null 2302 2381 1351 null null null null null 3226 null null 4711 4730 3708 1247 3953 null 4410 null 3106 2091 2139 2560 null 344 703 847 4113 null 4282 266 null null null 3553 538 null 1157 null null null null 59 null 2700 null null 2682 746 null 1486 1385 4329 null null null null null null null null 235 null null null null 902 null null 1430 null null null null null null null null null null null null null 3871 773 null 3080 null 3756 null 1460 null 148 null null null null null null null null 1453 null null 4497 73 null 1756 null 1932 null null null 3506 null null null null 2243 789 null 3465 null null null null 1746 532 null null null null null null null 4755 null null null null 1603 null 3720 2173 null 1516 null null null null null null null null null null null null 3575 2364 null null 2652 4971 4453 1136 null null 1800 4766 4748 null null null 2537 3250 490 4231 null 3520 null null 2246 null null null null null null 1506 null null null null null null null null 4052 1010 2629 2389 3654 null 2372 null null null null null null null null null 4793 440 null null null 1568 null 4249 null null 4729 null null null 3014 null null null 4570 null null 4324 null null null null 1946 2154 3345 null 1900 3514 null null null null null null null null null null null null null 1582 752 1892 null null null null 4713 3687 182 null null null 4122 3359 null 3500 null null null null 3091 null null null 191 326 2456 1494 null null null null null null null null null null null null null 3284 null null null null null null 112 null null 696 null null 2692 2803 996 null null null null null 886 null null null null null null null null null 1288 4838 null 1131 null null null null 3912 null null null null null null null null 3593 null null null null 3589 null null null null null null null null null 3201 null null 3417 null null null null 2922 1806 543 null null null null null null null 4757 null null null 67 null null null null null null null null null 51 null null 3618 3807 1251 1734 null null null null 494 null null null null null null 1369 null 3436 null null null 959\n842\n1984",
+   "output": "796"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "key": "palindrome-partitioning-ii",
+ "order": 37,
+ "title": "Palindrome partitioning II (minimum cuts)",
+ "difficulty": "HARD",
+ "statement": "Return the minimum number of cuts needed to split s into pieces that are all palindromes.\n\nConstraints: 1 <= |s| <= 2000, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Precompute which substrings are palindromes; then cuts[j] = min over i of cuts[i - 1] + 1 where s[i..j] is a palindrome.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "bbbaa",
+   "output": "1"
+  },
+  {
+   "input": "b",
+   "output": "0"
+  },
+  {
+   "input": "ababb",
+   "output": "1"
+  },
+  {
+   "input": "bb",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "a",
+   "output": "0"
+  },
+  {
+   "input": "cbaabbcccc",
+   "output": "3"
+  },
+  {
+   "input": "aaaaccaba",
+   "output": "2"
+  },
+  {
+   "input": "bbcaacbacbccbbbbccbbbcbbaabaac",
+   "output": "7"
+  },
+  {
+   "input": "bbabaabbaaaaababbaaababbaabbaabbabbabbbbbbbabbaaaaabaaabaabbababbaaaaaabbabbbaabbbaaaabbababbaaabababababbbaaabaabbbbaaababbabaaabbaaaabbaabaaaaabababaabaabbaababbabaaaaabaabaaabbaaaaaabbbbbaababbbaabbabbbaaaaabaaaaaaaaabaaaabaaababbbaababaaaaabababaabbabbbbbaaabaabbbbbaaaabbbaababaababaabaaaabbbaaabbbbbaaabbaaaaabbbbaaabababaabbbaabbabaabbbbaabaabba",
+   "output": "52"
+  }
+ ]
+}

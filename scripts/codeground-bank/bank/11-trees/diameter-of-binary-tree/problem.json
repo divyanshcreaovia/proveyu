@@ -1,0 +1,63 @@
+{
+ "key": "diameter-of-binary-tree",
+ "order": 7,
+ "title": "Diameter of a binary tree",
+ "difficulty": "EASY",
+ "statement": "The diameter is the number of edges on the longest path between any two nodes of the tree. The path does not have to pass through the root. Return it (0 for an empty tree or one node).\n\nConstraints: 0 <= nodes <= 10^4, -100 <= value <= 100",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "At every node the best path through it is leftHeight + rightHeight. Take the maximum over all nodes.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "",
+   "output": "0"
+  },
+  {
+   "input": "81 11 69 null 31",
+   "output": "3"
+  },
+  {
+   "input": "34 null 38",
+   "output": "1"
+  },
+  {
+   "input": "28 84 83 32 55",
+   "output": "3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "10 null 37",
+   "output": "1"
+  },
+  {
+   "input": "45 3 38 null null null 15",
+   "output": "3"
+  },
+  {
+   "input": "44",
+   "output": "0"
+  },
+  {
+   "input": "40 32 28 74 63 null 26 null 0 74 43 null null null null 84 85 null null null null 28 80 null 42 81",
+   "output": "8"
+  },
+  {
+   "input": "21 93 36 26 63 83 54 null 79 4 21 37 42 73 48 49 23 null null 79 50 27 74 47 43 null null 13 49 null null null null 82 98 49 null 29 84 17 27 36 72 75 62 93 65 null 34 null null 62 74 52 72 null 31 19 null 43 18 25 39 9 7 73 40 16 72 52 56 null 21 15 3 11 83 7 null null null 58 null null null 94 7 14 15 82 93 53 34 43 7 23 23 84 21 18 88 85 null 61 7 null null null null 19 65 7 99 88 99 60 null 9 23 57 2 null 95 null null 26 null 60 70 35 1 14 53 null null 2 null null null null null null null null null 3 71 null 69 null null null null 64 7 35 null null null 92 41 19 48 80 null 24 77 null null 18 null 60 13 null null null 93 42 23 null null 11 null 63 null 48 null 18 28 null null null null 12 null 78 74 60 63 30 null null null null null 92 null 49 null null 73 null null null null 72 null null 0 4 44 72 35 null null null null 22 null 69 null 31 null 44 49 null 81 84 83 75 null null null null 24 31 25 52 null null 18 50 42 89 65 84 76 44 93 null null null null null 56 40 32 null 52 46 null 41 83 null 4 30 null 86 43 51 null null 85 null null 62 60 null 65 52 null 46 null null null 81 24 null null null null null 85 61 null 22 15 null null null null null null null null 6 null null null null 61 38 75 24 93 null null null null null null null null null null null null null null null null null null 99 31 null null 72 88 28 77 11 67 null null null null null null null null 52 27 null null null 73 null null null null null null null 69 null null 65 null 96 null 56 28 null 70 62 null 49 32 49 56 null null null null null null null null null 30 null null null null null null null null null null null null 39 88 null null null null 86 73 null null null null 42 null 10 null 10 96 null null null null 17 27 null null null null 65 10 null 25 null 18 null null null 48 null null null 15 null null null null null null null 49",
+   "output": "27"
+  }
+ ]
+}

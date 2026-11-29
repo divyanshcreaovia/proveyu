@@ -1,0 +1,72 @@
+{
+ "problems": {
+  "sorted-squares": {
+   "order": 1,
+   "pattern": "Opposite-end pointers"
+  },
+  "two-sum-ii-sorted": {
+   "order": 2,
+   "pattern": "Opposite-end pointers"
+  },
+  "max-sum-subarray-size-k": {
+   "order": 3,
+   "pattern": "Fixed-size window"
+  },
+  "container-with-most-water": {
+   "order": 4,
+   "pattern": "Greedy two pointers"
+  },
+  "three-sum": {
+   "order": 5,
+   "pattern": "Fix one + two pointers"
+  },
+  "permutation-in-string": {
+   "order": 6,
+   "pattern": "Fixed window + counts"
+  },
+  "find-all-anagrams": {
+   "order": 7,
+   "pattern": "Fixed window + counts"
+  },
+  "maximum-points-from-cards": {
+   "order": 8,
+   "pattern": "Take from both ends"
+  },
+  "max-consecutive-ones-iii": {
+   "order": 9,
+   "pattern": "Longest valid window"
+  },
+  "fruit-into-baskets": {
+   "order": 10,
+   "pattern": "Longest valid window"
+  },
+  "longest-substring-k-distinct": {
+   "order": 11,
+   "pattern": "Longest valid window"
+  },
+  "longest-repeating-char-replacement": {
+   "order": 12,
+   "pattern": "Longest valid window"
+  },
+  "minimum-size-subarray-sum": {
+   "order": 13,
+   "pattern": "Shortest valid window"
+  },
+  "substrings-containing-abc": {
+   "order": 14,
+   "pattern": "Count per right end"
+  },
+  "binary-subarrays-with-sum": {
+   "order": 15,
+   "pattern": "Exactly K by subtraction"
+  },
+  "subarrays-with-k-different-integers": {
+   "order": 16,
+   "pattern": "Exactly K by subtraction"
+  },
+  "sliding-window-maximum": {
+   "order": 17,
+   "pattern": "Monotonic deque"
+  }
+ }
+}

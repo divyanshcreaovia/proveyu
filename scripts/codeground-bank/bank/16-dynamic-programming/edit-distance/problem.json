@@ -1,0 +1,64 @@
+{
+ "key": "edit-distance",
+ "order": 32,
+ "title": "Edit distance",
+ "difficulty": "HARD",
+ "statement": "Return the minimum number of single-character inserts, deletes and replacements that turn a into b. Either string may be empty.\n\nConstraints: 0 <= |a|, |b| <= 500, lowercase letters",
+ "inputFormat": [
+  "a: one line of text",
+  "b: one line of text"
+ ],
+ "hint": "dp[i][j] = dp[i-1][j-1] if a[i] = b[j], else 1 + min(insert, delete, replace).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "string"
+  },
+  {
+   "name": "b",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "horse\nros",
+   "output": "3"
+  },
+  {
+   "input": "intention\nexecution",
+   "output": "5"
+  },
+  {
+   "input": "\nabc",
+   "output": "3"
+  },
+  {
+   "input": "same\nsame",
+   "output": "0"
+  },
+  {
+   "input": "a\nb",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "caaabccbacbbccbcabbcbacccaabbbbacabcabaaccaabbcaababcbcccbbbccbbbcabaaaabbbccaababccbbaaabcacccbcbbbcbaabbabaacaaaabbacabaacbabcbaaababbaccbbcccccbcaccaabacbcabbcbbbcccaabacacacbbcababaaabbbbcabcbaabbcaaabcbaaabccabcacabbbaacaccaacccacabababcccccccbcaccbacababbcbacabbacbaacaacabaccbbaccabaabbbacacabcabcbccbbaabbabcabaccbbbcaacbaacabaccbccabaacbbaabaaaaacacccbcccbacbcbbcbaacbccccaaacaaabbccbabcabcabccacacacacabccacabaaabcaacbbaaabbbaabccbabccbabcbbbcaaabaaaacacbaacbaaabcbbcccabacababcbbccaccbaaaa\ncaccbcccaccbaaaaabcaacbaacaabbcabcaabbcaacbabbabbaabcbcaccbabaccbabbbbbcbbccabbbabcaaccccabcbccbcacabbabccacbccbbbabcbbaaaaacbbabcccaacacabcbaaacabccacccabccbaabbcbaaaccccaccaaaacbbbcccbbbacaaaccacccacaabaababcacaccbaababaccabaaccabbbacbbbcbabbbcbacbcccbcaaaccaacbcbbaccababaccbbbacccbaaabcbbccaccacabbbbcbacaabbccbacbabccccbbcbcaaccaabbacababcbaccbacbacacbaaaabbaaaacababbababbcbaabbbbabaabbcabaaacababbbbabacacaccacccaabcbcbbbbabcaaaaaacaabccbaccacbccaaaaacbcabbcccaabcaaacacbcaabaaaaaacaccabbbcbca",
+   "output": "222"
+  },
+  {
+   "input": "tbrjuzwwekqoulrynxnlugpetnjecwhwuetvwjvqlgydfalupvaasvtgosfvgfojpagoqkkjcfbkmyowbiqkpdgvnusjqrjplvzjwqptrufadapguvszqfobiknctotsbgpadokfibovbcuxsdvnmmtrdkntftgeufytbxarfhzpvjycfwxegncoaunkaakjogqdaccsanfyeqnsiieaxuzkhrgekmdqfpkuxqkrmbtxpyqyolzgzrpdpxvixfmgaxzadlpeuyzssnubxqoxdarfksisdyryzpwdjxvdnvgtibthrmgmirmwsgitstubeizndtlcxvavjvxtuboanmbyznhrshnwuacurgzxwopherakfyqgchpfetmyidggatlvdenhepjyjqegjmceoxxrgnybjkyrxrhcdunburdsrxrvaxbvzchttxpeprtnnougsdvtxqikvjpdndslblckgvazprnjefexhvaroudshcoibsxh\n",
+   "output": "500"
+  },
+  {
+   "input": "kitten\nsitting",
+   "output": "3"
+  }
+ ]
+}

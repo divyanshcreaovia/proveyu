@@ -1,0 +1,529 @@
+[
+ {
+  "level": "Beginner",
+  "tag": "Why it matters",
+  "title": "The order of processing decides the answer",
+  "points": [
+   "Many problems are really about which item to handle next: the most recent one (stack) or the oldest one (queue).",
+   "Brackets, undo-style cancelling, expression evaluation and 'next greater element' are interview favourites, and all are stack problems in disguise.",
+   "Service-company tests ask stack basics and bracket matching; product companies ask monotonic stacks (daily temperatures, stock span, largest rectangle) and calculators.",
+   "Queues power breadth-first search, which you need for trees and graphs later. A monotonic stack turns many O(n^2) brute forces into O(n)."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Real-world use",
+  "title": "Where you meet stacks and queues outside an exam",
+  "points": [
+   "Undo / redo in editors and the browser back button are stacks: the last action is undone first.",
+   "Every function call is pushed on the call stack; a StackOverflowError or a segmentation fault from deep recursion is that stack running out of space.",
+   "Print queues, message queues (Kafka, RabbitMQ), CPU schedulers and ticket booking lines serve work first in, first out.",
+   "Compilers and calculators check brackets and evaluate expressions with stacks; a file system turns a path with . and .. into its real form with a stack."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Core idea",
+  "title": "Stack: last in, first out",
+  "points": [
+   "A stack is a pile of plates. push puts a value on top, pop removes the top value, peek (top) reads it without removing it.",
+   "All three are O(1). Only the top is reachable; to see the bottom you must pop everything above it.",
+   "Use a stack when the newest unfinished item must be handled first: the last opened bracket, the last typed character, the previous smaller value.",
+   "Always check that the stack is not empty before pop or peek. In a problem this is often the 'invalid' case (a closing bracket with nothing open)."
+  ],
+  "code": null,
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 244\" font-family=\"sans-serif\" font-size=\"14\"><defs><marker id=\"g\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#16a34a\"/></marker></defs><rect width=\"640\" height=\"244\" fill=\"#ffffff\"/><text x=\"320\" y=\"24\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">LIFO: the last value pushed is the first one popped</text><path d=\"M54,90V206H126V90\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"60\" y=\"170\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"90\" y=\"190\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">5</text><rect x=\"60\" y=\"140\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"90\" y=\"160\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">3</text><path d=\"M254,90V206H326V90\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"260\" y=\"170\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"290\" y=\"190\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">5</text><rect x=\"260\" y=\"140\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"290\" y=\"160\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">3</text><rect x=\"260\" y=\"110\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"290\" y=\"130\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">8</text><text x=\"336\" y=\"130\" font-size=\"13\" text-anchor=\"start\" fill=\"#2563eb\" font-weight=\"bold\">top</text><path d=\"M454,90V206H526V90\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"460\" y=\"170\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"490\" y=\"190\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">5</text><rect x=\"460\" y=\"140\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"490\" y=\"160\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">3</text><rect x=\"460\" y=\"46\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"490\" y=\"66\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">8</text><line x1=\"490\" y1=\"136\" x2=\"490\" y2=\"80\" stroke=\"#16a34a\" stroke-width=\"2\" marker-end=\"url(#g)\"/><text x=\"90\" y=\"230\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\">push 5, push 3</text><text x=\"290\" y=\"230\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\">push 8</text><text x=\"490\" y=\"230\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\">pop() gives 8</text></svg>",
+   "caption": "push adds on top; pop takes the value that was pushed last."
+  },
+  "pattern": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Core idea",
+  "title": "Queue: first in, first out (and the deque)",
+  "points": [
+   "A queue is a line at a ticket counter: enqueue adds at the back, dequeue removes from the front. Both are O(1) with the right structure.",
+   "Use a queue when items must be handled in arrival order: tasks, messages, the levels of breadth-first search.",
+   "A deque (double-ended queue) allows push and pop at both ends in O(1). It can act as a stack, a queue, or both (sliding window maximum).",
+   "Removing from the front of a plain array (Python list.pop(0), JavaScript shift(), Java ArrayList.remove(0)) shifts every element: O(n). Use a deque or a head index."
+  ],
+  "code": null,
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 156\" font-family=\"sans-serif\" font-size=\"14\"><defs><marker id=\"b\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker><marker id=\"g\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#16a34a\"/></marker></defs><rect width=\"640\" height=\"156\" fill=\"#ffffff\"/><text x=\"320\" y=\"26\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">FIFO: values leave in the order they came in</text><line x1=\"190\" y1=\"62\" x2=\"450\" y2=\"62\" stroke=\"#94a3b8\" stroke-width=\"2\"/><line x1=\"190\" y1=\"114\" x2=\"450\" y2=\"114\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"200\" y=\"70\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"230\" y=\"93\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">3</text><rect x=\"260\" y=\"70\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"290\" y=\"93\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">8</text><rect x=\"320\" y=\"70\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><rect x=\"520\" y=\"70\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"550\" y=\"93\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">9</text><line x1=\"516\" y1=\"88\" x2=\"384\" y2=\"88\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#b)\"/><rect x=\"60\" y=\"70\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"90\" y=\"93\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">5</text><line x1=\"196\" y1=\"88\" x2=\"124\" y2=\"88\" stroke=\"#16a34a\" stroke-width=\"2\" marker-end=\"url(#g)\"/><text x=\"92\" y=\"140\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\">dequeue() gives 5</text><text x=\"230\" y=\"134\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">front</text><text x=\"290\" y=\"134\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">back</text><text x=\"550\" y=\"140\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\">enqueue(9)</text></svg>",
+   "caption": "The front value leaves first; a new value joins at the back."
+  },
+  "pattern": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Syntax",
+  "title": "Stack and queue in Python, JavaScript, Java and C++",
+  "points": [
+   "Python: a list is a stack (append, pop, st[-1]); collections.deque is a queue (append, popleft, q[0]).",
+   "JavaScript: an array is a stack (push, pop, st[st.length - 1]). For a queue, push at the back and move a head index instead of shift().",
+   "Java: ArrayDeque for both. Stack: push, pop, peek. Queue: offer (offerLast), poll (pollFirst), peekFirst. The old Stack class is slower; avoid it.",
+   "C++: stack<int> (push, pop, top), queue<int> (push, pop, front), deque<int> for both ends. pop() returns nothing: read top() or front() first."
+  ],
+  "code": {
+   "python": "from collections import deque\n\ndef stack_demo(values):           # values is not empty\n    st = []\n    for v in values:\n        st.append(v)              # push, O(1)\n    top = st[-1]                  # peek\n    st.pop()                      # pop, O(1)\n    return top, len(st)\n\ndef queue_demo(values):           # values is not empty\n    q = deque()\n    for v in values:\n        q.append(v)               # enqueue at the back\n    front = q[0]                  # peek the front\n    q.popleft()                   # dequeue, O(1); list.pop(0) is O(n)\n    return front, len(q)",
+   "javascript": "function stackDemo(values) {      // values is not empty\n  const st = [];\n  for (const v of values) st.push(v);   // push\n  const top = st[st.length - 1];        // peek\n  st.pop();                             // pop\n  return [top, st.length];\n}\n\nfunction queueDemo(values) {      // values is not empty\n  const q = [];\n  let head = 0;                         // index of the front; shift() is O(n)\n  for (const v of values) q.push(v);    // enqueue\n  const front = q[head];                // peek\n  head++;                               // dequeue in O(1)\n  return [front, q.length - head];\n}",
+   "java": "static int[] stackDemo(int[] values) {        // values is not empty\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int v : values) st.push(v);          // push on top\n    int top = st.peek();                      // look at the top\n    st.pop();                                 // remove the top\n    return new int[] {top, st.size()};\n}\n\nstatic int[] queueDemo(int[] values) {        // values is not empty\n    Deque<Integer> q = new ArrayDeque<>();\n    for (int v : values) q.offerLast(v);      // enqueue at the back\n    int front = q.peekFirst();                // look at the front\n    q.pollFirst();                            // dequeue from the front\n    return new int[] {front, q.size()};\n}",
+   "cpp": "pair<int, int> stackDemo(const vector<int>& values) {   // values is not empty\n    stack<int> st;\n    for (int v : values) st.push(v);   // push\n    int top = st.top();                // peek\n    st.pop();                          // pop returns nothing: read top() first\n    return {top, (int) st.size()};\n}\n\npair<int, int> queueDemo(const vector<int>& values) {   // values is not empty\n    queue<int> q;\n    for (int v : values) q.push(v);    // enqueue at the back\n    int front = q.front();             // peek the front\n    q.pop();                           // dequeue\n    return {front, (int) q.size()};\n}"
+  },
+  "visual": null,
+  "pattern": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Simulate a stack and a queue",
+  "points": [
+   "Recognise it: the statement lists operations (push, pop, add, remove) and asks what comes out. Just run them with the right structure.",
+   "Stack: a pop returns the most recent push that is still there. Queue: a dequeue returns the oldest value that is still there.",
+   "Handle the empty case the way the statement says (here: output -1) before you pop.",
+   "Time O(n) for n operations, extra space O(n).",
+   "Common mistake (JavaScript and Python): using shift() or pop(0) for the queue. With 10^5 operations this is O(n^2) and can time out."
+  ],
+  "code": {
+   "python": "from collections import deque\n\ndef stack_ops(ops):\n    st, out = [], []\n    for x in ops:\n        if x > 0:\n            st.append(x)\n        else:\n            out.append(st.pop() if st else -1)\n    return out\n\ndef queue_ops(ops):\n    q, out = deque(), []\n    for x in ops:\n        if x > 0:\n            q.append(x)\n        else:\n            out.append(q.popleft() if q else -1)\n    return out",
+   "javascript": "function stackOps(ops) {\n  const st = [], out = [];\n  for (const x of ops) {\n    if (x > 0) st.push(x);\n    else out.push(st.length ? st.pop() : -1);\n  }\n  return out;\n}\n\nfunction queueOps(ops) {\n  const q = [], out = [];\n  let head = 0;\n  for (const x of ops) {\n    if (x > 0) q.push(x);\n    else out.push(head < q.length ? q[head++] : -1);\n  }\n  return out;\n}",
+   "java": "static List<Integer> stackOps(int[] ops) {\n    Deque<Integer> st = new ArrayDeque<>();\n    List<Integer> out = new ArrayList<>();\n    for (int x : ops) {\n        if (x > 0) st.push(x);\n        else out.add(st.isEmpty() ? -1 : st.pop());\n    }\n    return out;\n}\n\nstatic List<Integer> queueOps(int[] ops) {\n    Deque<Integer> q = new ArrayDeque<>();\n    List<Integer> out = new ArrayList<>();\n    for (int x : ops) {\n        if (x > 0) q.offerLast(x);\n        else out.add(q.isEmpty() ? -1 : q.pollFirst());\n    }\n    return out;\n}",
+   "cpp": "vector<int> stackOps(const vector<int>& ops) {\n    stack<int> st;\n    vector<int> out;\n    for (int x : ops) {\n        if (x > 0) st.push(x);\n        else if (st.empty()) out.push_back(-1);\n        else { out.push_back(st.top()); st.pop(); }\n    }\n    return out;\n}\n\nvector<int> queueOps(const vector<int>& ops) {\n    queue<int> q;\n    vector<int> out;\n    for (int x : ops) {\n        if (x > 0) q.push(x);\n        else if (q.empty()) out.push_back(-1);\n        else { out.push_back(q.front()); q.pop(); }\n    }\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Stack and queue basics",
+  "problems": [
+   "stack-ops",
+   "queue-ops"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Matching brackets",
+  "points": [
+   "Recognise it: 'valid parentheses', 'balanced brackets', 'every opening bracket is closed in the right order'.",
+   "Idea: push every opening bracket. A closing bracket must match the bracket on top of the stack: pop it if it matches, otherwise the string is invalid. At the end the stack must be empty.",
+   "Only one kind of bracket, like ( and )? A counter is enough: +1 for (, -1 for ). It must never go below 0 and must end at 0. Extra space O(1).",
+   "Time O(n), extra space O(n) for the stack.",
+   "Three ways to fail: a closer of the wrong type, a closer when the stack is empty, openers left at the end. Test ')(' and '(('."
+  ],
+  "code": {
+   "python": "def is_balanced(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    st = []\n    for c in s:\n        if c in '([{':\n            st.append(c)\n        elif not st or st.pop() != pairs[c]:\n            return False          # empty stack or wrong type\n    return not st                 # nothing may stay open\n\ndef is_balanced_round(s):\n    depth = 0\n    for c in s:\n        depth += 1 if c == '(' else -1\n        if depth < 0:\n            return False\n    return depth == 0",
+   "javascript": "function isBalanced(s) {\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  const st = [];\n  for (const c of s) {\n    if (c === '(' || c === '[' || c === '{') st.push(c);\n    else if (st.length === 0 || st.pop() !== pairs[c]) return false;\n  }\n  return st.length === 0;\n}\n\nfunction isBalancedRound(s) {\n  let depth = 0;\n  for (const c of s) {\n    depth += c === '(' ? 1 : -1;\n    if (depth < 0) return false;\n  }\n  return depth === 0;\n}",
+   "java": "static boolean isBalanced(String s) {\n    Deque<Character> st = new ArrayDeque<>();\n    for (char c : s.toCharArray()) {\n        if (c == '(' || c == '[' || c == '{') st.push(c);\n        else {\n            char open = c == ')' ? '(' : c == ']' ? '[' : '{';\n            if (st.isEmpty() || st.pop() != open) return false;\n        }\n    }\n    return st.isEmpty();\n}\n\nstatic boolean isBalancedRound(String s) {\n    int depth = 0;\n    for (char c : s.toCharArray()) {\n        depth += c == '(' ? 1 : -1;\n        if (depth < 0) return false;\n    }\n    return depth == 0;\n}",
+   "cpp": "bool isBalanced(const string& s) {\n    string st;                         // a string works as a stack of chars\n    for (char c : s) {\n        if (c == '(' || c == '[' || c == '{') { st.push_back(c); continue; }\n        char open = c == ')' ? '(' : c == ']' ? '[' : '{';\n        if (st.empty() || st.back() != open) return false;\n        st.pop_back();\n    }\n    return st.empty();\n}\n\nbool isBalancedRound(const string& s) {\n    int depth = 0;\n    for (char c : s) {\n        depth += c == '(' ? 1 : -1;\n        if (depth < 0) return false;\n    }\n    return depth == 0;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 250\" font-family=\"sans-serif\" font-size=\"14\"><defs></defs><rect width=\"680\" height=\"250\" fill=\"#ffffff\"/><text x=\"20\" y=\"22\" font-size=\"14\" text-anchor=\"start\" fill=\"#1f2937\" font-weight=\"bold\">Scan \"{[()]}\": push every opener; a closer must match the top</text><text x=\"57\" y=\"56\" font-size=\"18\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\" font-family=\"monospace\">{</text><text x=\"57\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#2563eb\">push</text><path d=\"M34,100V210H80V100\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"40\" y=\"178\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"57\" y=\"196\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">{</text><text x=\"162\" y=\"56\" font-size=\"18\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\" font-family=\"monospace\">[</text><text x=\"162\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#2563eb\">push</text><path d=\"M139,100V210H185V100\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"145\" y=\"178\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"162\" y=\"196\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">{</text><rect x=\"145\" y=\"152\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"162\" y=\"170\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">[</text><text x=\"267\" y=\"56\" font-size=\"18\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\" font-family=\"monospace\">(</text><text x=\"267\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#2563eb\">push</text><path d=\"M244,100V210H290V100\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"250\" y=\"178\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"267\" y=\"196\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">{</text><rect x=\"250\" y=\"152\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"267\" y=\"170\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">[</text><rect x=\"250\" y=\"126\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"267\" y=\"144\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">(</text><text x=\"372\" y=\"56\" font-size=\"18\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\" font-family=\"monospace\">)</text><text x=\"372\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#16a34a\">pop (</text><path d=\"M349,100V210H395V100\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"355\" y=\"178\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"372\" y=\"196\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">{</text><rect x=\"355\" y=\"152\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"372\" y=\"170\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">[</text><text x=\"477\" y=\"56\" font-size=\"18\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\" font-family=\"monospace\">]</text><text x=\"477\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#16a34a\">pop [</text><path d=\"M454,100V210H500V100\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"460\" y=\"178\" width=\"34\" height=\"26\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"477\" y=\"196\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">{</text><text x=\"582\" y=\"56\" font-size=\"18\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\" font-family=\"monospace\">}</text><text x=\"582\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#16a34a\">pop {</text><path d=\"M559,100V210H605V100\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"582\" y=\"190\" font-size=\"12\" text-anchor=\"middle\" fill=\"#16a34a\" font-weight=\"bold\">empty</text><text x=\"20\" y=\"236\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\">Empty at the end: balanced. A wrong closer, or a closer on an empty stack: not balanced.</text></svg>",
+   "caption": "Each opener is pushed; each closer pops its matching opener; an empty stack at the end means balanced."
+  },
+  "pattern": "Matching brackets",
+  "problems": [
+   "balanced-round-brackets",
+   "balanced-brackets"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Cancel with the top of the stack",
+  "points": [
+   "Recognise it: a new item can destroy or undo the previous surviving item: backspace '#', removing equal neighbours, '..' in a path, colliding asteroids.",
+   "Idea: the stack holds the survivors so far. For each new item, compare it with the top: cancel (pop) while the rule says so, then push the new item if it survives. The stack at the end is the answer, bottom to top.",
+   "Backspace: '#' pops one character if there is one. For O(1) space walk both strings from the end and count pending backspaces.",
+   "Simplify path: split by '/', skip empty parts and '.', pop on '..' (if not empty), push every other name, then join with '/' and put '/' in front.",
+   "Asteroids: only a left-moving asteroid (negative) meets right-moving ones (positive) on top of the stack. Pop smaller ones; on equal size pop and drop both; if the top is bigger, the new one dies.",
+   "Time O(n): each item is pushed once and popped at most once. Extra space O(n)."
+  ],
+  "code": {
+   "python": "def remove_adjacent_duplicates(s):\n    st = []\n    for c in s:\n        if st and st[-1] == c:\n            st.pop()              # the pair cancels\n        else:\n            st.append(c)\n    return ''.join(st)\n\ndef asteroid_collision(a):\n    st = []\n    for x in a:\n        alive = True\n        while alive and x < 0 and st and st[-1] > 0:\n            if st[-1] < -x:\n                st.pop()          # the top explodes, x flies on\n            elif st[-1] == -x:\n                st.pop()          # both explode\n                alive = False\n            else:\n                alive = False     # x explodes\n        if alive:\n            st.append(x)\n    return st",
+   "javascript": "function removeAdjacentDuplicates(s) {\n  const st = [];\n  for (const c of s) {\n    if (st.length && st[st.length - 1] === c) st.pop();  // the pair cancels\n    else st.push(c);\n  }\n  return st.join('');\n}\n\nfunction asteroidCollision(a) {\n  const st = [];\n  for (const x of a) {\n    let alive = true;\n    while (alive && x < 0 && st.length && st[st.length - 1] > 0) {\n      const top = st[st.length - 1];\n      if (top < -x) st.pop();                          // the top explodes\n      else if (top === -x) { st.pop(); alive = false; } // both explode\n      else alive = false;                               // x explodes\n    }\n    if (alive) st.push(x);\n  }\n  return st;\n}",
+   "java": "static String removeAdjacentDuplicates(String s) {\n    StringBuilder st = new StringBuilder();       // used as a stack\n    for (char c : s.toCharArray()) {\n        int n = st.length();\n        if (n > 0 && st.charAt(n - 1) == c) st.deleteCharAt(n - 1);\n        else st.append(c);\n    }\n    return st.toString();\n}\n\nstatic int[] asteroidCollision(int[] a) {\n    int[] st = new int[a.length];                 // array stack\n    int size = 0;\n    for (int x : a) {\n        boolean alive = true;\n        while (alive && x < 0 && size > 0 && st[size - 1] > 0) {\n            int top = st[size - 1];\n            if (top < -x) size--;                          // the top explodes\n            else if (top == -x) { size--; alive = false; } // both explode\n            else alive = false;                            // x explodes\n        }\n        if (alive) st[size++] = x;\n    }\n    return Arrays.copyOf(st, size);\n}",
+   "cpp": "string removeAdjacentDuplicates(const string& s) {\n    string st;                                  // used as a stack\n    for (char c : s) {\n        if (!st.empty() && st.back() == c) st.pop_back();\n        else st.push_back(c);\n    }\n    return st;\n}\n\nvector<int> asteroidCollision(const vector<int>& a) {\n    vector<int> st;\n    for (int x : a) {\n        bool alive = true;\n        while (alive && x < 0 && !st.empty() && st.back() > 0) {\n            int top = st.back();\n            if (top < -x) st.pop_back();                          // the top explodes\n            else if (top == -x) { st.pop_back(); alive = false; } // both explode\n            else alive = false;                                   // x explodes\n        }\n        if (alive) st.push_back(x);\n    }\n    return st;\n}"
+  },
+  "visual": null,
+  "pattern": "Cancel with the top",
+  "problems": [
+   "remove-adjacent-duplicates",
+   "backspace-compare",
+   "simplify-path",
+   "asteroid-collision"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Template",
+  "title": "Design: a stack that knows its minimum",
+  "points": [
+   "Recognise it: 'design a stack with push, pop, top and getMin, all O(1)'. Scanning the stack for the minimum would be O(n).",
+   "Idea: store pairs (value, minimum of the stack up to and including this value). The minimum of the whole stack is always in the top pair.",
+   "On push: new minimum = min(x, current minimum), or x if the stack is empty. On pop: just remove the top pair; the pair below already knows the old minimum.",
+   "Every operation O(1), extra space O(n). A variant uses a second stack that only stores the minimums.",
+   "Common mistake: keeping a single variable min. After popping the minimum you cannot know the next one."
+  ],
+  "code": {
+   "python": "class MinStack:\n    def __init__(self):\n        self.st = []                      # pairs (value, minimum so far)\n\n    def push(self, x):\n        m = min(x, self.st[-1][1]) if self.st else x\n        self.st.append((x, m))\n\n    def pop(self):\n        self.st.pop()\n\n    def top(self):\n        return self.st[-1][0]\n\n    def get_min(self):\n        return self.st[-1][1]",
+   "javascript": "class MinStack {\n  constructor() { this.st = []; }        // pairs [value, minimum so far]\n  push(x) {\n    const m = this.st.length ? Math.min(x, this.st[this.st.length - 1][1]) : x;\n    this.st.push([x, m]);\n  }\n  pop() { this.st.pop(); }\n  top() { return this.st[this.st.length - 1][0]; }\n  getMin() { return this.st[this.st.length - 1][1]; }\n}",
+   "java": "static class MinStack {\n    private final Deque<int[]> st = new ArrayDeque<>();   // {value, minimum so far}\n\n    void push(int x) {\n        int m = st.isEmpty() ? x : Math.min(x, st.peek()[1]);\n        st.push(new int[] {x, m});\n    }\n    void pop() { st.pop(); }\n    int top() { return st.peek()[0]; }\n    int getMin() { return st.peek()[1]; }\n}",
+   "cpp": "struct MinStack {\n    vector<pair<int, int>> st;            // {value, minimum so far}\n\n    void push(int x) {\n        int m = st.empty() ? x : min(x, st.back().second);\n        st.push_back({x, m});\n    }\n    void pop() { st.pop_back(); }\n    int top() { return st.back().first; }\n    int getMin() { return st.back().second; }\n};"
+  },
+  "visual": null,
+  "pattern": "Min stack",
+  "problems": [
+   "min-stack"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Template",
+  "title": "Design: a queue from two stacks",
+  "points": [
+   "Recognise it: 'implement a queue using only stacks' with amortized O(1) per operation.",
+   "Idea: push always goes onto the in stack. pop and peek read the out stack. Only when out is empty, pop everything from in and push it onto out: this reverses the order, so the oldest value is on top of out.",
+   "Amortized O(1): each value is moved from in to out at most once in its life, so n operations do O(n) work in total, even if one single pop is O(n).",
+   "empty: both stacks are empty.",
+   "Common mistake: moving values from in to out when out is not empty. That puts newer values above older ones and breaks the order."
+  ],
+  "code": {
+   "python": "class MyQueue:\n    def __init__(self):\n        self.inp, self.out = [], []\n\n    def push(self, x):\n        self.inp.append(x)\n\n    def _move(self):\n        if not self.out:                  # only when out is empty\n            while self.inp:\n                self.out.append(self.inp.pop())\n\n    def pop(self):\n        self._move()\n        return self.out.pop()\n\n    def peek(self):\n        self._move()\n        return self.out[-1]\n\n    def empty(self):\n        return not self.inp and not self.out",
+   "javascript": "class MyQueue {\n  constructor() { this.inp = []; this.out = []; }\n  push(x) { this.inp.push(x); }\n  move() {\n    if (this.out.length === 0)            // only when out is empty\n      while (this.inp.length) this.out.push(this.inp.pop());\n  }\n  pop() { this.move(); return this.out.pop(); }\n  peek() { this.move(); return this.out[this.out.length - 1]; }\n  empty() { return this.inp.length === 0 && this.out.length === 0; }\n}",
+   "java": "static class MyQueue {\n    private final Deque<Integer> in = new ArrayDeque<>(), out = new ArrayDeque<>();\n\n    void push(int x) { in.push(x); }\n    private void move() {\n        if (out.isEmpty())                // only when out is empty\n            while (!in.isEmpty()) out.push(in.pop());\n    }\n    int pop() { move(); return out.pop(); }\n    int peek() { move(); return out.peek(); }\n    boolean empty() { return in.isEmpty() && out.isEmpty(); }\n}",
+   "cpp": "struct MyQueue {\n    stack<int> in, out;\n\n    void push(int x) { in.push(x); }\n    void move() {\n        if (out.empty())                  // only when out is empty\n            while (!in.empty()) { out.push(in.top()); in.pop(); }\n    }\n    int pop() { move(); int x = out.top(); out.pop(); return x; }\n    int peek() { move(); return out.top(); }\n    bool empty() { return in.empty() && out.empty(); }\n};"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 212\" font-family=\"sans-serif\" font-size=\"14\"><defs><marker id=\"o\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><rect width=\"640\" height=\"212\" fill=\"#ffffff\"/><text x=\"320\" y=\"24\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">push goes to in; pop and peek read from out</text><path d=\"M34,60V176H106V60\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"40\" y=\"140\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"70\" y=\"160\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"40\" y=\"110\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"70\" y=\"130\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">2</text><rect x=\"40\" y=\"80\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"70\" y=\"100\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">3</text><path d=\"M154,60V176H226V60\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"302\" y=\"98\" font-size=\"12\" text-anchor=\"middle\" fill=\"#ea580c\">out is empty:</text><text x=\"302\" y=\"114\" font-size=\"12\" text-anchor=\"middle\" fill=\"#ea580c\">move everything</text><line x1=\"250\" y1=\"126\" x2=\"352\" y2=\"126\" stroke=\"#ea580c\" stroke-width=\"2\" marker-end=\"url(#o)\"/><path d=\"M374,60V176H446V60\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><path d=\"M494,60V176H566V60\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"500\" y=\"140\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"530\" y=\"160\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">3</text><rect x=\"500\" y=\"110\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"530\" y=\"130\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">2</text><rect x=\"500\" y=\"80\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"530\" y=\"100\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><text x=\"576\" y=\"100\" font-size=\"13\" text-anchor=\"start\" fill=\"#16a34a\" font-weight=\"bold\">front</text><text x=\"70\" y=\"198\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">in</text><text x=\"190\" y=\"198\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">out</text><text x=\"410\" y=\"198\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">in</text><text x=\"530\" y=\"198\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">out</text></svg>",
+   "caption": "When out is empty, moving 1 2 3 from in to out reverses them, so the oldest value 1 ends on top of out."
+  },
+  "pattern": "Queue from two stacks",
+  "problems": [
+   "queue-using-stacks"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Evaluate reverse Polish (postfix) notation",
+  "points": [
+   "Recognise it: tokens like '2 1 + 3 *' where every operator comes after its two operands. No brackets and no precedence rules are needed.",
+   "Idea: push numbers. On an operator, pop b (the right operand) first, then a (the left operand), and push a op b. At the end the stack holds exactly one value: the answer.",
+   "Order matters for - and /: '4 2 -' is 4 - 2, so the second pop is the left operand.",
+   "Division truncates toward zero. Java and C++ / already do it. JavaScript: Math.trunc(a / b). Python's // rounds down (-7 // 2 is -4), so divide the absolute values and fix the sign.",
+   "A token like '-3' is a number, not the operator '-': compare the whole token, not its first character.",
+   "Time O(n), extra space O(n)."
+  ],
+  "code": {
+   "python": "def div_trunc(a, b):\n    q = abs(a) // abs(b)\n    return -q if (a < 0) != (b < 0) else q\n\ndef eval_rpn(tokens):\n    st = []\n    for t in tokens:\n        if t in ('+', '-', '*', '/'):\n            b = st.pop()                  # right operand comes off first\n            a = st.pop()\n            if t == '+':\n                st.append(a + b)\n            elif t == '-':\n                st.append(a - b)\n            elif t == '*':\n                st.append(a * b)\n            else:\n                st.append(div_trunc(a, b))\n        else:\n            st.append(int(t))\n    return st[0]",
+   "javascript": "function evalRPN(tokens) {\n  const st = [];\n  for (const t of tokens) {\n    if (t === '+' || t === '-' || t === '*' || t === '/') {\n      const b = st.pop(), a = st.pop();   // right operand comes off first\n      if (t === '+') st.push(a + b);\n      else if (t === '-') st.push(a - b);\n      else if (t === '*') st.push(a * b);\n      else st.push(Math.trunc(a / b));\n    } else {\n      st.push(parseInt(t, 10));\n    }\n  }\n  return st[0];\n}",
+   "java": "static int evalRPN(String[] tokens) {\n    Deque<Long> st = new ArrayDeque<>();\n    for (String t : tokens) {\n        if (t.equals(\"+\") || t.equals(\"-\") || t.equals(\"*\") || t.equals(\"/\")) {\n            long b = st.pop(), a = st.pop();  // right operand comes off first\n            if (t.equals(\"+\")) st.push(a + b);\n            else if (t.equals(\"-\")) st.push(a - b);\n            else if (t.equals(\"*\")) st.push(a * b);\n            else st.push(a / b);              // truncates toward zero\n        } else {\n            st.push(Long.parseLong(t));\n        }\n    }\n    return (int) (long) st.pop();\n}",
+   "cpp": "int evalRPN(const vector<string>& tokens) {\n    vector<long long> st;\n    for (const string& t : tokens) {\n        if (t == \"+\" || t == \"-\" || t == \"*\" || t == \"/\") {\n            long long b = st.back(); st.pop_back();   // right operand first\n            long long a = st.back(); st.pop_back();\n            if (t == \"+\") st.push_back(a + b);\n            else if (t == \"-\") st.push_back(a - b);\n            else if (t == \"*\") st.push_back(a * b);\n            else st.push_back(a / b);                 // truncates toward zero\n        } else {\n            st.push_back(stoll(t));\n        }\n    }\n    return (int) st.back();\n}"
+  },
+  "visual": null,
+  "pattern": "Evaluate postfix",
+  "problems": [
+   "evaluate-rpn"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Nested brackets: save the state on a stack",
+  "points": [
+   "Recognise it: nested structure like '3[a2[c]]', calculators with '(' and ')', nested lists. Inside a bracket you start fresh, and at ')' or ']' you return to what you were doing.",
+   "Idea: keep the current state in variables (here: the text built so far and the number being read). On '[' push the state and start a new one. On ']' pop the saved state and combine it with the finished inner result.",
+   "Decode string: on '[' push (count k, text so far) and reset both. On ']' pop them and set text = saved_text + text * k. Digits build k = k * 10 + digit (k can have several digits, like 12[a]).",
+   "Time: each character of the answer is copied once per bracket level around it, so at most O(output length x depth). Extra space O(output length).",
+   "Common mistake: reading only one digit for k, or forgetting to reset k to 0 after '['."
+  ],
+  "code": {
+   "python": "def decode_string(s):\n    counts, texts = [], []\n    cur, k = '', 0\n    for c in s:\n        if c.isdigit():\n            k = k * 10 + int(c)\n        elif c == '[':\n            counts.append(k)\n            texts.append(cur)             # save the state\n            cur, k = '', 0                # start fresh inside\n        elif c == ']':\n            cur = texts.pop() + cur * counts.pop()\n        else:\n            cur += c\n    return cur",
+   "javascript": "function decodeString(s) {\n  const counts = [], texts = [];\n  let cur = '', k = 0;\n  for (const c of s) {\n    if (c >= '0' && c <= '9') k = k * 10 + Number(c);\n    else if (c === '[') {\n      counts.push(k); texts.push(cur);    // save the state\n      cur = ''; k = 0;                    // start fresh inside\n    } else if (c === ']') {\n      cur = texts.pop() + cur.repeat(counts.pop());\n    } else cur += c;\n  }\n  return cur;\n}",
+   "java": "static String decodeString(String s) {\n    Deque<Integer> counts = new ArrayDeque<>();\n    Deque<StringBuilder> texts = new ArrayDeque<>();\n    StringBuilder cur = new StringBuilder();\n    int k = 0;\n    for (char c : s.toCharArray()) {\n        if (Character.isDigit(c)) k = k * 10 + (c - '0');\n        else if (c == '[') {\n            counts.push(k); texts.push(cur);      // save the state\n            cur = new StringBuilder(); k = 0;     // start fresh inside\n        } else if (c == ']') {\n            StringBuilder outer = texts.pop();\n            int times = counts.pop();\n            for (int i = 0; i < times; i++) outer.append(cur);\n            cur = outer;\n        } else cur.append(c);\n    }\n    return cur.toString();\n}",
+   "cpp": "string decodeString(const string& s) {\n    vector<int> counts;\n    vector<string> texts;\n    string cur;\n    int k = 0;\n    for (char c : s) {\n        if (isdigit(c)) k = k * 10 + (c - '0');\n        else if (c == '[') {\n            counts.push_back(k); texts.push_back(cur);   // save the state\n            cur = \"\"; k = 0;                             // start fresh inside\n        } else if (c == ']') {\n            string outer = texts.back(); texts.pop_back();\n            int times = counts.back(); counts.pop_back();\n            for (int i = 0; i < times; i++) outer += cur;\n            cur = outer;\n        } else cur += c;\n    }\n    return cur;\n}"
+  },
+  "visual": null,
+  "pattern": "Save state at a bracket",
+  "problems": [
+   "decode-string"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Monotonic stack: next greater element",
+  "points": [
+   "Recognise it: 'for every element, the first element to its right that is greater / smaller', 'how many days until a warmer day'. Brute force checks every pair: O(n^2).",
+   "Idea: keep a stack of indexes whose answer is not known yet. Their values decrease from bottom to top. When nums[i] is bigger than the top, nums[i] is the answer for that index: pop it and repeat. Then push i.",
+   "Indexes left on the stack at the end have no greater element: their answer stays -1 (or 0 days).",
+   "Next smaller element: the same loop with the comparison flipped (pop while nums[top] > nums[i]). Daily temperatures: store i - top (the distance) instead of the value.",
+   "Time O(n) even with the inner while loop: every index is pushed once and popped at most once. Extra space O(n).",
+   "Common mistake: < versus <=. 'Strictly greater' pops only smaller values; equal values stay and wait."
+  ],
+  "code": {
+   "python": "def next_greater(nums):\n    n = len(nums)\n    ans = [-1] * n\n    st = []                        # indexes waiting for an answer\n    for i in range(n):\n        while st and nums[st[-1]] < nums[i]:\n            ans[st.pop()] = nums[i]    # nums[i] is their next greater\n        st.append(i)\n    return ans",
+   "javascript": "function nextGreater(nums) {\n  const n = nums.length, ans = new Array(n).fill(-1);\n  const st = [];                   // indexes waiting for an answer\n  for (let i = 0; i < n; i++) {\n    while (st.length && nums[st[st.length - 1]] < nums[i])\n      ans[st.pop()] = nums[i];     // nums[i] is their next greater\n    st.push(i);\n  }\n  return ans;\n}",
+   "java": "static int[] nextGreater(int[] nums) {\n    int n = nums.length;\n    int[] ans = new int[n];\n    Arrays.fill(ans, -1);\n    int[] st = new int[n];         // indexes waiting for an answer\n    int size = 0;\n    for (int i = 0; i < n; i++) {\n        while (size > 0 && nums[st[size - 1]] < nums[i])\n            ans[st[--size]] = nums[i];   // nums[i] is their next greater\n        st[size++] = i;\n    }\n    return ans;\n}",
+   "cpp": "vector<int> nextGreater(const vector<int>& nums) {\n    int n = nums.size();\n    vector<int> ans(n, -1), st;    // st: indexes waiting for an answer\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && nums[st.back()] < nums[i]) {\n            ans[st.back()] = nums[i];    // nums[i] is their next greater\n            st.pop_back();\n        }\n        st.push_back(i);\n    }\n    return ans;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 310\" font-family=\"sans-serif\" font-size=\"14\"><defs><marker id=\"o\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><rect width=\"700\" height=\"310\" fill=\"#ffffff\"/><text x=\"20\" y=\"53\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\" font-weight=\"bold\">nums</text><text x=\"20\" y=\"123\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\" font-weight=\"bold\">ans</text><rect x=\"80\" y=\"30\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"110\" y=\"53\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">4</text><text x=\"110\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">0</text><rect x=\"80\" y=\"100\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"110\" y=\"123\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">5</text><rect x=\"150\" y=\"30\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"180\" y=\"53\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">5</text><text x=\"180\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">1</text><rect x=\"150\" y=\"100\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"180\" y=\"123\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">10</text><rect x=\"220\" y=\"30\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"250\" y=\"53\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">2</text><text x=\"250\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">2</text><rect x=\"220\" y=\"100\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"250\" y=\"123\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">10</text><rect x=\"290\" y=\"30\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"320\" y=\"53\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">10</text><text x=\"320\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">3</text><rect x=\"290\" y=\"100\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"320\" y=\"123\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"monospace\">?</text><rect x=\"360\" y=\"30\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"390\" y=\"53\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">8</text><text x=\"390\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">4</text><rect x=\"360\" y=\"100\" width=\"60\" height=\"36\" rx=\"3\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"390\" y=\"123\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"monospace\">?</text><text x=\"450\" y=\"53\" font-size=\"13\" text-anchor=\"start\" fill=\"#2563eb\" font-weight=\"bold\">i = 3, nums[i] = 10</text><text x=\"450\" y=\"118\" font-size=\"13\" text-anchor=\"start\" fill=\"#16a34a\">ans[1] and ans[2] are</text><text x=\"450\" y=\"136\" font-size=\"13\" text-anchor=\"start\" fill=\"#16a34a\">set now; ans[0] earlier</text><path d=\"M134,160V276H206V160\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"140\" y=\"240\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#fff7ed\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"170\" y=\"260\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">5</text><rect x=\"140\" y=\"210\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#fff7ed\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"170\" y=\"230\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">2</text><text x=\"280\" y=\"214\" font-size=\"13\" text-anchor=\"middle\" fill=\"#ea580c\">10 pops 2, then 5</text><line x1=\"226\" y1=\"230\" x2=\"334\" y2=\"230\" stroke=\"#ea580c\" stroke-width=\"2\" marker-end=\"url(#o)\"/><path d=\"M354,160V276H426V160\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"360\" y=\"240\" width=\"60\" height=\"30\" rx=\"3\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"390\" y=\"260\" font-size=\"15\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">10</text><text x=\"170\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1f2937\">stack before (indexes 1, 2)</text><text x=\"390\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1f2937\">stack after</text><text x=\"460\" y=\"190\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\">The stack holds indexes whose</text><text x=\"460\" y=\"208\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\">answer is still unknown. Their</text><text x=\"460\" y=\"226\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\">values decrease from bottom</text><text x=\"460\" y=\"244\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\">to top. Each index is pushed</text><text x=\"460\" y=\"262\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\">and popped once: O(n).</text></svg>",
+   "caption": "At i = 3 the value 10 pops the waiting indexes 2 and 1 and becomes their answer; then index 3 waits on the stack."
+  },
+  "pattern": "Monotonic stack",
+  "problems": [
+   "next-greater-element",
+   "next-smaller-element",
+   "daily-temperatures"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Monotonic stack variants: previous greater and circular arrays",
+  "points": [
+   "Previous greater (stock span): the answer for i comes from the left. Pop everything <= prices[i]; whatever is left on top is the previous strictly greater day. The span is i - top, or i + 1 if the stack is empty. Then push i.",
+   "So there are two ways to use the same stack: answers for the popped indexes (next greater), or an answer for i from the top after popping (previous greater).",
+   "Circular array: walk i from 0 to 2n - 1 and use nums[i % n], so elements near the end can find answers at the start. Push indexes only in the first round (i < n).",
+   "Both are O(n) time and O(n) extra space.",
+   "Common mistake in the circular version: pushing indexes again in the second round, which can give wrong answers and doubles the work."
+  ],
+  "code": {
+   "python": "def stock_span(prices):\n    st, span = [], []              # st: days with a higher price\n    for i, p in enumerate(prices):\n        while st and prices[st[-1]] <= p:\n            st.pop()\n        span.append(i - st[-1] if st else i + 1)\n        st.append(i)\n    return span\n\ndef next_greater_circular(nums):\n    n = len(nums)\n    ans = [-1] * n\n    st = []\n    for i in range(2 * n):\n        while st and nums[st[-1]] < nums[i % n]:\n            ans[st.pop()] = nums[i % n]\n        if i < n:\n            st.append(i)\n    return ans",
+   "javascript": "function stockSpan(prices) {\n  const st = [], span = [];        // st: days with a higher price\n  for (let i = 0; i < prices.length; i++) {\n    while (st.length && prices[st[st.length - 1]] <= prices[i]) st.pop();\n    span.push(st.length ? i - st[st.length - 1] : i + 1);\n    st.push(i);\n  }\n  return span;\n}\n\nfunction nextGreaterCircular(nums) {\n  const n = nums.length, ans = new Array(n).fill(-1), st = [];\n  for (let i = 0; i < 2 * n; i++) {\n    while (st.length && nums[st[st.length - 1]] < nums[i % n]) ans[st.pop()] = nums[i % n];\n    if (i < n) st.push(i);\n  }\n  return ans;\n}",
+   "java": "static int[] stockSpan(int[] prices) {\n    int n = prices.length, size = 0;\n    int[] st = new int[n], span = new int[n];     // st: days with a higher price\n    for (int i = 0; i < n; i++) {\n        while (size > 0 && prices[st[size - 1]] <= prices[i]) size--;\n        span[i] = size > 0 ? i - st[size - 1] : i + 1;\n        st[size++] = i;\n    }\n    return span;\n}\n\nstatic int[] nextGreaterCircular(int[] nums) {\n    int n = nums.length, size = 0;\n    int[] ans = new int[n], st = new int[n];\n    Arrays.fill(ans, -1);\n    for (int i = 0; i < 2 * n; i++) {\n        while (size > 0 && nums[st[size - 1]] < nums[i % n]) ans[st[--size]] = nums[i % n];\n        if (i < n) st[size++] = i;\n    }\n    return ans;\n}",
+   "cpp": "vector<int> stockSpan(const vector<int>& prices) {\n    int n = prices.size();\n    vector<int> st, span(n);                      // st: days with a higher price\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && prices[st.back()] <= prices[i]) st.pop_back();\n        span[i] = st.empty() ? i + 1 : i - st.back();\n        st.push_back(i);\n    }\n    return span;\n}\n\nvector<int> nextGreaterCircular(const vector<int>& nums) {\n    int n = nums.size();\n    vector<int> ans(n, -1), st;\n    for (int i = 0; i < 2 * n; i++) {\n        while (!st.empty() && nums[st.back()] < nums[i % n]) { ans[st.back()] = nums[i % n]; st.pop_back(); }\n        if (i < n) st.push_back(i);\n    }\n    return ans;\n}"
+  },
+  "visual": null,
+  "pattern": "Previous greater and circular",
+  "problems": [
+   "stock-span",
+   "next-greater-circular"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Greedy with a monotonic stack: smallest number after removals",
+  "points": [
+   "Recognise it: 'remove k digits (or letters) so the result is the smallest', where the order of the kept items cannot change.",
+   "Greedy idea: a bigger digit before a smaller one should go, because the earlier position matters more. Keep the kept digits in a non-decreasing stack: while k > 0 and the top is bigger than the new digit, pop it and decrease k.",
+   "If k > 0 after the scan, the stack is non-decreasing, so remove the last k digits. Then strip leading zeros; an empty result is '0'.",
+   "Example 1432219, k = 3: push 1 and 4; 3 pops 4; 2 pops 3; push 2; 1 pops one 2 (now k = 0); push 1 and 9. Result 1219.",
+   "Time O(n), extra space O(n).",
+   "Common mistakes: forgetting the leftover k (input 12345, k = 2 must give 123) and forgetting leading zeros (10200, k = 1 gives 200)."
+  ],
+  "code": {
+   "python": "def remove_k_digits(num, k):\n    st = []\n    for d in num:\n        while k > 0 and st and st[-1] > d:\n            st.pop()                  # a bigger digit earlier: remove it\n            k -= 1\n        st.append(d)\n    if k > 0:\n        st = st[:-k]                  # still too long: cut from the end\n    res = ''.join(st).lstrip('0')\n    return res if res else '0'",
+   "javascript": "function removeKDigits(num, k) {\n  const st = [];\n  for (const d of num) {\n    while (k > 0 && st.length && st[st.length - 1] > d) { st.pop(); k--; }\n    st.push(d);\n  }\n  st.length -= k;                     // still too long: cut from the end\n  let i = 0;\n  while (i < st.length && st[i] === '0') i++;   // skip leading zeros\n  const res = st.slice(i).join('');\n  return res === '' ? '0' : res;\n}",
+   "java": "static String removeKDigits(String num, int k) {\n    StringBuilder st = new StringBuilder();       // used as a stack\n    for (char d : num.toCharArray()) {\n        while (k > 0 && st.length() > 0 && st.charAt(st.length() - 1) > d) {\n            st.deleteCharAt(st.length() - 1);\n            k--;\n        }\n        st.append(d);\n    }\n    st.setLength(st.length() - k);                // still too long: cut the end\n    int i = 0;\n    while (i < st.length() && st.charAt(i) == '0') i++;\n    String res = st.substring(i);\n    return res.isEmpty() ? \"0\" : res;\n}",
+   "cpp": "string removeKDigits(const string& num, int k) {\n    string st;                                    // used as a stack\n    for (char d : num) {\n        while (k > 0 && !st.empty() && st.back() > d) { st.pop_back(); k--; }\n        st.push_back(d);\n    }\n    st.resize(st.size() - k);                     // still too long: cut the end\n    size_t i = 0;\n    while (i < st.size() && st[i] == '0') i++;\n    string res = st.substr(i);\n    return res.empty() ? \"0\" : res;\n}"
+  },
+  "visual": null,
+  "pattern": "Greedy monotonic stack",
+  "problems": [
+   "remove-k-digits"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Sort first, then a stack of groups (car fleet)",
+  "points": [
+   "Recognise it: objects move or are processed in an order, and a faster one behind a slower one gets stuck and merges into its group: cars, fleets, overlapping arrivals.",
+   "Idea: sort the cars by position, closest to the target first. For each car compute its arrival time if it were alone: (target - position) / speed.",
+   "A car that would arrive no later than the fleet ahead catches it and joins it. A car that arrives later starts a new fleet, and its time becomes the time to beat. The fleets form a stack of increasing times; only the top matters, so one variable is enough.",
+   "Time O(n log n) for the sort, extra space O(n).",
+   "Exactness: equal times must compare equal. Floating division of the same fraction gives the same double, so this is safe here; to avoid doubles completely, compare (target - p1) * s2 with (target - p2) * s1 in 64-bit integers."
+  ],
+  "code": {
+   "python": "def car_fleet(target, position, speed):\n    cars = sorted(zip(position, speed), reverse=True)   # closest first\n    fleets, ahead = 0, 0.0          # ahead: arrival time of the fleet in front\n    for p, s in cars:\n        t = (target - p) / s\n        if t > ahead:               # cannot catch the fleet in front\n            fleets += 1\n            ahead = t\n    return fleets",
+   "javascript": "function carFleet(target, position, speed) {\n  const idx = position.map((_, i) => i).sort((a, b) => position[b] - position[a]);\n  let fleets = 0, ahead = 0;        // ahead: arrival time of the fleet in front\n  for (const i of idx) {\n    const t = (target - position[i]) / speed[i];\n    if (t > ahead) { fleets++; ahead = t; }\n  }\n  return fleets;\n}",
+   "java": "static int carFleet(int target, int[] position, int[] speed) {\n    int n = position.length;\n    Integer[] idx = new Integer[n];\n    for (int i = 0; i < n; i++) idx[i] = i;\n    Arrays.sort(idx, (a, b) -> position[b] - position[a]);   // closest first\n    int fleets = 0;\n    double ahead = 0;               // arrival time of the fleet in front\n    for (int i : idx) {\n        double t = (double) (target - position[i]) / speed[i];\n        if (t > ahead) { fleets++; ahead = t; }\n    }\n    return fleets;\n}",
+   "cpp": "int carFleet(int target, const vector<int>& position, const vector<int>& speed) {\n    int n = position.size();\n    vector<int> idx(n);\n    iota(idx.begin(), idx.end(), 0);\n    sort(idx.begin(), idx.end(), [&](int a, int b) { return position[a] > position[b]; });\n    int fleets = 0;\n    double ahead = 0;               // arrival time of the fleet in front\n    for (int i : idx) {\n        double t = (double) (target - position[i]) / speed[i];\n        if (t > ahead) { fleets++; ahead = t; }\n    }\n    return fleets;\n}"
+  },
+  "visual": null,
+  "pattern": "Sort, then stack of groups",
+  "problems": [
+   "car-fleet"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Eliminate candidates: the celebrity problem",
+  "points": [
+   "Recognise it: find the one item that beats every other under a pairwise test (a celebrity, a sink in a graph) without testing all O(n^2) pairs.",
+   "Key fact: one question 'does a know b?' removes one person. If a knows b, a is not the celebrity. If a does not know b, b is not the celebrity (everyone must know the celebrity).",
+   "Stack version: push everyone, pop two, push back the survivor, until one is left. Two-pointer version (no stack): cand = 0; for i from 1: if cand knows i, cand = i.",
+   "Then verify the last candidate: for every other i, cand must not know i and i must know cand. If any check fails, there is no celebrity: return -1.",
+   "Time O(n): n - 1 questions to eliminate, about 2n to verify. Extra space O(1) for the two-pointer version, O(n) for the stack version.",
+   "Common mistake: skipping the verification. Elimination always leaves someone, even when no celebrity exists."
+  ],
+  "code": {
+   "python": "def celebrity(mat):\n    n = len(mat)\n    cand = 0\n    for i in range(1, n):\n        if mat[cand][i] == 1:      # cand knows i: cand is out\n            cand = i               # otherwise i is out\n    for i in range(n):             # verify the survivor\n        if i != cand and (mat[cand][i] == 1 or mat[i][cand] == 0):\n            return -1\n    return cand",
+   "javascript": "function celebrity(mat) {\n  const n = mat.length;\n  let cand = 0;\n  for (let i = 1; i < n; i++) if (mat[cand][i] === 1) cand = i;  // cand is out\n  for (let i = 0; i < n; i++)     // verify the survivor\n    if (i !== cand && (mat[cand][i] === 1 || mat[i][cand] === 0)) return -1;\n  return cand;\n}",
+   "java": "static int celebrity(int[][] mat) {\n    int n = mat.length, cand = 0;\n    for (int i = 1; i < n; i++) if (mat[cand][i] == 1) cand = i;  // cand is out\n    for (int i = 0; i < n; i++)     // verify the survivor\n        if (i != cand && (mat[cand][i] == 1 || mat[i][cand] == 0)) return -1;\n    return cand;\n}",
+   "cpp": "int celebrity(const vector<vector<int>>& mat) {\n    int n = mat.size(), cand = 0;\n    for (int i = 1; i < n; i++) if (mat[cand][i] == 1) cand = i;  // cand is out\n    for (int i = 0; i < n; i++)     // verify the survivor\n        if (i != cand && (mat[cand][i] == 1 || mat[i][cand] == 0)) return -1;\n    return cand;\n}"
+  },
+  "visual": null,
+  "pattern": "Eliminate candidates",
+  "problems": [
+   "celebrity-problem"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Largest rectangle in a histogram",
+  "points": [
+   "Recognise it: 'largest rectangle under bars', 'maximal area of 1s', or any 'for every element, how far can it extend left and right while it stays the minimum'.",
+   "Brute force tries every pair of ends: O(n^2). Better: for every bar, the widest rectangle with that bar's height reaches from the first lower bar on its left to the first lower bar on its right.",
+   "Keep a stack of indexes with increasing heights. When heights[i] is lower than or equal to the top, the top bar cannot extend further right: pop it. Its left wall is the new top (or -1), its right wall is i, width = i - left - 1, area = height x width.",
+   "Add a bar of height 0 after the last bar so every bar left on the stack is popped and measured.",
+   "Time O(n), extra space O(n). The largest area here is at most 10^4 x 10^5 = 10^9, which fits in a 32-bit int; use 64-bit when the limits are larger.",
+   "Equal heights: popping on >= measures some equal bars too short, but the last of them gets the full width, so the maximum is still right."
+  ],
+  "code": {
+   "python": "def largest_rectangle(heights):\n    st, best = [], 0                    # st: indexes, heights increasing\n    n = len(heights)\n    for i in range(n + 1):\n        h = heights[i] if i < n else 0  # height 0 empties the stack\n        while st and heights[st[-1]] >= h:\n            top = heights[st.pop()]\n            left = st[-1] if st else -1     # first lower bar on the left\n            best = max(best, top * (i - left - 1))\n        st.append(i)\n    return best",
+   "javascript": "function largestRectangle(heights) {\n  const st = [], n = heights.length;    // st: indexes, heights increasing\n  let best = 0;\n  for (let i = 0; i <= n; i++) {\n    const h = i < n ? heights[i] : 0;   // height 0 empties the stack\n    while (st.length && heights[st[st.length - 1]] >= h) {\n      const top = heights[st.pop()];\n      const left = st.length ? st[st.length - 1] : -1;\n      best = Math.max(best, top * (i - left - 1));\n    }\n    st.push(i);\n  }\n  return best;\n}",
+   "java": "static int largestRectangle(int[] heights) {\n    int n = heights.length, size = 0, best = 0;\n    int[] st = new int[n + 1];          // indexes, heights increasing\n    for (int i = 0; i <= n; i++) {\n        int h = i < n ? heights[i] : 0; // height 0 empties the stack\n        while (size > 0 && heights[st[size - 1]] >= h) {\n            int top = heights[st[--size]];\n            int left = size > 0 ? st[size - 1] : -1;\n            best = Math.max(best, top * (i - left - 1));\n        }\n        st[size++] = i;\n    }\n    return best;\n}",
+   "cpp": "int largestRectangle(const vector<int>& heights) {\n    int n = heights.size(), best = 0;\n    vector<int> st;                     // indexes, heights increasing\n    for (int i = 0; i <= n; i++) {\n        int h = i < n ? heights[i] : 0; // height 0 empties the stack\n        while (!st.empty() && heights[st.back()] >= h) {\n            int top = heights[st.back()];\n            st.pop_back();\n            int left = st.empty() ? -1 : st.back();\n            best = max(best, top * (i - left - 1));\n        }\n        st.push_back(i);\n    }\n    return best;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 250\" font-family=\"sans-serif\" font-size=\"14\"><defs></defs><rect width=\"660\" height=\"250\" fill=\"#ffffff\"/><rect x=\"200\" y=\"70\" width=\"110\" height=\"150\" rx=\"0\" fill=\"#16a34a\" stroke=\"#16a34a\" stroke-width=\"2\" fill-opacity=\"0.18\"/><rect x=\"80\" y=\"160\" width=\"50\" height=\"60\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"105\" y=\"154\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">2</text><text x=\"105\" y=\"238\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">0</text><rect x=\"140\" y=\"190\" width=\"50\" height=\"30\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"165\" y=\"184\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">1</text><text x=\"165\" y=\"238\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">1</text><rect x=\"200\" y=\"70\" width=\"50\" height=\"150\" rx=\"0\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"225\" y=\"64\" font-size=\"13\" text-anchor=\"middle\" fill=\"#ea580c\" font-weight=\"bold\">5</text><text x=\"225\" y=\"238\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">2</text><rect x=\"260\" y=\"40\" width=\"50\" height=\"180\" rx=\"0\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"285\" y=\"34\" font-size=\"13\" text-anchor=\"middle\" fill=\"#ea580c\" font-weight=\"bold\">6</text><text x=\"285\" y=\"238\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">3</text><rect x=\"320\" y=\"160\" width=\"50\" height=\"60\" rx=\"0\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"345\" y=\"154\" font-size=\"13\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">2</text><text x=\"345\" y=\"238\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">4</text><rect x=\"380\" y=\"130\" width=\"50\" height=\"90\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"405\" y=\"124\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">3</text><text x=\"405\" y=\"238\" font-size=\"12\" text-anchor=\"middle\" fill=\"#94a3b8\">5</text><line x1=\"70\" y1=\"220\" x2=\"440\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"2\"/><rect x=\"213\" y=\"104\" width=\"84\" height=\"22\" rx=\"3\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"1\"/><text x=\"255\" y=\"120\" font-size=\"14\" text-anchor=\"middle\" fill=\"#16a34a\" font-weight=\"bold\">5 x 2 = 10</text><text x=\"460\" y=\"70\" font-size=\"13\" text-anchor=\"start\" fill=\"#2563eb\">i = 4 (height 2) arrives:</text><text x=\"460\" y=\"92\" font-size=\"13\" text-anchor=\"start\" fill=\"#ea580c\">pop 6: width 1, area 6</text><text x=\"460\" y=\"114\" font-size=\"13\" text-anchor=\"start\" fill=\"#ea580c\">pop 5: the new top is</text><text x=\"460\" y=\"136\" font-size=\"13\" text-anchor=\"start\" fill=\"#ea580c\">index 1, so the width is</text><text x=\"460\" y=\"158\" font-size=\"13\" text-anchor=\"start\" fill=\"#ea580c\">4 - 1 - 1 = 2, area 10</text><text x=\"460\" y=\"180\" font-size=\"13\" text-anchor=\"start\" fill=\"#16a34a\">best so far = 10</text></svg>",
+   "caption": "When the bar at index 4 (height 2) arrives, it pops the bars of height 6 and 5; the bar of height 5 spans indexes 2 to 3, area 10."
+  },
+  "pattern": "Largest rectangle in a histogram",
+  "problems": [
+   "largest-rectangle-histogram"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Maximal rectangle of 1s: a histogram per row",
+  "points": [
+   "Recognise it: 'largest rectangle containing only 1s' in a 0/1 matrix.",
+   "Idea: treat each row as the floor of a histogram. heights[j] = number of consecutive 1s ending at this row in column j: heights[j] + 1 if the cell is 1, else 0.",
+   "After updating heights for a row, run the largest-rectangle-in-histogram stack on it. The best over all rows is the answer, because every all-1s rectangle has a bottom row.",
+   "Time O(rows x cols), extra space O(cols).",
+   "Common mistake: resetting heights for every row. Heights carry over from the row above; only a 0 resets a column."
+  ],
+  "code": {
+   "python": "def largest_rectangle(heights):\n    st, best, n = [], 0, len(heights)\n    for i in range(n + 1):\n        h = heights[i] if i < n else 0\n        while st and heights[st[-1]] >= h:\n            top = heights[st.pop()]\n            left = st[-1] if st else -1\n            best = max(best, top * (i - left - 1))\n        st.append(i)\n    return best\n\ndef maximal_rectangle(grid):\n    heights = [0] * len(grid[0])\n    best = 0\n    for row in grid:\n        for j, v in enumerate(row):\n            heights[j] = heights[j] + 1 if v == 1 else 0\n        best = max(best, largest_rectangle(heights))\n    return best",
+   "javascript": "function largestRectangle(heights) {\n  const st = [], n = heights.length;\n  let best = 0;\n  for (let i = 0; i <= n; i++) {\n    const h = i < n ? heights[i] : 0;\n    while (st.length && heights[st[st.length - 1]] >= h) {\n      const top = heights[st.pop()];\n      const left = st.length ? st[st.length - 1] : -1;\n      best = Math.max(best, top * (i - left - 1));\n    }\n    st.push(i);\n  }\n  return best;\n}\n\nfunction maximalRectangle(grid) {\n  const heights = new Array(grid[0].length).fill(0);\n  let best = 0;\n  for (const row of grid) {\n    for (let j = 0; j < row.length; j++) heights[j] = row[j] === 1 ? heights[j] + 1 : 0;\n    best = Math.max(best, largestRectangle(heights));\n  }\n  return best;\n}",
+   "java": "static int largestRectangle(int[] heights) {\n    int n = heights.length, size = 0, best = 0;\n    int[] st = new int[n + 1];\n    for (int i = 0; i <= n; i++) {\n        int h = i < n ? heights[i] : 0;\n        while (size > 0 && heights[st[size - 1]] >= h) {\n            int top = heights[st[--size]];\n            int left = size > 0 ? st[size - 1] : -1;\n            best = Math.max(best, top * (i - left - 1));\n        }\n        st[size++] = i;\n    }\n    return best;\n}\n\nstatic int maximalRectangle(int[][] grid) {\n    int[] heights = new int[grid[0].length];\n    int best = 0;\n    for (int[] row : grid) {\n        for (int j = 0; j < row.length; j++) heights[j] = row[j] == 1 ? heights[j] + 1 : 0;\n        best = Math.max(best, largestRectangle(heights));\n    }\n    return best;\n}",
+   "cpp": "int largestRectangle(const vector<int>& heights) {\n    int n = heights.size(), best = 0;\n    vector<int> st;\n    for (int i = 0; i <= n; i++) {\n        int h = i < n ? heights[i] : 0;\n        while (!st.empty() && heights[st.back()] >= h) {\n            int top = heights[st.back()];\n            st.pop_back();\n            int left = st.empty() ? -1 : st.back();\n            best = max(best, top * (i - left - 1));\n        }\n        st.push_back(i);\n    }\n    return best;\n}\n\nint maximalRectangle(const vector<vector<int>>& grid) {\n    vector<int> heights(grid[0].size(), 0);\n    int best = 0;\n    for (const auto& row : grid) {\n        for (size_t j = 0; j < row.size(); j++) heights[j] = row[j] == 1 ? heights[j] + 1 : 0;\n        best = max(best, largestRectangle(heights));\n    }\n    return best;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 258\" font-family=\"sans-serif\" font-size=\"14\"><defs><marker id=\"b\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker></defs><rect width=\"640\" height=\"258\" fill=\"#ffffff\"/><text x=\"30\" y=\"28\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\" font-weight=\"bold\">grid</text><rect x=\"30\" y=\"40\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"48\" y=\"63\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"66\" y=\"40\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"84\" y=\"63\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">0</text><rect x=\"102\" y=\"40\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"120\" y=\"63\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"138\" y=\"40\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"156\" y=\"63\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">0</text><rect x=\"174\" y=\"40\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"192\" y=\"63\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">0</text><rect x=\"30\" y=\"76\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"48\" y=\"99\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"66\" y=\"76\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"84\" y=\"99\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">0</text><rect x=\"102\" y=\"76\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"120\" y=\"99\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"138\" y=\"76\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"156\" y=\"99\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"174\" y=\"76\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"192\" y=\"99\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"30\" y=\"112\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"48\" y=\"135\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"66\" y=\"112\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"84\" y=\"135\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"102\" y=\"112\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"120\" y=\"135\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"138\" y=\"112\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"156\" y=\"135\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"174\" y=\"112\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"192\" y=\"135\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"30\" y=\"148\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"48\" y=\"171\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"66\" y=\"148\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"84\" y=\"171\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">0</text><rect x=\"102\" y=\"148\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"120\" y=\"171\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">0</text><rect x=\"138\" y=\"148\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"156\" y=\"171\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">1</text><rect x=\"174\" y=\"148\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"192\" y=\"171\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1f2937\" font-family=\"monospace\">0</text><rect x=\"28\" y=\"110\" width=\"184\" height=\"40\" rx=\"2\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\"/><text x=\"220\" y=\"135\" font-size=\"13\" text-anchor=\"start\" fill=\"#2563eb\" font-weight=\"bold\">row 2</text><line x1=\"268\" y1=\"130\" x2=\"318\" y2=\"130\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#b)\"/><text x=\"330\" y=\"28\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\" font-weight=\"bold\">heights after row 2</text><rect x=\"330\" y=\"110\" width=\"36\" height=\"90\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"348\" y=\"104\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">3</text><rect x=\"374\" y=\"170\" width=\"36\" height=\"30\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"392\" y=\"164\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">1</text><rect x=\"418\" y=\"110\" width=\"36\" height=\"90\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"436\" y=\"104\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">3</text><rect x=\"462\" y=\"140\" width=\"36\" height=\"60\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"480\" y=\"134\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">2</text><rect x=\"506\" y=\"140\" width=\"36\" height=\"60\" rx=\"0\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"524\" y=\"134\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1f2937\" font-weight=\"bold\">2</text><rect x=\"418\" y=\"140\" width=\"124\" height=\"60\" rx=\"0\" fill=\"#16a34a\" stroke=\"#16a34a\" stroke-width=\"2\" fill-opacity=\"0.18\"/><line x1=\"322\" y1=\"200\" x2=\"554\" y2=\"200\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"462\" y=\"222\" font-size=\"14\" text-anchor=\"middle\" fill=\"#16a34a\" font-weight=\"bold\">2 x 3 = 6</text><text x=\"30\" y=\"244\" font-size=\"13\" text-anchor=\"start\" fill=\"#1f2937\">heights[j] = heights[j] + 1 if grid[i][j] is 1, else 0; then solve the histogram.</text></svg>",
+   "caption": "After row 2 the column heights are 3 1 3 2 2; the histogram's best rectangle 2 x 3 = 6 is the green block of 1s in the grid."
+  },
+  "pattern": "Histogram per row",
+  "problems": [
+   "maximal-rectangle"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Contribution technique: sum of subarray minimums",
+  "points": [
+   "Recognise it: 'sum of min (or max) over all subarrays'. There are n(n+1)/2 subarrays, too many to list for n = 10^5. Count instead how many subarrays each element is the minimum of.",
+   "arr[i] is the minimum of every subarray that starts after the previous smaller element and ends before the next smaller element. With left = i - prevLess and right = nextLessOrEqual - i it is the minimum of left x right subarrays.",
+   "Ties: use strictly less on one side and less-or-equal on the other, so a subarray with equal minimums is counted for exactly one of them.",
+   "One pass: keep a stack of indexes with increasing values. When cur <= arr[top], i is the next smaller-or-equal of top and the new top below it is its previous strictly smaller. Add arr[top] x left x right. A final value 0 (all values are >= 1) flushes the stack.",
+   "Time O(n), extra space O(n). The total can reach about 10^14: use 64-bit integers and take the modulo as you add."
+  ],
+  "code": {
+   "python": "def sum_subarray_mins(arr):\n    MOD = 10**9 + 7\n    n, total, st = len(arr), 0, []     # st: indexes, values increasing\n    for i in range(n + 1):\n        cur = arr[i] if i < n else 0   # 0 is below every value: flush\n        while st and arr[st[-1]] >= cur:\n            j = st.pop()\n            left = j - (st[-1] if st else -1)   # previous strictly smaller\n            right = i - j                       # i: next smaller or equal\n            total = (total + arr[j] * left * right) % MOD\n        st.append(i)\n    return total",
+   "javascript": "function sumSubarrayMins(arr) {\n  const MOD = 1000000007, n = arr.length, st = [];\n  let total = 0;\n  for (let i = 0; i <= n; i++) {\n    const cur = i < n ? arr[i] : 0;    // 0 is below every value: flush\n    while (st.length && arr[st[st.length - 1]] >= cur) {\n      const j = st.pop();\n      const left = j - (st.length ? st[st.length - 1] : -1);\n      const right = i - j;\n      total = (total + arr[j] * left * right) % MOD;   // < 2^53, safe\n    }\n    st.push(i);\n  }\n  return total;\n}",
+   "java": "static int sumSubarrayMins(int[] arr) {\n    final long MOD = 1_000_000_007L;\n    int n = arr.length, size = 0;\n    int[] st = new int[n + 1];          // indexes, values increasing\n    long total = 0;\n    for (int i = 0; i <= n; i++) {\n        int cur = i < n ? arr[i] : 0;   // 0 is below every value: flush\n        while (size > 0 && arr[st[size - 1]] >= cur) {\n            int j = st[--size];\n            long left = j - (size > 0 ? st[size - 1] : -1);\n            long right = i - j;\n            total = (total + arr[j] * left % MOD * right) % MOD;\n        }\n        st[size++] = i;\n    }\n    return (int) total;\n}",
+   "cpp": "int sumSubarrayMins(const vector<int>& arr) {\n    const long long MOD = 1000000007LL;\n    int n = arr.size();\n    vector<int> st;                     // indexes, values increasing\n    long long total = 0;\n    for (int i = 0; i <= n; i++) {\n        int cur = i < n ? arr[i] : 0;   // 0 is below every value: flush\n        while (!st.empty() && arr[st.back()] >= cur) {\n            int j = st.back();\n            st.pop_back();\n            long long left = j - (st.empty() ? -1 : st.back());\n            long long right = i - j;\n            total = (total + arr[j] * left % MOD * right) % MOD;\n        }\n        st.push_back(i);\n    }\n    return (int) total;\n}"
+  },
+  "visual": null,
+  "pattern": "Contribution with a monotonic stack",
+  "problems": [
+   "sum-subarray-minimums"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Calculator with + - and brackets",
+  "points": [
+   "Recognise it: 'evaluate the expression' with +, -, parentheses, spaces and unary minus, without eval.",
+   "Keep result (value so far at this bracket level), sign (+1 or -1 for the next number) and num (the number being read, digit by digit).",
+   "On + or -: add sign x num to result, reset num, set sign. On '(': push result and sign, then start fresh with result = 0, sign = 1. On ')': finish the inner value, pop the saved sign and result, and set result = saved_result + saved_sign x inner.",
+   "Unary minus needs no special case: at the start or after '(' result is 0 and num is 0, so '-' just sets sign = -1. Spaces are skipped.",
+   "Time O(n), extra space O(depth of brackets).",
+   "C++ note: in a + b where both sides pop the stack, the evaluation order is not defined. Pop into named variables first, as the template does."
+  ],
+  "code": {
+   "python": "def calculate(s):\n    result, sign, num = 0, 1, 0\n    st = []                           # saved result and sign before each '('\n    for c in s:\n        if c.isdigit():\n            num = num * 10 + int(c)\n        elif c == '+' or c == '-':\n            result += sign * num\n            num = 0\n            sign = 1 if c == '+' else -1\n        elif c == '(':\n            st.append(result)\n            st.append(sign)\n            result, sign = 0, 1\n        elif c == ')':\n            result += sign * num\n            num = 0\n            saved_sign = st.pop()\n            saved_result = st.pop()\n            result = saved_result + saved_sign * result\n    return result + sign * num",
+   "javascript": "function calculate(s) {\n  let result = 0, sign = 1, num = 0;\n  const st = [];                      // saved result and sign before each '('\n  for (const c of s) {\n    if (c >= '0' && c <= '9') num = num * 10 + Number(c);\n    else if (c === '+' || c === '-') {\n      result += sign * num; num = 0;\n      sign = c === '+' ? 1 : -1;\n    } else if (c === '(') {\n      st.push(result, sign);\n      result = 0; sign = 1;\n    } else if (c === ')') {\n      result += sign * num; num = 0;\n      const savedSign = st.pop(), savedResult = st.pop();\n      result = savedResult + savedSign * result;\n    }\n  }\n  return result + sign * num;\n}",
+   "java": "static int calculate(String s) {\n    long result = 0, num = 0;\n    int sign = 1;\n    Deque<Long> st = new ArrayDeque<>();   // saved result and sign before each '('\n    for (char c : s.toCharArray()) {\n        if (Character.isDigit(c)) num = num * 10 + (c - '0');\n        else if (c == '+' || c == '-') {\n            result += sign * num; num = 0;\n            sign = c == '+' ? 1 : -1;\n        } else if (c == '(') {\n            st.push(result); st.push((long) sign);\n            result = 0; sign = 1;\n        } else if (c == ')') {\n            result += sign * num; num = 0;\n            long savedSign = st.pop(), savedResult = st.pop();\n            result = savedResult + savedSign * result;\n        }\n    }\n    return (int) (result + sign * num);\n}",
+   "cpp": "int calculate(const string& s) {\n    long long result = 0, num = 0;\n    int sign = 1;\n    vector<long long> st;               // saved result and sign before each '('\n    for (char c : s) {\n        if (isdigit(c)) num = num * 10 + (c - '0');\n        else if (c == '+' || c == '-') {\n            result += sign * num; num = 0;\n            sign = c == '+' ? 1 : -1;\n        } else if (c == '(') {\n            st.push_back(result); st.push_back(sign);\n            result = 0; sign = 1;\n        } else if (c == ')') {\n            result += sign * num; num = 0;\n            long long savedSign = st.back(); st.pop_back();\n            long long savedResult = st.back(); st.pop_back();\n            result = savedResult + savedSign * result;\n        }\n    }\n    return (int) (result + sign * num);\n}"
+  },
+  "visual": null,
+  "pattern": "Calculator stack",
+  "problems": [
+   "basic-calculator"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Complexity",
+  "title": "Cheat sheet: how fast, how big",
+  "points": [
+   "push, pop, peek, enqueue, dequeue: O(1) with a list / array (stack) or a deque (queue). Removing from the front of an array list is O(n).",
+   "A while-pop loop inside a for loop looks O(n^2) but is O(n) in total: every element is pushed once and popped at most once. This covers brackets, cancelling, next greater / smaller, stock span, remove k digits, histogram and sum of subarray minimums.",
+   "Queue from two stacks: amortized O(1) per operation. Min stack: O(1) per operation with O(n) extra space.",
+   "Car fleet: O(n log n) because of the sort. Celebrity: O(n) questions. Maximal rectangle: O(rows x cols). Decode string: O(length of the output).",
+   "Extra space is O(n) for the stack in the worst case: an increasing array never pops in next-smaller, and '((((' keeps every bracket."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pitfalls",
+  "title": "Mistakes that cost marks",
+  "points": [
+   "Popping or peeking an empty stack. Check first; in bracket problems the empty stack is exactly the 'invalid' case.",
+   "C++ pop() returns nothing: read top() or front() before popping. Java Stack and LinkedList are slower than ArrayDeque; ArrayDeque cannot hold null.",
+   "Using shift() or list.pop(0) as a queue: O(n) per dequeue, too slow for 10^5 operations.",
+   "Storing values when you need distances: push indexes on a monotonic stack, then you can read both nums[i] and the distance i - j.",
+   "< versus <= in monotonic stacks: decide what happens to equal values (strictly greater, or greater or equal), or ties are counted twice or never.",
+   "Forgetting what is left in the stack after the loop: leftover indexes get -1 or 0, leftover k digits are cut from the end, a sentinel 0 flushes a histogram.",
+   "Wrong operand order for - and /, and Python's // which rounds down instead of toward zero."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Interview tips",
+  "title": "How to answer a stack or queue question",
+  "points": [
+   "Say why a stack fits: 'the most recent unmatched item decides what happens next'. For a queue: 'items are served in arrival order'.",
+   "For next greater / smaller, span or histogram questions, start with the O(n^2) brute force in one sentence, then say 'a monotonic stack makes it O(n) because each index is pushed and popped once'.",
+   "State what the stack holds and its order: 'indexes of days whose answer is unknown, temperatures decreasing from bottom to top'. This one sentence removes most bugs.",
+   "Trace a short example aloud, showing the stack after each step, before you code.",
+   "Design questions (min stack, queue from stacks, LRU cache): name the operations and their target complexity first, then pick the structures.",
+   "Common follow-ups: sliding window maximum (deque of indexes), stack using queues, the full calculator with * and /, trapping rain water with a stack."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null
+ }
+]

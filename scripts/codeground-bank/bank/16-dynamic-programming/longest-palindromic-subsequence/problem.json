@@ -1,0 +1,63 @@
+{
+ "key": "longest-palindromic-subsequence",
+ "order": 15,
+ "title": "Longest palindromic subsequence",
+ "difficulty": "MEDIUM",
+ "statement": "Return the length of the longest palindromic subsequence of s (a subsequence keeps the order but may skip letters).\n\nConstraints: 1 <= |s| <= 1000, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "It is the LCS of s and reverse(s). Or dp[i][j] over substrings.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "b",
+   "output": "1"
+  },
+  {
+   "input": "acaa",
+   "output": "3"
+  },
+  {
+   "input": "caa",
+   "output": "2"
+  },
+  {
+   "input": "bc",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "c",
+   "output": "1"
+  },
+  {
+   "input": "ababcca",
+   "output": "5"
+  },
+  {
+   "input": "cabccbabbcb",
+   "output": "8"
+  },
+  {
+   "input": "bcccccabbccaacbcabac",
+   "output": "12"
+  },
+  {
+   "input": "bcccbaabbbccccaaccabcbaaaabaacacccbbccaabcbbbaabaacaccbbaacacacbbaaaacbccccbbcababccccbbbbbccbacbabbcbaccacacbaccccabcaabaaabb",
+   "output": "86"
+  }
+ ]
+}

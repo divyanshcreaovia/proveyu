@@ -1,0 +1,63 @@
+{
+ "key": "swap-nodes-in-pairs",
+ "order": 15,
+ "title": "Swap nodes in pairs",
+ "difficulty": "MEDIUM",
+ "statement": "Swap every two adjacent nodes and return the list. Change the links, not the values.\n\nConstraints: 0 <= nodes <= 100, 0 <= value <= 100",
+ "inputFormat": [
+  "head: the list values on one line, separated by spaces (an empty line for an empty list)"
+ ],
+ "hint": "Use a dummy node and rewire three links for every pair.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "head",
+   "type": "ListNode"
+  }
+ ],
+ "returnType": "ListNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "53",
+   "output": "53"
+  },
+  {
+   "input": "13 84 27",
+   "output": "84 13 27"
+  },
+  {
+   "input": "97 83 87 23 98",
+   "output": "83 97 23 87 98"
+  },
+  {
+   "input": "21",
+   "output": "21"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "38 69 47 27 89 8 98 83",
+   "output": "69 38 27 47 8 89 83 98"
+  },
+  {
+   "input": "93 2 5 61 53 25 8 76",
+   "output": "2 93 61 5 25 53 76 8"
+  },
+  {
+   "input": "58 75 53 46 44 15 59 39 31 51 86 43 67 5 81",
+   "output": "75 58 46 53 15 44 39 59 51 31 43 86 5 67 81"
+  },
+  {
+   "input": "5 14 68 35 70 63 39 84 22 70 88 58 0 31 90 58 46 50 1 17 20 69 43 36 77 79 18 97 66 88 90",
+   "output": "14 5 35 68 63 70 84 39 70 22 58 88 31 0 58 90 50 46 17 1 69 20 36 43 79 77 97 18 88 66 90"
+  },
+  {
+   "input": "11 74 5 14 24 90 61 51 11 61 72 69 62 38 82 38 98 99 31 76 8 22 16 56 7 84 65 8 54 53 92 63 48 83 58 90 18 73 94 26 73 27 59 48 6 69 80 95 50 14 34 64 67 74 84 97 38 14 90 83 57 97 22 12 15 15 2 45 47 25 90 75 86 41 51 70 26 67 40 2 5 64 4 8 60",
+   "output": "74 11 14 5 90 24 51 61 61 11 69 72 38 62 38 82 99 98 76 31 22 8 56 16 84 7 8 65 53 54 63 92 83 48 90 58 73 18 26 94 27 73 48 59 69 6 95 80 14 50 64 34 74 67 97 84 14 38 83 90 97 57 12 22 15 15 45 2 25 47 75 90 41 86 70 51 67 26 2 40 64 5 8 4 60"
+  }
+ ]
+}

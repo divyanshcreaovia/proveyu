@@ -1,0 +1,68 @@
+{
+ "key": "rotate-string",
+ "order": 9,
+ "title": "Rotate string",
+ "difficulty": "EASY",
+ "statement": "Return true if goal can be made from s by moving some leading characters of s to its end (a rotation, possibly by 0).\n\nConstraints: 1 <= |s|, |goal| <= 100, lowercase letters",
+ "inputFormat": [
+  "s: one line of text",
+  "goal: one line of text"
+ ],
+ "hint": "If goal is a rotation of s, it appears inside s + s (and the lengths must match).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "goal",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "b\na",
+   "output": "false"
+  },
+  {
+   "input": "ba\nbb",
+   "output": "false"
+  },
+  {
+   "input": "bba\naaa",
+   "output": "false"
+  },
+  {
+   "input": "aaa\naaa",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "aa\naa",
+   "output": "true"
+  },
+  {
+   "input": "a\na",
+   "output": "true"
+  },
+  {
+   "input": "bbbbbabbaaaaaab\nbaaabbbbbaabbaab",
+   "output": "false"
+  },
+  {
+   "input": "bababbbbaaabaaaabbbabbbaab\nbbbaaaabaababaaaababababaa",
+   "output": "false"
+  },
+  {
+   "input": "abbaaabbbaabaaabaaabaaaaabbab\nabbbaabaaabaaabaaaaabbababbaa",
+   "output": "true"
+  }
+ ]
+}

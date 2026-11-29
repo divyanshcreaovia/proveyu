@@ -1,0 +1,63 @@
+{
+ "key": "redundant-connection",
+ "order": 19,
+ "title": "Redundant connection",
+ "difficulty": "MEDIUM",
+ "statement": "A tree with n nodes (labelled 1..n) got one extra edge, so it now has n edges, given as rows [u, v]. Return the edge that can be removed so the graph becomes a tree again. If several edges could be removed, return the one that appears last in the input.\n\nConstraints: 3 <= n <= 1000, 1 <= u, v <= n, u != v, no repeated edges",
+ "inputFormat": [
+  "edges: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Union-find: process edges in order; the first edge whose two ends are already connected is the answer.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "edges",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "5\n2 4\n1 5\n3 4\n3 1\n3 2",
+   "output": "3 2"
+  },
+  {
+   "input": "4\n4 3\n4 1\n3 1\n2 3",
+   "output": "3 1"
+  },
+  {
+   "input": "3\n1 2\n3 2\n1 3",
+   "output": "1 3"
+  },
+  {
+   "input": "4\n2 4\n3 2\n1 2\n4 3",
+   "output": "4 3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "6\n1 3\n1 5\n1 6\n6 2\n4 1\n4 2",
+   "output": "4 2"
+  },
+  {
+   "input": "11\n10 11\n9 5\n6 1\n2 1\n1 9\n9 8\n4 9\n9 7\n11 2\n6 3\n7 4",
+   "output": "7 4"
+  },
+  {
+   "input": "20\n16 11\n13 11\n3 19\n8 15\n13 18\n5 3\n2 11\n9 14\n14 2\n7 4\n10 11\n5 20\n4 8\n1 14\n4 5\n17 11\n2 4\n8 10\n3 6\n12 5",
+   "output": "8 10"
+  },
+  {
+   "input": "34\n33 14\n18 8\n5 11\n3 31\n12 22\n9 20\n9 17\n34 31\n3 13\n3 2\n27 31\n2 23\n16 31\n23 1\n18 14\n13 21\n17 34\n26 29\n5 2\n32 10\n28 27\n9 1\n31 30\n8 12\n18 19\n31 29\n30 4\n8 30\n32 13\n11 24\n15 22\n3 7\n27 25\n6 31",
+   "output": "9 1"
+  },
+  {
+   "input": "123\n56 50\n33 121\n102 103\n77 97\n106 79\n99 10\n68 56\n53 60\n63 87\n2 83\n34 8\n123 24\n115 117\n31 88\n12 62\n67 35\n5 112\n32 65\n47 43\n104 98\n75 16\n100 40\n99 122\n45 75\n22 94\n52 22\n54 98\n118 1\n25 114\n119 33\n104 42\n57 25\n24 53\n66 102\n28 44\n18 16\n118 33\n85 106\n50 73\n87 61\n43 119\n78 36\n56 96\n95 6\n110 47\n64 10\n97 21\n85 47\n49 55\n84 89\n51 55\n36 116\n36 26\n58 97\n25 111\n7 63\n91 5\n74 59\n22 46\n102 1\n36 59\n102 34\n37 93\n15 113\n20 9\n9 119\n103 19\n108 29\n96 48\n118 82\n123 92\n4 115\n13 81\n30 54\n12 2\n29 87\n85 17\n62 113\n44 103\n16 52\n80 16\n50 87\n77 12\n5 72\n95 111\n38 71\n53 103\n55 96\n36 90\n9 101\n33 62\n111 27\n69 36\n9 72\n40 23\n15 38\n99 14\n43 102\n9 105\n120 55\n13 72\n59 102\n104 36\n50 10\n102 107\n56 22\n29 32\n21 93\n84 55\n76 85\n102 6\n31 36\n86 84\n67 90\n43 3\n12 4\n40 87\n11 99\n88 109\n102 96\n70 48\n65 39\n41 42",
+   "output": "43 102"
+  }
+ ]
+}

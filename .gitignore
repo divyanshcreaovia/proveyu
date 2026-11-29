@@ -1,2 +1,8 @@
 .metadata/
 test-logs/
+
+# Python bytecode, logs and runtime uploads never belong in git
+__pycache__/
+*.pyc
+scripts/*.log
+uploads/

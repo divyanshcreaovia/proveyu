@@ -1,0 +1,63 @@
+{
+ "key": "plus-one",
+ "order": 10,
+ "title": "Plus one",
+ "difficulty": "EASY",
+ "statement": "digits is a non-negative integer written digit by digit, most significant digit first, with no leading zeros (except the number 0 itself). Return the digits of that number plus one.\n\nConstraints: 1 <= n <= 100, 0 <= digits[i] <= 9",
+ "inputFormat": [
+  "digits: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Walk from the last digit: a 9 becomes 0 and carries on; any other digit just gets +1 and you stop.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "digits",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 3",
+   "output": "1 2 4"
+  },
+  {
+   "input": "9 9",
+   "output": "1 0 0"
+  },
+  {
+   "input": "0",
+   "output": "1"
+  },
+  {
+   "input": "4 3 2 9",
+   "output": "4 3 3 0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "4 9 9 9 5 4 9 9",
+   "output": "4 9 9 9 5 5 0 0"
+  },
+  {
+   "input": "9 5 9 9",
+   "output": "9 6 0 0"
+  },
+  {
+   "input": "4 1 9 9 9 9 1 2 1 9 9 9 9",
+   "output": "4 1 9 9 9 9 1 2 2 0 0 0 0"
+  },
+  {
+   "input": "8 5 9 9 9 9 9 2 9 9 8 6 9 9 9 9 9 9 9 9 9 3 9 9 0",
+   "output": "8 5 9 9 9 9 9 2 9 9 8 6 9 9 9 9 9 9 9 9 9 3 9 9 1"
+  },
+  {
+   "input": "1 6 8 9 9 9 6 8 5 9 9 7 5 9 0 1 2 7 7 9 9 9 9 5 9 6 1 9 9 3 8 9 9 5 9 9 9 1 9 0 2 8 0 5 5 0 9 9 5 8 3 9 9 1 9 1 9 3 5 9 3 9 0 9 9 4 9 9 9 9 9 6 9 9 7 9 9 9",
+   "output": "1 6 8 9 9 9 6 8 5 9 9 7 5 9 0 1 2 7 7 9 9 9 9 5 9 6 1 9 9 3 8 9 9 5 9 9 9 1 9 0 2 8 0 5 5 0 9 9 5 8 3 9 9 1 9 1 9 3 5 9 3 9 0 9 9 4 9 9 9 9 9 6 9 9 8 0 0 0"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "key": "count-and-say",
+ "order": 18,
+ "title": "Count and say",
+ "difficulty": "MEDIUM",
+ "statement": "The sequence starts with \"1\". Each next term reads the previous one aloud: \"1\" is one 1 -> \"11\", then two 1s -> \"21\", then one 2 one 1 -> \"1211\". Return term n.\n\nConstraints: 1 <= n <= 30",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Build each term from the previous one by counting runs of the same digit.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "exhaustiveTests": true,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1",
+   "output": "1"
+  },
+  {
+   "input": "4",
+   "output": "1211"
+  },
+  {
+   "input": "5",
+   "output": "111221"
+  },
+  {
+   "input": "2",
+   "output": "11"
+  },
+  {
+   "input": "6",
+   "output": "312211"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "10",
+   "output": "13211311123113112211"
+  },
+  {
+   "input": "3",
+   "output": "21"
+  }
+ ]
+}

@@ -69,7 +69,7 @@ type Section = 'practice' | 'submissions' | 'leaderboard' | 'compiler';
             <button type="button" (click)="openTopic(t.key)"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ t.title }}</button>
             <span aria-hidden="true">/</span><span>Learning guide</span>
           </nav>
-          @if (guide(); as g) { <pm-lesson-reader [guide]="g" [saving]="saving()" (completed)="markRead()" (practise)="practise()" /> }
+          @if (guide(); as g) { <pm-lesson-reader [guide]="g" [problems]="t.problems" [saving]="saving()" (completed)="markRead()" (practise)="practise()" (open)="openProblem($event)" /> }
           @else { <div class="cg-skel"><span></span></div> }
         }
         @default {
@@ -89,6 +89,13 @@ type Section = 'practice' | 'submissions' | 'leaderboard' | 'compiler';
                 <div class="cg-kicker">Topic {{ topicNo() }} of {{ overview()!.topics.length }}</div>
                 <h2>{{ t.title }}</h2>
                 <p>{{ t.summary }}</p>
+                @if (prerequisites().length) {
+                  <p class="cg-prereq"><i class="bi bi-signpost-split" aria-hidden="true"></i> Learn first:
+                    @for (pr of prerequisites(); track pr.key; let last = $last) {
+                      <button type="button" class="cg-prereq-link" (click)="openTopic(pr.key)">{{ pr.title }}</button>@if (pr.done) { <i class="bi bi-check-circle-fill cg-prereq-ok" aria-label="done"></i> }@if (!last) {<span aria-hidden="true">·</span>}
+                    }
+                  </p>
+                }
               </div>
               <div class="cg-topic-progress">
                 <div class="cg-tp-num"><strong>{{ t.done }}</strong>/{{ t.total }} done</div>
@@ -118,6 +125,11 @@ type Section = 'practice' | 'submissions' | 'leaderboard' | 'compiler';
     :host { display: block; }
     .cg-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
     .cg-lead { margin: 0; max-width: 70ch; font-size: .88rem; color: var(--pm-muted); }
+    .cg-prereq { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .4rem 0 0; font-size: .8rem; color: var(--pm-muted); }
+    .cg-prereq-link { all: unset; cursor: pointer; color: var(--pm-link); font-weight: 600; }
+    .cg-prereq-link:hover { text-decoration: underline; }
+    .cg-prereq-link:focus-visible { outline: 2px solid var(--pm-link); outline-offset: 2px; border-radius: 3px; }
+    .cg-prereq-ok { color: var(--cg-ok); font-size: .75rem; }
     .cg-switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 3px; border-radius: 9px; background: var(--cg-sub); border: 1px solid var(--cg-line); }
     .cg-switch button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .85rem; border-radius: 7px;
       font-size: .8rem; font-weight: 600; color: var(--pm-muted); }
@@ -189,6 +201,13 @@ export class CodeGround implements OnInit {
 
   current = computed<TopicCard | null>(() => this.overview()?.topics.find(t => t.key === this.topicKey()) ?? null);
   topicNo = computed(() => (this.overview()?.topics.findIndex(t => t.key === this.topicKey()) ?? 0) + 1);
+  /** The topics to finish before this one, with whether they are done. */
+  prerequisites = computed(() => {
+    const all = this.overview()?.topics ?? [];
+    const t = all.find(x => x.key === this.topicKey());
+    return (t?.prerequisites ?? []).map(k => all.find(x => x.key === k)).filter((x): x is NonNullable<typeof x> => !!x)
+      .map(x => ({ key: x.key, title: x.title, done: x.total > 0 && x.done === x.total }));
+  });
 
   ngOnInit(): void {
     const tab = this.tab();

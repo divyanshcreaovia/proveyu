@@ -1,0 +1,12 @@
+{
+ "key": "tries",
+ "title": "Tries",
+ "summary": "Build a trie and use it for word and prefix lookups, prefix counts, wildcard search, autocomplete, words built letter by letter, distinct substrings (suffix trie) and maximum XOR (binary trie).",
+ "order": 13,
+ "prerequisites": [
+  "strings",
+  "hashing",
+  "recursion-backtracking",
+  "trees"
+ ]
+}

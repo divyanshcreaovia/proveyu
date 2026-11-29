@@ -1,0 +1,67 @@
+{
+ "key": "prime-factors",
+ "order": 16,
+ "title": "Prime factorization",
+ "difficulty": "MEDIUM",
+ "statement": "Return the prime factors of n in non-decreasing order, repeating a prime as often as it divides n (12 -> 2 2 3).\n\nConstraints: 2 <= n <= 10^9",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Divide out 2, 3, 4... while i x i <= n. Whatever is left above 1 is a prime.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2",
+   "output": "2"
+  },
+  {
+   "input": "12",
+   "output": "2 2 3"
+  },
+  {
+   "input": "97",
+   "output": "97"
+  },
+  {
+   "input": "1000000000",
+   "output": "2 2 2 2 2 2 2 2 2 5 5 5 5 5 5 5 5 5"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "999999937",
+   "output": "999999937"
+  },
+  {
+   "input": "28",
+   "output": "2 2 7"
+  },
+  {
+   "input": "89",
+   "output": "89"
+  },
+  {
+   "input": "57",
+   "output": "3 19"
+  },
+  {
+   "input": "6",
+   "output": "2 3"
+  },
+  {
+   "input": "296",
+   "output": "2 2 2 37"
+  }
+ ]
+}

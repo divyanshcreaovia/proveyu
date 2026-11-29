@@ -1,0 +1,63 @@
+{
+ "key": "alien-dictionary",
+ "order": 27,
+ "title": "Alien dictionary",
+ "difficulty": "HARD",
+ "statement": "words are sorted according to the rules of an unknown alphabet. Return a string with all the letters that appear in words, in an order that is consistent with the word order. If several orders are possible, return the one that is smallest alphabetically (compare letter by letter). If the word order is impossible (a cycle, or a longer word placed before its own prefix), return an empty string.\n\nConstraints: 1 <= n <= 100, 1 <= |word| <= 100, lowercase letters",
+ "inputFormat": [
+  "words: words on one line, separated by spaces"
+ ],
+ "hint": "Compare neighbouring words: the first differing letters give an edge x -> y. Then run Kahn's algorithm with a min-heap.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "words",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "c dd",
+   "output": "cd"
+  },
+  {
+   "input": "fbd ebb bf fbff",
+   "output": ""
+  },
+  {
+   "input": "ccc cace cdca dca dade",
+   "output": "cade"
+  },
+  {
+   "input": "ff cfcf",
+   "output": "fc"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "cc ccce ce eccc",
+   "output": "ce"
+  },
+  {
+   "input": "ceea ece eccc eee",
+   "output": ""
+  },
+  {
+   "input": "ff bff bb",
+   "output": "fb"
+  },
+  {
+   "input": "de f cce e eeee a acee aafc abc",
+   "output": "dfceab"
+  },
+  {
+   "input": "a aa aab caab",
+   "output": "abc"
+  }
+ ]
+}

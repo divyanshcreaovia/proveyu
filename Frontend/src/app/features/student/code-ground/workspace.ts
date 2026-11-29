@@ -1,10 +1,10 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { CodeEditor, lockedParts } from './code-editor';
-import { Language, LanguageKey, Problem, RunResult, Sample, Submission, TopicCard } from './code-ground.models';
+import { CaseStatus, Language, LanguageKey, Problem, RunResult, Sample, Submission, TopicCard } from './code-ground.models';
 import { CodeGroundService, CodeLanguage } from './code-ground.service';
 import { ProblemTable } from './problem-table';
 
@@ -35,7 +35,7 @@ type Verdict = { label: string; tone: 'ok' | 'bad' };
  */
 @Component({
   selector: 'pm-workspace',
-  imports: [CodeEditor, ProblemTable, DatePipe],
+  imports: [CodeEditor, ProblemTable, DatePipe, TitleCasePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './cg-shared.scss',
   host: { '(document:keydown.escape)': 'drawer.set(false)' },
@@ -84,15 +84,23 @@ type Verdict = { label: string; tone: 'ok' | 'bad' };
             <p class="ws-text">{{ p.statement }}</p>
             @if (p.note) { <p class="ws-text ws-muted">{{ p.note }}</p> }
 
-            <h3 class="ws-h">Example 1</h3>
-            <div class="ws-example cg-code">
-              <div><strong>Input:</strong></div><pre>{{ p.example.input || '(empty)' }}</pre>
-              <div><strong>Output:</strong></div><pre>{{ p.example.output || '(nothing)' }}</pre>
-            </div>
+            @for (ex of examples(); track $index) {
+              <h3 class="ws-h">Example {{ $index + 1 }}</h3>
+              <div class="ws-example cg-code">
+                <div><strong>Input:</strong></div><pre>{{ ex.input || '(empty)' }}</pre>
+                <div><strong>Output:</strong></div><pre>{{ ex.output || '(nothing)' }}</pre>
+              </div>
+            }
 
             <h3 class="ws-h">Input format</h3>
             <ul class="ws-list">@for (f of p.inputFormat; track $index) { <li><code>{{ f.split(':')[0] }}</code>{{ f.slice(f.indexOf(':')) }}</li> }</ul>
-            <p class="ws-muted ws-small">Write <code>solve()</code> and return the answer; reading the input and printing are done for you. Arrays print space separated.</p>
+            <p class="ws-muted ws-small">Write <code>solve()</code> and return the answer; reading the input and printing are done for you. Arrays print space separated.
+              <code>solve()</code> is called once per testcase, so do not keep answers in global variables.</p>
+            @if (p.limits; as lim) {
+              <p class="ws-limit ws-small"><i class="bi bi-stopwatch" aria-hidden="true"></i>
+                Time limit: <strong>{{ seconds(lim[lang()]) }}</strong> in {{ languageName(lang()) }} for each run of testcases
+                <span class="ws-muted">(C++ {{ seconds(lim.cpp) }}, Java {{ seconds(lim.java) }}, JavaScript {{ seconds(lim.javascript) }}, Python {{ seconds(lim.python) }})</span></p>
+            }
 
             <div class="ws-hint">
               <button type="button" class="ws-hint-head" [attr.aria-expanded]="hint()" (click)="hint.set(!hint())">
@@ -147,8 +155,9 @@ type Verdict = { label: string; tone: 'ok' | 'bad' };
                             (keydown.control.enter)="run()" (keydown.meta.enter)="run()"></textarea>
                 </div>
                 @if (isExample()) { <div class="ws-io"><div class="ws-k">Expected output</div><pre class="cg-code">{{ p.example.output || '(nothing)' }}</pre></div> }
-                <p class="ws-muted ws-small mb-0"><strong>Run</strong> tries this input. <strong>Submit</strong> checks {{ p.testCount }} testcases and then
-                  {{ p.hiddenCount }} hidden ones. Print anything you like to debug: it is shown separately and does not affect the answer.</p>
+                <p class="ws-muted ws-small mb-0"><strong>Run</strong> tries this input. <strong>Submit</strong> checks all {{ p.testCount + p.hiddenCount }} testcases
+                  ({{ p.testCount }} you can see and {{ p.hiddenCount }} hidden, including large ones that check the time limit). Print anything you like to debug:
+                  it is shown separately and does not affect the answer.</p>
                 <p class="ws-own ws-small mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i> Write your own code. Every submission is saved with its code and time.</p>
               } @else if (tab() === 'history') {
                 @if (history(); as list) {
@@ -183,6 +192,7 @@ type Verdict = { label: string; tone: 'ok' | 'bad' };
                   @if (s.expected !== null) { <div class="ws-io"><div class="ws-k">Expected</div><pre class="cg-code">{{ s.expected || '(nothing)' }}</pre></div> }
                   @if (s.printed) { <div class="ws-io"><div class="ws-k">Printed by your code</div><pre class="cg-code ws-printed">{{ s.printed }}</pre></div> }
                   @if (s.error) { <div class="ws-io"><div class="ws-k">Error</div><pre class="cg-code ws-err">{{ s.error }}</pre></div> }
+                  @if (s.ms !== null && s.ms !== undefined) { <p class="ws-muted ws-small mb-1">solve() took {{ s.ms }} ms</p> }
                   @if (s.passed) { <p class="ws-muted ws-small mb-0">The example works. Submit to check every testcase.</p> }
                 }
               } @else if (result(); as r) {
@@ -191,32 +201,43 @@ type Verdict = { label: string; tone: 'ok' | 'bad' };
                     <p class="ws-bonus" role="status"><i class="bi bi-gift-fill" aria-hidden="true"></i> Problem of the day solved: +{{ r.bonus }} bonus points</p>
                   }
                   <div class="ws-verdict" [class.ws-v-ok]="v.tone === 'ok'" [class.ws-v-bad]="v.tone === 'bad'">
-                    {{ v.label }}@if (!r.compileError) { <span>{{ passed() }} / {{ r.cases.length + p.hiddenCount }} testcases passed</span> }
+                    {{ v.label }}@if (!r.compileError) { <span>{{ passed() }} / {{ total() }} testcases passed</span> }
                   </div>
+                  @if (r.allPassed && r.runtimeMs !== null && r.runtimeMs !== undefined) {
+                    <p class="ws-muted ws-small mb-2"><i class="bi bi-stopwatch" aria-hidden="true"></i> Slowest testcase: {{ r.runtimeMs }} ms in solve()</p>
+                  }
                 }
                 @if (r.compileError) {
                   <pre class="cg-code ws-err">{{ r.compileError }}</pre>
                 } @else {
                   @if (r.hidden.length) {
                     <div class="ws-hidden" aria-label="Hidden testcases">
-                      <span class="ws-k">Hidden testcases</span>
-                      @for (h of r.hidden; track h.index) {
-                        <span class="ws-chip" [class.ws-h-ok]="h.passed" [class.ws-h-bad]="!h.passed">
-                          <i class="bi" [class.bi-check-lg]="h.passed" [class.bi-x-lg]="!h.passed" aria-hidden="true"></i>
-                          Hidden {{ h.index }} {{ h.passed ? 'passed' : h.timedOut ? 'timed out' : 'failed' }}</span>
+                      <span class="ws-k">Hidden testcases: {{ hiddenPassed() }} / {{ r.hidden.length }} passed</span>
+                      <div class="ws-hgrid">
+                        @for (h of r.hidden; track h.index) {
+                          <span class="ws-hd" [attr.data-s]="statusOf(h)" [title]="'Hidden ' + h.index + ': ' + statusName[statusOf(h)]"
+                                [attr.aria-label]="'Hidden ' + h.index + ': ' + statusName[statusOf(h)]"></span>
+                        }
+                      </div>
+                      @if (firstHiddenFailure(); as f) {
+                        <p class="ws-small ws-hfail"><i class="bi bi-x-circle" aria-hidden="true"></i> First failure: hidden testcase {{ f.index }}, {{ statusName[statusOf(f)] }}.
+                          @if (statusOf(f) === 'TIME_LIMIT') { Your code is correct so far but too slow for the largest inputs: look for a faster algorithm. }
+                          @else if (statusOf(f) === 'RUNTIME_ERROR') { Check edge cases such as empty input, one element, or very deep recursion. }
+                          @else { Think about edge cases the examples do not show. }</p>
                       }
                     </div>
-                    @if (!r.allPassed) { <p class="ws-muted ws-small">Your code works on the examples but not on every input. Think about edge cases.</p> }
                   }
                   <div class="ws-cases" role="tablist" aria-label="Testcases">
                     @for (c of r.cases; track c.index) {
                       <button type="button" role="tab" class="ws-case" [class.ws-case-on]="c.index === caseNo()" [attr.aria-selected]="c.index === caseNo()"
                               (click)="caseNo.set(c.index)">
-                        <span class="ws-dot" [class.ws-dot-ok]="c.passed" aria-hidden="true"></span> Case {{ c.index }}
-                        <span class="visually-hidden">{{ c.passed ? 'passed' : 'failed' }}</span></button>
+                        <span class="ws-dot" [class.ws-dot-ok]="c.passed" [class.ws-dot-skip]="c.status === 'NOT_RUN'" aria-hidden="true"></span> Case {{ c.index }}
+                        <span class="visually-hidden">{{ statusName[statusOf(c)] }}</span></button>
                     }
                   </div>
                   @if (shown(); as c) {
+                    @if (!c.passed) { <p class="ws-small ws-case-status">{{ statusName[statusOf(c)] | titlecase }}</p> }
+                    @if (c.ms !== null && c.ms !== undefined) { <p class="ws-muted ws-small mb-1">solve() took {{ c.ms }} ms</p> }
                     <div class="ws-io"><div class="ws-k">Input</div><pre class="cg-code">{{ c.input || '(empty)' }}</pre></div>
                     <div class="ws-io"><div class="ws-k">Output</div><pre class="cg-code" [class.ws-wrong]="!c.passed">{{ c.actual || '(nothing printed)' }}</pre></div>
                     <div class="ws-io"><div class="ws-k">Expected</div><pre class="cg-code">{{ c.expected || '(nothing)' }}</pre></div>
@@ -265,7 +286,7 @@ type Verdict = { label: string; tone: 'ok' | 'bad' };
     .ws-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 500;
       background: var(--cg-sub); color: var(--pm-muted); }
     .ws-solved { font-size: .78rem; font-weight: 600; color: var(--cg-ok); }
-    .ws-text { font-size: .92rem; line-height: 1.65; color: var(--pm-label); margin-bottom: .9rem; }
+    .ws-text { font-size: .92rem; line-height: 1.65; color: var(--pm-label); margin-bottom: .9rem; white-space: pre-line; }
     .ws-muted { color: var(--pm-muted); }
     .ws-own { margin-top: .6rem; color: var(--cg-medium); font-weight: 600; }
     .ws-small { font-size: .8rem; }
@@ -315,6 +336,17 @@ type Verdict = { label: string; tone: 'ok' | 'bad' };
     .ws-hidden { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .8rem; }
     .ws-hidden .ws-k { margin: 0 .25rem 0 0; }
     .ws-h-ok { color: var(--cg-ok); background: var(--cg-ok-bg); }
+    .ws-hidden { flex-direction: column; align-items: flex-start; }
+    .ws-hgrid { display: flex; flex-wrap: wrap; gap: 4px; max-width: 520px; }
+    .ws-hd { width: 12px; height: 12px; border-radius: 3px; background: var(--cg-line); }
+    .ws-hd[data-s='PASSED'] { background: var(--cg-ok); }
+    .ws-hd[data-s='WRONG_ANSWER'], .ws-hd[data-s='RUNTIME_ERROR'] { background: #dc2626; }
+    .ws-hd[data-s='TIME_LIMIT'] { background: #d97706; }
+    .ws-hfail { margin: .2rem 0 0; color: var(--pm-label); }
+    .ws-hfail i { color: #dc2626; }
+    .ws-dot-skip { background: var(--cg-line) !important; }
+    .ws-case-status { margin: 0 0 .4rem; font-weight: 600; color: #dc2626; }
+    .ws-limit { display: flex; flex-wrap: wrap; gap: .3rem; align-items: baseline; color: var(--pm-label); margin: .2rem 0 .8rem; }
     .ws-h-bad { color: var(--cg-bad); background: var(--cg-bad-bg); }
     .ws-bonus { display: flex; align-items: center; gap: .5rem; margin: 0 0 .7rem; padding: .5rem .75rem; border-radius: 8px; font-size: .84rem; font-weight: 700;
       color: var(--cg-medium); background: var(--cg-medium-bg); }
@@ -419,7 +451,23 @@ export class Workspace implements AfterViewInit {
   drawer = signal(false);
   private busy = signal<{ key: string; kind: 'run' | 'submit' } | null>(null);
   running = computed(() => (this.busy()?.key === this.problem().key ? this.busy()!.kind : null));
-  passed = computed(() => [...(this.result()?.cases ?? []), ...(this.result()?.hidden ?? [])].filter(c => c.passed).length);
+  passed = computed(() => this.result()?.passedCount ?? [...(this.result()?.cases ?? []), ...(this.result()?.hidden ?? [])].filter(c => c.passed).length);
+  total = computed(() => this.result()?.totalCount ?? (this.result()?.cases.length ?? 0) + this.problem().hiddenCount);
+  hiddenPassed = computed(() => (this.result()?.hidden ?? []).filter(h => h.passed).length);
+  firstHiddenFailure = computed(() => (this.result()?.hidden ?? []).find(h => !h.passed && h.status !== 'NOT_RUN') ?? null);
+  examples = computed(() => { const p = this.problem(); return p.examples?.length ? p.examples : [p.example]; });
+  protected statusName: Record<CaseStatus, string> = {
+    PASSED: 'passed', WRONG_ANSWER: 'wrong answer', TIME_LIMIT: 'time limit exceeded', RUNTIME_ERROR: 'runtime error', NOT_RUN: 'not run (an earlier testcase stopped the program)',
+  };
+
+  statusOf(c: { passed: boolean; timedOut: boolean; status?: CaseStatus }): CaseStatus {
+    return c.status ?? (c.passed ? 'PASSED' : c.timedOut ? 'TIME_LIMIT' : 'WRONG_ANSWER');
+  }
+
+  seconds(ms: number | undefined): string {
+    if (ms === undefined || ms === null) return '';
+    return ms % 1000 === 0 ? ms / 1000 + ' s' : (ms / 1000).toFixed(1) + ' s';
+  }
   shown = computed(() => this.result()?.cases.find(c => c.index === this.caseNo()) ?? null);
 
   private stored = (() => { try { return JSON.parse(read(LAYOUT_KEY) ?? '{}') as { left?: number; console?: number }; } catch { return {}; } })();
@@ -446,6 +494,7 @@ export class Workspace implements AfterViewInit {
     if (!r) return null;
     if (r.compileError) return { label: 'Compile Error', tone: 'bad' };
     if (r.allPassed) return { label: 'Accepted', tone: 'ok' };
+    if (r.verdict) return { label: this.verdictName[r.verdict], tone: 'bad' };
     if (r.cases.some(c => c.timedOut) || r.hidden.some(h => h.timedOut)) return { label: 'Time Limit Exceeded', tone: 'bad' };
     if (r.cases.some(c => c.error)) return { label: 'Runtime Error', tone: 'bad' };
     return { label: 'Wrong Answer', tone: 'bad' };

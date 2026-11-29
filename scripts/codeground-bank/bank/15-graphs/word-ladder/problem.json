@@ -1,0 +1,73 @@
+{
+ "key": "word-ladder",
+ "order": 24,
+ "title": "Word ladder",
+ "difficulty": "HARD",
+ "statement": "Change beginWord into endWord by changing one letter at a time. Every word you create (including endWord) must be in wordList; beginWord does not have to be. Return the number of words in the shortest sequence, counting beginWord and endWord, or 0 if no sequence exists. All words have the same length.\n\nConstraints: 1 <= |word| <= 10, 1 <= wordList <= 2 x 10^4, lowercase letters, the words in wordList are all different, beginWord != endWord",
+ "inputFormat": [
+  "beginWord: one line of text",
+  "endWord: one line of text",
+  "wordList: words on one line, separated by spaces"
+ ],
+ "hint": "BFS where the neighbours of a word are the words that differ in exactly one letter (try every letter at every position).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "beginWord",
+   "type": "string"
+  },
+  {
+   "name": "endWord",
+   "type": "string"
+  },
+  {
+   "name": "wordList",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "bcb\nccc\nccc cca aca bbc abb cbc ccb cba bcb aaa bbb",
+   "output": "3"
+  },
+  {
+   "input": "ca\nab\nca cb ba ab",
+   "output": "3"
+  },
+  {
+   "input": "aa\ncc\nba ac cc cb bb ca",
+   "output": "3"
+  },
+  {
+   "input": "bcc\nccb\nbbb cac cca cab ccb cbb acc bac bca aca bcb ccc bcc bab bbc caa aac baa aaa aab",
+   "output": "3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "caa\nccc\nbcc aab bcb abb cbb bba acb bac aac aba ccb bca acc cca cab caa ccc cbc cac aca bbb baa bab bbc aaa",
+   "output": "3"
+  },
+  {
+   "input": "ac\nba\ncb ba aa",
+   "output": "3"
+  },
+  {
+   "input": "bbb\ncca\nbac aaa abb cca bab bca bbc cbc",
+   "output": "0"
+  },
+  {
+   "input": "abc\nabb\naba acb bba cbc bbb abb ccb aaa bbc aac bcc ccc caa bab bac bca cba abc baa",
+   "output": "2"
+  },
+  {
+   "input": "bb\nba\nbc bb ba cb cc ca ac",
+   "output": "2"
+  }
+ ]
+}

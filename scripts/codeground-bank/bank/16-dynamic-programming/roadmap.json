@@ -1,0 +1,168 @@
+{
+ "problems": {
+  "climbing-stairs": {
+   "order": 1,
+   "pattern": "Fibonacci-style 1D DP"
+  },
+  "tribonacci": {
+   "order": 2,
+   "pattern": "Fibonacci-style 1D DP"
+  },
+  "frog-jump": {
+   "order": 3,
+   "pattern": "Min cost over last steps"
+  },
+  "min-cost-stairs": {
+   "order": 4,
+   "pattern": "Min cost over last steps"
+  },
+  "frog-jump-k": {
+   "order": 5,
+   "pattern": "Min cost over last steps"
+  },
+  "house-robber": {
+   "order": 6,
+   "pattern": "Pick or skip"
+  },
+  "house-robber-ii": {
+   "order": 7,
+   "pattern": "Pick or skip"
+  },
+  "decode-ways": {
+   "order": 8,
+   "pattern": "Prefix DP on strings"
+  },
+  "word-break": {
+   "order": 9,
+   "pattern": "Prefix DP on strings"
+  },
+  "unique-paths": {
+   "order": 10,
+   "pattern": "Grid paths"
+  },
+  "min-path-sum": {
+   "order": 11,
+   "pattern": "Grid paths"
+  },
+  "unique-paths-obstacles": {
+   "order": 12,
+   "pattern": "Grid paths"
+  },
+  "triangle-min-path-sum": {
+   "order": 13,
+   "pattern": "Grid DP variants"
+  },
+  "minimum-falling-path-sum": {
+   "order": 14,
+   "pattern": "Grid DP variants"
+  },
+  "maximal-square": {
+   "order": 15,
+   "pattern": "Grid DP variants"
+  },
+  "knapsack-01": {
+   "order": 16,
+   "pattern": "0/1 knapsack"
+  },
+  "subset-sum": {
+   "order": 17,
+   "pattern": "Subset sum"
+  },
+  "partition-equal-subset-sum": {
+   "order": 18,
+   "pattern": "Subset sum"
+  },
+  "minimum-subset-sum-difference": {
+   "order": 19,
+   "pattern": "Subset sum"
+  },
+  "count-subsets-with-sum": {
+   "order": 20,
+   "pattern": "Counting subsets"
+  },
+  "target-sum": {
+   "order": 21,
+   "pattern": "Counting subsets"
+  },
+  "unbounded-knapsack": {
+   "order": 22,
+   "pattern": "Unbounded knapsack"
+  },
+  "coin-change-min": {
+   "order": 23,
+   "pattern": "Unbounded knapsack"
+  },
+  "perfect-squares": {
+   "order": 24,
+   "pattern": "Unbounded knapsack"
+  },
+  "coin-change-ways": {
+   "order": 25,
+   "pattern": "Unbounded knapsack"
+  },
+  "longest-common-subsequence": {
+   "order": 26,
+   "pattern": "LCS on two strings"
+  },
+  "longest-common-substring": {
+   "order": 27,
+   "pattern": "LCS on two strings"
+  },
+  "longest-palindromic-subsequence": {
+   "order": 28,
+   "pattern": "Palindromic subsequence"
+  },
+  "min-insertions-palindrome": {
+   "order": 29,
+   "pattern": "Palindromic subsequence"
+  },
+  "edit-distance": {
+   "order": 30,
+   "pattern": "Edit distance"
+  },
+  "interleaving-string": {
+   "order": 31,
+   "pattern": "Subsequence counting and interleaving"
+  },
+  "distinct-subsequences": {
+   "order": 32,
+   "pattern": "Subsequence counting and interleaving"
+  },
+  "longest-increasing-subsequence": {
+   "order": 33,
+   "pattern": "Longest increasing subsequence"
+  },
+  "wildcard-matching": {
+   "order": 34,
+   "pattern": "Wildcard and regex matching"
+  },
+  "regular-expression-matching": {
+   "order": 35,
+   "pattern": "Wildcard and regex matching"
+  },
+  "stock-with-cooldown": {
+   "order": 36,
+   "pattern": "State machine DP"
+  },
+  "matrix-chain-multiplication": {
+   "order": 37,
+   "pattern": "Interval DP"
+  },
+  "burst-balloons": {
+   "order": 38,
+   "pattern": "Interval DP"
+  },
+  "palindrome-partitioning-ii": {
+   "order": 39,
+   "pattern": "Partition DP"
+  },
+  "longest-valid-parentheses": {
+   "order": 40,
+   "pattern": "Ending-at-i DP"
+  },
+  "egg-dropping": {
+   "order": 41,
+   "pattern": "Flip the state"
+  }
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "key": "find-all-occurrences",
+ "order": 28,
+ "title": "Find all occurrences of a pattern",
+ "difficulty": "HARD",
+ "statement": "Return every 0-based index where pattern starts in text, in increasing order. Matches may overlap. Return [-1] if there is none.\n\nConstraints: 1 <= |pattern| <= |text| <= 2 x 10^5, lowercase letters",
+ "inputFormat": [
+  "text: one line of text",
+  "pattern: one line of text"
+ ],
+ "hint": "KMP or Z-algorithm: O(|text| + |pattern|). Checking every start naively is too slow on texts like \"aaaa...\".",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "text",
+   "type": "string"
+  },
+  {
+   "name": "pattern",
+   "type": "string"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "abababab\naba",
+   "output": "0 2 4"
+  },
+  {
+   "input": "hello\nll",
+   "output": "2"
+  },
+  {
+   "input": "aaaaa\nbb",
+   "output": "-1"
+  },
+  {
+   "input": "abc\nabc",
+   "output": "0"
+  },
+  {
+   "input": "aaaa\naa",
+   "output": "0 1 2"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "abcabcabd\nabd",
+   "output": "6"
+  }
+ ]
+}

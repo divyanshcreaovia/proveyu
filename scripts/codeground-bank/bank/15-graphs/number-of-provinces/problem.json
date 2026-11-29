@@ -1,0 +1,68 @@
+{
+ "key": "number-of-provinces",
+ "order": 7,
+ "title": "Number of provinces (connected components)",
+ "difficulty": "MEDIUM",
+ "statement": "An undirected graph has n nodes numbered 0..n-1 and edges given as rows [u, v]. Return the number of connected components.\n\nConstraints: 1 <= n <= 200, 0 <= edges <= n(n - 1) / 2, 0 <= u, v < n, no self loops or repeated edges",
+ "inputFormat": [
+  "n: an integer",
+  "edges: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "DFS/BFS from every unvisited node, or union-find (each successful union lowers the count by 1).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3\n0",
+   "output": "3"
+  },
+  {
+   "input": "2\n0",
+   "output": "2"
+  },
+  {
+   "input": "2\n1\n0 1",
+   "output": "1"
+  },
+  {
+   "input": "3\n1\n2 1",
+   "output": "2"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "5\n4\n0 1\n2 4\n3 4\n4 0",
+   "output": "1"
+  },
+  {
+   "input": "9\n1\n2 0",
+   "output": "8"
+  },
+  {
+   "input": "1\n0",
+   "output": "1"
+  },
+  {
+   "input": "11\n3\n5 7\n5 9\n8 7",
+   "output": "8"
+  },
+  {
+   "input": "37\n14\n3 28\n3 29\n4 15\n4 31\n5 30\n6 4\n7 3\n8 26\n12 3\n16 18\n20 24\n21 34\n22 4\n30 15",
+   "output": "23"
+  }
+ ]
+}

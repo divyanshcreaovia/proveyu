@@ -1,0 +1,55 @@
+{
+ "key": "subset-sums",
+ "order": 4,
+ "title": "All subset sums",
+ "difficulty": "EASY",
+ "statement": "Return the sums of all 2^n subsets of nums (including the empty subset, sum 0) in increasing order. Keep duplicates.\n\nConstraints: 1 <= n <= 12, 0 <= nums[i] <= 1000",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "For each element, recurse twice: once taking it and once skipping it.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2 3",
+   "output": "0 2 3 5"
+  },
+  {
+   "input": "5 2 1",
+   "output": "0 1 2 3 5 6 7 8"
+  },
+  {
+   "input": "0",
+   "output": "0 0"
+  },
+  {
+   "input": "1 1",
+   "output": "0 1 1 2"
+  },
+  {
+   "input": "4",
+   "output": "0 4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "1 2 3 4",
+   "output": "0 1 2 3 3 4 4 5 5 6 6 7 7 8 9 10"
+  },
+  {
+   "input": "7 7 7",
+   "output": "0 7 7 7 14 14 14 21"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "key": "sorted-squares",
+ "order": 1,
+ "title": "Squares of a sorted array",
+ "difficulty": "EASY",
+ "statement": "nums is sorted in non-decreasing order and may have negative values. Return the squares of its values in non-decreasing order, in O(n) time.\n\nConstraints: 1 <= n <= 10^4, -10^4 <= nums[i] <= 10^4",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "The largest square is at one of the two ends. Fill the answer from the back with two pointers.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "-17 -17 -12 -3 19",
+   "output": "9 144 289 289 361"
+  },
+  {
+   "input": "-19 0 10",
+   "output": "0 100 361"
+  },
+  {
+   "input": "963 5513 9739",
+   "output": "927369 30393169 94848121"
+  },
+  {
+   "input": "-1 4 8 15 20",
+   "output": "1 16 64 225 400"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "919 6413 7859",
+   "output": "844561 41126569 61763881"
+  },
+  {
+   "input": "161 5914 5932 9267 9692",
+   "output": "25921 34975396 35188624 85877289 93934864"
+  },
+  {
+   "input": "27 539 1464 2866 3523 3714 5374 6973 7042 7912 9031 9515",
+   "output": "729 290521 2143296 8213956 12411529 13793796 28879876 48622729 49589764 62599744 81558961 90535225"
+  },
+  {
+   "input": "-8 719 902 1259 1436 1482 1529 1647 1802 2180 2890 2909 3414 3681 3848 3960 4327 4615 5566 5673 5697 5743 6737 6764 7859 7871 7988 8000 8036 8457 8892 9287",
+   "output": "64 516961 813604 1585081 2062096 2196324 2337841 2712609 3247204 4752400 8352100 8462281 11655396 13549761 14807104 15681600 18722929 21298225 30980356 32182929 32455809 32982049 45387169 45751696 61763881 61952641 63808144 64000000 64577296 71520849 79067664 86248369"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "key": "longest-common-substring",
+ "order": 24,
+ "title": "Longest common substring",
+ "difficulty": "MEDIUM",
+ "statement": "Return the length of the longest contiguous string that appears in both a and b.\n\nConstraints: 1 <= |a|, |b| <= 1000, lowercase letters",
+ "inputFormat": [
+  "a: one line of text",
+  "b: one line of text"
+ ],
+ "hint": "dp[i][j] = dp[i - 1][j - 1] + 1 when the letters match, otherwise 0. Take the maximum cell.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "string"
+  },
+  {
+   "name": "b",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "acccc\nbcbcb",
+   "output": "1"
+  },
+  {
+   "input": "aab\nab",
+   "output": "2"
+  },
+  {
+   "input": "a\nbc",
+   "output": "0"
+  },
+  {
+   "input": "ababb\nc",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "ba\naabbaab",
+   "output": "2"
+  },
+  {
+   "input": "bb\nacccbbaacac",
+   "output": "2"
+  },
+  {
+   "input": "b\nacbabbac",
+   "output": "1"
+  },
+  {
+   "input": "ccbcababaaaacabcacbcbbbccaccbb\ncababcababccaaccaacbbaccaccba",
+   "output": "6"
+  },
+  {
+   "input": "cccbacaabcccacccbcaaabbaaacabbaccaccbaabcaabacacbcabacbcabbaccbbcababacbabbabbbbcacbbbbbaaacabaaacabcbaaaacabababcaaabbccabbcaabbccbbccccbcacbaabaccabaacaababacaccacabbbaacbbbbabbaccaaabcaabacabbbcbbbcccccacbaccccbbccabbacbcaaacabcabbbabbbbaccaccbbcbccbabaababcaccaabcbcbbbabbcbcaccbabbccabccabbcaccabaccbbbcbbcacccccabbabcccbccaacababcbcbccbcccbcabacbbcccacccaacbbcccca\nabbaccabacbcacccaaccbabcbbaaaaaaaacaaabcccbbcabbabaabaaacabcccacabcbccbcbbcacbcaaaababaacacccacababacaaabcbccbccbacccccbaaabccbbbbcabaabcbabbabcaabcabaababacbbbbbbcabbbbbbccaacbbbbacaaaacbbcbcbbbbbbcccaccbbcaababbbbbbbacababcaccbacbaaacbacaabacbabaccbaaabbcabaabcaababccccacaccbcbbbbbbaccbbcbaabaccbaacaababbccbbbbcabccbbbcabbbaabcbbabcaabccbcabacabcaabbbcbbbccaacaaacbc",
+   "output": "10"
+  }
+ ]
+}

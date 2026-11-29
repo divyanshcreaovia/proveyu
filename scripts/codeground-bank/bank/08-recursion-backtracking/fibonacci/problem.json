@@ -1,0 +1,59 @@
+{
+ "key": "fibonacci",
+ "order": 2,
+ "title": "Fibonacci number",
+ "difficulty": "EASY",
+ "statement": "F(0) = 0, F(1) = 1 and F(n) = F(n - 1) + F(n - 2). Return F(n) modulo 1000000007 (10^9 + 7).\n\nConstraints: 0 <= n <= 1000",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Write it recursively first, then notice how many times the same F(k) is computed again: plain recursion makes about 1.6^n calls. Remember each F(k) once it is computed (memoization), or build up from F(0) and F(1). Take the modulo after every addition.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "0",
+   "output": "0"
+  },
+  {
+   "input": "1",
+   "output": "1"
+  },
+  {
+   "input": "2",
+   "output": "1"
+  },
+  {
+   "input": "10",
+   "output": "55"
+  },
+  {
+   "input": "20",
+   "output": "6765"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "30",
+   "output": "832040"
+  },
+  {
+   "input": "25",
+   "output": "75025"
+  },
+  {
+   "input": "3",
+   "output": "2"
+  }
+ ]
+}

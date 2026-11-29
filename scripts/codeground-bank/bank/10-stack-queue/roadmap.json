@@ -1,0 +1,100 @@
+{
+ "problems": {
+  "stack-ops": {
+   "order": 1,
+   "pattern": "Stack and queue basics"
+  },
+  "queue-ops": {
+   "order": 2,
+   "pattern": "Stack and queue basics"
+  },
+  "balanced-round-brackets": {
+   "order": 3,
+   "pattern": "Matching brackets"
+  },
+  "balanced-brackets": {
+   "order": 4,
+   "pattern": "Matching brackets"
+  },
+  "remove-adjacent-duplicates": {
+   "order": 5,
+   "pattern": "Cancel with the top"
+  },
+  "backspace-compare": {
+   "order": 6,
+   "pattern": "Cancel with the top"
+  },
+  "simplify-path": {
+   "order": 7,
+   "pattern": "Cancel with the top"
+  },
+  "asteroid-collision": {
+   "order": 8,
+   "pattern": "Cancel with the top"
+  },
+  "min-stack": {
+   "order": 9,
+   "pattern": "Min stack"
+  },
+  "queue-using-stacks": {
+   "order": 10,
+   "pattern": "Queue from two stacks"
+  },
+  "evaluate-rpn": {
+   "order": 11,
+   "pattern": "Evaluate postfix"
+  },
+  "decode-string": {
+   "order": 12,
+   "pattern": "Save state at a bracket"
+  },
+  "next-greater-element": {
+   "order": 13,
+   "pattern": "Monotonic stack"
+  },
+  "next-smaller-element": {
+   "order": 14,
+   "pattern": "Monotonic stack"
+  },
+  "daily-temperatures": {
+   "order": 15,
+   "pattern": "Monotonic stack"
+  },
+  "stock-span": {
+   "order": 16,
+   "pattern": "Previous greater and circular"
+  },
+  "next-greater-circular": {
+   "order": 17,
+   "pattern": "Previous greater and circular"
+  },
+  "remove-k-digits": {
+   "order": 18,
+   "pattern": "Greedy monotonic stack"
+  },
+  "car-fleet": {
+   "order": 19,
+   "pattern": "Sort, then stack of groups"
+  },
+  "celebrity-problem": {
+   "order": 20,
+   "pattern": "Eliminate candidates"
+  },
+  "largest-rectangle-histogram": {
+   "order": 21,
+   "pattern": "Largest rectangle in a histogram"
+  },
+  "maximal-rectangle": {
+   "order": 22,
+   "pattern": "Histogram per row"
+  },
+  "sum-subarray-minimums": {
+   "order": 23,
+   "pattern": "Contribution with a monotonic stack"
+  },
+  "basic-calculator": {
+   "order": 24,
+   "pattern": "Calculator stack"
+  }
+ }
+}

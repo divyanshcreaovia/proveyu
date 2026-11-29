@@ -1,0 +1,518 @@
+[
+ {
+  "level": "Beginner",
+  "tag": "Why it matters",
+  "title": "Every program is built from these pieces",
+  "points": [
+   "Loops, conditions and integer arithmetic are what every other topic is made of: arrays, strings and DP are just loops with a smarter plan.",
+   "The first online round of mass recruiters (TCS NQT, Infosys, Wipro, Accenture, Cognizant, Capgemini) almost always has a question on digits, primes, divisors, GCD or number conversion.",
+   "Product companies ask the harder versions: reverse an integer without overflow, count the digit 1 from 1 to n, write a number in words.",
+   "Solving the easy ones fast and without silly mistakes (overflow, n = 0, negative numbers) leaves you time for the hard questions in the same test."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Card and ID checks: payment pages validate a card number with the Luhn algorithm, which walks the digits one by one.",
+   "Money: apps store Rs 12.50 as 1250 paise (an integer), so rounding errors never creep into a bill.",
+   "Modular arithmetic: hashing, OTP generation and RSA encryption all work with remainders, GCD and fast powers.",
+   "Number formatting: showing 1234567 as 12,34,567 in an Indian app, or as words on a cheque, is digit splitting in groups.",
+   "Spreadsheets name columns A, B, ..., Z, AA, AB: a base-26 conversion."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Core idea",
+  "title": "Repeat, test, accumulate",
+  "points": [
+   "Keep a variable for the answer you are building (a sum, a count, a product, a flag) and update it inside a loop.",
+   "Digits: n % 10 is the last digit and n / 10 (integer division) removes it. Repeat while n > 0. A number has about log10(n) + 1 digits, so even 10^18 needs only 19 steps.",
+   "Divisors come in pairs (i, n / i), so you only need to check i up to the square root of n. That is why a prime check for n = 10^9 needs only about 31,623 steps.",
+   "Before typing, walk the loop on paper for a tiny input such as 12 or 4521, like the table below."
+  ],
+  "code": null,
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 246\" font-family=\"sans-serif\"><rect x=\"20\" y=\"14\" width=\"600\" height=\"32\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><text x=\"70\" y=\"35\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">step</text><text x=\"180\" y=\"35\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">n</text><text x=\"310\" y=\"35\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">digit = n % 10</text><text x=\"450\" y=\"35\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">n = n / 10</text><text x=\"570\" y=\"35\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">sum</text><text x=\"70\" y=\"78\" font-size=\"14\" fill=\"#94a3b8\" text-anchor=\"middle\">1</text><text x=\"180\" y=\"78\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">4521</text><text x=\"310\" y=\"78\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><text x=\"450\" y=\"78\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">452</text><text x=\"570\" y=\"78\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><line x1=\"20\" y1=\"91\" x2=\"620\" y2=\"91\" stroke=\"#e2e8f0\" stroke-width=\"1\"/><text x=\"70\" y=\"114\" font-size=\"14\" fill=\"#94a3b8\" text-anchor=\"middle\">2</text><text x=\"180\" y=\"114\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">452</text><text x=\"310\" y=\"114\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">2</text><text x=\"450\" y=\"114\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">45</text><text x=\"570\" y=\"114\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">3</text><line x1=\"20\" y1=\"127\" x2=\"620\" y2=\"127\" stroke=\"#e2e8f0\" stroke-width=\"1\"/><text x=\"70\" y=\"150\" font-size=\"14\" fill=\"#94a3b8\" text-anchor=\"middle\">3</text><text x=\"180\" y=\"150\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">45</text><text x=\"310\" y=\"150\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">5</text><text x=\"450\" y=\"150\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"570\" y=\"150\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">8</text><line x1=\"20\" y1=\"163\" x2=\"620\" y2=\"163\" stroke=\"#e2e8f0\" stroke-width=\"1\"/><text x=\"70\" y=\"186\" font-size=\"14\" fill=\"#94a3b8\" text-anchor=\"middle\">4</text><text x=\"180\" y=\"186\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"310\" y=\"186\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">4</text><text x=\"450\" y=\"186\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">0</text><text x=\"570\" y=\"186\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">12</text><text x=\"320\" y=\"226\" font-size=\"14\" fill=\"#16a34a\" text-anchor=\"middle\">n is 0, so the loop stops: the digits of 4521 add up to 12</text></svg>",
+   "caption": "The digit loop on 4521: each step takes the last digit with n % 10, adds it to the sum, and drops it with n / 10."
+  },
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Syntax",
+  "title": "Integers, division and remainder in your language",
+  "points": [
+   "Java and C++ int is 32 bits (about -2.1 x 10^9 to 2.1 x 10^9); long / long long is 64 bits (about 9.2 x 10^18). JavaScript numbers are exact only up to 2^53 - 1 (use BigInt beyond). Python integers never overflow.",
+   "Integer division: in Java and C++, 17 / 5 is 3 (truncated toward zero). In Python use 17 // 5 (it rounds down). In JavaScript 17 / 5 is 3.4: use Math.floor or Math.trunc.",
+   "Remainder of a negative number: -7 % 2 is -1 in Java, C++ and JavaScript but 1 in Python. Decide how to handle the sign before you start.",
+   "Useful library calls: Python math.gcd, math.isqrt, pow(a, b, m); Java Math.max, Math.abs, Math.floorMod, Integer.MAX_VALUE; C++ max, abs, __gcd, INT_MAX, LLONG_MAX.",
+   "Write 1L << 40 (Java) or 1LL << 40 (C++): the L makes the arithmetic 64-bit before it overflows."
+  ],
+  "code": {
+   "python": "import math\n\ndef integer_basics():\n    a, b = 17, 5\n    print(a // b, a % b)          # 3 2   (// is integer division)\n    print(-7 // 2, -7 % 2)        # -4 1  (Python rounds down)\n    print(int(-7 / 2))            # -3    (truncate toward zero)\n    print(2 ** 64)                # 18446744073709551616, no overflow\n    print(math.isqrt(99), math.gcd(12, 18))   # 9 6",
+   "javascript": "function integerBasics() {\n  const a = 17, b = 5;\n  console.log(Math.trunc(a / b), a % b);    // 3 2   (a / b alone is 3.4)\n  console.log(Math.trunc(-7 / 2), -7 % 2);  // -3 -1 (remainder keeps the sign of a)\n  console.log(Math.floor(Math.sqrt(99)));   // 9\n  console.log(2 ** 53 + 1);                 // 9007199254740992: precision lost\n  console.log(2n ** 64n);                   // BigInt: 18446744073709551616n\n}",
+   "java": "static void integerBasics() {\n    int a = 17, b = 5;\n    System.out.println(a / b + \" \" + a % b);       // 3 2\n    System.out.println(-7 / 2 + \" \" + -7 % 2);     // -3 -1\n    long big = 1L << 40;                           // L: the shift is done in 64 bits\n    System.out.println(big + \" \" + Integer.MAX_VALUE);      // 1099511627776 2147483647\n    System.out.println((int) Math.sqrt(99) + \" \" + Math.floorMod(-7, 2));   // 9 1\n}",
+   "cpp": "void integerBasics() {\n    int a = 17, b = 5;\n    cout << a / b << \" \" << a % b << \"\\n\";       // 3 2\n    cout << -7 / 2 << \" \" << -7 % 2 << \"\\n\";     // -3 -1\n    long long big = 1LL << 40;                   // LL: the shift is done in 64 bits\n    cout << big << \" \" << INT_MAX << \"\\n\";       // 1099511627776 2147483647\n    cout << (int)sqrt(99) << \" \" << __gcd(12, 18) << \"\\n\";   // 9 6\n}"
+  },
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Conditions and a running answer",
+  "points": [
+   "Recognise it: \"return the largest\", \"for every i from 1 to n, output ... if i is divisible by ...\", \"the product / sum of 1..n\".",
+   "Idea: keep one answer variable (or an output list), loop once, and decide each step with an if / else-if chain.",
+   "Divisible means i % d == 0. Put the most specific test first: 15 before 3 and 5 in FizzBuzz, or 15 prints Fizz.",
+   "Largest of three: compare a with b, then the winner with c. Every comparison works with negative numbers too; never start the maximum at 0.",
+   "Products grow fast: 13! is already above 2^31 and 21! above 2^63. Read the constraints and pick int or long before you write the loop.",
+   "Time O(n), extra space O(1) apart from the output."
+  ],
+  "code": {
+   "python": "from typing import List\n\ndef factorial(n: int) -> int:\n    result = 1                     # running product; 0! = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\ndef fizz_buzz(n: int) -> List[str]:\n    out = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:            # most specific test first\n            out.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            out.append(\"Fizz\")\n        elif i % 5 == 0:\n            out.append(\"Buzz\")\n        else:\n            out.append(str(i))\n    return out",
+   "javascript": "function factorial(n) {\n  let result = 1;                  // 20! is still exact in a double; use BigInt beyond\n  for (let i = 2; i <= n; i++) result *= i;\n  return result;\n}\n\nfunction fizzBuzz(n) {\n  const out = [];\n  for (let i = 1; i <= n; i++) {\n    if (i % 15 === 0) out.push(\"FizzBuzz\");   // most specific test first\n    else if (i % 3 === 0) out.push(\"Fizz\");\n    else if (i % 5 === 0) out.push(\"Buzz\");\n    else out.push(String(i));\n  }\n  return out;\n}",
+   "java": "static long factorial(int n) {\n    long result = 1;               // long: int overflows from 13!\n    for (int i = 2; i <= n; i++) result *= i;\n    return result;\n}\n\nstatic List<String> fizzBuzz(int n) {\n    List<String> out = new ArrayList<>();\n    for (int i = 1; i <= n; i++) {\n        if (i % 15 == 0) out.add(\"FizzBuzz\");   // most specific test first\n        else if (i % 3 == 0) out.add(\"Fizz\");\n        else if (i % 5 == 0) out.add(\"Buzz\");\n        else out.add(String.valueOf(i));\n    }\n    return out;\n}",
+   "cpp": "long long factorial(int n) {\n    long long result = 1;          // long long: int overflows from 13!\n    for (int i = 2; i <= n; i++) result *= i;\n    return result;\n}\n\nvector<string> fizzBuzz(int n) {\n    vector<string> out;\n    for (int i = 1; i <= n; i++) {\n        if (i % 15 == 0) out.push_back(\"FizzBuzz\");   // most specific test first\n        else if (i % 3 == 0) out.push_back(\"Fizz\");\n        else if (i % 5 == 0) out.push_back(\"Buzz\");\n        else out.push_back(to_string(i));\n    }\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Conditions and a running answer",
+  "problems": [
+   "largest-of-three",
+   "fizz-buzz",
+   "factorial"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Digit extraction",
+  "points": [
+   "Recognise it: \"the digits of n\", \"sum / product / count of the digits\", \"each digit raised to a power\".",
+   "Idea: while n > 0: d = n % 10 (use it), then n = n / 10. The loop runs once per digit.",
+   "Need the number of digits first (Armstrong)? Run the loop once just counting, or take the length of the string. Remember that 0 has one digit but the loop does not run for it.",
+   "The loop destroys n. If you need the original value at the end (Armstrong, palindrome), work on a copy.",
+   "Time O(log10 n), space O(1).",
+   "Common mistake: Math.pow returns a double. For digit powers, multiply in a small loop or use an integer power, and keep the sum in a long when it can pass 2^31 (9 x 9^9 is about 3.5 x 10^9)."
+  ],
+  "code": {
+   "python": "def digit_sum(n: int) -> int:\n    total = 0\n    while n > 0:\n        total += n % 10            # last digit\n        n //= 10                   # drop it\n    return total\n\ndef is_armstrong(n: int) -> bool:\n    k = len(str(n))                # number of digits (0 has 1)\n    total, m = 0, n                # keep n, work on the copy m\n    while m > 0:\n        total += (m % 10) ** k\n        m //= 10\n    return total == n",
+   "javascript": "function digitSum(n) {\n  let total = 0;\n  while (n > 0) {\n    total += n % 10;               // last digit\n    n = Math.floor(n / 10);        // drop it\n  }\n  return total;\n}\n\nfunction isArmstrong(n) {\n  const k = String(n).length;      // number of digits (0 has 1)\n  let total = 0;\n  for (let m = n; m > 0; m = Math.floor(m / 10)) total += (m % 10) ** k;\n  return total === n;\n}",
+   "java": "static int digitSum(int n) {\n    int total = 0;\n    while (n > 0) {\n        total += n % 10;           // last digit\n        n /= 10;                   // drop it\n    }\n    return total;\n}\n\nstatic boolean isArmstrong(int n) {\n    int k = String.valueOf(n).length();   // number of digits (0 has 1)\n    long total = 0;                       // can pass 2^31\n    for (int m = n; m > 0; m /= 10) {\n        long p = 1;\n        for (int i = 0; i < k; i++) p *= m % 10;\n        total += p;\n    }\n    return total == n;\n}",
+   "cpp": "int digitSum(int n) {\n    int total = 0;\n    while (n > 0) {\n        total += n % 10;           // last digit\n        n /= 10;                   // drop it\n    }\n    return total;\n}\n\nbool isArmstrong(int n) {\n    int k = to_string(n).size();   // number of digits (0 has 1)\n    long long total = 0;           // can pass 2^31\n    for (int m = n; m > 0; m /= 10) {\n        long long p = 1;\n        for (int i = 0; i < k; i++) p *= m % 10;\n        total += p;\n    }\n    return total == n;\n}"
+  },
+  "visual": null,
+  "pattern": "Digit extraction",
+  "problems": [
+   "sum-of-digits",
+   "armstrong-number"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Build the reversed number",
+  "points": [
+   "Recognise it: \"reverse the digits\", \"reads the same forwards and backwards\", \"without converting to a string\".",
+   "Idea: rev = rev x 10 + n % 10, then n = n / 10. Each step moves the last digit of n to the end of rev.",
+   "Palindrome: a negative number is never one; otherwise compare rev with the original n (keep a copy).",
+   "Overflow: reversing 1999999999 gives 9999999991, which does not fit in int. Build rev in a 64-bit variable and check the range at the end (or compare rev with INT_MAX / 10 before each push).",
+   "Sign: in Java, C++ and JavaScript, n % 10 keeps the sign of n, so the same loop reverses -123 into -321. In Python, % does not: reverse abs(n) and put the sign back.",
+   "Time O(log10 n), space O(1)."
+  ],
+  "code": {
+   "python": "def reverse_integer(n: int) -> int:\n    sign = -1 if n < 0 else 1\n    n, rev = abs(n), 0\n    while n > 0:\n        rev = rev * 10 + n % 10    # push the last digit of n\n        n //= 10                   # pop it from n\n    rev *= sign\n    return rev if -2**31 <= rev <= 2**31 - 1 else 0\n\ndef is_palindrome(n: int) -> bool:\n    if n < 0:\n        return False\n    rev, m = 0, n\n    while m > 0:\n        rev = rev * 10 + m % 10\n        m //= 10\n    return rev == n",
+   "javascript": "function reverseInteger(n) {\n  let rev = 0;                     // exact: stays far below 2^53\n  while (n !== 0) {\n    rev = rev * 10 + (n % 10);     // the digit keeps the sign of n\n    n = Math.trunc(n / 10);\n  }\n  return rev > 2147483647 || rev < -2147483648 ? 0 : rev;\n}\n\nfunction isPalindrome(n) {\n  if (n < 0) return false;\n  let rev = 0;\n  for (let m = n; m > 0; m = Math.floor(m / 10)) rev = rev * 10 + (m % 10);\n  return rev === n;\n}",
+   "java": "static int reverseInteger(int n) {\n    long rev = 0;                          // 64 bits: rev * 10 cannot overflow\n    while (n != 0) {\n        rev = rev * 10 + n % 10;           // the digit keeps the sign of n\n        n /= 10;\n    }\n    if (rev > Integer.MAX_VALUE || rev < Integer.MIN_VALUE) return 0;\n    return (int) rev;\n}\n\nstatic boolean isPalindrome(int n) {\n    if (n < 0) return false;\n    long rev = 0;\n    for (int m = n; m > 0; m /= 10) rev = rev * 10 + m % 10;\n    return rev == n;\n}",
+   "cpp": "int reverseInteger(int n) {\n    long long rev = 0;                     // 64 bits: rev * 10 cannot overflow\n    while (n != 0) {\n        rev = rev * 10 + n % 10;           // the digit keeps the sign of n\n        n /= 10;\n    }\n    if (rev > INT_MAX || rev < INT_MIN) return 0;\n    return (int)rev;\n}\n\nbool isPalindrome(int n) {\n    if (n < 0) return false;\n    long long rev = 0;\n    for (int m = n; m > 0; m /= 10) rev = rev * 10 + m % 10;\n    return rev == n;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 204\" font-family=\"sans-serif\"><defs><marker id=\"m\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#94a3b8\"/></marker></defs><text x=\"340\" y=\"26\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">rev = rev x 10 + n % 10, then n = n / 10</text><text x=\"20\" y=\"72\" font-size=\"14\" fill=\"#2563eb\" font-weight=\"bold\">n</text><text x=\"20\" y=\"152\" font-size=\"14\" fill=\"#16a34a\" font-weight=\"bold\">rev</text><rect x=\"73\" y=\"50\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"115\" y=\"72\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">1234</text><rect x=\"73\" y=\"130\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"115\" y=\"152\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">0</text><line x1=\"159\" y1=\"67\" x2=\"189\" y2=\"67\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><line x1=\"159\" y1=\"147\" x2=\"189\" y2=\"147\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"175\" y=\"112\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\">d = 4</text><rect x=\"193\" y=\"50\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"235\" y=\"72\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">123</text><rect x=\"193\" y=\"130\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"235\" y=\"152\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">4</text><line x1=\"279\" y1=\"67\" x2=\"309\" y2=\"67\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><line x1=\"279\" y1=\"147\" x2=\"309\" y2=\"147\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"295\" y=\"112\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\">d = 3</text><rect x=\"313\" y=\"50\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"355\" y=\"72\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">12</text><rect x=\"313\" y=\"130\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"355\" y=\"152\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">43</text><line x1=\"399\" y1=\"67\" x2=\"429\" y2=\"67\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><line x1=\"399\" y1=\"147\" x2=\"429\" y2=\"147\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"415\" y=\"112\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\">d = 2</text><rect x=\"433\" y=\"50\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"475\" y=\"72\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"433\" y=\"130\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"475\" y=\"152\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">432</text><line x1=\"519\" y1=\"67\" x2=\"549\" y2=\"67\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><line x1=\"519\" y1=\"147\" x2=\"549\" y2=\"147\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"535\" y=\"112\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\">d = 1</text><rect x=\"553\" y=\"50\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"595\" y=\"72\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"553\" y=\"130\" width=\"84\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"595\" y=\"152\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">4321</text><text x=\"340\" y=\"192\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">each step moves the last digit of n to the end of rev</text></svg>",
+   "caption": "Reversing 1234: the last digit d of n is pushed onto rev at every step, until n is 0 and rev is 4321."
+  },
+  "pattern": "Build the reversed number",
+  "problems": [
+   "palindrome-number",
+   "reverse-integer"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Divisors in pairs up to the square root",
+  "points": [
+   "Recognise it: \"is n prime\", \"list / count / sum the divisors of n\", n up to 10^9 or 2^31 - 1, where a loop to n (10^9 steps) is too slow.",
+   "Idea: if i divides n, so does n / i, and one of the two is at most the square root of n. So loop i only while i x i <= n.",
+   "Prime test: n >= 2 and no i from 2 to the square root divides n.",
+   "All divisors in order: put each small i in one list and its partner n / i in another; add the partner only if i != n / i (a perfect square has one unpaired divisor). The answer is small + reversed(large).",
+   "Time O(sqrt n): 31,623 steps for n = 10^9. Space O(number of divisors), at most 1344 for n <= 10^9.",
+   "Common mistake: i * i <= n overflows int when n is near 2^31 - 1. Write i <= n / i, or use a long for i."
+  ],
+  "code": {
+   "python": "from typing import List\n\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 1\n    return True\n\ndef divisors(n: int) -> List[int]:\n    small, large = [], []\n    i = 1\n    while i * i <= n:\n        if n % i == 0:\n            small.append(i)\n            if i != n // i:            # 6 x 6 = 36: add 6 once\n                large.append(n // i)\n        i += 1\n    return small + large[::-1]",
+   "javascript": "function isPrime(n) {\n  if (n < 2) return false;\n  for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;\n  return true;\n}\n\nfunction divisors(n) {\n  const small = [], large = [];\n  for (let i = 1; i * i <= n; i++) {\n    if (n % i !== 0) continue;\n    small.push(i);\n    if (i !== n / i) large.push(n / i);    // 6 x 6 = 36: add 6 once\n  }\n  return small.concat(large.reverse());\n}",
+   "java": "static boolean isPrime(int n) {\n    if (n < 2) return false;\n    for (int i = 2; i <= n / i; i++)       // i <= n / i never overflows\n        if (n % i == 0) return false;\n    return true;\n}\n\nstatic List<Integer> divisors(int n) {\n    List<Integer> small = new ArrayList<>(), large = new ArrayList<>();\n    for (int i = 1; i <= n / i; i++) {\n        if (n % i != 0) continue;\n        small.add(i);\n        if (i != n / i) large.add(n / i);  // 6 x 6 = 36: add 6 once\n    }\n    Collections.reverse(large);\n    small.addAll(large);\n    return small;\n}",
+   "cpp": "bool isPrime(int n) {\n    if (n < 2) return false;\n    for (int i = 2; i <= n / i; i++)       // i <= n / i never overflows\n        if (n % i == 0) return false;\n    return true;\n}\n\nvector<int> divisors(int n) {\n    vector<int> small, large;\n    for (int i = 1; i <= n / i; i++) {\n        if (n % i != 0) continue;\n        small.push_back(i);\n        if (i != n / i) large.push_back(n / i);   // 6 x 6 = 36: add 6 once\n    }\n    small.insert(small.end(), large.rbegin(), large.rend());\n    return small;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 210\" font-family=\"sans-serif\"><text x=\"340\" y=\"24\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">Divisors of 36 come in pairs (i, 36 / i)</text><text x=\"20\" y=\"79\" font-size=\"14\" fill=\"#2563eb\" font-weight=\"bold\">i</text><text x=\"20\" y=\"159\" font-size=\"14\" fill=\"#1f2937\" font-weight=\"bold\">36 / i</text><circle cx=\"120\" cy=\"74\" r=\"20\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"120\" y=\"79\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">1</text><line x1=\"120\" y1=\"95\" x2=\"120\" y2=\"133\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><circle cx=\"120\" cy=\"154\" r=\"20\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"120\" y=\"159\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">36</text><circle cx=\"220\" cy=\"74\" r=\"20\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"220\" y=\"79\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">2</text><line x1=\"220\" y1=\"95\" x2=\"220\" y2=\"133\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><circle cx=\"220\" cy=\"154\" r=\"20\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"220\" y=\"159\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">18</text><circle cx=\"320\" cy=\"74\" r=\"20\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"320\" y=\"79\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">3</text><line x1=\"320\" y1=\"95\" x2=\"320\" y2=\"133\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><circle cx=\"320\" cy=\"154\" r=\"20\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"320\" y=\"159\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">12</text><circle cx=\"420\" cy=\"74\" r=\"20\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"420\" y=\"79\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">4</text><line x1=\"420\" y1=\"95\" x2=\"420\" y2=\"133\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><circle cx=\"420\" cy=\"154\" r=\"20\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"420\" y=\"159\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">9</text><circle cx=\"520\" cy=\"114\" r=\"20\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"520\" y=\"119\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">6</text><text x=\"520\" y=\"156\" font-size=\"13\" fill=\"#16a34a\" text-anchor=\"middle\">6 x 6 = 36:</text><text x=\"520\" y=\"174\" font-size=\"13\" fill=\"#16a34a\" text-anchor=\"middle\">add it once</text><line x1=\"600\" y1=\"40\" x2=\"600\" y2=\"180\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"600\" y=\"198\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">stop: 7 x 7 &gt; 36</text></svg>",
+   "caption": "Every divisor i below 6 has a partner 36 / i above 6, so checking i = 1..6 finds all nine divisors of 36."
+  },
+  "pattern": "Divisors up to the square root",
+  "problems": [
+   "check-prime",
+   "all-divisors"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Euclid's GCD and the LCM",
+  "points": [
+   "Recognise it: \"greatest common divisor\", \"least common multiple\", \"simplify a fraction\", \"largest equal group / tile size\", \"when do two cycles meet again\".",
+   "Idea: gcd(a, b) = gcd(b, a % b), and gcd(a, 0) = a. Any common divisor of a and b also divides a % b, so the answer does not change while the numbers shrink.",
+   "LCM: lcm(a, b) = a / gcd(a, b) x b. Divide first, so the middle value never gets bigger than the answer.",
+   "Time O(log(min(a, b))): the numbers at least halve every two steps. Space O(1).",
+   "Library: Python math.gcd; C++ __gcd (std::gcd needs C++17); Java has no int gcd (BigInteger.gcd is slow), so write the three-line loop.",
+   "Common mistake: a x b / gcd overflows int when a x b passes 2^31 even though the LCM itself fits."
+  ],
+  "code": {
+   "python": "from typing import List\n\ndef gcd(a: int, b: int) -> int:\n    while b != 0:\n        a, b = b, a % b\n    return a\n\ndef gcd_lcm(a: int, b: int) -> List[int]:\n    g = gcd(a, b)\n    return [g, a // g * b]         # divide first: no overflow",
+   "javascript": "function gcd(a, b) {\n  while (b !== 0) {\n    const r = a % b;\n    a = b;\n    b = r;\n  }\n  return a;\n}\n\nfunction gcdLcm(a, b) {\n  const g = gcd(a, b);\n  return [g, (a / g) * b];         // divide first: no overflow\n}",
+   "java": "static int gcd(int a, int b) {\n    while (b != 0) {\n        int r = a % b;\n        a = b;\n        b = r;\n    }\n    return a;\n}\n\nstatic int[] gcdLcm(int a, int b) {\n    int g = gcd(a, b);\n    return new int[]{g, a / g * b};   // divide first: no overflow\n}",
+   "cpp": "int gcd(int a, int b) {\n    while (b != 0) {\n        int r = a % b;\n        a = b;\n        b = r;\n    }\n    return a;\n}\n\nvector<int> gcdLcm(int a, int b) {\n    int g = gcd(a, b);\n    return {g, a / g * b};            // divide first: no overflow\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 146\" font-family=\"sans-serif\"><defs><marker id=\"m\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#94a3b8\"/></marker></defs><text x=\"340\" y=\"22\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\">gcd(48, 18): replace (a, b) by (b, a % b) until b = 0</text><rect x=\"30\" y=\"60\" width=\"110\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"85\" y=\"85\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">(48, 18)</text><line x1=\"142\" y1=\"80\" x2=\"198\" y2=\"80\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"170\" y=\"50\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">48 % 18 = 12</text><rect x=\"200\" y=\"60\" width=\"110\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"255\" y=\"85\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">(18, 12)</text><line x1=\"312\" y1=\"80\" x2=\"368\" y2=\"80\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"340\" y=\"50\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">18 % 12 = 6</text><rect x=\"370\" y=\"60\" width=\"110\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"425\" y=\"85\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">(12, 6)</text><line x1=\"482\" y1=\"80\" x2=\"538\" y2=\"80\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"510\" y=\"50\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">12 % 6 = 0</text><rect x=\"540\" y=\"60\" width=\"110\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"595\" y=\"85\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">(6, 0)</text><text x=\"595\" y=\"128\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\">gcd = 6</text><text x=\"270\" y=\"128\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">lcm = 48 / 6 x 18 = 144</text></svg>",
+   "caption": "Euclid on 48 and 18: three remainder steps reach (6, 0), so the GCD is 6 and the LCM is 48 / 6 x 18 = 144."
+  },
+  "pattern": "Euclid's GCD",
+  "problems": [
+   "gcd-lcm"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Prime factorisation by trial division",
+  "points": [
+   "Recognise it: \"prime factors of n\", \"smallest prime factor\", \"number of divisors\", \"is n made only of 2, 3 and 5\".",
+   "Idea: for i = 2, 3, 4, ...: while i divides n, record i and divide n by it. Stop when i x i > n.",
+   "A composite i never divides n at that point, because its own prime factors were already divided out. So every recorded i is prime and they come in non-decreasing order.",
+   "If n > 1 is left after the loop, it is one last prime factor (bigger than the square root). Example: 194 = 2 x 97; after dividing by 2, n = 97 stays.",
+   "Time O(sqrt n), and faster as n shrinks. Space O(log n): at most 29 factors for n <= 10^9.",
+   "Common mistake: forgetting the leftover prime, or stopping at i x i > the original n instead of the current n (correct but slower)."
+  ],
+  "code": {
+   "python": "from typing import List\n\ndef prime_factors(n: int) -> List[int]:\n    factors = []\n    i = 2\n    while i * i <= n:\n        while n % i == 0:\n            factors.append(i)\n            n //= i\n        i += 1\n    if n > 1:                      # leftover prime above sqrt\n        factors.append(n)\n    return factors",
+   "javascript": "function primeFactors(n) {\n  const factors = [];\n  for (let i = 2; i * i <= n; i++) {\n    while (n % i === 0) {\n      factors.push(i);\n      n /= i;\n    }\n  }\n  if (n > 1) factors.push(n);      // leftover prime above sqrt\n  return factors;\n}",
+   "java": "static List<Integer> primeFactors(int n) {\n    List<Integer> factors = new ArrayList<>();\n    for (int i = 2; i <= n / i; i++) {\n        while (n % i == 0) {\n            factors.add(i);\n            n /= i;\n        }\n    }\n    if (n > 1) factors.add(n);     // leftover prime above sqrt\n    return factors;\n}",
+   "cpp": "vector<int> primeFactors(int n) {\n    vector<int> factors;\n    for (int i = 2; i <= n / i; i++) {\n        while (n % i == 0) {\n            factors.push_back(i);\n            n /= i;\n        }\n    }\n    if (n > 1) factors.push_back(n);   // leftover prime above sqrt\n    return factors;\n}"
+  },
+  "visual": null,
+  "pattern": "Prime factorisation",
+  "problems": [
+   "prime-factors"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Sieve of Eratosthenes",
+  "points": [
+   "Recognise it: \"all primes up to n\", \"count the primes <= n\", or many prime tests on numbers up to about 10^7.",
+   "Idea: mark every number from 2 to n as prime. For each i with i x i <= n that is still marked, cross out i x i, i x i + i, i x i + 2i, ...",
+   "Why start at i x i: a smaller multiple k x i (k < i) has a prime factor smaller than i, so it was crossed out already.",
+   "Time O(n log log n), almost linear. Space O(n): 5 x 10^6 bytes is 5 MB. Use boolean[] in Java, vector<char> or vector<bool> in C++, bytearray in Python (with slice assignment, which is much faster than a Python loop).",
+   "Common mistake: for n = 0 or 1, the array is too small for is_prime[1] = false. Return 0 early."
+  ],
+  "code": {
+   "python": "def count_primes(n: int) -> int:\n    if n < 2:\n        return 0\n    is_prime = bytearray([1]) * (n + 1)\n    is_prime[0] = is_prime[1] = 0\n    i = 2\n    while i * i <= n:\n        if is_prime[i]:            # cross out i*i, i*i + i, ...\n            is_prime[i * i::i] = bytearray(len(range(i * i, n + 1, i)))\n        i += 1\n    return sum(is_prime)",
+   "javascript": "function countPrimes(n) {\n  if (n < 2) return 0;\n  const isPrime = new Uint8Array(n + 1).fill(1);\n  isPrime[0] = isPrime[1] = 0;\n  for (let i = 2; i * i <= n; i++) {\n    if (!isPrime[i]) continue;\n    for (let j = i * i; j <= n; j += i) isPrime[j] = 0;\n  }\n  let count = 0;\n  for (let i = 2; i <= n; i++) count += isPrime[i];\n  return count;\n}",
+   "java": "static int countPrimes(int n) {\n    if (n < 2) return 0;\n    boolean[] composite = new boolean[n + 1];   // false = still prime\n    int count = 0;\n    for (int i = 2; i <= n; i++) {\n        if (composite[i]) continue;\n        count++;                                // i is prime\n        if ((long) i * i <= n)\n            for (int j = i * i; j <= n; j += i) composite[j] = true;\n    }\n    return count;\n}",
+   "cpp": "int countPrimes(int n) {\n    if (n < 2) return 0;\n    vector<char> composite(n + 1, 0);           // 0 = still prime\n    int count = 0;\n    for (int i = 2; i <= n; i++) {\n        if (composite[i]) continue;\n        count++;                                // i is prime\n        if ((long long)i * i <= n)\n            for (int j = i * i; j <= n; j += i) composite[j] = 1;\n    }\n    return count;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 232\" font-family=\"sans-serif\"><text x=\"280\" y=\"22\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">Sieve up to 30: cross out multiples of 2, 3 and 5</text><rect x=\"30\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"53\" y=\"64\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"80\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"103\" y=\"64\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">2</text><rect x=\"130\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"153\" y=\"64\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">3</text><rect x=\"180\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"203\" y=\"64\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">4</text><line x1=\"188\" y1=\"71\" x2=\"218\" y2=\"45\" stroke=\"#ea580c\" stroke-width=\"1.5\"/><rect x=\"230\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"253\" y=\"64\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">5</text><rect x=\"280\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"303\" y=\"64\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">6</text><line x1=\"288\" y1=\"71\" x2=\"318\" y2=\"45\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"330\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"353\" y=\"64\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">7</text><rect x=\"380\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"403\" y=\"64\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">8</text><line x1=\"388\" y1=\"71\" x2=\"418\" y2=\"45\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"430\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"453\" y=\"64\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">9</text><line x1=\"438\" y1=\"71\" x2=\"468\" y2=\"45\" stroke=\"#ea580c\" stroke-width=\"1.5\"/><rect x=\"480\" y=\"38\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"503\" y=\"64\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">10</text><line x1=\"488\" y1=\"71\" x2=\"518\" y2=\"45\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"30\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"53\" y=\"110\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">11</text><rect x=\"80\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"103\" y=\"110\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">12</text><line x1=\"88\" y1=\"117\" x2=\"118\" y2=\"91\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"130\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"153\" y=\"110\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">13</text><rect x=\"180\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"203\" y=\"110\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">14</text><line x1=\"188\" y1=\"117\" x2=\"218\" y2=\"91\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"230\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"253\" y=\"110\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">15</text><line x1=\"238\" y1=\"117\" x2=\"268\" y2=\"91\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"280\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"303\" y=\"110\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">16</text><line x1=\"288\" y1=\"117\" x2=\"318\" y2=\"91\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"330\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"353\" y=\"110\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">17</text><rect x=\"380\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"403\" y=\"110\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">18</text><line x1=\"388\" y1=\"117\" x2=\"418\" y2=\"91\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"430\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"453\" y=\"110\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">19</text><rect x=\"480\" y=\"84\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"503\" y=\"110\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">20</text><line x1=\"488\" y1=\"117\" x2=\"518\" y2=\"91\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"30\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"53\" y=\"156\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">21</text><line x1=\"38\" y1=\"163\" x2=\"68\" y2=\"137\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"80\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"103\" y=\"156\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">22</text><line x1=\"88\" y1=\"163\" x2=\"118\" y2=\"137\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"130\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"153\" y=\"156\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">23</text><rect x=\"180\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"203\" y=\"156\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">24</text><line x1=\"188\" y1=\"163\" x2=\"218\" y2=\"137\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"230\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"253\" y=\"156\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">25</text><line x1=\"238\" y1=\"163\" x2=\"268\" y2=\"137\" stroke=\"#ea580c\" stroke-width=\"1.5\"/><rect x=\"280\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"303\" y=\"156\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">26</text><line x1=\"288\" y1=\"163\" x2=\"318\" y2=\"137\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"330\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"353\" y=\"156\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">27</text><line x1=\"338\" y1=\"163\" x2=\"368\" y2=\"137\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"380\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"403\" y=\"156\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">28</text><line x1=\"388\" y1=\"163\" x2=\"418\" y2=\"137\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"430\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"453\" y=\"156\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">29</text><rect x=\"480\" y=\"130\" width=\"46\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"503\" y=\"156\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">30</text><line x1=\"488\" y1=\"163\" x2=\"518\" y2=\"137\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"280\" y=\"196\" font-size=\"13\" fill=\"#16a34a\" text-anchor=\"middle\">Green: the 10 primes up to 30</text><text x=\"280\" y=\"218\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\">Orange: 4, 9, 25 (i x i), where each prime starts crossing out</text></svg>",
+   "caption": "The sieve up to 30: crossing out the multiples of 2, 3 and 5 (starting at 4, 9 and 25) leaves exactly the 10 primes."
+  },
+  "pattern": "Sieve of Eratosthenes",
+  "problems": [
+   "count-primes"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Repeat until it reaches a value or loops",
+  "points": [
+   "Recognise it: \"replace n by f(n) again and again; does it reach 1 or loop forever?\" (happy number, digit-sum chains, Collatz-style puzzles).",
+   "Each value has exactly one next value, so the sequence either reaches the target or starts repeating. A loop without a stop rule runs forever.",
+   "Simple way: keep a set of values already seen. Stop when you reach 1 (true) or see a value again (false).",
+   "O(1) memory: Floyd's slow and fast pointers. slow moves one step, fast two steps; if there is a cycle they meet inside it. Check whether fast reached 1.",
+   "Why it is fast here: after one step every value is at most 810 (10 digits x 81), so only a few hundred different values can ever appear.",
+   "Common mistake: comparing slow and fast before moving them, or forgetting that 1 maps to itself (1 is also a cycle, the happy one)."
+  ],
+  "code": {
+   "python": "def next_value(n: int) -> int:\n    total = 0\n    while n > 0:\n        d = n % 10\n        total += d * d\n        n //= 10\n    return total\n\ndef is_happy(n: int) -> bool:\n    slow, fast = n, next_value(n)\n    while fast != 1 and slow != fast:\n        slow = next_value(slow)                 # one step\n        fast = next_value(next_value(fast))     # two steps\n    return fast == 1",
+   "javascript": "function nextValue(n) {\n  let total = 0;\n  for (; n > 0; n = Math.floor(n / 10)) total += (n % 10) * (n % 10);\n  return total;\n}\n\nfunction isHappy(n) {\n  let slow = n, fast = nextValue(n);\n  while (fast !== 1 && slow !== fast) {\n    slow = nextValue(slow);                 // one step\n    fast = nextValue(nextValue(fast));      // two steps\n  }\n  return fast === 1;\n}",
+   "java": "static int nextValue(int n) {\n    int total = 0;\n    for (; n > 0; n /= 10) total += (n % 10) * (n % 10);\n    return total;\n}\n\nstatic boolean isHappy(int n) {\n    int slow = n, fast = nextValue(n);\n    while (fast != 1 && slow != fast) {\n        slow = nextValue(slow);                 // one step\n        fast = nextValue(nextValue(fast));      // two steps\n    }\n    return fast == 1;\n}",
+   "cpp": "int nextValue(int n) {\n    int total = 0;\n    for (; n > 0; n /= 10) total += (n % 10) * (n % 10);\n    return total;\n}\n\nbool isHappy(int n) {\n    int slow = n, fast = nextValue(n);\n    while (fast != 1 && slow != fast) {\n        slow = nextValue(slow);                 // one step\n        fast = nextValue(nextValue(fast));      // two steps\n    }\n    return fast == 1;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 310\" font-family=\"sans-serif\"><defs><marker id=\"m\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#94a3b8\"/></marker><marker id=\"o\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><circle cx=\"60\" cy=\"44\" r=\"22\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"60\" y=\"49\" font-size=\"14\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">19</text><line x1=\"82.0\" y1=\"44.0\" x2=\"127.0\" y2=\"44.0\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><circle cx=\"150\" cy=\"44\" r=\"22\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"150\" y=\"49\" font-size=\"14\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">82</text><line x1=\"172.0\" y1=\"44.0\" x2=\"217.0\" y2=\"44.0\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><circle cx=\"240\" cy=\"44\" r=\"22\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"240\" y=\"49\" font-size=\"14\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">68</text><line x1=\"262.0\" y1=\"44.0\" x2=\"307.0\" y2=\"44.0\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><circle cx=\"330\" cy=\"44\" r=\"22\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"330\" y=\"49\" font-size=\"14\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">100</text><line x1=\"352.0\" y1=\"44.0\" x2=\"397.0\" y2=\"44.0\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><circle cx=\"420\" cy=\"44\" r=\"22\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"420\" y=\"49\" font-size=\"14\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><text x=\"456\" y=\"49\" font-size=\"14\" fill=\"#16a34a\">19 is happy: it reaches 1</text><circle cx=\"380.0\" cy=\"190.0\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"380.0\" y=\"195.0\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">4</text><line x1=\"388.1\" y1=\"170.6\" x2=\"398.0\" y2=\"146.7\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"406.4\" cy=\"126.4\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"406.4\" y=\"131.4\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">16</text><line x1=\"425.8\" y1=\"118.3\" x2=\"449.7\" y2=\"108.4\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"470.0\" cy=\"100.0\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"470.0\" y=\"105.0\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">37</text><line x1=\"489.4\" y1=\"108.1\" x2=\"513.3\" y2=\"118.0\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"533.6\" cy=\"126.4\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"533.6\" y=\"131.4\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">58</text><line x1=\"541.7\" y1=\"145.8\" x2=\"551.6\" y2=\"169.7\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"560.0\" cy=\"190.0\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"560.0\" y=\"195.0\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">89</text><line x1=\"551.9\" y1=\"209.4\" x2=\"542.0\" y2=\"233.3\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"533.6\" cy=\"253.6\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"533.6\" y=\"258.6\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">145</text><line x1=\"514.2\" y1=\"261.7\" x2=\"490.3\" y2=\"271.6\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"470.0\" cy=\"280.0\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"470.0\" y=\"285.0\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">42</text><line x1=\"450.6\" y1=\"271.9\" x2=\"426.7\" y2=\"262.0\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"406.4\" cy=\"253.6\" r=\"21\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"406.4\" y=\"258.6\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-family=\"monospace\">20</text><line x1=\"398.3\" y1=\"234.2\" x2=\"388.4\" y2=\"210.3\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><circle cx=\"270\" cy=\"190\" r=\"21\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"270\" y=\"195\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">2</text><line x1=\"291.0\" y1=\"190.0\" x2=\"358.0\" y2=\"190.0\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#m)\"/><text x=\"30\" y=\"252\" font-size=\"14\" fill=\"#ea580c\">2 is not happy: the values</text><text x=\"30\" y=\"272\" font-size=\"14\" fill=\"#ea580c\">loop 4, 16, 37, ..., 20, 4</text></svg>",
+   "caption": "19 reaches 1 and stops, while 2 enters the cycle 4, 16, 37, 58, 89, 145, 42, 20 and never reaches 1."
+  },
+  "pattern": "Cycle detection on a sequence",
+  "problems": [
+   "happy-number"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Base conversion",
+  "points": [
+   "Recognise it: \"binary / octal / hex / base k form of n\", \"spreadsheet column name\", \"convert to another number system\".",
+   "Idea: n % b is the last digit in base b, and n / b removes it. The digits come out last-first, so reverse them at the end.",
+   "Spreadsheet columns are base 26 with digits 1..26 (A..Z) and no zero. Subtract 1 before every % 26 and / 26. Example 28: 27 % 26 = 1 gives B, 27 / 26 = 1; then 0 % 26 = 0 gives A; reversed: AB.",
+   "The other direction (text to number): value = value x b + digit for each character from the left. For columns, digit = c - 'A' + 1.",
+   "Time O(log_b n), space O(log_b n) for the digits.",
+   "Common mistake: plain n % 26 for n = 26 gives 0, which is not a letter. The minus 1 shift fixes it."
+  ],
+  "code": {
+   "python": "def to_base(n: int, b: int) -> str:\n    if n == 0:\n        return \"0\"\n    digits = []\n    while n > 0:\n        digits.append(\"0123456789ABCDEF\"[n % b])\n        n //= b\n    return \"\".join(reversed(digits))\n\ndef column_title(n: int) -> str:\n    out = []\n    while n > 0:\n        n -= 1                         # 1..26 -> 0..25\n        out.append(chr(ord(\"A\") + n % 26))\n        n //= 26\n    return \"\".join(reversed(out))",
+   "javascript": "function toBase(n, b) {\n  if (n === 0) return \"0\";\n  let s = \"\";\n  for (; n > 0; n = Math.floor(n / b)) s = \"0123456789ABCDEF\"[n % b] + s;\n  return s;\n}\n\nfunction columnTitle(n) {\n  let s = \"\";\n  while (n > 0) {\n    n -= 1;                            // 1..26 -> 0..25\n    s = String.fromCharCode(65 + (n % 26)) + s;\n    n = Math.floor(n / 26);\n  }\n  return s;\n}",
+   "java": "static String toBase(int n, int b) {\n    if (n == 0) return \"0\";\n    StringBuilder sb = new StringBuilder();\n    for (; n > 0; n /= b) sb.append(\"0123456789ABCDEF\".charAt(n % b));\n    return sb.reverse().toString();\n}\n\nstatic String columnTitle(int n) {\n    StringBuilder sb = new StringBuilder();\n    while (n > 0) {\n        n -= 1;                        // 1..26 -> 0..25\n        sb.append((char) ('A' + n % 26));\n        n /= 26;\n    }\n    return sb.reverse().toString();\n}",
+   "cpp": "string toBase(int n, int b) {\n    if (n == 0) return \"0\";\n    string s;\n    for (; n > 0; n /= b) s += \"0123456789ABCDEF\"[n % b];\n    reverse(s.begin(), s.end());\n    return s;\n}\n\nstring columnTitle(int n) {\n    string s;\n    while (n > 0) {\n        n -= 1;                        // 1..26 -> 0..25\n        s += char('A' + n % 26);\n        n /= 26;\n    }\n    reverse(s.begin(), s.end());\n    return s;\n}"
+  },
+  "visual": null,
+  "pattern": "Base conversion",
+  "problems": [
+   "excel-column-title"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Pascal's triangle and nCr",
+  "points": [
+   "Recognise it: \"Pascal's triangle\", \"number of ways to choose k of n\", \"nCr\", \"paths in a grid moving only right or down\".",
+   "Each entry is the sum of the two above it: C(n, k) = C(n - 1, k - 1) + C(n - 1, k). Building all rows up to n this way is O(n^2) and needs no division.",
+   "One row directly: C(n, k + 1) = C(n, k) x (n - k) / (k + 1). Multiply first, then divide: the division is always exact.",
+   "Overflow: C(30, 15) = 155,117,520 fits in int, but the product C(30, 14) x 16 is about 2.3 x 10^9 and does not. Do that step in a long.",
+   "Time O(n) for one row, space O(n).",
+   "Common mistake: dividing first (C(n, k) / (k + 1) x (n - k)) gives a wrong, truncated value."
+  ],
+  "code": {
+   "python": "from typing import List\n\ndef pascal_row(n: int) -> List[int]:\n    row = [1]\n    for k in range(n):\n        row.append(row[-1] * (n - k) // (k + 1))   # C(n, k+1) from C(n, k)\n    return row",
+   "javascript": "function pascalRow(n) {\n  const row = [1];\n  for (let k = 0; k < n; k++) {\n    row.push((row[k] * (n - k)) / (k + 1));       // exact: below 2^53\n  }\n  return row;\n}",
+   "java": "static List<Integer> pascalRow(int n) {\n    List<Integer> row = new ArrayList<>();\n    long c = 1;                                   // C(n, 0)\n    row.add(1);\n    for (int k = 0; k < n; k++) {\n        c = c * (n - k) / (k + 1);                // multiply first, in long\n        row.add((int) c);\n    }\n    return row;\n}",
+   "cpp": "vector<int> pascalRow(int n) {\n    vector<int> row = {1};\n    long long c = 1;                              // C(n, 0)\n    for (int k = 0; k < n; k++) {\n        c = c * (n - k) / (k + 1);                // multiply first, in long long\n        row.push_back((int)c);\n    }\n    return row;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 262\" font-family=\"sans-serif\"><defs><marker id=\"o\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><text x=\"20\" y=\"31\" font-size=\"13\" fill=\"#94a3b8\">row 0</text><circle cx=\"240.0\" cy=\"26\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"240.0\" y=\"31\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"73\" font-size=\"13\" fill=\"#94a3b8\">row 1</text><circle cx=\"211.0\" cy=\"68\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"211.0\" y=\"73\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><circle cx=\"269.0\" cy=\"68\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"269.0\" y=\"73\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"115\" font-size=\"13\" fill=\"#94a3b8\">row 2</text><circle cx=\"182.0\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"182.0\" y=\"115\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><circle cx=\"240.0\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"240.0\" y=\"115\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">2</text><circle cx=\"298.0\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"298.0\" y=\"115\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"157\" font-size=\"13\" fill=\"#94a3b8\">row 3</text><circle cx=\"153.0\" cy=\"152\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"153.0\" y=\"157\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><circle cx=\"211.0\" cy=\"152\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"211.0\" y=\"157\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">3</text><circle cx=\"269.0\" cy=\"152\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"269.0\" y=\"157\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">3</text><circle cx=\"327.0\" cy=\"152\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"327.0\" y=\"157\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"199\" font-size=\"13\" fill=\"#94a3b8\">row 4</text><circle cx=\"124.0\" cy=\"194\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"124.0\" y=\"199\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><circle cx=\"182.0\" cy=\"194\" r=\"16\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"182.0\" y=\"199\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">4</text><circle cx=\"240.0\" cy=\"194\" r=\"16\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"240.0\" y=\"199\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">6</text><circle cx=\"298.0\" cy=\"194\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"298.0\" y=\"199\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">4</text><circle cx=\"356.0\" cy=\"194\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"356.0\" y=\"199\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"241\" font-size=\"13\" fill=\"#94a3b8\">row 5</text><circle cx=\"95.0\" cy=\"236\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"95.0\" y=\"241\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><circle cx=\"153.0\" cy=\"236\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"153.0\" y=\"241\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">5</text><circle cx=\"211.0\" cy=\"236\" r=\"16\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"211.0\" y=\"241\" font-size=\"14\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">10</text><circle cx=\"269.0\" cy=\"236\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"269.0\" y=\"241\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">10</text><circle cx=\"327.0\" cy=\"236\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"327.0\" y=\"241\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">5</text><circle cx=\"385.0\" cy=\"236\" r=\"16\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"385.0\" y=\"241\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">1</text><line x1=\"191.1\" y1=\"207.2\" x2=\"201.3\" y2=\"222.0\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><line x1=\"230.9\" y1=\"207.2\" x2=\"220.7\" y2=\"222.0\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#o)\"/><text x=\"390\" y=\"205\" font-size=\"14\" fill=\"#16a34a\" font-weight=\"bold\">4 + 6 = 10</text></svg>",
+   "caption": "Rows 0 to 5 of Pascal's triangle: every entry is the sum of the two entries above it, for example 4 + 6 = 10."
+  },
+  "pattern": "Binomial coefficients",
+  "problems": [
+   "pascal-row"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Fast power with a modulus",
+  "points": [
+   "Recognise it: \"a^b mod m\", \"answer modulo 10^9 + 7\", b up to 10^9 or 10^18, where multiplying b times is far too slow.",
+   "Idea: read b in binary. Keep base = a^(2^k): square it each step. When the current bit of b is 1, multiply the result by base. Then halve b.",
+   "Reduce a modulo m first, and take % m after every multiplication, so every value stays below m.",
+   "Two values below 10^9 + 7 multiply to about 10^18: use long in Java and long long in C++ (both hold 9.2 x 10^18). In JavaScript use BigInt, because a Number is exact only up to 9 x 10^15. Python has pow(a, b, m) built in.",
+   "Time O(log b): 30 steps for b = 10^9. Space O(1).",
+   "Edge cases: a^0 = 1 even for a = 0; start the result at 1 % m so that m = 1 gives 0."
+  ],
+  "code": {
+   "python": "MOD = 10**9 + 7\n\ndef power_mod(a: int, b: int, m: int = MOD) -> int:\n    result = 1 % m\n    a %= m\n    while b > 0:\n        if b & 1:                       # this bit of b is 1\n            result = result * a % m\n        a = a * a % m                   # a^(2^k) -> a^(2^(k+1))\n        b >>= 1\n    return result                       # same as pow(a, b, m)",
+   "javascript": "function powerMod(a, b, m) {\n  const M = BigInt(m);\n  let result = 1n % M, base = BigInt(a) % M;\n  while (b > 0) {\n    if (b % 2 === 1) result = (result * base) % M;   // this bit of b is 1\n    base = (base * base) % M;\n    b = Math.floor(b / 2);\n  }\n  return Number(result);\n}",
+   "java": "static long powerMod(long a, long b, long m) {\n    long result = 1 % m;\n    a %= m;\n    while (b > 0) {\n        if ((b & 1) == 1) result = result * a % m;   // this bit of b is 1\n        a = a * a % m;                  // fits: both factors < m\n        b >>= 1;\n    }\n    return result;\n}",
+   "cpp": "long long powerMod(long long a, long long b, long long m) {\n    long long result = 1 % m;\n    a %= m;\n    while (b > 0) {\n        if (b & 1) result = result * a % m;   // this bit of b is 1\n        a = a * a % m;                  // fits: both factors < m\n        b >>= 1;\n    }\n    return result;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 250\" font-family=\"sans-serif\"><text x=\"340\" y=\"24\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">3^13 with b = 13 = 1101 in binary</text><rect x=\"20\" y=\"38\" width=\"640\" height=\"28\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><text x=\"70\" y=\"57\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">b</text><text x=\"170\" y=\"57\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">b % 2</text><text x=\"290\" y=\"57\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">base</text><text x=\"430\" y=\"57\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">result</text><text x=\"580\" y=\"57\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">action</text><text x=\"70\" y=\"94\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">13</text><text x=\"170\" y=\"94\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><text x=\"290\" y=\"94\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"430\" y=\"94\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">3</text><text x=\"580\" y=\"94\" font-size=\"13\" fill=\"#1f2937\" text-anchor=\"middle\">result x= base</text><text x=\"70\" y=\"130\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">6</text><text x=\"170\" y=\"130\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">0</text><text x=\"290\" y=\"130\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">9</text><text x=\"430\" y=\"130\" font-size=\"15\" fill=\"#94a3b8\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"580\" y=\"130\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">skip</text><text x=\"70\" y=\"166\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"170\" y=\"166\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><text x=\"290\" y=\"166\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">81</text><text x=\"430\" y=\"166\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">243</text><text x=\"580\" y=\"166\" font-size=\"13\" fill=\"#1f2937\" text-anchor=\"middle\">result x= base</text><text x=\"70\" y=\"202\" font-size=\"15\" fill=\"#2563eb\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"170\" y=\"202\" font-size=\"15\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><text x=\"290\" y=\"202\" font-size=\"15\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">6561</text><text x=\"430\" y=\"202\" font-size=\"15\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1594323</text><text x=\"580\" y=\"202\" font-size=\"13\" fill=\"#1f2937\" text-anchor=\"middle\">result x= base</text><text x=\"340\" y=\"236\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">then base = base x base and b = b / 2; 4 steps instead of 13</text></svg>",
+   "caption": "3^13: b = 13 is 1101 in binary, so the result is multiplied by 3, 81 and 6561 (the 1-bits) and the 0-bit is skipped."
+  },
+  "pattern": "Fast power",
+  "problems": [
+   "power-mod"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Count a prime factor inside n!",
+  "points": [
+   "Recognise it: \"trailing zeros of n!\", \"largest power of p that divides n!\", with n so big that n! cannot be computed.",
+   "Every trailing zero is a factor 10 = 2 x 5. n! has far more factors 2 than 5, so the answer is the number of factors 5.",
+   "Multiples of 5 give one 5 each, multiples of 25 one more, multiples of 125 one more, and so on: n / 5 + n / 25 + n / 125 + ... (Legendre's formula).",
+   "Example: 100! has 20 + 4 = 24 trailing zeros.",
+   "Time O(log_5 n), space O(1).",
+   "Common mistake: building the powers 5, 25, 125, ... in an int overflows (5^14 > 2^31). Divide n by 5 again and again instead."
+  ],
+  "code": {
+   "python": "def trailing_zeroes(n: int) -> int:\n    count = 0\n    while n > 0:\n        n //= 5                    # multiples of 5, then 25, then 125...\n        count += n\n    return count",
+   "javascript": "function trailingZeroes(n) {\n  let count = 0;\n  while (n > 0) {\n    n = Math.floor(n / 5);         // multiples of 5, then 25, then 125...\n    count += n;\n  }\n  return count;\n}",
+   "java": "static int trailingZeroes(int n) {\n    int count = 0;\n    while (n > 0) {\n        n /= 5;                    // multiples of 5, then 25, then 125...\n        count += n;\n    }\n    return count;\n}",
+   "cpp": "int trailingZeroes(int n) {\n    int count = 0;\n    while (n > 0) {\n        n /= 5;                    // multiples of 5, then 25, then 125...\n        count += n;\n    }\n    return count;\n}"
+  },
+  "visual": null,
+  "pattern": "Legendre's formula",
+  "problems": [
+   "trailing-zeroes-factorial"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Skip whole blocks of digits",
+  "points": [
+   "Recognise it: \"the n-th digit (or character) of a sequence too long to build\", such as 123456789101112...",
+   "Group the numbers by length: 9 numbers with 1 digit (9 digits), 90 with 2 digits (180), 900 with 3 digits (2700), and so on.",
+   "Step 1: while n > count x len, subtract count x len from n, then len += 1, count x= 10, start x= 10.",
+   "Step 2: the digit is in the number start + (n - 1) / len, at position (n - 1) % len from the left.",
+   "Example n = 11: skip the 9 one-digit numbers, n = 2; number = 10 + 1 / 2 = 10; position 1, so the answer is 0.",
+   "Time O(log n), space O(1). Use 64-bit counters: 9 x 10^8 x 9 does not fit in int."
+  ],
+  "code": {
+   "python": "def nth_digit(n: int) -> int:\n    length, count, start = 1, 9, 1     # 9 numbers with 1 digit, from 1\n    while n > length * count:\n        n -= length * count            # skip the whole block\n        length += 1\n        count *= 10\n        start *= 10\n    number = start + (n - 1) // length\n    return int(str(number)[(n - 1) % length])",
+   "javascript": "function nthDigit(n) {\n  let length = 1, count = 9, start = 1;      // exact in a double\n  while (n > length * count) {\n    n -= length * count;                     // skip the whole block\n    length++;\n    count *= 10;\n    start *= 10;\n  }\n  const number = start + Math.floor((n - 1) / length);\n  return Number(String(number)[(n - 1) % length]);\n}",
+   "java": "static int nthDigit(int n) {\n    long length = 1, count = 9, start = 1, rest = n;   // long: no overflow\n    while (rest > length * count) {\n        rest -= length * count;                // skip the whole block\n        length++;\n        count *= 10;\n        start *= 10;\n    }\n    long number = start + (rest - 1) / length;\n    return String.valueOf(number).charAt((int) ((rest - 1) % length)) - '0';\n}",
+   "cpp": "int nthDigit(int n) {\n    long long length = 1, count = 9, start = 1, rest = n;   // no overflow\n    while (rest > length * count) {\n        rest -= length * count;                // skip the whole block\n        length++;\n        count *= 10;\n        start *= 10;\n    }\n    long long number = start + (rest - 1) / length;\n    return to_string(number)[(rest - 1) % length] - '0';\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 194\" font-family=\"sans-serif\"><text x=\"340\" y=\"22\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">n = 200: skip whole blocks, then index into the block</text><rect x=\"20\" y=\"40\" width=\"120\" height=\"56\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"80.0\" y=\"63\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">1 to 9</text><text x=\"80.0\" y=\"85\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">9 x 1 = 9 digits</text><rect x=\"150\" y=\"40\" width=\"200\" height=\"56\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"250.0\" y=\"63\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">10 to 99</text><text x=\"250.0\" y=\"85\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">90 x 2 = 180 digits</text><rect x=\"360\" y=\"40\" width=\"300\" height=\"56\" rx=\"4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"510.0\" y=\"63\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">100 to 999</text><text x=\"510.0\" y=\"85\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">900 x 3 = 2700 digits</text><text x=\"80\" y=\"122\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">skip 9</text><text x=\"250\" y=\"122\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">skip 180</text><text x=\"510\" y=\"122\" font-size=\"13\" fill=\"#2563eb\" text-anchor=\"middle\" font-weight=\"bold\">n = 200 - 9 - 180 = 11</text><text x=\"340\" y=\"152\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">number = 100 + (11 - 1) / 3 = 103</text><text x=\"340\" y=\"178\" font-size=\"14\" fill=\"#16a34a\" text-anchor=\"middle\">index = (11 - 1) % 3 = 1, so the answer is the 0 in 103</text></svg>",
+   "caption": "For n = 200, the blocks of 9 and 180 digits are skipped; the 11th digit of the 3-digit block is the middle digit of 103."
+  },
+  "pattern": "Digit blocks",
+  "problems": [
+   "nth-digit"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Count digit by digit position",
+  "points": [
+   "Recognise it: \"how many times does digit d appear in all numbers from 1 to n\", with n up to 10^9, so looping over every number is too slow.",
+   "Count each position separately. For position p = 1, 10, 100, ...: high = n / (p x 10), cur = (n / p) % 10, low = n % p.",
+   "If cur = 0, the digit 1 sits at this position in high x p numbers. If cur = 1: high x p + low + 1. If cur >= 2: (high + 1) x p.",
+   "Add up all positions. Time O(log n), space O(1).",
+   "Common mistake: p x 10 overflows int when p = 10^9. Use long for p (and for the total if it can grow).",
+   "The same split counts any digit 2 to 9 (compare cur with d instead of 1). Digit 0 needs care because numbers have no leading zeros."
+  ],
+  "code": {
+   "python": "def count_digit_one(n: int) -> int:\n    total, p = 0, 1\n    while p <= n:\n        high, cur, low = n // (p * 10), (n // p) % 10, n % p\n        if cur == 0:\n            total += high * p\n        elif cur == 1:\n            total += high * p + low + 1\n        else:\n            total += (high + 1) * p\n        p *= 10\n    return total",
+   "javascript": "function countDigitOne(n) {\n  let total = 0;\n  for (let p = 1; p <= n; p *= 10) {\n    const high = Math.floor(n / (p * 10)), cur = Math.floor(n / p) % 10, low = n % p;\n    if (cur === 0) total += high * p;\n    else if (cur === 1) total += high * p + low + 1;\n    else total += (high + 1) * p;\n  }\n  return total;\n}",
+   "java": "static long countDigitOne(int n) {\n    long total = 0;\n    for (long p = 1; p <= n; p *= 10) {        // long: p * 10 can pass 2^31\n        long high = n / (p * 10), cur = (n / p) % 10, low = n % p;\n        if (cur == 0) total += high * p;\n        else if (cur == 1) total += high * p + low + 1;\n        else total += (high + 1) * p;\n    }\n    return total;\n}",
+   "cpp": "long long countDigitOne(int n) {\n    long long total = 0;\n    for (long long p = 1; p <= n; p *= 10) {   // p * 10 can pass 2^31\n        long long high = n / (p * 10), cur = (n / p) % 10, low = n % p;\n        if (cur == 0) total += high * p;\n        else if (cur == 1) total += high * p + low + 1;\n        else total += (high + 1) * p;\n    }\n    return total;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 228\" font-family=\"sans-serif\"><text x=\"340\" y=\"22\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">n = 3141, position p = 10 (the tens digit)</text><rect x=\"250\" y=\"38\" width=\"52\" height=\"46\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"276\" y=\"67\" font-size=\"16\" fill=\"#2563eb\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">3</text><rect x=\"310\" y=\"38\" width=\"52\" height=\"46\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"336\" y=\"67\" font-size=\"16\" fill=\"#2563eb\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><rect x=\"370\" y=\"38\" width=\"52\" height=\"46\" rx=\"4\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"396\" y=\"67\" font-size=\"16\" fill=\"#ea580c\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">4</text><rect x=\"430\" y=\"38\" width=\"52\" height=\"46\" rx=\"4\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"456\" y=\"67\" font-size=\"16\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><line x1=\"250\" y1=\"98\" x2=\"362\" y2=\"98\" stroke=\"#2563eb\" stroke-width=\"2\"/><line x1=\"370\" y1=\"98\" x2=\"422\" y2=\"98\" stroke=\"#ea580c\" stroke-width=\"2\"/><line x1=\"430\" y1=\"98\" x2=\"482\" y2=\"98\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"306\" y=\"120\" font-size=\"14\" fill=\"#2563eb\" text-anchor=\"middle\">high = 31</text><text x=\"396\" y=\"120\" font-size=\"14\" fill=\"#ea580c\" text-anchor=\"middle\">cur = 4</text><text x=\"456\" y=\"120\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\">low = 1</text><text x=\"340\" y=\"166\" font-size=\"14\" fill=\"#16a34a\" text-anchor=\"middle\">cur &gt;= 2: the tens digit is 1 in (high + 1) x p = 32 x 10 = 320 numbers</text><text x=\"340\" y=\"190\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">they are 10-19, 110-119, 210-219, ..., 3110-3119</text><text x=\"200\" y=\"214\" font-size=\"13\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">cur = 0: high x p</text><text x=\"460\" y=\"214\" font-size=\"13\" fill=\"#1f2937\" text-anchor=\"middle\" font-family=\"monospace\">cur = 1: high x p + low + 1</text></svg>",
+   "caption": "For n = 3141 and the tens position, high = 31, cur = 4 and low = 1, so the tens digit is 1 in 32 x 10 = 320 numbers."
+  },
+  "pattern": "Count by digit position",
+  "problems": [
+   "count-digit-one"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Read a number in groups of three",
+  "points": [
+   "Recognise it: \"write n in words\", \"format with thousands separators\", \"Indian numbering (lakh, crore)\": split the number into fixed-size groups.",
+   "Split n into groups of three digits from the right: 1,234,567 is 1 | 234 | 567. Each group is read the same way and followed by Billion, Million, Thousand or nothing.",
+   "One group (below 1000): the hundreds digit plus \"Hundred\"; then the rest: below 20 has its own word (Eleven, Twelve, ...), otherwise a tens word plus a units word.",
+   "Skip groups that are 0: 1,000,000 is \"One Million\", not \"One Million Zero Thousand\". Treat n = 0 separately: \"Zero\".",
+   "Collect the words in a list and join with single spaces at the end: no double or trailing spaces.",
+   "Time O(number of digits). Indian format: the last 3 digits, then groups of 2 (thousand, lakh, crore)."
+  ],
+  "code": {
+   "python": "from typing import List\n\nBELOW_20 = [\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\",\n            \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\", \"Fourteen\", \"Fifteen\", \"Sixteen\",\n            \"Seventeen\", \"Eighteen\", \"Nineteen\"]\nTENS = [\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\", \"Seventy\", \"Eighty\", \"Ninety\"]\nSCALES = [\"\", \"Thousand\", \"Million\", \"Billion\"]\n\ndef three_digits(n: int) -> List[str]:\n    words = []\n    if n >= 100:\n        words += [BELOW_20[n // 100], \"Hundred\"]\n        n %= 100\n    if n >= 20:\n        words.append(TENS[n // 10])\n        n %= 10\n    if n > 0:\n        words.append(BELOW_20[n])\n    return words\n\ndef number_to_words(n: int) -> str:\n    if n == 0:\n        return \"Zero\"\n    words, i = [], 0\n    while n > 0:\n        if n % 1000 != 0:              # skip empty groups\n            group = three_digits(n % 1000)\n            if SCALES[i]:\n                group.append(SCALES[i])\n            words = group + words\n        n //= 1000\n        i += 1\n    return \" \".join(words)",
+   "javascript": "const BELOW_20 = [\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\",\n  \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\", \"Fourteen\", \"Fifteen\", \"Sixteen\", \"Seventeen\",\n  \"Eighteen\", \"Nineteen\"];\nconst TENS = [\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\", \"Seventy\", \"Eighty\", \"Ninety\"];\nconst SCALES = [\"\", \"Thousand\", \"Million\", \"Billion\"];\n\nfunction threeDigits(n) {\n  const words = [];\n  if (n >= 100) { words.push(BELOW_20[Math.floor(n / 100)], \"Hundred\"); n %= 100; }\n  if (n >= 20) { words.push(TENS[Math.floor(n / 10)]); n %= 10; }\n  if (n > 0) words.push(BELOW_20[n]);\n  return words;\n}\n\nfunction numberToWords(n) {\n  if (n === 0) return \"Zero\";\n  let words = [];\n  for (let i = 0; n > 0; i++, n = Math.floor(n / 1000)) {\n    if (n % 1000 === 0) continue;            // skip empty groups\n    const group = threeDigits(n % 1000);\n    if (SCALES[i]) group.push(SCALES[i]);\n    words = group.concat(words);\n  }\n  return words.join(\" \");\n}",
+   "java": "static final String[] BELOW_20 = {\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\",\n    \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\", \"Fourteen\", \"Fifteen\", \"Sixteen\",\n    \"Seventeen\", \"Eighteen\", \"Nineteen\"};\nstatic final String[] TENS = {\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\", \"Seventy\",\n    \"Eighty\", \"Ninety\"};\nstatic final String[] SCALES = {\"\", \"Thousand\", \"Million\", \"Billion\"};\n\nstatic List<String> threeDigits(int n) {\n    List<String> words = new ArrayList<>();\n    if (n >= 100) { words.add(BELOW_20[n / 100]); words.add(\"Hundred\"); n %= 100; }\n    if (n >= 20) { words.add(TENS[n / 10]); n %= 10; }\n    if (n > 0) words.add(BELOW_20[n]);\n    return words;\n}\n\nstatic String numberToWords(int n) {\n    if (n == 0) return \"Zero\";\n    List<String> words = new ArrayList<>();\n    for (int i = 0; n > 0; i++, n /= 1000) {\n        if (n % 1000 == 0) continue;           // skip empty groups\n        List<String> group = threeDigits(n % 1000);\n        if (!SCALES[i].isEmpty()) group.add(SCALES[i]);\n        words.addAll(0, group);\n    }\n    return String.join(\" \", words);\n}",
+   "cpp": "const vector<string> BELOW_20 = {\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\",\n    \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\", \"Fourteen\", \"Fifteen\", \"Sixteen\",\n    \"Seventeen\", \"Eighteen\", \"Nineteen\"};\nconst vector<string> TENS = {\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\", \"Seventy\",\n    \"Eighty\", \"Ninety\"};\nconst vector<string> SCALES = {\"\", \"Thousand\", \"Million\", \"Billion\"};\n\nvector<string> threeDigits(int n) {\n    vector<string> words;\n    if (n >= 100) { words.push_back(BELOW_20[n / 100]); words.push_back(\"Hundred\"); n %= 100; }\n    if (n >= 20) { words.push_back(TENS[n / 10]); n %= 10; }\n    if (n > 0) words.push_back(BELOW_20[n]);\n    return words;\n}\n\nstring numberToWords(int n) {\n    if (n == 0) return \"Zero\";\n    vector<string> words;\n    for (int i = 0; n > 0; i++, n /= 1000) {\n        if (n % 1000 == 0) continue;           // skip empty groups\n        vector<string> group = threeDigits(n % 1000);\n        if (!SCALES[i].empty()) group.push_back(SCALES[i]);\n        words.insert(words.begin(), group.begin(), group.end());\n    }\n    string s;\n    for (size_t k = 0; k < words.size(); k++) s += (k ? \" \" : \"\") + words[k];\n    return s;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 172\" font-family=\"sans-serif\"><text x=\"340\" y=\"22\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\" font-weight=\"bold\">1234567: split into groups of three digits from the right</text><rect x=\"70.0\" y=\"40\" width=\"80\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"110\" y=\"66\" font-size=\"16\" fill=\"#2563eb\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">1</text><text x=\"110\" y=\"108\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\">One</text><text x=\"110\" y=\"130\" font-size=\"14\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\">Million</text><rect x=\"280.0\" y=\"40\" width=\"100\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"330\" y=\"66\" font-size=\"16\" fill=\"#2563eb\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">234</text><text x=\"330\" y=\"108\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\">Two Hundred Thirty Four</text><text x=\"330\" y=\"130\" font-size=\"14\" fill=\"#16a34a\" text-anchor=\"middle\" font-weight=\"bold\">Thousand</text><rect x=\"510.0\" y=\"40\" width=\"100\" height=\"40\" rx=\"4\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"560\" y=\"66\" font-size=\"16\" fill=\"#2563eb\" text-anchor=\"middle\" font-weight=\"bold\" font-family=\"monospace\">567</text><text x=\"560\" y=\"108\" font-size=\"14\" fill=\"#1f2937\" text-anchor=\"middle\">Five Hundred Sixty Seven</text><text x=\"560\" y=\"130\" font-size=\"14\" fill=\"#94a3b8\" text-anchor=\"middle\">(no scale word)</text><text x=\"340\" y=\"160\" font-size=\"13\" fill=\"#94a3b8\" text-anchor=\"middle\">Join the words with single spaces; skip a group that is 0</text></svg>",
+   "caption": "1234567 splits into the groups 1, 234 and 567; each group is read the same way and followed by its scale word."
+  },
+  "pattern": "Groups of three digits",
+  "problems": [
+   "number-to-words"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Complexity",
+  "title": "Cheat sheet: how fast, how big",
+  "points": [
+   "Digit loop, reverse, palindrome, Armstrong: O(log10 n), about 10 steps for an int and 19 for a long.",
+   "Prime test, divisors, factorisation: O(sqrt n), about 31,623 steps for 10^9 and 46,341 for 2^31 - 1.",
+   "Sieve up to n: O(n log log n) time and O(n) memory, fine up to about 10^7.",
+   "GCD: O(log min(a, b)). Fast power: O(log b), 30 steps for b = 10^9. Trailing zeros and base conversion: O(log n).",
+   "Digit blocks, count by digit position, number to words: O(number of digits), independent of how big the range is.",
+   "Rule of thumb: about 10^8 simple steps per second in C++, a few times fewer in Java and JavaScript and about 10^7 in Python. So n = 10^9 needs O(sqrt n) or O(log n), never O(n).",
+   "Number sizes: int up to about 2.1 x 10^9, long up to 9.2 x 10^18, JavaScript Number exact up to 9 x 10^15, Python unlimited."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pitfalls",
+  "title": "What loses marks",
+  "points": [
+   "Smallest inputs: 1 is not prime, 0 has one digit, 0! = 1, and a loop while n > 0 never runs for n = 0. Test 0, 1 and 2 every time.",
+   "Overflow: 13! does not fit in int, i * i overflows near i = 46,341, rev x 10 overflows when reversing, a x b overflows in a modular product. Use long or rewrite the test (i <= n / i).",
+   "Negative numbers: -7 % 10 is -7 in Java, C++ and JavaScript but 3 in Python; -7 / 2 is -3 there but -7 // 2 is -4 in Python.",
+   "JavaScript: 7 / 2 is 3.5, so use Math.floor (or Math.trunc for negatives). Products above 2^53 silently lose digits: use BigInt.",
+   "Destroying n in a digit loop and then comparing with it. Keep a copy of the original.",
+   "Floating point: (int) Math.sqrt(n) or Math.pow can be off by one for big values. Prefer integer loops such as i * i <= n."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Interview tips",
+  "title": "How to answer number questions",
+  "points": [
+   "Read the constraints aloud and choose int or long before writing code. Interviewers notice when you think about overflow early.",
+   "Start with the obvious solution and its complexity, then improve it: O(n) to O(sqrt n) for divisors, O(b) to O(log b) for powers, O(n log n) to O(log n) for counting digits.",
+   "Dry run on special values: 0, 1, a prime, a perfect square, a negative number, and the largest allowed value.",
+   "Know the library, but be ready to write it yourself: Python pow(a, b, m) and math.gcd, C++ __gcd, Java Math.floorMod.",
+   "In mass-recruiter tests the classics are prime, palindrome, Armstrong, digit sum, GCD and FizzBuzz. Product companies like reverse integer with overflow, count the digit 1, n-th digit and number to words.",
+   "Next topic: Math and bit tricks, then Arrays, where the same loops run over many numbers at once."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ }
+]

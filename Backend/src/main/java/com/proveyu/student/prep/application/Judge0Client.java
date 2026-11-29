@@ -39,7 +39,12 @@ public class Judge0Client {
     static final String POLL_FIELDS = "token,status,stdout,stderr,compile_output,message";
 
     /** One program run: source plus one stdin plus limits. */
-    public record Submission(String sourceCode, String stdin, int languageId, double cpuTimeLimit, double wallTimeLimit, long memoryLimitKb) {}
+    public record Submission(String sourceCode, String stdin, int languageId, double cpuTimeLimit, double wallTimeLimit, long memoryLimitKb,
+                             String compilerOptions) {
+        public Submission(String sourceCode, String stdin, int languageId, double cpuTimeLimit, double wallTimeLimit, long memoryLimitKb) {
+            this(sourceCode, stdin, languageId, cpuTimeLimit, wallTimeLimit, memoryLimitKb, null);
+        }
+    }
 
     /** A finished run as Judge0 reported it, with text fields already decoded from base64. */
     public record Judgement(String token, int statusId, String statusDescription, String stdout, String stderr, String compileOutput, String message) {
@@ -79,6 +84,7 @@ public class Judge0Client {
                 m.put("cpu_time_limit", s.cpuTimeLimit());
                 m.put("wall_time_limit", s.wallTimeLimit());
                 m.put("memory_limit", s.memoryLimitKb());
+                if (s.compilerOptions() != null && !s.compilerOptions().isBlank()) m.put("compiler_options", s.compilerOptions());
                 body.add(m);
             }
             JsonNode res = call("create batch", "POST", "/submissions/batch?base64_encoded=true",

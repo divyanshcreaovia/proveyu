@@ -1,0 +1,68 @@
+{
+ "key": "josephus-problem",
+ "order": 19,
+ "title": "Josephus problem",
+ "difficulty": "MEDIUM",
+ "statement": "n people stand in a circle numbered 1..n. Starting from person 1, count k people (including the starting one) and remove the k-th; continue counting from the next person. Return the number of the last person left.\n\nConstraints: 1 <= n <= 5000, 1 <= k <= 5000",
+ "inputFormat": [
+  "n: an integer",
+  "k: an integer"
+ ],
+ "hint": "f(n) = (f(n - 1) + k) % n with f(1) = 0 (0-based). Add 1 at the end.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "41\n11",
+   "output": "6"
+  },
+  {
+   "input": "21\n13",
+   "output": "9"
+  },
+  {
+   "input": "47\n18",
+   "output": "46"
+  },
+  {
+   "input": "1\n4",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "53\n58",
+   "output": "50"
+  },
+  {
+   "input": "97\n86",
+   "output": "88"
+  },
+  {
+   "input": "156\n34",
+   "output": "139"
+  },
+  {
+   "input": "18\n94",
+   "output": "17"
+  },
+  {
+   "input": "786\n2",
+   "output": "549"
+  }
+ ]
+}

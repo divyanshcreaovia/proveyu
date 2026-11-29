@@ -1,0 +1,68 @@
+{
+ "key": "bst-delete",
+ "order": 35,
+ "title": "Delete a node from a BST",
+ "difficulty": "MEDIUM",
+ "statement": "The tree is a binary search tree with different values. Delete the node with value key if it exists, and return the tree in level order (null for missing children). If the node has two children, replace its value with the smallest value of its right subtree and delete that node from the right subtree. If it has at most one child, replace it with that child. If key is not in the tree, return the tree unchanged.\n\nConstraints: 1 <= nodes <= 10^4, -10^5 <= value, key <= 10^5",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)",
+  "key: an integer"
+ ],
+ "hint": "Three cases: no child, one child, two children (use the inorder successor).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "key",
+   "type": "int"
+  }
+ ],
+ "returnType": "TreeNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "-8 null 115\n-8",
+   "output": "115"
+  },
+  {
+   "input": "-30 null 58\n-30",
+   "output": "58"
+  },
+  {
+   "input": "38 -32 73 null 1\n-32",
+   "output": "38 1 73"
+  },
+  {
+   "input": "16 11 109 -3\n109",
+   "output": "16 11 null -3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "76 40 null null 75\n76",
+   "output": "40 null 75"
+  },
+  {
+   "input": "106 35 108 6 45 null 113 -4 16 null null null 119\n66",
+   "output": "106 35 108 6 45 null 113 -4 16 null null null 119"
+  },
+  {
+   "input": "33 null 111\n111",
+   "output": "33"
+  },
+  {
+   "input": "91 56\n56",
+   "output": "91"
+  },
+  {
+   "input": "156 85 256 44 125 165 266 -27 59 98 154 159 205 257 285 -43 27 56 70 90 124 149 null null 164 171 222 null 259 282 575 -50 -33 -20 35 null null 61 75 null 94 114 null 129 151 162 null 169 183 217 226 null null 280 284 503 null null null -36 null -24 16 null 36 null null null 76 91 97 null 122 128 136 null 153 160 163 null null 177 184 215 null null 235 270 null null null 433 573 null null null null -8 23 null 39 null 80 null null 95 null 119 123 null null 130 142 null null null 161 null null 173 181 null 185 212 null 231 250 null 277 311 500 556 574 -14 4 19 null null 42 null null null null null 121 null null null 131 null 146 null null 172 174 null null null 203 211 null null null 239 null null null 309 348 475 null 538 566 null null -15 -13 0 6 null 21 40 null null null null null null null null null null null 198 null null null null 245 287 310 323 381 447 495 512 550 562 567 null null null -11 -3 2 null 9 null null null null null null 240 null 286 290 null null 312 341 370 401 444 459 479 496 504 517 546 552 null null null 568 null null null null null null 7 null null null null null null 297 null 313 331 346 349 378 391 421 442 null 458 463 null 493 null null null 508 516 520 null null null null null null null null 291 298 null null 325 337 345 347 null 368 376 null 386 398 414 424 null null 457 null null 467 489 null null 510 513 null null 533 null null null null null null 333 null 343 null null null 354 null 372 null null null null null 407 416 423 426 null null 464 471 480 490 null null null null 527 null null 335 null null 350 361 null null 403 408 415 418 422 null null null null null null null null 481 null null 523 null null null null null 358 365 null null null 411 null null null null null null null 488 null null null 360 null 367 null 413\n35",
+   "output": "156 85 256 44 125 165 266 -27 59 98 154 159 205 257 285 -43 27 56 70 90 124 149 null null 164 171 222 null 259 282 575 -50 -33 -20 36 null null 61 75 null 94 114 null 129 151 162 null 169 183 217 226 null null 280 284 503 null null null -36 null -24 16 null 39 null null null 76 91 97 null 122 128 136 null 153 160 163 null null 177 184 215 null null 235 270 null null null 433 573 null null null null -8 23 null 42 null 80 null null 95 null 119 123 null null 130 142 null null null 161 null null 173 181 null 185 212 null 231 250 null 277 311 500 556 574 -14 4 19 null 40 null null null null null null 121 null null null 131 null 146 null null 172 174 null null null 203 211 null null null 239 null null null 309 348 475 null 538 566 null null -15 -13 0 6 null 21 null null null null null null null null null null null null 198 null null null null 245 287 310 323 381 447 495 512 550 562 567 null null null -11 -3 2 null 9 null null null null 240 null 286 290 null null 312 341 370 401 444 459 479 496 504 517 546 552 null null null 568 null null null null null null 7 null null null null null null 297 null 313 331 346 349 378 391 421 442 null 458 463 null 493 null null null 508 516 520 null null null null null null null null 291 298 null null 325 337 345 347 null 368 376 null 386 398 414 424 null null 457 null null 467 489 null null 510 513 null null 533 null null null null null null 333 null 343 null null null 354 null 372 null null null null null 407 416 423 426 null null 464 471 480 490 null null null null 527 null null 335 null null 350 361 null null 403 408 415 418 422 null null null null null null null null 481 null null 523 null null null null null 358 365 null null null 411 null null null null null null null 488 null null null 360 null 367 null 413"
+  }
+ ]
+}

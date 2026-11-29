@@ -1,0 +1,68 @@
+{
+ "key": "distinct-subsequences",
+ "order": 35,
+ "title": "Distinct subsequences",
+ "difficulty": "HARD",
+ "statement": "Return the number of ways to pick positions of s so that the chosen letters, in order, form t. The answer fits in a 32-bit integer.\n\nConstraints: 1 <= |s|, |t| <= 1000, lowercase letters",
+ "inputFormat": [
+  "s: one line of text",
+  "t: one line of text"
+ ],
+ "hint": "dp[i][j] = dp[i - 1][j] + (s[i - 1] == t[j - 1] ? dp[i - 1][j - 1] : 0).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "t",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "abbb\nbab",
+   "output": "0"
+  },
+  {
+   "input": "bb\nbb",
+   "output": "1"
+  },
+  {
+   "input": "baaa\nb",
+   "output": "1"
+  },
+  {
+   "input": "abaaa\naba",
+   "output": "3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bbaababa\nbaaa",
+   "output": "8"
+  },
+  {
+   "input": "ba\nabb",
+   "output": "0"
+  },
+  {
+   "input": "abbbbbabbba\naaab",
+   "output": "0"
+  },
+  {
+   "input": "bba\nbaa",
+   "output": "0"
+  },
+  {
+   "input": "ababaabaabbabbb\naaab",
+   "output": "149"
+  }
+ ]
+}

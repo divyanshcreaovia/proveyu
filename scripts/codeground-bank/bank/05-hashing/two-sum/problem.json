@@ -1,0 +1,60 @@
+{
+ "key": "two-sum",
+ "order": 4,
+ "title": "Two sum",
+ "difficulty": "EASY",
+ "statement": "Return the indices [i, j] with i < j such that nums[i] + nums[j] = target. Exactly one such pair exists.\n\nConstraints: 2 <= n <= 10^5, -5 x 10^8 <= nums[i] <= 5 x 10^8",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)",
+  "target: an integer"
+ ],
+ "hint": "For each value v, look up target - v in a map of values seen so far.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  },
+  {
+   "name": "target",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2 7 11 15\n9",
+   "output": "0 1"
+  },
+  {
+   "input": "3 2 4\n6",
+   "output": "1 2"
+  },
+  {
+   "input": "3 3\n6",
+   "output": "0 1"
+  },
+  {
+   "input": "-1 -2 -3 -4 -5\n-8",
+   "output": "2 4"
+  },
+  {
+   "input": "0 4 3 0\n0",
+   "output": "0 3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "1 5 9 2\n11",
+   "output": "2 3"
+  },
+  {
+   "input": "10 -10\n0",
+   "output": "0 1"
+  }
+ ]
+}

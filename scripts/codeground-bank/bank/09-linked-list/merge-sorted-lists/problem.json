@@ -1,0 +1,60 @@
+{
+ "key": "merge-sorted-lists",
+ "order": 3,
+ "title": "Merge two sorted linked lists",
+ "difficulty": "EASY",
+ "statement": "l1 and l2 are sorted in non-decreasing order. Merge them into one sorted list by relinking the nodes and return its head.\n\nConstraints: 0 <= nodes in each list <= 2500, -10^5 <= value <= 10^5",
+ "inputFormat": [
+  "l1: the list's values on one line, head first (an empty line for an empty list)",
+  "l2: the list's values on one line, head first (an empty line for an empty list)"
+ ],
+ "hint": "Use a dummy head and always attach the smaller front node.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "l1",
+   "type": "ListNode"
+  },
+  {
+   "name": "l2",
+   "type": "ListNode"
+  }
+ ],
+ "returnType": "ListNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 4\n1 3 4",
+   "output": "1 1 2 3 4 4"
+  },
+  {
+   "input": "\n",
+   "output": ""
+  },
+  {
+   "input": "\n0",
+   "output": "0"
+  },
+  {
+   "input": "5\n1 2 3",
+   "output": "1 2 3 5"
+  },
+  {
+   "input": "1 1\n1",
+   "output": "1 1 1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2\n",
+   "output": "2"
+  },
+  {
+   "input": "-3 10\n-3 0 11",
+   "output": "-3 -3 0 10 11"
+  }
+ ]
+}

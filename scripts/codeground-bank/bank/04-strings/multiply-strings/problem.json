@@ -1,0 +1,68 @@
+{
+ "key": "multiply-strings",
+ "order": 26,
+ "title": "Multiply strings",
+ "difficulty": "MEDIUM",
+ "statement": "Multiply two non-negative integers given as strings and return the product as a string. Do not convert the whole strings to integers.\n\nConstraints: 1 <= |a|, |b| <= 200, digits only, no leading zeros except the number 0",
+ "inputFormat": [
+  "a: one line of text",
+  "b: one line of text"
+ ],
+ "hint": "Digit i of a times digit j of b lands at position i + j and i + j + 1 of the result array; carry as you go.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "string"
+  },
+  {
+   "name": "b",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "18\n9452",
+   "output": "170136"
+  },
+  {
+   "input": "2036\n0",
+   "output": "0"
+  },
+  {
+   "input": "7\n33",
+   "output": "231"
+  },
+  {
+   "input": "6\n69",
+   "output": "414"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "80\n25756983",
+   "output": "2060558640"
+  },
+  {
+   "input": "27573133196\n5896",
+   "output": "162571193323616"
+  },
+  {
+   "input": "53328807\n926195757",
+   "output": "49392914769271899"
+  },
+  {
+   "input": "2420472472469090244\n73575934800130084276688192602482",
+   "output": "178088524819895444218684913986833947655321276385608"
+  },
+  {
+   "input": "5562031107299137506398131301880470243962279029224802623127\n382207566882156392874697881812561513442790373763238391467654848543739979067956081966565453438074",
+   "output": "2125850376443669478891608027326329804026323050042253713304384902004230047728819980807312181165988250526105205698514874077227815047833894993963215854737398"
+  }
+ ]
+}

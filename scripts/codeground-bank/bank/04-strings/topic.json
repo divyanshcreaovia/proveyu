@@ -1,0 +1,10 @@
+{
+ "key": "strings",
+ "title": "Strings",
+ "summary": "Work with text confidently: character scans and counts, two pointers, words, runs, digit-string arithmetic, parsing, sliding windows, palindromes by expanding around centres, and KMP pattern matching.",
+ "order": 4,
+ "prerequisites": [
+  "basics",
+  "arrays"
+ ]
+}

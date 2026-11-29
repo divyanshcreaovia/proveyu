@@ -1,0 +1,92 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Pointer handling in its purest form",
+  "points": [
+   "A linked list is the first structure where you cannot just index into the data: you must follow links one node at a time, and one wrong pointer breaks everything.",
+   "Interviewers love it because the code is short but full of edge cases: an empty list, one node, the head changing.",
+   "Reverse, merge, find the middle, detect a cycle: the same five or six ideas are reused in every linked-list question of the sheets (Striver, Babbar, Apna College, NeetCode)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Browser back/forward history and undo/redo stacks are chains of nodes, each pointing to the previous and the next one.",
+   "An LRU cache (Redis, CPU and browser caches) is a hash map plus a doubly linked list: moving a node to the front is O(1).",
+   "Music playlists, image viewers and memory allocators (the free list) all keep items in a linked chain so inserting and deleting is cheap."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "A node holds a value and a link",
+  "points": [
+   "A node stores a value and next. The list is just the head node; the end is a next that is null.",
+   "Before you change node.next, save the old next in a variable. Rewiring in the wrong order loses the rest of the list.",
+   "Use a dummy node in front of the head. Then inserting or deleting at the head is no longer a special case: return dummy.next at the end.",
+   "Slow and fast pointers (one moves 1 step, the other 2) find the middle, the k-th node from the end, and a cycle.",
+   "Beginner check: draw 3 or 4 boxes with arrows on paper and run your loop on them before you type."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Build a list and walk through it",
+  "points": [
+   "Create nodes with a constructor, link them through next, then move a pointer with node = node.next until it is null."
+  ],
+  "code": {
+   "javascript": "class ListNode {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\nconst head = new ListNode(1, new ListNode(2, new ListNode(3)));\nconst out = [];\nfor (let node = head; node; node = node.next) out.push(node.val);\nconsole.log(out.join(' '));   // 1 2 3",
+   "python": "class ListNode:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\nhead = ListNode(1, ListNode(2, ListNode(3)))\nout = []\nnode = head\nwhile node:\n    out.append(node.val)\n    node = node.next\nprint(*out)   # 1 2 3",
+   "java": "public class Main {\n    static class ListNode {\n        int val; ListNode next;\n        ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n    }\n    public static void main(String[] args) {\n        ListNode head = new ListNode(1, new ListNode(2, new ListNode(3, null)));\n        StringBuilder sb = new StringBuilder();\n        for (ListNode node = head; node != null; node = node.next)\n            sb.append(sb.length() > 0 ? \" \" : \"\").append(node.val);\n        System.out.println(sb);   // 1 2 3\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nstruct ListNode {\n    int val; ListNode* next;\n    ListNode(int v, ListNode* n = nullptr) : val(v), next(n) {}\n};\nint main() {\n    ListNode* head = new ListNode(1, new ListNode(2, new ListNode(3)));\n    string out;\n    for (ListNode* node = head; node; node = node->next)\n        out += (out.empty() ? \"\" : \" \") + to_string(node->val);\n    cout << out << endl;   // 1 2 3\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Slow and fast pointers: find the middle",
+  "points": [
+   "Move slow by 1 and fast by 2. When fast reaches the end, slow is at the middle.",
+   "The same two pointers find a cycle (they meet inside it) and, with a head start for fast, the k-th node from the end."
+  ],
+  "code": {
+   "javascript": "class ListNode {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\nlet head = null;\nfor (let v = 5; v >= 1; v--) head = new ListNode(v, head);   // 1 2 3 4 5\nlet slow = head, fast = head;\nwhile (fast && fast.next) { slow = slow.next; fast = fast.next.next; }\nconsole.log(slow.val);   // 3",
+   "python": "class ListNode:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\nhead = None\nfor v in range(5, 0, -1):\n    head = ListNode(v, head)      # 1 2 3 4 5\nslow = fast = head\nwhile fast and fast.next:\n    slow = slow.next\n    fast = fast.next.next\nprint(slow.val)   # 3",
+   "java": "public class Main {\n    static class ListNode {\n        int val; ListNode next;\n        ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n    }\n    public static void main(String[] args) {\n        ListNode head = null;\n        for (int v = 5; v >= 1; v--) head = new ListNode(v, head);   // 1 2 3 4 5\n        ListNode slow = head, fast = head;\n        while (fast != null && fast.next != null) { slow = slow.next; fast = fast.next.next; }\n        System.out.println(slow.val);   // 3\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nstruct ListNode {\n    int val; ListNode* next;\n    ListNode(int v, ListNode* n = nullptr) : val(v), next(n) {}\n};\nint main() {\n    ListNode* head = nullptr;\n    for (int v = 5; v >= 1; v--) head = new ListNode(v, head);   // 1 2 3 4 5\n    ListNode *slow = head, *fast = head;\n    while (fast && fast->next) { slow = slow->next; fast = fast->next->next; }\n    cout << slow->val << endl;   // 3\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Insert or delete after a node you already hold: O(1). Reach the k-th node: O(k), because there is no indexing.",
+   "Most list problems are O(n) time with O(1) extra space if you rewire pointers instead of copying into an array.",
+   "Merge sort on a list is O(n log n) time and needs no extra array, which is why it is the favourite list sort."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Overwriting node.next before saving it, so the rest of the list is lost.",
+   "Not handling the empty list, a single node, or the case where the head itself is removed. A dummy node fixes the last one.",
+   "Using fast.next.next without checking fast and fast.next first, which crashes on short lists.",
+   "Forgetting to cut the old link (set tail.next = null) so the list ends up with an accidental cycle."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Reverse a list in groups of k, reverse a part of it, merge k sorted lists (with a heap), and reorder a list are the standard \"next level\" questions.",
+   "A palindrome list uses three tricks together: find the middle, reverse the second half, compare.",
+   "Floyd cycle detection also finds the duplicate number in an array of n + 1 values: treat the values as next pointers."
+  ],
+  "code": null
+ }
+]

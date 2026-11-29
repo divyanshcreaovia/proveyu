@@ -1,0 +1,68 @@
+{
+ "key": "is-subsequence",
+ "order": 13,
+ "title": "Is subsequence",
+ "difficulty": "EASY",
+ "statement": "Return true if s is a subsequence of t: you can get s by deleting some (maybe zero) characters of t without changing the order of the rest.\n\nConstraints: 0 <= |s| <= 100, 0 <= |t| <= 10^4, lowercase letters",
+ "inputFormat": [
+  "s: one line of text",
+  "t: one line of text"
+ ],
+ "hint": "Two pointers: advance in s only when the characters match, and always advance in t.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "t",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "caa\nb",
+   "output": "false"
+  },
+  {
+   "input": "\nba",
+   "output": "true"
+  },
+  {
+   "input": "bb\nbbaab",
+   "output": "true"
+  },
+  {
+   "input": "cb\nacb",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "caca\nacacaa",
+   "output": "true"
+  },
+  {
+   "input": "\ncabbaa",
+   "output": "true"
+  },
+  {
+   "input": "abcbcbb\nabbaccabcbaccbb",
+   "output": "true"
+  },
+  {
+   "input": "ba\naba",
+   "output": "true"
+  },
+  {
+   "input": "babbacaaccbabcbbcacababcbcaaabaaccaaaaacbcbcacbcccabaacbccaaabbcaaabcbcabababbcbabaacabcacacabbaacbcccabccbcbabacbbcabcccaacbabbccbababccbbcbcccccabccbcababbacbaacbcbbbaacbacabcbbccbccbabbbacccbcababbcbabacaccacaccbbbbbacbcabaacacbabbcbacbcacbcaccbbbbbabcaabaccaabacabcacbccbacbacbabbbacbaacaababcaaacbacacccbbacccbbccaaaacbaccacaacbcacaabacacabbacccaacccbccbababbcccaccababcccbbcbbaacac\nbaaccbabcacabaaaaacacccbaacabcabcacbbbbbabcacabbaaababcaababcbcbacacacababccbaacacbaacaacbccaaccaacacaabaaaababcbabacbcbccacbcabcaacbbcabcabaacacabbbcbccbcbcaabbacbaaaaaaabbcbcaabaabaccbcbabccabccabbbbcaabcbaababacbbacbaaaabbabcbacabcbcacbcaabaacabbabaaccaaaaabbacbcaaabacbbbbaccaccabbacaacccacaabacaabccbbccaaccccabaabacbcccbccabbaaabbaccbaccbccabbacaacbcbcccaabbcbabcccbacaacccbbabaabbcbaacacacbaabacaabcabcacacbcbbbbaabbcbccbbbabcabcbacbabacabcccabbcbcbaaaaccbcccccacbacccccbabccbacbbcccabacbcaabbbbbaacaabcaccabbabcababbbcbbccbbccbbaaaaacaabbbccbcbabbcbaabacbcbcaacabacbabcbbbcabcbaccccbbcbcaabaacabcbbcbbbbacbcacccacabcabaaccbbaccbccbcbbaacabcababcbaabacaacacccacabccbbbbcacbbbaaaccaccbcabacbcbccaaabbbaccbbcbccacaacaacbcbbcaacacbbcabbaaabaabbcbcacbabbbcbabcacbbccbccaaccbbbcabaacacbbcbbccbcacabbaccbcbbbcbbcbcaaabacbbabbabaaccaaaaabcaacbbaabcaacbabcccabbaccbccbaaabaaccaacaaacabcbcacbaacccbccaabcacbbccbacccccbbacbbabaabbcaabcccbbcaaabbcaabbbaabaabbbabbccccacaacccaababacaacababbccacacaccbbcccbbbbbbbbbaabcabacccbbababaccabbbbbcaacbcaccaabbaaaaaabbacccbaacbabbbcbacccbababaaaacaaaaaaccbcabcccaabaaacaccacbbcacbbaabcbbaccbacabccbaaaacacccacccccababbbacccccaabbcbbbbacbbbcbacbaababbbcccabcaaabbbcaccabccaabbbcbcbcccacabbbbbcbbbcbbbacacccac",
+   "output": "true"
+  }
+ ]
+}

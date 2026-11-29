@@ -1,0 +1,68 @@
+{
+ "key": "kth-smallest-in-bst",
+ "order": 33,
+ "title": "Kth smallest element in a BST",
+ "difficulty": "MEDIUM",
+ "statement": "The tree is a binary search tree with different values. Return the k-th smallest value (k = 1 is the smallest).\n\nConstraints: 1 <= k <= nodes <= 10^4, -10^5 <= value <= 10^5",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)",
+  "k: an integer"
+ ],
+ "hint": "Inorder traversal of a BST gives the values in increasing order. Stop after k nodes.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "49 46 null 5\n3",
+   "output": "49"
+  },
+  {
+   "input": "59 -14 null null 26\n1",
+   "output": "-14"
+  },
+  {
+   "input": "-20 null 29 28\n1",
+   "output": "-20"
+  },
+  {
+   "input": "59 53\n2",
+   "output": "59"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "49 -18 null null 1 null 7 null 9 null 48\n2",
+   "output": "1"
+  },
+  {
+   "input": "-30 null 36 -24 48 null -19 null null null 30\n6",
+   "output": "48"
+  },
+  {
+   "input": "38 2\n1",
+   "output": "2"
+  },
+  {
+   "input": "19 -10 54 -28 14 41 60 null -24 6 null 31 49 59 null null -18 5 10 null null 42 51 null null null -12 -1 null 9 null null null null 52 null null -9 3 8 null null null null -3 null 4\n13",
+   "output": "8"
+  },
+  {
+   "input": "278 149 329 97 232 297 463 87 141 174 245 293 328 351 null 54 93 119 145 165 193 244 264 282 294 316 null 341 431 -19 84 91 null 107 134 143 147 153 173 189 231 237 null 262 269 null 286 null null 308 320 337 346 369 450 -21 10 71 null null null 104 111 132 138 null null null null 151 160 172 null 187 191 222 null 233 241 258 null 268 null 285 null 303 314 null 321 null null 344 350 358 415 442 462 null null 7 19 66 80 null null 108 115 128 133 137 139 null null 156 null 168 null 179 null null null 202 224 null 235 null null 255 261 null null null null null null 312 null null 325 null null null null 352 365 398 427 436 445 459 null -2 null 17 29 55 70 72 null null null 113 null 126 130 null null null null null null 154 null null null 178 184 199 203 null 227 null null 249 256 260 null null null null 326 null null 363 null 389 414 418 429 null null 444 449 457 460 -14 -1 11 null 24 null null null null null null null null null null null null null null 155 177 null null 186 null 201 null null 225 null 246 null null 257 null null null null null null 379 396 410 null null 426 null null null null 448 null 454 null null null -17 null null 6 null null null 26 null null null null null null 200 null null null null null null null 374 380 390 null 401 411 null null null null 453 null null null null null null null null null null null null 384 null null null 404 null null null null null 385 null 408\n40",
+   "output": "134"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "key": "max-xor-pair",
+ "order": 16,
+ "title": "Maximum XOR of two numbers",
+ "difficulty": "HARD",
+ "statement": "Return the maximum of nums[i] XOR nums[j] over all 0 <= i <= j < n. The largest test needs better than O(n^2).\n\nConstraints: 1 <= n <= 7 x 10^4, 0 <= nums[i] <= 2^31 - 1",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Insert the numbers into a binary trie (bit 30 down to 0). For each number walk the trie, choosing the opposite bit whenever possible.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3 10 5 25 2 8",
+   "output": "28"
+  },
+  {
+   "input": "14 70 53 83 49 91 36 80 92 51 66 70",
+   "output": "127"
+  },
+  {
+   "input": "0",
+   "output": "0"
+  },
+  {
+   "input": "1 2",
+   "output": "3"
+  },
+  {
+   "input": "8 8",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2147483647 0",
+   "output": "2147483647"
+  }
+ ]
+}

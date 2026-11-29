@@ -1,0 +1,63 @@
+{
+ "key": "longest-prefix-suffix",
+ "order": 25,
+ "title": "Longest prefix which is also a suffix",
+ "difficulty": "MEDIUM",
+ "statement": "Return the length of the longest proper prefix of s that is also a suffix of s (proper means it is not the whole string). This is the last value of the KMP prefix table.\n\nConstraints: 1 <= |s| <= 10^5, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Build the KMP prefix function: on a mismatch, fall back with k = f[k - 1] instead of restarting.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "abab",
+   "output": "2"
+  },
+  {
+   "input": "aaaa",
+   "output": "3"
+  },
+  {
+   "input": "abcd",
+   "output": "0"
+  },
+  {
+   "input": "a",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "abaacc",
+   "output": "0"
+  },
+  {
+   "input": "babaab",
+   "output": "1"
+  },
+  {
+   "input": "ba",
+   "output": "0"
+  },
+  {
+   "input": "abbabbbbaa",
+   "output": "1"
+  },
+  {
+   "input": "baabbabaaaababbaaabaaabbaababaabbbabaaaabbaaaababaaaababaabbaabbaabababbabbabbbbbaababaaaabbaaaaabaaaabaababbabaaaabbbbaaaaaabbbaaabbbaaabbaaaabaaabababbbbaabaaabababaabbbabaaaaaabbababbbaaaaabbbbaaabaaaaaaaabbababbbbaabbbbaabaaaabababababaaabaabbbabaaababbabaabbbaaaaaaabababbbbbaabbababbbabaaabababbbbabaabaaabababbbaabbaabababbbbababbaabbaaabbbbbbbaabbabaabbabaababbaabaaaaaabaaababaabbbababaaaabaabababaaabbbabbbbbbbbabbbbaabaaabbbbaaababaabbaabaabbabaaabababbaaabbbbabbabbbaabaaabbbaaabbbabaaaabaaabbaabaaaabbabbbbbabaabaabaaabbabaaabaaabbbbaabbbbbabbabbbbbabbababbaabbbbbbbbbaabbbbabaabababbbaabbbabbabbaabaaabbaaabaababbaaaaaabbbbaaaabbabbaaaaababaaabbbababaabbbabababbabaabbaaaaabbabbaaaabaabaaabababbbabaaabaaabaaaababbababbbaaabababbbbbabbabaabaaaabbbabbabbbaaabaabbabbabbbbabbbbaaaabbabaaabbbaaabaabababaabbbabbbbaabbbabbbabababbbabbabaabbabbabaaabbaabaaabababbbbababbbaaaaababbabaaaaabababbabbbababababbbbaababbabaaaabbbaaaaaabbabbbbabbbbabbbbaaabbbabbbababbbaabaaabbbaabaaaabbbaaaaabbaaaaaaaababaaababbaabbbbababbbabaaaaabbabbaaaabbbaaaabbbbababaabaaabaabbababababbbabbbbaaabaaabbbbbbbbbbaaabbabbbaaabbabbaaabbbababaaaabbabbabaababaaabbbbbabbabbbbabbababbaaaaabbbbbbaaababaaabbabaaaabbabaababbbbbbabaabbaaabaababbabaabbaabbabaaabaaaba",
+   "output": "2"
+  }
+ ]
+}

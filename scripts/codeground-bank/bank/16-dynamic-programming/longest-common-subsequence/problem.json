@@ -1,0 +1,64 @@
+{
+ "key": "longest-common-subsequence",
+ "order": 9,
+ "title": "Longest common subsequence",
+ "difficulty": "MEDIUM",
+ "statement": "Return the length of the longest sequence of characters that appears in both a and b in the same order (not necessarily next to each other).\n\nConstraints: 1 <= |a|, |b| <= 1000, lowercase letters",
+ "inputFormat": [
+  "a: one line of text",
+  "b: one line of text"
+ ],
+ "hint": "dp[i][j] = dp[i-1][j-1] + 1 if a[i] = b[j], otherwise max(dp[i-1][j], dp[i][j-1]).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "string"
+  },
+  {
+   "name": "b",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "abcde\nace",
+   "output": "3"
+  },
+  {
+   "input": "abc\nabc",
+   "output": "3"
+  },
+  {
+   "input": "abc\ndef",
+   "output": "0"
+  },
+  {
+   "input": "a\na",
+   "output": "1"
+  },
+  {
+   "input": "bl\nyby",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "babcadabccdccbcbbacdcaaabbbdacbcadddcacdccdcabcdddaabdddcbbdcabcbccbaaaaddaaadccbcddddbabccccacdaadcabddadbcdddadcbabccabcacabdcbddabacaacbabacacbaabccccddbdabbdbbbbaccdcaaadbbacaacdbdadcbbbacbdadaadccbacddbadadabcbadddcacdccacdcbcbaccbbcbdbdddcadabbbabdabdccacbbabcdaccadcadccdadacadcbddcdadccdaddbbaadbdccaadbdadddddabdacbcccaabdddabccdaabbbccadababbcbcacbbbaddbcccacabddcbababccadaaabbdbdcbbabcdcddabcaabbdbaabddcaddcdcacacbcacbacbdcdbdcbccdbbbdaddabaabdcbcbbaccbbbdabcdaacdbccabbabaabcbbbbbdcaddcbbcddacddbacdddabdbcabccacbcccdddbdacdacaccdbbdaccabcbdcadbadadaabdacdddbccdddcbcbcccddbadcddcbccdbcbdabaddaacdbadcddaccbccaaabdbabdbddddcaabddcadbcaddcdaabbdacbdabbccddcbcadaaddbdcbadccdbabccacdbcadcbcdcdccdaadddaacdbbaaaabdbbdacaaacdbbbaacbbacacbcaccdacbcdbcdaaabcccadbdbdbccbddacbdddacacdcdbdccbaacbccdaaacbabdaccacdbaaadbbbaadcdcaadccdccbdbcbdababbcadcdddaddadadabcbcddbdcdbcdbdaabaabddbccbbaadbccababdcddbcddbcaddcaccadadcbddddaadccdabbcbdccabcababcadccbaccdcbabbccdcdcbaaccbbdacbccdaaadbdadadbb\nccdcadbbacbdabddbcdccacabbdaaacbabcbdcdabbbaabdacdcbdddddbacccbdccdbbabdbababbbbbbcccadcdbdbabbcbabaabcbddbcadccddbcadabaabdbbcdcbaddccddbbbbdbdbacaccbdaacdbddbabacaaddcdbbddabcadcbcadcaacdccacddbbdadddbaabaaaccacddbababaacdacbccdbcabbdcbccacaadcdbbbddaacccbddcbbddcaaadbdddaccabddacadabaabbcbbdcacccadadccddcdabcaccabababcdbcdcdcdaacdabcdcccabacbdccbddadbdddccabadadddbbcadbbadccdbadbbdbddcabacaccbbcaadcdbadacbcdaddddddbbacdddaacbcbcdaababdbadacdbdadbdcadbbabdbccddccbcadbabdabdadaaacadbadcabaaaabacbcbcdcacbacadddbcabcddcbdadabacbccbbcabacdcddabbcddddbdabbcbaccacccaabccaadcddaabbcbdbcbbcbccabdbcabaaaabddbacddbabcdbcbddaaaacdddbcdaabddabbbdcbdddacddabbdcbbbbabcdabacbcdbddaaccabbbdbacbddbbabcbbdddcbcddcaccaadaddccaabddbcabcbadccbaaabcbcbacadddccaaaabbdaadbaddccbdbabaddbccabcaddbacbabaaaabbdaacacdcbdbbbbddbcbaddabcbcbabdcbacddccdbbbadabddadabadddccbbdababcdcddacdccddcbccbadadcadcbdaabdadcacacdbcababbacbaaccaabbdbcdabbcbacbcacbdbbdacacbbcbbbadcaddccbcadbdbcddbdddaaacccccbddaaaaddadacbbccddadd",
+   "output": "649"
+  },
+  {
+   "input": "ydckhcfungmqllqtqvnkrszcuhjydimdtrqudfelvgueqgtzxobpwimitsxgdtycreuohokiyvteapuhgqiabvgrqnyxgihwxvdsbjjtjpfbkoergsdbifczzmexomldafqrbbsijixbtolxpmeogweybdfujohfmmasbcengqflbolrndblpsjlrfzbfvsokcnmdnfppbtolbusmphdxxlpvwthihxhvorrmszuyrivhivrfyfgtjbfeugexlocsmafelbukrcjqvtnaxjaqivefdkbbvzbbewdfrnxuxdbzizvrdjwfadlihrqlaosyexcqiwikygfkmmvqdmhnljcqkwnieseooqpyusfvkpyejsasqrjnqqoypexsfbnpyqiirkldybyrzzgdsnbjrbkzbzmbnbcfuzoncdpigaepkfiwnjhxcwlrwtvmrbkrhlfxtmvdikcjntugvrffcjcsurrwidvhwqynfnxmosynbgdxwbhuqtpcobjbugtjmypmwjjbfruzkbgdacnheunnzrzglktbvnhvwruhdeunowotupkyuizsghplkefzkvfzslhaxstsfhnnsmytcgzzeqimolzbwklbuvxhokleowiemmryhjjqjoyftnrbyupsajnfahvgarhilwizzchtmmsloqcdmrozygjrguvwdhpnguhowpydbriuuborpjffwuokaxbtwlnlhnfzvpocjfpfjxdctzykbetfnqtuivwaefttxvithgrfockpkpvcnypmatghfzjzpyqxpsucojzetpkddcyupkcjtyfzxgoawrhckdgioygjtjyetassgqvpwngbotqoujwlxefqfbzslrgqdywikrbpvuasuasaddkwxlhvhrmpxewhrxsmkhwipszplzeppdqnjvlwneyfsnxjfalgvxtcthppolfyqrhrzawifrvgirhwpznpolgbqeoyzfboaodbdfxalddpaaudrgceaee\nhchekudugtemfruydlkjlrkctpbtyfcchzxivhksifrpylkxnapylryhuucemytbmozxnsevcwkwsqappwqzdanlipftefxjptqkpwfsyycbbmvsrhlrbouewjvfyjlkioupymamvpxeyufwlnffchrunlbiwiaqolqpmwmxsottfjlxxerveqxmarpvlvjxpokssdlrhjpnvprnttabbzvybwbidxhsjhdycogukvmganercqvvksksxjexboayoxiyxwkdezcdfvucraauqrbehihhkwjdioxnjlggspvxyjvlkrndbmvjylmmmyhkeynaueksyhmxmgzraxnzxoyghwdqzssvgqgbvuoygpvkvrhltupsmataefbudwscghnlwpyuimjoxmehajqbeccwgychjlonhpujgfxeisddnkksjpvnlxlvmkbmexcaxbcngfflpowmgjjlzwxjxofvgduoddmejpkxaibhcibaskeogaslmkhqzhypsrcnynwtrniukgmcugxauacgqjcydhgglkgkqvwdoqrdwydnjfsojfnjoyclbprqppbwsixtirlyrvacdbdvderhhiqkaimnpeiyfofxrlkeayiymwcslbswumegrfxwttupqksgufbncofcdmzgmlcqusdwveskbmbnhymeetoxcqnedlwlltevpsmxikngjboppsdihjfhszlwtwtuweqaqpgfaiiekltotigwbtzhbpqfzilaeorjyhckogurosyuzgikfnyrsaouduhjcbxdylyoolocyjvimlxdggrleeivqmhleubgyylfrtpaqokzarxbgjsywnbuvfpxlpzlfnmnqkfcxhimdorionncugbazpzidbdcrjfkrjdqctpektwlojxhnpvrqkcsdinjhpubknfgzxpcrzfripwrzpzzzphzzwmieertaoanhmydqqbxwazylclmnxihluisgfxurgebxjrkhwjnvqlv",
+   "output": "326"
+  },
+  {
+   "input": "ezupkr\nubmrapg",
+   "output": "2"
+  }
+ ]
+}

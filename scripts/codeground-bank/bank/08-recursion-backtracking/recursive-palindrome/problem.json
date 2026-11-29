@@ -1,0 +1,59 @@
+{
+ "key": "recursive-palindrome",
+ "order": 3,
+ "title": "Palindrome check using recursion",
+ "difficulty": "EASY",
+ "statement": "Return true if s reads the same forwards and backwards. Solve it recursively by comparing the outer characters and recursing on the inside.\n\nConstraints: 1 <= |s| <= 1000, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Base case: a string of length 0 or 1 is a palindrome.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "madam",
+   "output": "true"
+  },
+  {
+   "input": "abca",
+   "output": "false"
+  },
+  {
+   "input": "a",
+   "output": "true"
+  },
+  {
+   "input": "abba",
+   "output": "true"
+  },
+  {
+   "input": "ab",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "xcyhrpcyxdtwtaxdpewsoxdcwhvzkzjmysorfvckfsnkmoucjiqhwcalslgzcktkppmenupthzbdmbbbkporahomxauzyxzzvgdjvecbazntkdukdzumsgnjhmhmwkptplrgahirpfbvzthsyymtyjonpcykkachvytpkmmanhmhgbuniboxikenhthyzwufjnjmlqhnxecrxgbjckofcajoyjemkewqfrevyipmojmnkohvqtcifxuuhodttynoirftptjgjcokaoyuyvtmphgniboqmgvgdohzwxidmvueylkczjdifmohyezxanpfhlaugwkbsbhzmpjfehorravnrtrxqnwfaphxfuwmwoialhcsdnwiibqvmiyrbfrlshrwbovfftztqhxldjqnucpynnlpetzteawkrvicsyckbhydxxamxzbqpbznodiokqiitvlhjbggmwchxtvawxznrymxvsjimgqiijxjazqcrkuayywxwyyaukrcqzajxjiiqgmijsvxmyrnzxwavtxhcwmggbjhlvtiiqkoidonzbpqbzxmaxxdyhbkcyscivrkwaetzteplnnypcunqjdlxhqtztffvobwrhslrfbryimvqbiiwndschlaiowmwufxhpafwnqxrtrnvarrohefjpmzhbsbkwgualhfpnaxzeyhomfidjzcklyeuvmdixwzhodgvgmqobinghpmtvyuyoakocjgjtptfrionyttdohuuxfictqvhoknmjompiyverfqwekmejyojacfokcjbgxrcexnhqlmjnjfuwzyhthnekixobinubghmhnammkptyvhcakkycpnojytmyyshtzvbfprihagrlptpkwmhmhjngsmuzdkudktnzabcevjdgvzzxyzuaxmoharopkbbbmdbzhtpunemppktkczglslacwhqijcuomknsfkcvfrosymjzkzvhwcdxoswepdxatwtdxycprhycx",
+   "output": "true"
+  },
+  {
+   "input": "abcdcba",
+   "output": "true"
+  },
+  {
+   "input": "aab",
+   "output": "false"
+  }
+ ]
+}

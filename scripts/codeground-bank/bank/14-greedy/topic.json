@@ -1,0 +1,12 @@
+{
+ "key": "greedy",
+ "title": "Greedy",
+ "summary": "Spot when the locally best choice is safe, justify it with an exchange argument, and solve interval, jump, scheduling, change-making and two-pass problems in O(n log n) or O(n).",
+ "order": 14,
+ "prerequisites": [
+  "arrays",
+  "sliding-window-two-pointers",
+  "searching-sorting",
+  "heap-priority-queue"
+ ]
+}

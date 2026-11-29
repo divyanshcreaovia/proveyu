@@ -1,0 +1,84 @@
+{
+ "problems": {
+  "contains-duplicate": {
+   "order": 1,
+   "pattern": "Seen set"
+  },
+  "count-distinct": {
+   "order": 2,
+   "pattern": "Seen set"
+  },
+  "array-intersection": {
+   "order": 3,
+   "pattern": "Seen set"
+  },
+  "first-unique-char": {
+   "order": 4,
+   "pattern": "Frequency count"
+  },
+  "valid-anagram": {
+   "order": 5,
+   "pattern": "Frequency count"
+  },
+  "ransom-note": {
+   "order": 6,
+   "pattern": "Frequency count"
+  },
+  "word-pattern": {
+   "order": 7,
+   "pattern": "Two-way mapping"
+  },
+  "two-sum": {
+   "order": 8,
+   "pattern": "Complement lookup"
+  },
+  "count-pairs-with-sum": {
+   "order": 9,
+   "pattern": "Complement lookup"
+  },
+  "group-anagrams": {
+   "order": 10,
+   "pattern": "Canonical key"
+  },
+  "valid-sudoku": {
+   "order": 11,
+   "pattern": "Sets per group"
+  },
+  "longest-consecutive": {
+   "order": 12,
+   "pattern": "Run starts"
+  },
+  "find-all-duplicates": {
+   "order": 13,
+   "pattern": "Index as key"
+  },
+  "subarray-sum-k": {
+   "order": 14,
+   "pattern": "Prefix sum + count map"
+  },
+  "subarrays-divisible-by-k": {
+   "order": 15,
+   "pattern": "Prefix remainder and XOR"
+  },
+  "subarray-xor-k": {
+   "order": 16,
+   "pattern": "Prefix remainder and XOR"
+  },
+  "contiguous-array": {
+   "order": 17,
+   "pattern": "Prefix sum + first index"
+  },
+  "longest-subarray-sum-k": {
+   "order": 18,
+   "pattern": "Prefix sum + first index"
+  },
+  "lru-cache": {
+   "order": 19,
+   "pattern": "Map + linked list"
+  },
+  "four-sum": {
+   "order": 20,
+   "pattern": "Sort + two pointers"
+  }
+ }
+}

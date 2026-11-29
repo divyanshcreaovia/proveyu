@@ -1,0 +1,55 @@
+{
+ "key": "level-order-traversal",
+ "order": 3,
+ "title": "Level order traversal",
+ "difficulty": "EASY",
+ "statement": "Return the values of the tree level by level, left to right, one row per level. Return an empty array for an empty tree.\n\nConstraints: 0 <= nodes <= 10^4, -1000 <= value <= 1000",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "BFS with a queue; process the queue one level at a time using its size.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int[][]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3 9 20 null null 15 7",
+   "output": "3\n9 20\n15 7"
+  },
+  {
+   "input": "1",
+   "output": "1"
+  },
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "1 2 3 4 null null 5",
+   "output": "1\n2 3\n4 5"
+  },
+  {
+   "input": "1 null 2 null 3",
+   "output": "1\n2\n3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-17 26 -836 -800 -415 466 775 813 895 990 null 181 null null -605 null 867 -948 null null null 921 null null null -886 698 -512 -615 null null null null 594 915 null null null null null null -585 -520 null 468 -667 -79 -527 -799 254 -47",
+   "output": "-17\n26 -836\n-800 -415 466 775\n813 895 990 181 -605\n867 -948 921\n-886 698 -512 -615\n594 915\n-585 -520\n468 -667 -79\n-527 -799 254 -47"
+  },
+  {
+   "input": "0 -1 1",
+   "output": "0\n-1 1"
+  }
+ ]
+}

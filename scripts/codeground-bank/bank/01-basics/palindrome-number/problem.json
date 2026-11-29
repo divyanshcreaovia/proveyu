@@ -1,0 +1,71 @@
+{
+ "key": "palindrome-number",
+ "order": 9,
+ "title": "Palindrome number",
+ "difficulty": "EASY",
+ "statement": "Return true if the integer n reads the same forwards and backwards. Negative numbers are never palindromes.\n\nConstraints: -2^31 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Build the reversed number with n % 10 and compare it to the original. Do not convert to a string.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "121",
+   "output": "true"
+  },
+  {
+   "input": "-121",
+   "output": "false"
+  },
+  {
+   "input": "10",
+   "output": "false"
+  },
+  {
+   "input": "0",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "12321",
+   "output": "true"
+  },
+  {
+   "input": "1000021",
+   "output": "false"
+  },
+  {
+   "input": "-515",
+   "output": "false"
+  },
+  {
+   "input": "565",
+   "output": "true"
+  },
+  {
+   "input": "-796",
+   "output": "false"
+  },
+  {
+   "input": "-31313",
+   "output": "false"
+  },
+  {
+   "input": "-803",
+   "output": "false"
+  }
+ ]
+}

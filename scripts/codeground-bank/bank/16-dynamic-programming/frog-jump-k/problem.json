@@ -1,0 +1,68 @@
+{
+ "key": "frog-jump-k",
+ "order": 11,
+ "title": "Frog jump with K steps",
+ "difficulty": "MEDIUM",
+ "statement": "A frog stands on stone 0 and wants to reach the last stone. From stone i it can jump to any stone i + 1, ..., i + k, and a jump from i to j costs |heights[i] - heights[j]|. Return the minimum total cost.\n\nConstraints: 1 <= n <= 10^4, 1 <= k <= 100, 0 <= heights[i] <= 10^4",
+ "inputFormat": [
+  "heights: integers on one line, separated by spaces (an empty line for an empty array)",
+  "k: an integer"
+ ],
+ "hint": "dp[i] = min over j in [i - k, i - 1] of dp[j] + |h[i] - h[j]|.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "heights",
+   "type": "int[]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "6 5 7\n1",
+   "output": "3"
+  },
+  {
+   "input": "20 23\n3",
+   "output": "3"
+  },
+  {
+   "input": "14\n5",
+   "output": "0"
+  },
+  {
+   "input": "23 11 29 19\n5",
+   "output": "4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "23 10 12 20 23 4\n4",
+   "output": "19"
+  },
+  {
+   "input": "14 7 4 17 30 4 5\n6",
+   "output": "9"
+  },
+  {
+   "input": "2 30 12 27 17 10\n5",
+   "output": "8"
+  },
+  {
+   "input": "2 25 7 4 19 15 21 2 18 15 16 17 20 14 25 14 21 7 24 17 11 4 13 2\n5",
+   "output": "26"
+  },
+  {
+   "input": "21 6 1 30 7 4 18 18 7 11 13 18 25 27 4 5 25 9 0 8 3 20 29 20 29 13 30 29 17 11 1 18 0 14 4 27 5 2 7 14 23 5 11 23 5 10 18 13 16 29 16 7 28 22 18 21 26 17 3 10 28 26 7 3 16 6 22 3 11 10 27 26 21 13 21 1 2 25 10 19 6 27 10 16 5 6 1 9 10 13 6 23 29 26 10 5 29 4 3 25 28 25 11 0 25 19 6 18 20 8 25 29 28 9 2 5 1 20 25 0 24 27 26 29 14 10 16 3 28 15 21 23 7 5 11 0 30 24 3 16 2 12 27 11 29 13 7 1 22 30 9 2 12 28 27 21 3 5 4 17 16 29 24 1 22 2 5 28 29 11 23 23 24 6 0 23 17 10 9 4 20 24 12 23 8 5 18 27 22 21 5 16 3 27 12 1 26 27 29 13 2 9 22 21 8 27 4 21 30 17 14 6 23 8 25 6 0 26 22 16 14 1 18 30 29 28 28 1 11 18 13 1 14 6 23 29 24 1 26 26 21 2 23 9 8 19 30 2 9 13 14 20 27 11 29 29 13 23 13 23 4 25 7 14 29 8 26 24 10 10 1 0 24 28 3 4 20 9 4 15 29 28 24 17 29 12 9 28 5 16 14 11 15 23 2 27 27 15 12 10 8 14 25 23 3 22 8 8 28 28 25 17 0\n3",
+   "output": "679"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "key": "add-two-numbers",
+ "order": 9,
+ "title": "Add two numbers (linked lists)",
+ "difficulty": "MEDIUM",
+ "statement": "Two non-negative integers are stored as linked lists with the digits in reverse order (the head is the ones digit). Return their sum as a linked list in the same form.\n\nConstraints: 1 <= nodes <= 100 in each list, 0 <= digit <= 9, no leading zeros except the number 0",
+ "inputFormat": [
+  "l1: the list values on one line, separated by spaces (an empty line for an empty list)",
+  "l2: the list values on one line, separated by spaces (an empty line for an empty list)"
+ ],
+ "hint": "Walk both lists together with a carry, like school addition. Keep going while either list or the carry is left.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "l1",
+   "type": "ListNode"
+  },
+  {
+   "name": "l2",
+   "type": "ListNode"
+  }
+ ],
+ "returnType": "ListNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "0 4 2\n9 9 3 7",
+   "output": "9 3 6 7"
+  },
+  {
+   "input": "9 7\n0",
+   "output": "9 7"
+  },
+  {
+   "input": "8 5 6 7 4\n5 9",
+   "output": "3 5 7 7 4"
+  },
+  {
+   "input": "2 7 7 3\n9 1 7",
+   "output": "1 9 4 4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "7 7 5\n4 8 2 2 6 5 6 2",
+   "output": "1 6 8 2 6 5 6 2"
+  },
+  {
+   "input": "8\n0 3 0 8 8 7",
+   "output": "8 3 0 8 8 7"
+  },
+  {
+   "input": "2 5 6 1 8 8 7 4 5 3 8 7 4 9\n1 1 8 5 5 0 8",
+   "output": "3 6 4 7 3 9 5 5 5 3 8 7 4 9"
+  },
+  {
+   "input": "4 0 4 0 6 8 6 3 4 2 2 6\n0 9 8 7",
+   "output": "4 9 2 8 6 8 6 3 4 2 2 6"
+  },
+  {
+   "input": "8 9 7 6 0 7 6 4 4 3 2 7 4 4 2 4 5 4 1 0 1\n8 8 4 8 1 0 2 8 8 2 1 4 4 6 0 3 6 5 5 8 6 4 2 4 3 8",
+   "output": "6 8 2 5 2 7 8 2 3 6 3 1 9 0 3 7 1 0 7 8 7 4 2 4 3 8"
+  }
+ ]
+}

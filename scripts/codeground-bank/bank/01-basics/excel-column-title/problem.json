@@ -1,0 +1,63 @@
+{
+ "key": "excel-column-title",
+ "order": 13,
+ "title": "Excel column title",
+ "difficulty": "MEDIUM",
+ "statement": "Spreadsheet columns are named A, B, ..., Z, AA, AB, ..., AZ, BA, ... Return the name of column n.\n\nConstraints: 1 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "It is base 26 with no zero digit: subtract 1 before every % 26.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1",
+   "output": "A"
+  },
+  {
+   "input": "26",
+   "output": "Z"
+  },
+  {
+   "input": "27",
+   "output": "AA"
+  },
+  {
+   "input": "52",
+   "output": "AZ"
+  },
+  {
+   "input": "701",
+   "output": "ZY"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "702",
+   "output": "ZZ"
+  },
+  {
+   "input": "703",
+   "output": "AAA"
+  },
+  {
+   "input": "18278",
+   "output": "ZZZ"
+  },
+  {
+   "input": "2147483647",
+   "output": "FXSHRXW"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "key": "restore-ip-addresses",
+ "order": 21,
+ "title": "Restore IP addresses",
+ "difficulty": "MEDIUM",
+ "statement": "Insert three dots into the digit string s to make valid IPv4 addresses: four parts, each from 0 to 255, with no leading zeros (except the single digit 0). Return all valid addresses in lexicographic order, or an empty array if there is none.\n\nConstraints: 1 <= |s| <= 20, s has only the digits 0-9",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Recursion over the 4 parts: try lengths 1, 2 and 3 and check the range and the leading zero.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "00220",
+   "output": "0.0.2.20 0.0.22.0"
+  },
+  {
+   "input": "51119",
+   "output": "5.1.1.19 5.1.11.9 5.11.1.9 51.1.1.9"
+  },
+  {
+   "input": "109277",
+   "output": "1.0.92.77 10.9.2.77 10.9.27.7 10.92.7.7 109.2.7.7"
+  },
+  {
+   "input": "5022",
+   "output": "5.0.2.2"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "0085601607",
+   "output": ""
+  },
+  {
+   "input": "165151",
+   "output": "1.6.5.151 1.6.51.51 1.65.1.51 1.65.15.1 16.5.1.51 16.5.15.1 16.51.5.1 165.1.5.1"
+  },
+  {
+   "input": "2693194",
+   "output": "2.6.93.194 2.69.3.194 2.69.31.94 26.9.3.194 26.9.31.94 26.93.1.94 26.93.19.4"
+  },
+  {
+   "input": "110252220",
+   "output": "1.10.252.220 1.102.52.220 11.0.252.220 110.2.52.220 110.25.2.220 110.25.22.20 110.25.222.0 110.252.2.20 110.252.22.0"
+  },
+  {
+   "input": "61228522815",
+   "output": ""
+  }
+ ]
+}

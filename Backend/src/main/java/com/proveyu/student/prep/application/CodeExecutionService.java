@@ -19,6 +19,18 @@ public interface CodeExecutionService {
     Result run(String language, String code, List<String> inputs);
 
     /**
+     * Limits for one call instead of the configured defaults (Code ground problems have their own time limit per language).
+     * cpuSeconds / wallSeconds are clamped to the configured hard caps. maxOutputBytes: stdout kept per run.
+     * compilerOptions: e.g. "-O2" for C++; null = none.
+     */
+    record Limits(double cpuSeconds, double wallSeconds, int maxOutputBytes, String compilerOptions) {}
+
+    /** As {@link #run(String, String, List)} with these limits. Runners without per-call limits use their defaults. */
+    default Result run(String language, String code, List<String> inputs, Limits limits) {
+        return run(language, code, inputs);
+    }
+
+    /**
      * Output comparison that ignores trailing spaces and trailing blank lines (what students expect from online judges).
      * Comparison is done here, in Java, for every provider, so a verdict never depends on the judge's own rules.
      */

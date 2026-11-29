@@ -1,0 +1,68 @@
+{
+ "key": "time-to-burn-tree",
+ "order": 26,
+ "title": "Burn a binary tree from a node",
+ "difficulty": "MEDIUM",
+ "statement": "All values in the tree are different, and start is one of them. A fire starts at the node with value start at minute 0, and each minute it spreads from every burning node to its parent and both children. Return the number of minutes until the whole tree is burning.\n\nConstraints: 1 <= nodes <= 10^4, 0 <= value <= 10^5",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child",
+  "start: an integer"
+ ],
+ "hint": "Build parent links, then BFS from the start node: the answer is the largest distance reached.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "start",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1779\n1779",
+   "output": "0"
+  },
+  {
+   "input": "220 null 1233 2248\n2248",
+   "output": "2"
+  },
+  {
+   "input": "2640 2916 2323 null null 2792 null null 1186\n2323",
+   "output": "2"
+  },
+  {
+   "input": "2022 null 2684 280 null 2737 null 2567\n2022",
+   "output": "4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "118 82 2374 null 2882 null 2151\n82",
+   "output": "3"
+  },
+  {
+   "input": "93 1683 1482 null 1543 1554 1310 null null 2357 1483 null null 2737 null null null null 2154\n1310",
+   "output": "5"
+  },
+  {
+   "input": "996\n996",
+   "output": "0"
+  },
+  {
+   "input": "205 1311 386 2655 413 2937 1896 null null null 268 2445 672 1906 null null 712 null 431 564 1566 1811 1687 null null null null null 729 null null 902 null 785 null 1246 null null null 2350 957 null null 1507 null 2509 null null 668 null null null 1921 null 458\n1246",
+   "output": "14"
+  },
+  {
+   "input": "2200 2549 2844 null null 2622 1217 296 2724 1165 1068 1923 339 2373 2731 2102 2000 2595 203 1929 1914 null 1371 null null null 805 829 2083 561 1725 2016 null 777 1962 2815 null null 2467 null null 1130 1146 1480 2936 247 2204 null 973 116 null 1917 null 1623 2566 748 2226 1131 null 1718 null null null null 2528 2954 81 null 10 1997 1209 987 2985 null null 1970 1761 2353 null null 1700 2604 1618 677 1960 null 503 607 null null null null null 2185 null null null null null 2307 1457 null null null null null 2390 null null 2516 1711 1869 1857 null null 1573 227 1589 2422 2196 null 252 637 2643 null null null null 582 772 455 null 2487 2468 null 811 2760 1109 1314 1591 null 567 1781 null null null null null null null 2894 null null null 549 2723 330 null null 742 2071 2266 2607 1323 1490 1265 1116 null null null null null 2897 null 343 null 407 1084 2470 null null null 2563 null null 2739 1304 null null null null null null 1829 null 686 2007 null 1484 null 2497 null 891 null null 858 2212 null null null 2466 null null 1199 2715 null null null null null null null null null 1017 1056 null null null 911 null null null null 693 null null 2028 1088 null null null 2322 null null 294 null 2187 null null null null 890 null 755 2038 1388 null null null null null null 229 null 495 null null null 153 423 null 2491 null 518\n518",
+   "output": "23"
+  }
+ ]
+}

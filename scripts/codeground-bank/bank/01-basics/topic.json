@@ -1,0 +1,7 @@
+{
+ "key": "basics",
+ "title": "Basics",
+ "summary": "Write correct loops on numbers: split and reverse digits, test primes, list divisors, GCD and LCM, the sieve, base conversion, fast power modulo 10^9 + 7, and count digits by position, all without overflow.",
+ "order": 1,
+ "prerequisites": []
+}

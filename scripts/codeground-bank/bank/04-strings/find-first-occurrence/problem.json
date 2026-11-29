@@ -1,0 +1,68 @@
+{
+ "key": "find-first-occurrence",
+ "order": 11,
+ "title": "Find the first occurrence of a string",
+ "difficulty": "EASY",
+ "statement": "Return the index of the first occurrence of needle inside haystack, or -1 if needle is not part of haystack.\n\nConstraints: 1 <= |haystack|, |needle| <= 10^4, lowercase letters",
+ "inputFormat": [
+  "haystack: one line of text",
+  "needle: one line of text"
+ ],
+ "hint": "Try every start position. For a faster solution use KMP or the Z-function.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "haystack",
+   "type": "string"
+  },
+  {
+   "name": "needle",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "cc\ncc",
+   "output": "0"
+  },
+  {
+   "input": "b\nb",
+   "output": "0"
+  },
+  {
+   "input": "acb\ncb",
+   "output": "1"
+  },
+  {
+   "input": "bbcbc\nbcb",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "acac\ncac",
+   "output": "1"
+  },
+  {
+   "input": "aa\na",
+   "output": "0"
+  },
+  {
+   "input": "babbabbacbcaacb\nacb",
+   "output": "7"
+  },
+  {
+   "input": "abacccba\naccc",
+   "output": "2"
+  },
+  {
+   "input": "bbaabbbbcbbcacccbabababcaccbbbcaabcaabccbcaacacbaccbacaabcaabbacbbaaababbabbbbabcbcaabcababbbaaaaaacccccabaacbcccbbcaccacbbbcbaccccbaabcaabccbabcabcacacbcabcccabaaccaabacbccabbccabbbabcbcbbbacccccacaababcccbbbbccbabbbacbaaaabcabcbcaaacabcbcabcabccbbacbbbcacbcaccacccbcbcabcaccabacbcbacaabbaaaaaacbcbacabcbaccbacacccabcccacccabaacaccbbbaacbccabbbcaccccbabbcabccaacbacbaccbbabbbccbcaabbcacccaababbcabaabacacabacaacbbcabaacaabaabbbccacaaabcbcabccccccbababbcaaaacbbaabcaabacabacbccabbcbcccabbaabbababaabbacaaaabcbbbbacccaacaabbaccbcbabcbabcaabcaccaabbbccbcacbaaaccaaacaacbaccaaaabcbccbbcccbbcabccccbcaccabaaabccaacababbabbbcbbaaababbbaacaabaaababaacbaccaaababacbacbcababbbcbacbabbbacaacbacabbaabbcaababbcbabcbababbcbabcababaccabbaaccabbbbbabaccbccbaccaabacbcbbbbccbbcabcacbccbccbaccabacbcacbcbacbcaacbaabbbbabbbcbcbbcaababbcbacabaaaaabaacabcabbbabacbbaacbbbabbbccbabaabcbbbbbccbbbabaaacbabccaacbabbcababccacbbababccacbccabbacacbcbbcaacbccabcabaaaaabcbacaabbaaaaccacacbbbbaabbaacbbbcabaabaaacbcbbbbcacabacccaaabcccbbbcbabaabacbacbaabbbaabacabccbacbaccccbbbabbbabaaacacbabcbbbaacbaacccacccabbccbabacbacbbbcaccabcabcbabcbabbaacacbabbbabbccbcaaaacbbbcabcbaccaaacbcaaacbabcccabcbacabbacaccabacaabbacbbacabbccbccacbccbabcbaccccbacabcbaabbbcaccbcaaacccbcbbabacbabbcccaccbbbabacaccccccccbbacbbbaabbcbcbabcacbcbacacaaccbacaabcbbbabbbccabbbcabbccabaabccbacaabcbcbccacbabbbacbabaaaacaccaacacccbcccaababbbcacaaabcbabaacbbcaababbbbccaccbbacbaaacbabcacaabbccacaaabbcbcccbbaaaabbaababcbacaababaabccaaabaccbccbccaaabcaabbaacabcabaaacccbccccbbabcacaaaababacbcabccbbccbcbabbaaabccaabacbbcabaccbbbaccbccabacccaabacaaacabacbcaaababbaabaabbbacabbccacbaababcabcaccccababaacacbbcccaaabcabcaccaaacccaabaacaacbaabaacacabcaccaabaaacbabbcccbaccaaaabcbbcaaabcacacabbbabcabbcccbaabbabbaccbccccbcbabbbaccabccaacbbabcbaccbabbcabcabccaabcababaabcbcbcabbbccccbcbcabbabcccbaabcaacabcbccaabbccbbcacccbbacabbaaccbabbbbbbbaabbbbabbabacbbcccababaabacacccabbbacaabcbbbabacbaaccccabbcccbbacabaccbacacbacbaaabcbbabcbcaaccaacccccccaacabbaccccbbbcacabaaccbacabaabbbcbacbbccccbcacbacacbbbbcbbbbcbbaabccabcccbaabacaacbacbcaaacacbcabbbbcabbcaabbccbbabbcbccbbabaacbababcbbaaccabbcabcbbbacccabbbacbbcaacabccabbbcbaaaaccabaabbaccababaacccaabacbcbabccaaababbbbbaaacbbcabbcbcbababbccbaaabbbbaabbaaaaabbabcbbaabbbaaaacac\nbb",
+   "output": "0"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "key": "remove-k-digits",
+ "order": 16,
+ "title": "Remove K digits",
+ "difficulty": "MEDIUM",
+ "statement": "Remove exactly k digits from the number string num so that the remaining number is as small as possible. Return it without leading zeros (\"0\" if nothing is left).\n\nConstraints: 1 <= |num| <= 10^5, 0 <= k <= |num|, num consists of digits only and has no leading zeros except the number 0",
+ "inputFormat": [
+  "num: one line of text",
+  "k: an integer"
+ ],
+ "hint": "Keep a stack: while the top digit is bigger than the incoming one and k > 0, pop it.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "num",
+   "type": "string"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "306\n1",
+   "output": "6"
+  },
+  {
+   "input": "3\n1",
+   "output": "0"
+  },
+  {
+   "input": "298\n0",
+   "output": "298"
+  },
+  {
+   "input": "931\n2",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "608\n0",
+   "output": "608"
+  },
+  {
+   "input": "9945961347\n2",
+   "output": "45961347"
+  },
+  {
+   "input": "5510\n4",
+   "output": "0"
+  },
+  {
+   "input": "706198679\n6",
+   "output": "16"
+  },
+  {
+   "input": "7344683559871026463738932242645008669486625505923208714278198247751991199255598579921675854991774281326683893496957014403054344710561814610371893986933529881112947722646595094900605146310607344314897736992105133793603428127660575305864763889972232511695065411896795276266470765138605726933760512167010985899231826249392254670436169068385557652595892022717529821\n69",
+   "output": "11111255521675854991774281326683893496957014403054344710561814610371893986933529881112947722646595094900605146310607344314897736992105133793603428127660575305864763889972232511695065411896795276266470765138605726933760512167010985899231826249392254670436169068385557652595892022717529821"
+  }
+ ]
+}

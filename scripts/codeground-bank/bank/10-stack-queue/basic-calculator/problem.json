@@ -1,0 +1,63 @@
+{
+ "key": "basic-calculator",
+ "order": 22,
+ "title": "Basic calculator",
+ "difficulty": "HARD",
+ "statement": "Evaluate the expression s, which contains non-negative integers, '+', '-', '(', ')' and spaces. '-' can also be a unary minus before a number or '(' at the start or right after '('. s is a valid expression and '+' is never unary. Do not use eval.\n\nConstraints: 1 <= |s| <= 3 x 10^5, s does not start or end with a space, parentheses are nested at most 1000 deep, every number and every intermediate value fits in a 32-bit signed integer",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Keep a running result and sign; on '(' push the result and sign onto a stack, on ')' combine with the top.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 + 1",
+   "output": "2"
+  },
+  {
+   "input": "2-1 + 2",
+   "output": "3"
+  },
+  {
+   "input": "(1+(4+5+2)-3)+(6+8)",
+   "output": "23"
+  },
+  {
+   "input": "-(2+3)",
+   "output": "-5"
+  },
+  {
+   "input": "10 - (3 - (2 - 1))",
+   "output": "8"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "80- 72 -566 +287",
+   "output": "-271"
+  },
+  {
+   "input": "-(-(1))",
+   "output": "1"
+  },
+  {
+   "input": "2147483647",
+   "output": "2147483647"
+  },
+  {
+   "input": "1-(     -2)",
+   "output": "3"
+  }
+ ]
+}

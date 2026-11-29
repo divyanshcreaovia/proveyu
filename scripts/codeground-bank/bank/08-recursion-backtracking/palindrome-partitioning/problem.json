@@ -1,0 +1,63 @@
+{
+ "key": "palindrome-partitioning",
+ "order": 15,
+ "title": "Palindrome partitioning",
+ "difficulty": "MEDIUM",
+ "statement": "Split s into pieces so that every piece is a palindrome. Return all possible splits, each as its list of pieces. List them in depth-first order: a split with a shorter first piece comes before one with a longer first piece; when the first pieces are equal, compare the second pieces the same way, and so on.\n\nConstraints: 1 <= |s| <= 12, lowercase English letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "At each index try every prefix; recurse on the rest only if the prefix is a palindrome.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string[][]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "bbabc",
+   "output": "b b a b c\nb bab c\nbb a b c"
+  },
+  {
+   "input": "aacaa",
+   "output": "a a c a a\na a c aa\na aca a\naa c a a\naa c aa\naacaa"
+  },
+  {
+   "input": "aa",
+   "output": "a a\naa"
+  },
+  {
+   "input": "cc",
+   "output": "c c\ncc"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "aababa",
+   "output": "a a b a b a\na a b aba\na a bab a\na aba b a\na ababa\naa b a b a\naa b aba\naa bab a"
+  },
+  {
+   "input": "bba",
+   "output": "b b a\nbb a"
+  },
+  {
+   "input": "babbbba",
+   "output": "b a b b b b a\nb a b b bb a\nb a b bb b a\nb a b bbb a\nb a bb b b a\nb a bb bb a\nb a bbb b a\nb a bbbb a\nb abbbba\nbab b b b a\nbab b bb a\nbab bb b a\nbab bbb a"
+  },
+  {
+   "input": "abbabaabaaa",
+   "output": "a b b a b a a b a a a\na b b a b a a b a aa\na b b a b a a b aa a\na b b a b a a b aaa\na b b a b a aba a a\na b b a b a aba aa\na b b a b aa b a a a\na b b a b aa b a aa\na b b a b aa b aa a\na b b a b aa b aaa\na b b a b aabaa a\na b b a baab a a a\na b b a baab a aa\na b b a baab aa a\na b b a baab aaa\na b b aba a b a a a\na b b aba a b a aa\na b b aba a b aa a\na b b aba a b aaa\na b b aba aba a a\na b b aba aba aa\na b b abaaba a a\na b b abaaba aa\na b bab a a b a a a\na b bab a a b a aa\na b bab a a b aa a\na b bab a a b aaa\na b bab a aba a a\na b bab a aba aa\na b bab aa b a a a\na b bab aa b a aa\na b bab aa b aa a\na b bab aa b aaa\na b bab aabaa a\na bb a b a a b a a a\na bb a b a a b a aa\na bb a b a a b aa a\na bb a b a a b aaa\na bb a b a aba a a\na bb a b a aba aa\na bb a b aa b a a a\na bb a b aa b a aa\na bb a b aa b aa a\na bb a b aa b aaa\na bb a b aabaa a\na bb a baab a a a\na bb a baab a aa\na bb a baab aa a\na bb a baab aaa\na bb aba a b a a a\na bb aba a b a aa\na bb aba a b aa a\na bb aba a b aaa\na bb aba aba a a\na bb aba aba aa\na bb abaaba a a\na bb abaaba aa\nabba b a a b a a a\nabba b a a b a aa\nabba b a a b aa a\nabba b a a b aaa\nabba b a aba a a\nabba b a aba aa\nabba b aa b a a a\nabba b aa b a aa\nabba b aa b aa a\nabba b aa b aaa\nabba b aabaa a\nabba baab a a a\nabba baab a aa\nabba baab aa a\nabba baab aaa"
+  },
+  {
+   "input": "aababbbb",
+   "output": "a a b a b b b b\na a b a b b bb\na a b a b bb b\na a b a b bbb\na a b a bb b b\na a b a bb bb\na a b a bbb b\na a b a bbbb\na a bab b b b\na a bab b bb\na a bab bb b\na a bab bbb\na aba b b b b\na aba b b bb\na aba b bb b\na aba b bbb\na aba bb b b\na aba bb bb\na aba bbb b\na aba bbbb\naa b a b b b b\naa b a b b bb\naa b a b bb b\naa b a b bbb\naa b a bb b b\naa b a bb bb\naa b a bbb b\naa b a bbbb\naa bab b b b\naa bab b bb\naa bab bb b\naa bab bbb"
+  }
+ ]
+}

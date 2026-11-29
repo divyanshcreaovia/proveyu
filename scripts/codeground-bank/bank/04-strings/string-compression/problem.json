@@ -1,0 +1,63 @@
+{
+ "key": "string-compression",
+ "order": 24,
+ "title": "String compression",
+ "difficulty": "MEDIUM",
+ "statement": "Compress s by replacing each run of the same character with the character followed by the run length. The count is written only when the run is longer than 1 (aabcccccaaa -> a2bc5a3). Return the compressed string.\n\nConstraints: 1 <= |s| <= 10^5, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Scan with two indices: find the end of the run, write the character, and write the length when it is above 1.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "ccccbbbbbbbbccccccccccccccccca",
+   "output": "c4b8c17a"
+  },
+  {
+   "input": "bbbbbbbbbbbbccccccccccccc",
+   "output": "b12c13"
+  },
+  {
+   "input": "cccccccccaaaaaaaa",
+   "output": "c9a8"
+  },
+  {
+   "input": "aaabbbbbbbbbbbccccccccccc",
+   "output": "a3b11c11"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "ccaabbbbbbbbbbbbaaaaaaaaaabbbbbbbbbbbbcaaaaaaa",
+   "output": "c2a2b12a10b12ca7"
+  },
+  {
+   "input": "aaaaaabbbbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbbbbb",
+   "output": "a6b23cb19"
+  },
+  {
+   "input": "bbbbbbbbaaaaabbbaa",
+   "output": "b8a5b3a2"
+  },
+  {
+   "input": "ccccbbbbbbbbcccccccccccbbbbbaaaaaaaaaaabbbbbbbbaaaaaaaaaaabbbbbbbbbbaaaaaaaccccccaaaaaaaaaaaaccccccccccccccaaaaaaaaaaaabbbbbbbbbbaaaaaaaaaaaaccccccbbbbbbbbbbbbbbbbbbbbaaaaaccccaaaaaaaaaa",
+   "output": "c4b8c11b5a11b8a11b10a7c6a12c14a12b10a12c6b20a5c4a10"
+  },
+  {
+   "input": "bbbbbbbbbbbbbbbbbbbcccccccccccbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaacccccccccbbcccccccccbbbbbbbbbbbccbbbbbbbbaaaaaaaaabbbcccccccccccccbbbbbbbbbbbbcccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbaccaaaaaaaaaaaaaaabbbbbccccccccccaaaaaaaaaaaabaabbbbbbbbbbaccccccccccccbbbbbbbbbbbbbbbbaaaaccccccccbbaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbaaaabbbbbbbaaaaaabbbbbbbbbbbaaaaaaaaaaaabbaaaaaaacccccccccccbbbbbbbbbbcccccccccccccbbbbbbbbbbbbbbbbbbbcccaaaaaaaaaabbbbccccccccccccccbbbbbbbbcccaaaaaaaaccccccaaaaaaaaaaaaaaaaaabbbbbbbbbaaaaccccccaaaaaaaaaaabbbbbbbbbbbbbccccccccbbbbbbbbbbbbbbbbbcccccccccccbbbbbbbbbcccccaaaabbbbbbbbbbaaaaaaccccbbbbbbbbaaaaabbbbbbbbbcccccccccccbbbbbbbbbbbbbbbbaaaaaaaaaaaabbbbbbbcccccccccccccccbbbaaaaaacccaaaaaaaaaaaccccccccccccaccccccccccbbbbbbbbbbbbbbbbbbbbccccbbbbbbbbbbbccccbbbbb",
+   "output": "b19c11b22a21c9b2c9b11c2b8a9b3c13b12c9a30b11ac2a15b5c10a12ba2b10ac12b16a4c8b2a26b11a4b7a6b11a12b2a7c11b10c13b19c3a10b4c14b8c3a8c6a18b9a4c6a11b13c8b17c11b9c5a4b10a6c4b8a5b9c11b16a12b7c15b3a6c3a11c12ac10b20c4b11c4b5"
+  }
+ ]
+}

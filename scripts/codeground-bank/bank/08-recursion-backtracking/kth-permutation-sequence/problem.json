@@ -1,0 +1,68 @@
+{
+ "key": "kth-permutation-sequence",
+ "order": 25,
+ "title": "K-th permutation sequence",
+ "difficulty": "HARD",
+ "statement": "The numbers 1..n have n! permutations. Write them in lexicographic order and return the k-th one as a string.\n\nConstraints: 1 <= n <= 9, 1 <= k <= n!",
+ "inputFormat": [
+  "n: an integer",
+  "k: an integer"
+ ],
+ "hint": "Do not generate everything. The first digit is index (k-1) / (n-1)!; remove it and repeat with the remainder.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "4\n12",
+   "output": "2431"
+  },
+  {
+   "input": "5\n21",
+   "output": "15324"
+  },
+  {
+   "input": "2\n1",
+   "output": "12"
+  },
+  {
+   "input": "5\n79",
+   "output": "42135"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "6\n480",
+   "output": "465321"
+  },
+  {
+   "input": "4\n18",
+   "output": "3421"
+  },
+  {
+   "input": "2\n2",
+   "output": "21"
+  },
+  {
+   "input": "7\n2475",
+   "output": "4361527"
+  },
+  {
+   "input": "7\n53",
+   "output": "1253746"
+  }
+ ]
+}

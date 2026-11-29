@@ -1,0 +1,63 @@
+{
+ "key": "sum-root-to-leaf-numbers",
+ "order": 30,
+ "title": "Sum root to leaf numbers",
+ "difficulty": "MEDIUM",
+ "statement": "Every root-to-leaf path forms a number by joining the digits on it (1 -> 2 -> 3 is 123; a leading 0 adds nothing: 0 -> 3 -> 8 is 38). Return the sum of all these numbers. The answer fits in a 32-bit integer.\n\nConstraints: 1 <= nodes <= 1000, 0 <= value <= 9, at most 10 nodes on every root-to-leaf path",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "DFS passing down cur = cur x 10 + value; add it up at the leaves.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "0 3 null 8 null 8 0",
+   "output": "768"
+  },
+  {
+   "input": "7 0 null 4 3",
+   "output": "1407"
+  },
+  {
+   "input": "3 4 6 null 1",
+   "output": "377"
+  },
+  {
+   "input": "3 null 7 7 null 5",
+   "output": "3775"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2 4 0 2 null null null 5 4 null null null 5",
+   "output": "26690"
+  },
+  {
+   "input": "1 3",
+   "output": "13"
+  },
+  {
+   "input": "6 null 1",
+   "output": "61"
+  },
+  {
+   "input": "8 1 4 2 3 0 9 6 null null 5 7 null 6 4 null null null 2 null null 0 5 7 null null null 0 null null 5 null 0 null null null 4 null null 6",
+   "output": "86762501"
+  },
+  {
+   "input": "1 2 2 1 4 2 9 null 9 0 2 null 4 null null null 4 3 5 null null 2 0 9 null null 9 8 4 8 6 null null null null null 2 null 7 4 null null null null null null 8 null 3",
+   "output": "26430759"
+  }
+ ]
+}

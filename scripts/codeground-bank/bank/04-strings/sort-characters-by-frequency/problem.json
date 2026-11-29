@@ -1,0 +1,63 @@
+{
+ "key": "sort-characters-by-frequency",
+ "order": 20,
+ "title": "Sort characters by frequency",
+ "difficulty": "MEDIUM",
+ "statement": "Sort the characters of s in decreasing order of how often they appear. Characters with the same count are ordered by increasing character (ASCII order). Return the new string.\n\nConstraints: 1 <= |s| <= 5 x 10^5, letters and digits",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Count with a map or a 62-slot array, then sort the distinct characters by (count desc, char asc).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "cg",
+   "output": "cg"
+  },
+  {
+   "input": "a",
+   "output": "a"
+  },
+  {
+   "input": "hbcc",
+   "output": "ccbh"
+  },
+  {
+   "input": "1BcAb",
+   "output": "1ABbc"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "d",
+   "output": "d"
+  },
+  {
+   "input": "ddecaegh",
+   "output": "ddeeacgh"
+  },
+  {
+   "input": "hbdaebdegeg",
+   "output": "eeebbddggah"
+  },
+  {
+   "input": "faddga",
+   "output": "aaddfg"
+  },
+  {
+   "input": "AB1ac1AB1babc1AcabBABbacaaaa1AcbaA1Ac1Ababcab11AB1cbBaa1Aa1BaAc1ca1Accaa1aabbAaaBAaAcab1bAAcaBa1a11bbaaBcABbAcBca1BbBABcAcc1bcc1bA1Acbcbcc1B1aBBABccA11A1BBAcaB1bAAa1b1abccb111BccabbbA111aBbABb1cBcBbaacca1AbBB1ccbbBBaccc1BAAcBcAAcbAba11cbccb1bBcaccBBacccc1BbbcB1c11babB1abBAacABa1111aabBcBc1Bba1bbAcaaAcabBbbcBBBBb11cb1A1bABAB1BBbA1cAcAB1Aba11abaAABBBcAcB11aAAAa1AaBb1B",
+   "output": "11111111111111111111111111111111111111111111111111111111111111111111ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+ ]
+}

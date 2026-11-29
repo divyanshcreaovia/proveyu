@@ -1,0 +1,73 @@
+{
+ "key": "nodes-at-distance-k",
+ "order": 25,
+ "title": "All nodes at distance K",
+ "difficulty": "MEDIUM",
+ "statement": "All values in the tree are different, and target is one of them. Return the values of all nodes that are exactly k edges away from the node with value target (going up to parents or down to children), in increasing order (an empty list if there are none).\n\nConstraints: 1 <= nodes <= 500, 0 <= value <= 3000, 0 <= k <= 1000",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child",
+  "target: an integer",
+  "k: an integer"
+ ],
+ "hint": "Record the parent of every node, then run a BFS from the target through parent and child links for k steps.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "target",
+   "type": "int"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2136 null 108 null 1069 null 1026\n2136\n5",
+   "output": ""
+  },
+  {
+   "input": "447 2280 742 null null null 114 null 2143\n2143\n1",
+   "output": "114"
+  },
+  {
+   "input": "2781\n2781\n4",
+   "output": ""
+  },
+  {
+   "input": "1159 1216 2269\n2269\n5",
+   "output": ""
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "657 1927 674\n1927\n2",
+   "output": "674"
+  },
+  {
+   "input": "2072 241 657 null null 350 881 2668 1223 2946 null null 2289\n2668\n1",
+   "output": "350 2289"
+  },
+  {
+   "input": "2429\n2429\n2",
+   "output": ""
+  },
+  {
+   "input": "1011\n1011\n1",
+   "output": ""
+  },
+  {
+   "input": "2259 1421 1851 2516 992 2983 2317 1892 2528 790 1336 null 2253 2663 1103 659 57 2237 2728 1711 488 2389 2319 2964 241 1454 668 1955 74 2162 1341 1738 1824 null null null null null null 584 2413 2439 null 621 752 2639 98 1719 906 2509 1278 null null 623 1132 2710 2656 null 39 2794 null 2626 null 2374 2570 550 399 1052 1852 990 null 1825 335 1369 352 655 4 null 1145 1900 null 976 null null 190 743 null null 216 null null null null 2993 2377 null null null null 2914 736 null null 1775 2109 1074 2158 192 2695 null 2036 380 569 1745 1974 643 null 1912 null 1957 2157 1066 1198 null 2922 null 340 null null null 740 null 2205 null null null null null null null null null 1802 null null null null null 726 2194 1556 1477 283 2397 439 1362 null null null 2606 151 1783 null 1431 2899 1220 2709 null null 921 null null 337 684 1935 2481 2691 2537 150 1924 183 null null null null null null 2937 1890 null 2028 2840 1919 null null 873 null 421 1897 609 891 null 2444 2876 null 507 null 103 2673 1585 null null null 1893 2299 2735 null null null 2460 968 null null null null 516 2493 1604 539 344 null 1184 1048 2168 2474 null 70 null 849 678 2314 1379 259 1980 718 null null null null null null null null 1095 1903 null 863 209 36 2820 640 285 1618 2471 null null null null null 2055 2936 1639 null null null 955 1396 null null 2208 null 2118 null 2860 1766 256 null null null 2356 null null 1687 null null 986 1049 null null 500 2001 null null null null 2272 309 null null 397 null null null 2563 2476 null null null null null 711 429 1998 null null null null null 1975 1203 null null 2235 1636 273 null null 519 1765 null null null null null null 2290 2496 null null 2604 1764 null null null null null null null 505 null null null null null null 845 892 2851 null null 2047 null null null 140 null null 20 null null null null null null 2685 null 1292 269 null 246 null 600 null null null 1600 null null 944 null null null null null null 2881 null null null null null null null null null null null null null null null null 780 null 824 null null 789 null 2405 2797 null null null null null null null null null null null null null 1666\n1396\n3",
+   "output": "569 1893"
+  }
+ ]
+}

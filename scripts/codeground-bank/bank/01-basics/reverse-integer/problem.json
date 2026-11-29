@@ -1,0 +1,75 @@
+{
+ "key": "reverse-integer",
+ "order": 15,
+ "title": "Reverse an integer",
+ "difficulty": "MEDIUM",
+ "statement": "Reverse the digits of the signed 32-bit integer n and keep its sign. If the reversed value is outside the 32-bit range [-2^31, 2^31 - 1], return 0.\n\nConstraints: -2^31 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Pop the last digit with n % 10 and push it with rev = rev x 10 + digit. Check the overflow before the push.",
+ "note": "rev x 10 can overflow int. Use long for rev, or test against Integer.MAX_VALUE / 10 first.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "123",
+   "output": "321"
+  },
+  {
+   "input": "-123",
+   "output": "-321"
+  },
+  {
+   "input": "120",
+   "output": "21"
+  },
+  {
+   "input": "1534236469",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-2147483648",
+   "output": "0"
+  },
+  {
+   "input": "2147483647",
+   "output": "0"
+  },
+  {
+   "input": "0",
+   "output": "0"
+  },
+  {
+   "input": "-22",
+   "output": "-22"
+  },
+  {
+   "input": "-88",
+   "output": "-88"
+  },
+  {
+   "input": "160",
+   "output": "61"
+  },
+  {
+   "input": "297",
+   "output": "792"
+  },
+  {
+   "input": "981",
+   "output": "189"
+  }
+ ]
+}

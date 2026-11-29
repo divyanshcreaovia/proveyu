@@ -1,0 +1,63 @@
+{
+ "key": "burst-balloons",
+ "order": 38,
+ "title": "Burst balloons",
+ "difficulty": "HARD",
+ "statement": "Bursting balloon i earns nums[left] x nums[i] x nums[right], where left and right are the neighbours that are still there (a missing neighbour counts as 1). Burst all balloons in the best order and return the maximum coins.\n\nConstraints: 1 <= n <= 300, 0 <= nums[i] <= 100",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Interval DP on which balloon is burst LAST in the range (i, j): its neighbours are then i and j.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 2000,
+ "tests": [
+  {
+   "input": "0 9",
+   "output": "9"
+  },
+  {
+   "input": "9 6 0 7 2",
+   "output": "531"
+  },
+  {
+   "input": "3 6",
+   "output": "24"
+  },
+  {
+   "input": "9 7 5",
+   "output": "369"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "9 2 2 8 7",
+   "output": "756"
+  },
+  {
+   "input": "0 2 9 8 7 0 2 8 9 2 7 1",
+   "output": "2631"
+  },
+  {
+   "input": "2 0 3 2 9 5 7 6 9 0 7",
+   "output": "2133"
+  },
+  {
+   "input": "9 1 2 2 7 8 3 3 2 9 5 1 7 8 3 6 9 5 7 1 9 9 7 2 9 9 5 6 5 6 5",
+   "output": "10664"
+  },
+  {
+   "input": "0 0 1 5 7 5 5 7 6 4 6 6 4 0 5 4 4 7 3 2 8 8 6 8 3 2 9 4 0 8 3 3 5 2 8",
+   "output": "7825"
+  }
+ ]
+}

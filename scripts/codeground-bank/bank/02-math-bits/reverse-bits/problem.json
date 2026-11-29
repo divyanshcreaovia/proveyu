@@ -1,0 +1,63 @@
+{
+ "key": "reverse-bits",
+ "order": 7,
+ "title": "Reverse bits",
+ "difficulty": "EASY",
+ "statement": "Treat n as a 32-bit unsigned number. Reverse the order of its 32 bits and return the result as an integer.\n\nConstraints: 0 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Take the lowest bit of n, push it into the result from the right (result = result << 1 | bit), then shift n right. Repeat 32 times.",
+ "note": "The result can be larger than 2^31 - 1, so return a long.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "long",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "0",
+   "output": "0"
+  },
+  {
+   "input": "1",
+   "output": "2147483648"
+  },
+  {
+   "input": "43261596",
+   "output": "964176192"
+  },
+  {
+   "input": "2147483647",
+   "output": "4294967294"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "44",
+   "output": "872415232"
+  },
+  {
+   "input": "46",
+   "output": "1946157056"
+  },
+  {
+   "input": "127",
+   "output": "4261412864"
+  },
+  {
+   "input": "117",
+   "output": "2919235584"
+  },
+  {
+   "input": "469",
+   "output": "2877292544"
+  }
+ ]
+}

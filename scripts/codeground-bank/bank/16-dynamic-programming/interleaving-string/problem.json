@@ -1,0 +1,73 @@
+{
+ "key": "interleaving-string",
+ "order": 26,
+ "title": "Interleaving string",
+ "difficulty": "MEDIUM",
+ "statement": "Return true if s3 is made by interleaving s1 and s2: both strings are cut into pieces, and the pieces are put together alternately, keeping the order of the letters of each string.\n\nConstraints: 0 <= |s1|, |s2| <= 100, |s3| <= 200, lowercase letters",
+ "inputFormat": [
+  "s1: one line of text",
+  "s2: one line of text",
+  "s3: one line of text"
+ ],
+ "hint": "dp[i][j] is true if the first i letters of s1 and the first j letters of s2 can make the first i + j letters of s3.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s1",
+   "type": "string"
+  },
+  {
+   "name": "s2",
+   "type": "string"
+  },
+  {
+   "name": "s3",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "\naa\naa",
+   "output": "true"
+  },
+  {
+   "input": "baa\nbbaba\nbbbbaaba",
+   "output": "false"
+  },
+  {
+   "input": "babb\naaa\nbabbaaa",
+   "output": "true"
+  },
+  {
+   "input": "aaaba\n\naaaaaa",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bbaabbbb\naaaababb\nbbaaabbbaabababb",
+   "output": "true"
+  },
+  {
+   "input": "abaaabbaabab\naababbaa\naaabbaaababbaabbabaa",
+   "output": "true"
+  },
+  {
+   "input": "ba\nb\nbba",
+   "output": "true"
+  },
+  {
+   "input": "aaa\nbabab\naabbbbab",
+   "output": "false"
+  },
+  {
+   "input": "aaaaaaabbab\nbabbbaaab\nbaaaaabbbaaaaaabbabb",
+   "output": "true"
+  }
+ ]
+}

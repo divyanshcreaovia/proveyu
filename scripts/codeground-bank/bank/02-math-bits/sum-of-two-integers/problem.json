@@ -1,0 +1,68 @@
+{
+ "key": "sum-of-two-integers",
+ "order": 11,
+ "title": "Sum of two integers without + or -",
+ "difficulty": "MEDIUM",
+ "statement": "Return a + b without using the + or - operators.\n\nConstraints: -1000 <= a, b <= 1000",
+ "inputFormat": [
+  "a: an integer",
+  "b: an integer"
+ ],
+ "hint": "a ^ b is the sum without carry, (a & b) << 1 is the carry. Repeat until the carry is 0.",
+ "note": "In Python, integers have no fixed width: mask with 0xFFFFFFFF in the loop and convert back for negatives.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "int"
+  },
+  {
+   "name": "b",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1\n2",
+   "output": "3"
+  },
+  {
+   "input": "-1\n1",
+   "output": "0"
+  },
+  {
+   "input": "-5\n-7",
+   "output": "-12"
+  },
+  {
+   "input": "0\n0",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-26\n27",
+   "output": "1"
+  },
+  {
+   "input": "8\n-45",
+   "output": "-37"
+  },
+  {
+   "input": "-58\n171",
+   "output": "113"
+  },
+  {
+   "input": "-44\n-238",
+   "output": "-282"
+  },
+  {
+   "input": "102\n510",
+   "output": "612"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "key": "middle-of-list",
+ "order": 1,
+ "title": "Middle of a linked list",
+ "difficulty": "EASY",
+ "statement": "Return the value of the middle node of the list. If there are two middle nodes, return the second one.\n\nConstraints: 1 <= nodes <= 5000, -10^5 <= value <= 10^5",
+ "inputFormat": [
+  "head: the list's values on one line, head first (an empty line for an empty list)"
+ ],
+ "hint": "Slow and fast pointers: when fast reaches the end, slow is in the middle.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "head",
+   "type": "ListNode"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 3 4 5",
+   "output": "3"
+  },
+  {
+   "input": "1 2 3 4 5 6",
+   "output": "4"
+  },
+  {
+   "input": "7",
+   "output": "7"
+  },
+  {
+   "input": "1 2",
+   "output": "2"
+  },
+  {
+   "input": "-1 -2 -3",
+   "output": "-2"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "9 8 7 6",
+   "output": "7"
+  }
+ ]
+}

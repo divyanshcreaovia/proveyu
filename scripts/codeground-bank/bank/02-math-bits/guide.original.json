@@ -1,0 +1,93 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Small tricks, big speed-ups",
+  "points": [
+   "Bit tricks turn some O(n) memory solutions into O(1), such as finding the single number with XOR.",
+   "Service-company tests often include direct bit questions: set bits, power of two, toggling a bit.",
+   "Understanding binary helps you reason about overflow, masks and subsets in every other topic."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Linux file permissions (chmod 755) are three groups of read/write/execute bits.",
+   "Feature flags and user roles are often stored as bit masks in one integer.",
+   "Network subnet masks (255.255.255.0) decide which IP addresses are local using AND.",
+   "Checksums, hashing and compression all manipulate bits directly."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Six operators and a few identities",
+  "points": [
+   "& (and), | (or), ^ (xor), ~ (not), << (shift left, x 2), >> (shift right, ÷ 2).",
+   "x & 1 tells odd or even. x & (x - 1) removes the lowest set bit. x & -x keeps only the lowest set bit.",
+   "x ^ x = 0 and x ^ 0 = x: XOR of a list cancels every value that appears twice.",
+   "Bit k of x is (x >> k) & 1. Set it with x | (1 << k) and clear it with x & ~(1 << k)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Bit operators in your language",
+  "points": [
+   "The operators look the same in all four languages. Wrap them in brackets: & and | have lower precedence than ==."
+  ],
+  "code": {
+   "javascript": "const a = 6, b = 3;   // 110 and 011\nconsole.log(a & b, a | b, a ^ b, a << 1, a >> 1);   // 2 7 5 12 3",
+   "python": "a, b = 6, 3   # 110 and 011\nprint(a & b, a | b, a ^ b, a << 1, a >> 1)   # 2 7 5 12 3",
+   "java": "int a = 6, b = 3;   // 110 and 011\nSystem.out.println((a & b) + \" \" + (a | b) + \" \" + (a ^ b) + \" \" + (a << 1) + \" \" + (a >> 1));   // 2 7 5 12 3",
+   "cpp": "int a = 6, b = 3;   // 110 and 011\ncout << (a & b) << \" \" << (a | b) << \" \" << (a ^ b) << \" \" << (a << 1) << \" \" << (a >> 1);   // 2 7 5 12 3"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Count set bits with n & (n - 1)",
+  "points": [
+   "Each n &= n - 1 removes exactly one set bit, so the loop runs once per 1-bit instead of once per bit.",
+   "The same identity checks a power of two: n > 0 and n & (n - 1) == 0."
+  ],
+  "code": {
+   "javascript": "let n = 29, count = 0;   // 11101\nwhile (n) {\n  n &= n - 1;             // removes the lowest set bit\n  count++;\n}\nconsole.log(count);       // 4",
+   "python": "n, count = 29, 0   # 11101\nwhile n:\n    n &= n - 1     # removes the lowest set bit\n    count += 1\nprint(count)       # 4",
+   "java": "int n = 29, count = 0;   // 11101\nwhile (n != 0) {\n    n &= n - 1;           // removes the lowest set bit\n    count++;\n}\nSystem.out.println(count);   // 4 (or Integer.bitCount(29))",
+   "cpp": "int n = 29, count = 0;   // 11101\nwhile (n) {\n    n &= n - 1;           // removes the lowest set bit\n    count++;\n}\ncout << count;   // 4 (or __builtin_popcount(29))"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Each bit operation is O(1). Looping over the bits of an int is at most 32 steps (64 for long).",
+   "Counting a bit across all numbers (for each of 31 bits, how many numbers have it) is O(31 x n): fast enough for 10⁵ numbers.",
+   "Enumerating all subsets with a mask from 0 to 2ⁿ - 1 is fine up to n ≈ 20."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Precedence: x & 1 == 0 means x & (1 == 0) in Java and C++. Write (x & 1) == 0.",
+   "1 << 31 overflows a 32-bit int; use 1L << k in Java and 1LL << k in C++ for big shifts.",
+   "JavaScript bitwise operators work on 32-bit signed integers; use >>> 0 to read a result as unsigned.",
+   "Python integers have no fixed width, so ~x and negatives behave differently. Mask with & 0xFFFFFFFF when you need 32 bits."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Single number when others appear three times: count each bit and take it mod 3.",
+   "Two numbers that appear once: any set bit of x ^ y splits the array into two XOR groups.",
+   "Maximum XOR of two numbers: a binary trie, choosing the opposite bit whenever possible.",
+   "Next step: Linked List, Trees and Graphs, where data is connected by pointers."
+  ],
+  "code": null
+ }
+]

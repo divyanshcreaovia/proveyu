@@ -18,6 +18,11 @@ final class CodeGroundValidator {
     private static final Set<String> LANGUAGES = Set.of("javascript", "python", "java", "cpp");
     private static final int MAX_CASES = 10;
     private static final int MAX_IO = 10_000;
+    private static final int MAX_SLIDES = 40;
+    private static final int MAX_SVG = 12_000;
+    private static final Set<String> SLIDE_LEVELS = Set.of("Beginner", "Intermediate", "Advanced");
+    private static final Pattern SVG_BAD = Pattern.compile("<\\s*script|<\\s*foreignObject|\\son\\w+\\s*=|javascript:|<\\s*image|<\\s*use\\b|@import"
+            + "|url\\(\\s*['\"]?\\s*http|href\\s*=\\s*['\"]\\s*(?!#)|<\\s*iframe", Pattern.CASE_INSENSITIVE);
 
     /** Keywords of the four languages, and names the input / print code already uses. */
     private static final Set<String> RESERVED = Set.of((
@@ -38,17 +43,39 @@ final class CodeGroundValidator {
         length(errors, "Topic title", title, 3, 120);
         length(errors, "Topic summary", summary, 3, 300);
         if (guide != null) {
-            if (guide.size() > 20) errors.add("A guide has at most 20 slides");
+            if (guide.size() > MAX_SLIDES) errors.add("A guide has at most " + MAX_SLIDES + " slides");
             for (int i = 0; i < guide.size(); i++) {
                 Slide s = guide.get(i);
                 if (s == null || blank(s.tag()) || blank(s.title()) || s.points() == null) {
                     errors.add("Guide slide " + (i + 1) + " needs tag, title and points");
-                } else if (s.code() != null && !LANGUAGES.containsAll(s.code().keySet())) {
+                    continue;
+                }
+                if (s.code() != null && !LANGUAGES.containsAll(s.code().keySet())) {
                     errors.add("Guide slide " + (i + 1) + ": code languages are javascript, python, java, cpp");
+                }
+                if (s.level() != null && !SLIDE_LEVELS.contains(s.level())) {
+                    errors.add("Guide slide " + (i + 1) + ": level is Beginner, Intermediate or Advanced");
+                }
+                if (s.visual() != null) {
+                    String why = svgProblem(s.visual().svg());
+                    if (why != null) errors.add("Guide slide " + (i + 1) + ": " + why);
+                    if (blank(s.visual().caption())) errors.add("Guide slide " + (i + 1) + ": the picture needs a caption");
                 }
             }
         }
         return errors;
+    }
+
+    /**
+     * A guide picture is shown as an image (an SVG there cannot run scripts), and is also checked here so a stored SVG is
+     * self-contained and harmless anywhere: null when it is fine.
+     */
+    static String svgProblem(String svg) {
+        if (svg == null || !svg.strip().startsWith("<svg") || !svg.strip().endsWith("</svg>")) return "the picture is one <svg>...</svg> element";
+        if (svg.length() > MAX_SVG) return "the picture is larger than " + MAX_SVG / 1000 + " KB";
+        if (!svg.contains("xmlns=\"http://www.w3.org/2000/svg\"")) return "the picture needs xmlns=\"http://www.w3.org/2000/svg\"";
+        if (SVG_BAD.matcher(svg).find()) return "the picture may not contain scripts, event attributes, links, embedded pages or images";
+        return null;
     }
 
     static List<String> problem(Spec s) {

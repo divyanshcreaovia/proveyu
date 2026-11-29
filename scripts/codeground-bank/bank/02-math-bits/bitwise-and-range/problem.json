@@ -1,0 +1,68 @@
+{
+ "key": "bitwise-and-range",
+ "order": 12,
+ "title": "Bitwise AND of a range",
+ "difficulty": "MEDIUM",
+ "statement": "Return the bitwise AND of all integers from left to right (both included).\n\nConstraints: 0 <= left <= right <= 2^31 - 1",
+ "inputFormat": [
+  "left: an integer",
+  "right: an integer"
+ ],
+ "hint": "Only the common binary prefix of left and right survives. Shift both right until they are equal, then shift back.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "left",
+   "type": "int"
+  },
+  {
+   "name": "right",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "5\n7",
+   "output": "4"
+  },
+  {
+   "input": "0\n0",
+   "output": "0"
+  },
+  {
+   "input": "1\n2147483647",
+   "output": "0"
+  },
+  {
+   "input": "12\n15",
+   "output": "12"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "23\n23",
+   "output": "23"
+  },
+  {
+   "input": "12\n12",
+   "output": "12"
+  },
+  {
+   "input": "92\n332199",
+   "output": "0"
+  },
+  {
+   "input": "328\n86545417",
+   "output": "0"
+  },
+  {
+   "input": "688\n705",
+   "output": "640"
+  }
+ ]
+}

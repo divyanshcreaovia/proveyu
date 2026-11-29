@@ -1,0 +1,55 @@
+{
+ "key": "longest-unique-substring",
+ "order": 16,
+ "title": "Longest substring without repeating characters",
+ "difficulty": "MEDIUM",
+ "statement": "Return the length of the longest substring of s with no repeated character.\n\nConstraints: 1 <= |s| <= 5 x 10^4, letters and digits",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Sliding window: move the left end past the previous occurrence of the character you just added.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "abcabcbb",
+   "output": "3"
+  },
+  {
+   "input": "bbbbb",
+   "output": "1"
+  },
+  {
+   "input": "pwwkew",
+   "output": "3"
+  },
+  {
+   "input": "a",
+   "output": "1"
+  },
+  {
+   "input": "abba",
+   "output": "2"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "dvdf",
+   "output": "3"
+  },
+  {
+   "input": "abcdefghijklmnopqrstuvwxyz",
+   "output": "26"
+  }
+ ]
+}

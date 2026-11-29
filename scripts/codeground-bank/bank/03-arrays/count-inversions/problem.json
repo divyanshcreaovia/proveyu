@@ -1,0 +1,51 @@
+{
+ "key": "count-inversions",
+ "order": 33,
+ "title": "Count inversions",
+ "difficulty": "HARD",
+ "statement": "Return the number of pairs (i, j) with i < j and nums[i] > nums[j].\n\nConstraints: 1 <= n <= 10^5, -10^9 <= nums[i] <= 10^9",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Merge sort: when an element of the right half is placed first, it forms an inversion with every element still left in the left half.",
+ "note": "The count can reach about 5 x 10^9 here (it grows as n^2), so return a long.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "long",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2 4 1 3 5",
+   "output": "3"
+  },
+  {
+   "input": "1 2 3",
+   "output": "0"
+  },
+  {
+   "input": "3 2 1",
+   "output": "3"
+  },
+  {
+   "input": "5",
+   "output": "0"
+  },
+  {
+   "input": "2 2 1",
+   "output": "2"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "1 1 1 1",
+   "output": "0"
+  }
+ ]
+}

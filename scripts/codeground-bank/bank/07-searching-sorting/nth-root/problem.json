@@ -1,0 +1,68 @@
+{
+ "key": "nth-root",
+ "order": 21,
+ "title": "Nth root of an integer",
+ "difficulty": "MEDIUM",
+ "statement": "Return the positive integer x such that x^n = m, or -1 if no such integer exists.\n\nConstraints: 1 <= n <= 30, 1 <= m <= 10^9",
+ "inputFormat": [
+  "n: an integer",
+  "m: an integer"
+ ],
+ "hint": "Binary search x in [1, m]. Compute x^n with an early stop as soon as it passes m so it cannot overflow.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "m",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3\n27",
+   "output": "3"
+  },
+  {
+   "input": "4\n69",
+   "output": "-1"
+  },
+  {
+   "input": "1\n5",
+   "output": "5"
+  },
+  {
+   "input": "2\n1000000000",
+   "output": "-1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "3\n610627567",
+   "output": "-1"
+  },
+  {
+   "input": "10\n1024",
+   "output": "2"
+  },
+  {
+   "input": "22\n812493600",
+   "output": "-1"
+  },
+  {
+   "input": "29\n536870912",
+   "output": "2"
+  },
+  {
+   "input": "3\n343000",
+   "output": "70"
+  }
+ ]
+}

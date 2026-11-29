@@ -1,0 +1,63 @@
+{
+ "key": "median-row-wise-sorted-matrix",
+ "order": 26,
+ "title": "Median of a row-wise sorted matrix",
+ "difficulty": "HARD",
+ "statement": "matrix has an odd number of rows and an odd number of columns, and every row is sorted. Return the median of all its values (the middle value when everything is sorted).\n\nConstraints: 1 <= rows, cols <= 299, both odd, 1 <= value <= 2000",
+ "inputFormat": [
+  "matrix: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Binary search on the answer value: count how many values are <= mid in each row with a binary search, until the count passes half.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "matrix",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1\n19",
+   "output": "19"
+  },
+  {
+   "input": "1\n3",
+   "output": "3"
+  },
+  {
+   "input": "1\n50",
+   "output": "50"
+  },
+  {
+   "input": "1\n55",
+   "output": "55"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "3\n41 53 56\n28 33 57\n17 26 50",
+   "output": "41"
+  },
+  {
+   "input": "1\n3 29 32 33 43",
+   "output": "32"
+  },
+  {
+   "input": "5\n8 27 33\n39 50 53\n22 41 46\n39 46 53\n1 46 54",
+   "output": "41"
+  },
+  {
+   "input": "7\n6\n44\n1\n37\n37\n24\n12",
+   "output": "24"
+  },
+  {
+   "input": "7\n12 22 37 37 44\n28 33 35 39 52\n10 14 19 20 41\n7 9 19 50 53\n8 12 18 29 31\n15 26 51 58 58\n8 10 18 50 59",
+   "output": "28"
+  }
+ ]
+}

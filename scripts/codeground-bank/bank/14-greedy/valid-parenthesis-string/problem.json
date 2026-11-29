@@ -1,0 +1,63 @@
+{
+ "key": "valid-parenthesis-string",
+ "order": 13,
+ "title": "Valid parenthesis string with wildcards",
+ "difficulty": "MEDIUM",
+ "statement": "s contains \"(\", \")\" and \"*\". Each \"*\" can be treated as \"(\", \")\" or an empty string. Return true if s can become a valid parentheses string.\n\nConstraints: 1 <= |s| <= 100, characters ( ) *",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Track the range [lo, hi] of possible open counts: \"(\" adds 1 to both, \")\" subtracts 1 from both, \"*\" widens the range. Fail if hi < 0.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "(",
+   "output": "false"
+  },
+  {
+   "input": ")",
+   "output": "false"
+  },
+  {
+   "input": "**)",
+   "output": "true"
+  },
+  {
+   "input": "()",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "()*)*)*(",
+   "output": "false"
+  },
+  {
+   "input": "**",
+   "output": "true"
+  },
+  {
+   "input": "()))**)((*)*))(*((",
+   "output": "false"
+  },
+  {
+   "input": "**(***))**(()((*(*)*())))))(()()*)(*(**)",
+   "output": "true"
+  },
+  {
+   "input": ")*))(*(*))()())*)(***((()*()((*(((****)())**)*)*(()))**)(*(*)()))",
+   "output": "false"
+  }
+ ]
+}

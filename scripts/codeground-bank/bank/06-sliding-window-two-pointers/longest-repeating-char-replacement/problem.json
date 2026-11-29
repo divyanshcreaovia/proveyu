@@ -1,0 +1,68 @@
+{
+ "key": "longest-repeating-char-replacement",
+ "order": 7,
+ "title": "Longest repeating character replacement",
+ "difficulty": "MEDIUM",
+ "statement": "You may change at most k letters of s to any other uppercase letter. Return the length of the longest substring with all equal letters you can get.\n\nConstraints: 1 <= |s| <= 10^5, uppercase letters, 0 <= k <= |s|",
+ "inputFormat": [
+  "s: one line of text",
+  "k: an integer"
+ ],
+ "hint": "Window is valid when (length - count of the most frequent letter) <= k. The max count never needs to shrink.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "A\n0",
+   "output": "1"
+  },
+  {
+   "input": "BBCAA\n3",
+   "output": "5"
+  },
+  {
+   "input": "CCBAC\n4",
+   "output": "5"
+  },
+  {
+   "input": "AAB\n0",
+   "output": "2"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "BCBCACBB\n4",
+   "output": "8"
+  },
+  {
+   "input": "CCCAA\n0",
+   "output": "3"
+  },
+  {
+   "input": "ACCCBACBCCBCA\n1",
+   "output": "4"
+  },
+  {
+   "input": "CAAABCAAACBABCACCBBCACCAAAB\n2",
+   "output": "8"
+  },
+  {
+   "input": "CBCAACBBACBACCBBCCCABCCACAACBCABCAACBCCCBBCABBACAC\n0",
+   "output": "3"
+  }
+ ]
+}

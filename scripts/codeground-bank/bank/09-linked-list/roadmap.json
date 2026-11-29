@@ -1,0 +1,88 @@
+{
+ "problems": {
+  "remove-duplicates-sorted-list": {
+   "order": 1,
+   "pattern": "Walk and skip"
+  },
+  "merge-sorted-lists": {
+   "order": 2,
+   "pattern": "Dummy node"
+  },
+  "remove-duplicates-sorted-list-ii": {
+   "order": 3,
+   "pattern": "Dummy node"
+  },
+  "reverse-list": {
+   "order": 4,
+   "pattern": "Reverse a list"
+  },
+  "middle-of-list": {
+   "order": 5,
+   "pattern": "Slow and fast pointers"
+  },
+  "delete-middle-node": {
+   "order": 6,
+   "pattern": "Slow and fast pointers"
+  },
+  "linked-list-cycle": {
+   "order": 7,
+   "pattern": "Floyd cycle detection"
+  },
+  "linked-list-cycle-length": {
+   "order": 8,
+   "pattern": "Floyd cycle detection"
+  },
+  "remove-nth-from-end": {
+   "order": 9,
+   "pattern": "Gap pointers"
+  },
+  "rotate-list": {
+   "order": 10,
+   "pattern": "Length, ring and cut"
+  },
+  "add-one-to-list": {
+   "order": 11,
+   "pattern": "Digits with a carry"
+  },
+  "add-two-numbers": {
+   "order": 12,
+   "pattern": "Digits with a carry"
+  },
+  "partition-list": {
+   "order": 13,
+   "pattern": "Split into two chains"
+  },
+  "odd-even-linked-list": {
+   "order": 14,
+   "pattern": "Split into two chains"
+  },
+  "palindrome-linked-list": {
+   "order": 15,
+   "pattern": "Middle, reverse, combine"
+  },
+  "reorder-list": {
+   "order": 16,
+   "pattern": "Middle, reverse, combine"
+  },
+  "swap-nodes-in-pairs": {
+   "order": 17,
+   "pattern": "Rewire pairs"
+  },
+  "reverse-linked-list-ii": {
+   "order": 18,
+   "pattern": "Reverse a sublist"
+  },
+  "linked-list-cycle-start": {
+   "order": 19,
+   "pattern": "Floyd: cycle start"
+  },
+  "reverse-k-group": {
+   "order": 20,
+   "pattern": "Reverse in groups of k"
+  },
+  "sort-list": {
+   "order": 21,
+   "pattern": "Merge sort on a list"
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "key": "title-case",
+ "order": 3,
+ "title": "Title case",
+ "difficulty": "EASY",
+ "statement": "s is a list of words separated by single spaces. Return it with the first letter of every word in upper case and the rest in lower case.\n\nConstraints: 1 <= |s| <= 10^5, letters and single spaces only, no leading or trailing space",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Upper-case a letter when it is the first character or comes right after a space.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "hello world",
+   "output": "Hello World"
+  },
+  {
+   "input": "pROVEyU",
+   "output": "Proveyu"
+  },
+  {
+   "input": "a b c",
+   "output": "A B C"
+  },
+  {
+   "input": "JAVA IS FUN",
+   "output": "Java Is Fun"
+  },
+  {
+   "input": "x",
+   "output": "X"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "XZbb bcYYbbXc YZXZbZ ac bb XcXabcZX XaYca cabY ZZcXX cZXa ZY bX cZZcZa caaZYXa bcXYcaa X ZYcbX YaacaYX aXX c Z baXaYa ZbccZ YX bcX YbbcaX X bZca bY XYYaZ c ccZcaYY bbZXb cYZZaYcX bX aXZZ bbYbcb XaaZ X ca abac X bYZXZbbb cXZ ca c cXbaYbY bbXcbYc bYY baaa aZc YZZbZc c XcZcZZY ZacYXYZa cZYZY caYb cXXbaa bXbYX aXZZ YaYcba caYc ZcaZcccX abX Xacab b cccbabZZ Xbb ZY baXYcXXY YcbccX aYaa ZX aaXab ZcYZZb ZXaYcYbc bcX Xa X X aaZ Yb bYa bY ZYZaYb cYcbaZba acbZXY ZbaaZXX acab c ZacZbZYa aZbYX YbYaXX accbbbb bcacZ YZYYXY bYaaZc ba XY abZcZX abaacb ZZbXXZ bYZaXZ cYXYYY cacYaX bcaccaY Ya XZcXX bYaXX cY XZ Yb aZaYYaYa bX bZY ccaZZc Xc aYYYYY acZbcY XcXZaYa bbY aZaaYZX ZZa cYaac Z cbbcYb c YacaccZY cacYaYaY X XaabZb Za bYX Xa ZZcbc X ZXZX ZbcZZc XbbY acaZaac Xbcb ZZZcc Y b YZaZbZcb aYcaXZ cYZbZXXX Xc cZYXXbY YX YXX XcX XZcYbZZc ba ccbcab YbbXbX caYacabY YaXbXZaX c cXZZcc X YYaYYZYa aaa bbbXa caZc aaZ cYab acbXcYYZ XbXY bXcYb b XacY ccabbZb Xa ZXbcY XYXYYb ZcYbXcb XYZXcabX X b c XYbYaXZZ baYXaaY Xa Y babcXXXX YcbbbcY bbZa aXXcYcbZ YZXXZY bY YccZ ZXY ccY aZXXc YZbaXc ZXbcYYZ b ZY bX ZYYYc YX aZcaZ YXbZaYZa bX aZcZbXXa YXa cacXYXZb ZZYabYZa YXbYa b c Yc Y XXa caZX X ca XcYbcY ZYaYZcbc aY YccY Z YbZaXX ZabZZXc aZc b bbcX c XXYbXccb cYcYc YZbZc cbXa XabYbcb YYab ZYZ XbbXaX aabcYYY YccXXaZ cZcXbc X baXZa ZbZ abc bZaZcbXZ ZaaZZXcY Za Zbb ZXYaXcc XbaaX ZbbYa Xcb a Zcaa b aZZYbXcY caZb bbaXX cZcYXc abXYcYcZ ccYY bca ZXca bXYXZYa Yaa bZba ca ccX aX aZab YcZbbY bcacb Zc ab ccXZaYbY cX ba XXa cZZYc a ZX ccZaXY aZXa bZYcZY aZZ b YbXcccc aZYacZZa YacZcbYc ZX YaXYYX XZYZXYa YacZZcb X acY XZZYZ cab Y aZa bba YaYcZa ZYbZaccb bZZ c YZcbc Xaa cbYZYY bcZYa X bYacZa c ZZYYXXXZ XYbZ bXXbZ baZZXXZX cX acXcc aXb XZaXYaY ZaX cYb YXbYX aZZXaaa ccbYaac XYab XcYXcbab bc cabZYX YcZ cYaaX bXYaaYY cbYYabYX cZa XcabZYYb YYYc aaZY Xb Y ca cacXbX YZaXc aYbbYa caXaaYYa bc ZYaYc Z ZY YZ bYZZcXYc XabaXc c bYaYX ZXcZ YXa ba babY ZbaZc bY Z bY X ZX XZbbYbc ZYZbabZ YbZbc X ZXcYbYcZ YaY XacbbcXX XcZYZYcZ ZZcaccXZ XcbYac bXYbacY ZXbZbZbb baZbb YcaXZY aX aca XXYcXY ZaZYcb YYaX cYbcYX bbZcbaca acYbZZZ bcaYXa Z cXZa abZaX YX abaXXaZ bbZbbcZc Y b bYccYY acXYXZZY cc cXXZXX cXZb bccYb YYbZcXc bZZac XZZZcXc YZ XbZ XbX Y baa ZYYXY XaacbZYX XXc aXbaZXXa YYcYbac bXbZbX Y aZaa aZaZYXaa cbbbXXY YXc XZXXaZ XaX X ZYY XaXaZ X a caaXaaaa bY YZbZZcbc bacXaa ab bYXXccZc ccbbXXZ cXZ XcYZXZY XbYXab cccYZ cZZ YXZaZcb XY Xa YbaZXaYb ZaYXYZ YbaZbXX cXbZZYa bb cXYacXbX cbb bcYXX YccbcY c bacZaYZY ZbbaaccY Yba aXYXYbYc ZXcZbYZX XXZabZc YZYa bYc ZbccXXb aYXc Yab aZ aYXc aYYbX XXZY cbbXcXX Ybba X bY YbYbb cZY bZZb aZ ZabY caaZ baca YcYZXb bcaX XX XY bYZbZa baXc YYcZ XbX Zaa bXYXXX XaccbZ ccXX ccZa bYabYcb bcaYX ZYbYbYX Xa bcXbZa aYXYa a YcYXY aXY YXYYXY aaaYZbcZ aYb aX Z Y XaYZbacY YaabaY ac acbZZYb ccbZ XXZbZYbX XcYc XaYb Yaa Za ZXacZZ aZcXZc XXbc XbcXYa cXYa ZZbYY ZYaZXZX bac Za aaXa cbX YXXXbXX Y caXYbaZ XccaYYb XbaX ZZXXZa caa YcZc ccY YacXXY bYXZXbb XXacYbYX Za cbXXX Z ZYbX ccYca YXYYbXZ YcaX a cY Yb ab bcaYZXY aXZ XccZ YX Ycaa cXa YYX aYcZXb bZYbba Y ZbaYc b aZbbZ caaZ b abcZZbX bcaaYbb cb Y bZaYbX YXa bb bXZYc ca bab aXcXbZ aYYc ZZ ca ZYaa XXZbYZYY ZYXZaa YbYXZ caZX Zc bXbXa YZb bXYccaab Xacb ac Zaacc XcbX Z Y ZZa XccbbZcZ ZYZ YaZbY Z Xaac bXZZ ZZY XXcYZcc bXcbc bXYaXZ XYacZ c baba cYZ b X bbbYccZb YYcYa Za bZYca ZYcXacbb YYZZbc caXaccbc caXYY baYYcc ZXYYYc YYa bZc baXYa Z cXcYYc acZZcYbc a c acbab XcabY Z Xbabaa ZbacZaZa aaXaaccY Z ZX YXbYZZ bYcZZY b YbcZccba bXXXc aXaZXbb ZbYaYY Y Zcc YXXZb cbcbYbZY YccaaZZ XaZXZbbc ZXac ccbbXXcX aa bYXXYXY bbcacXZc aZa cXcb YbZZYZ YaaZaaa b YbabaZbZ ZYcXYaXY YYX cccY cb bZbcbaYZ bbaYZcYZ YcXbc aZZaabb XcaaaaYZ bcc XaX cb bYab Y cbcccYa XXYZYY bbZ Yb Yab Ycc XbZYcZb Z aXbcbZ aYbbZ baZaZaXc ZXabaYXZ ZZb bZYcYZ ccYZaY abZ cYbccY Yc aaZ aZbcY XcYXbZ aa cXbYXZb baYX YX aXXY ZXXXYXZa cYaX cZc a aXabX aYcXa XYcX ccabYZbc ZZaXZaaY XZcXbaa Z YaaZcacZ ZYZcac Xa YbXZbca bZXXaXaY acaa caZ XbaaYXb XZ aY ccZ bYcac cbXZbc bZbc cZccX Yac YcZacX YabZba ZXac caabcYXX aZ ZX ZXZ YXY Xaa acaX baXaaYYY baYX bZa Yabb cac Xbbcabb ZZbbZccY cbZZb a Zc YZZXZaX ZY XYZaXaXX Zc aabcYZc ZZYZa bbYc XbaZ XYXbZZa acZaYcX XbbaXYa cb a aZc XXab ac b XXYbc XcaYZcXb XcZ ZZcYXbZc ac YbZYbZ Z a c ccYa aYYabYca YYXXb Zb XbZacY cYZaa ZcYZYbbY baYX aXab XbcY ZcbaaZ Z X cba ZaaYcc c bZXcYbac cc YacX abXXYcX abcYaba Z b cX cXaXY aZZXZcZc bccc XcXY",
+   "output": "Xzbb Bcyybbxc Yzxzbz Ac Bb Xcxabczx Xayca Caby Zzcxx Czxa Zy Bx Czzcza Caazyxa Bcxycaa X Zycbx Yaacayx Axx C Z Baxaya Zbccz Yx Bcx Ybbcax X Bzca By Xyyaz C Cczcayy Bbzxb Cyzzaycx Bx Axzz Bbybcb Xaaz X Ca Abac X Byzxzbbb Cxz Ca C Cxbayby Bbxcbyc Byy Baaa Azc Yzzbzc C Xczczzy Zacyxyza Czyzy Cayb Cxxbaa Bxbyx Axzz Yaycba Cayc Zcazcccx Abx Xacab B Cccbabzz Xbb Zy Baxycxxy Ycbccx Ayaa Zx Aaxab Zcyzzb Zxaycybc Bcx Xa X X Aaz Yb Bya By Zyzayb Cycbazba Acbzxy Zbaazxx Acab C Zaczbzya Azbyx Ybyaxx Accbbbb Bcacz Yzyyxy Byaazc Ba Xy Abzczx Abaacb Zzbxxz Byzaxz Cyxyyy Cacyax Bcaccay Ya Xzcxx Byaxx Cy Xz Yb Azayyaya Bx Bzy Ccazzc Xc Ayyyyy Aczbcy Xcxzaya Bby Azaayzx Zza Cyaac Z Cbbcyb C Yacacczy Cacyayay X Xaabzb Za Byx Xa Zzcbc X Zxzx Zbczzc Xbby Acazaac Xbcb Zzzcc Y B Yzazbzcb Aycaxz Cyzbzxxx Xc Czyxxby Yx Yxx Xcx Xzcybzzc Ba Ccbcab Ybbxbx Cayacaby Yaxbxzax C Cxzzcc X Yyayyzya Aaa Bbbxa Cazc Aaz Cyab Acbxcyyz Xbxy Bxcyb B Xacy Ccabbzb Xa Zxbcy Xyxyyb Zcybxcb Xyzxcabx X B C Xybyaxzz Bayxaay Xa Y Babcxxxx Ycbbbcy Bbza Axxcycbz Yzxxzy By Yccz Zxy Ccy Azxxc Yzbaxc Zxbcyyz B Zy Bx Zyyyc Yx Azcaz Yxbzayza Bx Azczbxxa Yxa Cacxyxzb Zzyabyza Yxbya B C Yc Y Xxa Cazx X Ca Xcybcy Zyayzcbc Ay Yccy Z Ybzaxx Zabzzxc Azc B Bbcx C Xxybxccb Cycyc Yzbzc Cbxa Xabybcb Yyab Zyz Xbbxax Aabcyyy Yccxxaz Czcxbc X Baxza Zbz Abc Bzazcbxz Zaazzxcy Za Zbb Zxyaxcc Xbaax Zbbya Xcb A Zcaa B Azzybxcy Cazb Bbaxx Czcyxc Abxycycz Ccyy Bca Zxca Bxyxzya Yaa Bzba Ca Ccx Ax Azab Yczbby Bcacb Zc Ab Ccxzayby Cx Ba Xxa Czzyc A Zx Cczaxy Azxa Bzyczy Azz B Ybxcccc Azyaczza Yaczcbyc Zx Yaxyyx Xzyzxya Yaczzcb X Acy Xzzyz Cab Y Aza Bba Yaycza Zybzaccb Bzz C Yzcbc Xaa Cbyzyy Bczya X Byacza C Zzyyxxxz Xybz Bxxbz Bazzxxzx Cx Acxcc Axb Xzaxyay Zax Cyb Yxbyx Azzxaaa Ccbyaac Xyab Xcyxcbab Bc Cabzyx Ycz Cyaax Bxyaayy Cbyyabyx Cza Xcabzyyb Yyyc Aazy Xb Y Ca Cacxbx Yzaxc Aybbya Caxaayya Bc Zyayc Z Zy Yz Byzzcxyc Xabaxc C Byayx Zxcz Yxa Ba Baby Zbazc By Z By X Zx Xzbbybc Zyzbabz Ybzbc X Zxcybycz Yay Xacbbcxx Xczyzycz Zzcaccxz Xcbyac Bxybacy Zxbzbzbb Bazbb Ycaxzy Ax Aca Xxycxy Zazycb Yyax Cybcyx Bbzcbaca Acybzzz Bcayxa Z Cxza Abzax Yx Abaxxaz Bbzbbczc Y B Byccyy Acxyxzzy Cc Cxxzxx Cxzb Bccyb Yybzcxc Bzzac Xzzzcxc Yz Xbz Xbx Y Baa Zyyxy Xaacbzyx Xxc Axbazxxa Yycybac Bxbzbx Y Azaa Azazyxaa Cbbbxxy Yxc Xzxxaz Xax X Zyy Xaxaz X A Caaxaaaa By Yzbzzcbc Bacxaa Ab Byxxcczc Ccbbxxz Cxz Xcyzxzy Xbyxab Cccyz Czz Yxzazcb Xy Xa Ybazxayb Zayxyz Ybazbxx Cxbzzya Bb Cxyacxbx Cbb Bcyxx Yccbcy C Baczayzy Zbbaaccy Yba Axyxybyc Zxczbyzx Xxzabzc Yzya Byc Zbccxxb Ayxc Yab Az Ayxc Ayybx Xxzy Cbbxcxx Ybba X By Ybybb Czy Bzzb Az Zaby Caaz Baca Ycyzxb Bcax Xx Xy Byzbza Baxc Yycz Xbx Zaa Bxyxxx Xaccbz Ccxx Ccza Byabycb Bcayx Zybybyx Xa Bcxbza Ayxya A Ycyxy Axy Yxyyxy Aaayzbcz Ayb Ax Z Y Xayzbacy Yaabay Ac Acbzzyb Ccbz Xxzbzybx Xcyc Xayb Yaa Za Zxaczz Azcxzc Xxbc Xbcxya Cxya Zzbyy Zyazxzx Bac Za Aaxa Cbx Yxxxbxx Y Caxybaz Xccayyb Xbax Zzxxza Caa Yczc Ccy Yacxxy Byxzxbb Xxacybyx Za Cbxxx Z Zybx Ccyca Yxyybxz Ycax A Cy Yb Ab Bcayzxy Axz Xccz Yx Ycaa Cxa Yyx Ayczxb Bzybba Y Zbayc B Azbbz Caaz B Abczzbx Bcaaybb Cb Y Bzaybx Yxa Bb Bxzyc Ca Bab Axcxbz Ayyc Zz Ca Zyaa Xxzbyzyy Zyxzaa Ybyxz Cazx Zc Bxbxa Yzb Bxyccaab Xacb Ac Zaacc Xcbx Z Y Zza Xccbbzcz Zyz Yazby Z Xaac Bxzz Zzy Xxcyzcc Bxcbc Bxyaxz Xyacz C Baba Cyz B X Bbbycczb Yycya Za Bzyca Zycxacbb Yyzzbc Caxaccbc Caxyy Bayycc Zxyyyc Yya Bzc Baxya Z Cxcyyc Aczzcybc A C Acbab Xcaby Z Xbabaa Zbaczaza Aaxaaccy Z Zx Yxbyzz Byczzy B Ybczccba Bxxxc Axazxbb Zbyayy Y Zcc Yxxzb Cbcbybzy Yccaazz Xazxzbbc Zxac Ccbbxxcx Aa Byxxyxy Bbcacxzc Aza Cxcb Ybzzyz Yaazaaa B Ybabazbz Zycxyaxy Yyx Cccy Cb Bzbcbayz Bbayzcyz Ycxbc Azzaabb Xcaaaayz Bcc Xax Cb Byab Y Cbcccya Xxyzyy Bbz Yb Yab Ycc Xbzyczb Z Axbcbz Aybbz Bazazaxc Zxabayxz Zzb Bzycyz Ccyzay Abz Cybccy Yc Aaz Azbcy Xcyxbz Aa Cxbyxzb Bayx Yx Axxy Zxxxyxza Cyax Czc A Axabx Aycxa Xycx Ccabyzbc Zzaxzaay Xzcxbaa Z Yaazcacz Zyzcac Xa Ybxzbca Bzxxaxay Acaa Caz Xbaayxb Xz Ay Ccz Bycac Cbxzbc Bzbc Czccx Yac Yczacx Yabzba Zxac Caabcyxx Az Zx Zxz Yxy Xaa Acax Baxaayyy Bayx Bza Yabb Cac Xbbcabb Zzbbzccy Cbzzb A Zc Yzzxzax Zy Xyzaxaxx Zc Aabcyzc Zzyza Bbyc Xbaz Xyxbzza Aczaycx Xbbaxya Cb A Azc Xxab Ac B Xxybc Xcayzcxb Xcz Zzcyxbzc Ac Ybzybz Z A C Ccya Ayyabyca Yyxxb Zb Xbzacy Cyzaa Zcyzybby Bayx Axab Xbcy Zcbaaz Z X Cba Zaaycc C Bzxcybac Cc Yacx Abxxycx Abcyaba Z B Cx Cxaxy Azzxzczc Bccc Xcxy"
+  },
+  {
+   "input": "mIxEd CaSe wOrDs",
+   "output": "Mixed Case Words"
+  },
+  {
+   "input": "z",
+   "output": "Z"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "key": "linked-list-cycle-length",
+ "order": 20,
+ "title": "Length of the cycle",
+ "difficulty": "MEDIUM",
+ "statement": "Return the number of nodes inside the cycle, or 0 if there is no cycle. The input gives the values and pos, the index of the node the last node links to (-1 means no cycle).\n\nConstraints: 1 <= nodes <= 10^4, -1 <= pos < nodes, -10^5 <= value <= 10^5",
+ "inputFormat": [
+  "head: the list values on one line, then a line with pos, the 0-based index of the node that the last node links to (-1 for no cycle)"
+ ],
+ "hint": "When slow and fast meet inside the cycle, keep one pointer fixed and walk the other around the cycle, counting steps.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "head",
+   "type": "ListNode"
+  }
+ ],
+ "returnType": "int",
+ "cycle": true,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "57 76 47 74\n-1",
+   "output": "0"
+  },
+  {
+   "input": "77 69 29 -3\n1",
+   "output": "3"
+  },
+  {
+   "input": "2 25\n0",
+   "output": "2"
+  },
+  {
+   "input": "19 54 85 2 27\n-1",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "31 21 91 28 -3 7 81\n2",
+   "output": "5"
+  },
+  {
+   "input": "86 57 87\n-1",
+   "output": "0"
+  },
+  {
+   "input": "16 87 41 14 90 62 -8 42 20 13 98 23 68 42 76 -1 76 48 76 65\n9",
+   "output": "11"
+  },
+  {
+   "input": "18 13 80 19 59 12 29 72 94 51 38 2 73 2 79 87 0 51 35 15 -5 7 0 45 96 40 98\n9",
+   "output": "18"
+  },
+  {
+   "input": "0 52 36 50 20 -2 46 25 94 -1 0 53 15 89 41 89 74 15 50 36 69 -6 27 1 68 35 78 7 96 41 99 94 88 -1 98 74 54 78 14 70 64 82 1 6 88 53 81 60 58 -6 14 94 39 30 45 7 47 15 21 73 98 2 22 69 16 93 30 61 74 16 33 61 70 5 41 58 0 41 68 70 -1 39 6 46 69 94 18 36 72 96 4 75 53 78 50 54 20 38 -5 85 80 80 55 18 67 74 34 87 35 35 44 35 61 53 -7 32 97 31 14 38 -1 41 17 26 83 58 84 55 56 5 94 24 81 8 4 1 57 50 44 84 95 75 38 95 57 31 18 8 6 89 27\n32",
+   "output": "119"
+  }
+ ]
+}

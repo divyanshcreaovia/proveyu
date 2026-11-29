@@ -1,0 +1,112 @@
+{
+ "problems": {
+  "linear-search": {
+   "order": 1,
+   "pattern": "Linear search"
+  },
+  "merge-sorted-arrays": {
+   "order": 2,
+   "pattern": "Merge two sorted arrays"
+  },
+  "sort-array": {
+   "order": 3,
+   "pattern": "Merge sort"
+  },
+  "binary-search": {
+   "order": 4,
+   "pattern": "Classic binary search"
+  },
+  "search-insert-position": {
+   "order": 5,
+   "pattern": "Lower and upper bound"
+  },
+  "first-last-position": {
+   "order": 6,
+   "pattern": "Lower and upper bound"
+  },
+  "count-occurrences-sorted": {
+   "order": 7,
+   "pattern": "Lower and upper bound"
+  },
+  "sqrt-floor": {
+   "order": 8,
+   "pattern": "Binary search on an integer range"
+  },
+  "nth-root": {
+   "order": 9,
+   "pattern": "Binary search on an integer range"
+  },
+  "kth-missing-positive": {
+   "order": 10,
+   "pattern": "First true (binary search on a condition)"
+  },
+  "peak-index-mountain": {
+   "order": 11,
+   "pattern": "First true (binary search on a condition)"
+  },
+  "single-element-sorted": {
+   "order": 12,
+   "pattern": "First true (binary search on a condition)"
+  },
+  "min-rotated": {
+   "order": 13,
+   "pattern": "Rotated sorted array"
+  },
+  "search-rotated": {
+   "order": 14,
+   "pattern": "Rotated sorted array"
+  },
+  "search-rotated-duplicates": {
+   "order": 15,
+   "pattern": "Rotated sorted array"
+  },
+  "search-2d-matrix": {
+   "order": 16,
+   "pattern": "Search in a sorted 2D matrix"
+  },
+  "search-2d-matrix-ii": {
+   "order": 17,
+   "pattern": "Search in a sorted 2D matrix"
+  },
+  "largest-number": {
+   "order": 18,
+   "pattern": "Custom comparator sort"
+  },
+  "koko-bananas": {
+   "order": 19,
+   "pattern": "Binary search on the answer"
+  },
+  "smallest-divisor-threshold": {
+   "order": 20,
+   "pattern": "Binary search on the answer"
+  },
+  "min-days-bouquets": {
+   "order": 21,
+   "pattern": "Binary search on the answer"
+  },
+  "capacity-to-ship-packages": {
+   "order": 22,
+   "pattern": "Minimise the largest part"
+  },
+  "split-array-largest-sum": {
+   "order": 23,
+   "pattern": "Minimise the largest part"
+  },
+  "aggressive-cows": {
+   "order": 24,
+   "pattern": "Maximise the minimum distance"
+  },
+  "median-row-wise-sorted-matrix": {
+   "order": 25,
+   "pattern": "Binary search on the value (count <= mid)"
+  },
+  "kth-element-two-sorted": {
+   "order": 26,
+   "pattern": "Partition two sorted arrays"
+  },
+  "median-two-sorted": {
+   "order": 27,
+   "pattern": "Partition two sorted arrays"
+  }
+ }
+}

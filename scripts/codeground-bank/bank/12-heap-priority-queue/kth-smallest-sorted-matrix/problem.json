@@ -1,0 +1,68 @@
+{
+ "key": "kth-smallest-sorted-matrix",
+ "order": 10,
+ "title": "Kth smallest in a sorted matrix",
+ "difficulty": "MEDIUM",
+ "statement": "Every row and every column of matrix is sorted in non-decreasing order. Return the k-th smallest value of the whole matrix (equal values count separately).\n\nConstraints: 1 <= rows, cols <= 300, -10^4 <= value <= 10^4, 1 <= k <= rows x cols",
+ "inputFormat": [
+  "matrix: a line with the number of rows, then one row per line (numbers separated by spaces)",
+  "k: an integer"
+ ],
+ "hint": "Binary search on the value and count entries <= mid by walking from a corner, or use a min-heap over rows.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "matrix",
+   "type": "int[][]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3\n-28 -25 -23 -22\n-25 -22 -21 -18\n-23 -19 -16 -15\n8",
+   "output": "-21"
+  },
+  {
+   "input": "4\n-30\n-30\n-27\n-27\n1",
+   "output": "-30"
+  },
+  {
+   "input": "1\n-27\n1",
+   "output": "-27"
+  },
+  {
+   "input": "2\n-29 -29 -26\n-27 -26 -25\n1",
+   "output": "-29"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "5\n-27 -25 -22 -19 -19 -16 -15 -13\n-24 -24 -19 -16 -13 -10 -8 -6\n-21 -18 -17 -13 -13 -8 -5 -4\n-18 -17 -17 -10 -8 -5 -3 0\n-15 -13 -13 -9 -7 -3 0 0\n27",
+   "output": "-9"
+  },
+  {
+   "input": "12\n-29\n-26\n-26\n-25\n-23\n-21\n-20\n-19\n-18\n-18\n-16\n-15\n3",
+   "output": "-26"
+  },
+  {
+   "input": "8\n-28 -27 -27 -26 -26 -23\n-27 -27 -27 -25 -22 -20\n-24 -22 -19 -17 -17 -16\n-23 -21 -18 -15 -14 -11\n-20 -20 -16 -12 -10 -8\n-17 -14 -11 -11 -8 -5\n-15 -11 -8 -5 -4 -4\n-13 -11 -8 -5 -3 -1\n1",
+   "output": "-28"
+  },
+  {
+   "input": "7\n-28 -28 -27 -25 -22 -21 -18 -18 -18 -17 -14 -12 -11 -11 -10 -8 -6 -6 -6 -3 -2 -1 1 3 6 7 10 13 14 17\n-25 -25 -24 -22 -22 -21 -15 -13 -12 -11 -10 -10 -9 -7 -7 -4 -3 -1 1 4 7 10 11 14 16 17 20 21 23 23\n-23 -20 -19 -17 -15 -15 -15 -13 -12 -10 -9 -7 -7 -5 -4 -2 1 1 2 5 8 13 14 15 17 17 21 24 24 25\n-22 -19 -19 -15 -15 -14 -11 -10 -7 -4 -3 0 1 1 3 5 5 6 8 8 8 15 15 18 19 20 23 25 26 26\n-22 -17 -17 -12 -12 -12 -8 -5 -2 1 2 2 2 5 6 6 7 7 11 14 14 15 17 19 19 23 24 27 29 30\n-20 -14 -11 -10 -9 -6 -6 -2 0 1 4 7 10 12 13 13 16 18 21 21 21 21 21 21 21 25 28 29 32 35\n-19 -12 -9 -6 -4 -3 -2 -1 0 4 5 8 13 16 19 19 21 24 24 26 27 28 29 32 35 36 38 39 40 43\n129",
+   "output": "8"
+  },
+  {
+   "input": "2\n-30 -28\n-28 -25\n3",
+   "output": "-28"
+  }
+ ]
+}

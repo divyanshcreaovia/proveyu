@@ -1,0 +1,68 @@
+{
+ "key": "zigzag-conversion",
+ "order": 23,
+ "title": "Zigzag conversion",
+ "difficulty": "MEDIUM",
+ "statement": "Write s in a zigzag over numRows rows (go down the rows, then diagonally up, and repeat), then read the rows one after another and return the string.\n\nConstraints: 1 <= |s| <= 1000, letters, 1 <= numRows <= 1000",
+ "inputFormat": [
+  "s: one line of text",
+  "numRows: an integer"
+ ],
+ "hint": "Keep a row index that moves down, then up, bouncing at the first and last row; append each character to its row.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "numRows",
+   "type": "int"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "PAYPALISHIRING\n3",
+   "output": "PAHNAPLSIIGYIR"
+  },
+  {
+   "input": "PAYPALISHIRING\n4",
+   "output": "PINALSIGYAHRPI"
+  },
+  {
+   "input": "A\n1",
+   "output": "A"
+  },
+  {
+   "input": "nfkji\n2",
+   "output": "nkifj"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "golg\n7",
+   "output": "golg"
+  },
+  {
+   "input": "deeeapoaa\n7",
+   "output": "deeeaapao"
+  },
+  {
+   "input": "gpjkgh\n6",
+   "output": "gpjkgh"
+  },
+  {
+   "input": "eejaldgdnhcnfkgl\n2",
+   "output": "ejlgncfgeaddhnkl"
+  },
+  {
+   "input": "pbcfgdphcoigdbhlblhjonpflkpbcclainpbeajhihnckjanmaplpdpamfdbgfnmnepokladkhabcbadoaaiboldgoknachagbkjcccaenlkjoemnhgkoknephoikbkfdmjdcfhcldlpgndpicmdhdfffmjdgbkdoilgonbjcdkjengomigjhpjhaeekhmfekkkbdhnihcckdbiffcoehbijgcinncopcbkdlalhponblagbkklckfakeoofdnjbfikgpinakjagpolcjhikgmolmjfkpcjmmcijnejnieondcbikiohcjhibiopdkmcfcfonoldpojhdbjjkjnehhfopodfmjjalnjcdhpgpgaibgfbkpkgmpgcobpflfmfnkbnfmnbbanlmachpfgobeoclnpbncgfhiekildbpjfankndihnbklojnheicoiffcamnhiiggkfpbglkifkclomjgeldmpeoclpghingdbmbjndngcogabdlmpgdlfefdpnbjnkpapibnnldbbeejenjpclcfgocmkeidjiboclcncidpblojhhmedohfnocphajdblbmnjlncbpikonjkpaihikhlkbjpcbolbkkpibihgggekcakdogggklccncjdnkklkcmjhpijpbmngockibimamlmhlicicbkecjghajfenhlohneknioebkhihhfjonefpddoglibengpikhfnjijdnfiiacbjfijnofniokdlbokpoohhlcooilhefhicjdcplfdfalaneafnpiehabbnmolnlhfjacghdkg\n4",
+   "output": "ppdhllenmpgpkabkgcjgpkclifglcghekndogolnkadkklgfmjdobmnjkfmjpfmpnnmglgifiocaggceoibclfbpdeckbcodcblkalbpgkkjkigihbhhkkjdbkjajoklhjdeemfdbdhgbljfkcabahcnadabfeodhbdioonabcakohkehbfdfdppcdfdbigjdnojpekekhikbcejccpdaobbkfkfnigajockmjkmcenncihiikcooohjjhofjncgggbgpbffkmblafocncfkljadhljiocmigblklglechnmjgodmlenjailbjnlfmeioniljeoopdljniopihkcokiggadglcdlcpjnobmmlckganlenbhfopdieihidicinikophclecdffnaihnohjhkcgcihboppcipjikappmdnnkaacoalgahkcelenonokdjhlgdmhfjkoobkemgjahfkdhcifhiincklplglkeojfpnapjiompjiniobkchodfflpdjnhpdjldpabkkgolmbfbncpbopnhedpnnnkneifnikpkfojdplggbnngbpdfpnpbnbejcgcijccdbhmhnhjbncpnkhkbplkbhecogcnnkmhpmcialiiejjeonieihnfolnpfjnibfondbohoificlaafpabllaggfolnbnhjlfmlbadcjnmkimcndmdnjihmbcfbnbhacobighlcjeijpcdbeoahipcfnahebibkbhfhfimmpddagdknepodlphfambjijbikgckjbkmccfhoheggnfjfloohplnbnc"
+  }
+ ]
+}

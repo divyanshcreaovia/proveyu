@@ -1,0 +1,52 @@
+{
+ "problems": {
+  "last-stone-weight": {
+   "order": 1,
+   "pattern": "Take the best item repeatedly"
+  },
+  "connect-ropes": {
+   "order": 2,
+   "pattern": "Take the best item repeatedly"
+  },
+  "min-heap-simulation": {
+   "order": 3,
+   "pattern": "Heap by hand (sift up / sift down)"
+  },
+  "kth-largest-element": {
+   "order": 4,
+   "pattern": "Top k with a heap of size k"
+  },
+  "top-k-frequent": {
+   "order": 5,
+   "pattern": "Top k with a heap of size k"
+  },
+  "k-closest-points": {
+   "order": 6,
+   "pattern": "Top k with a heap of size k"
+  },
+  "sort-k-sorted-array": {
+   "order": 7,
+   "pattern": "Sliding heap of size k + 1"
+  },
+  "merge-k-sorted-arrays": {
+   "order": 8,
+   "pattern": "K-way merge"
+  },
+  "kth-smallest-sorted-matrix": {
+   "order": 9,
+   "pattern": "K-way merge"
+  },
+  "task-scheduler": {
+   "order": 10,
+   "pattern": "Greedy with counts"
+  },
+  "hand-of-straights": {
+   "order": 11,
+   "pattern": "Greedy with counts"
+  },
+  "median-of-data-stream": {
+   "order": 12,
+   "pattern": "Two heaps (running median)"
+  }
+ }
+}

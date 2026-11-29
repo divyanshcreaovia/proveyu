@@ -1,0 +1,68 @@
+{
+ "key": "permutation-in-string",
+ "order": 8,
+ "title": "Permutation in string",
+ "difficulty": "MEDIUM",
+ "statement": "Return true if s2 contains a permutation of s1 as a substring (the same letters with the same counts, in any order).\n\nConstraints: 1 <= |s1|, |s2| <= 10^5, lowercase letters",
+ "inputFormat": [
+  "s1: one line of text",
+  "s2: one line of text"
+ ],
+ "hint": "A fixed window of length |s1| over s2; compare the 26 letter counts (update them in O(1) as the window moves).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s1",
+   "type": "string"
+  },
+  {
+   "name": "s2",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "aa\nbacbab",
+   "output": "false"
+  },
+  {
+   "input": "baa\nacaacb",
+   "output": "false"
+  },
+  {
+   "input": "ac\naaacbaaac",
+   "output": "true"
+  },
+  {
+   "input": "caccb\nab",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bac\nacababacbc",
+   "output": "true"
+  },
+  {
+   "input": "abb\nabaacaccac",
+   "output": "false"
+  },
+  {
+   "input": "bbcc\naccacabaacaabab",
+   "output": "false"
+  },
+  {
+   "input": "baccc\nbcbaacccabbcbabaaccbccbcccccacaabcaabcbbccabaabaa",
+   "output": "true"
+  },
+  {
+   "input": "cacac\nbcaaccaaabacaacbacacbbbaccabbabcabbbaaaccaaabacbcbbabccbcaaabbbcbbabccbabacaaaabcbbbbaaacaababaccbabbcaaccbbbaabcacbbababcaaabaabbaccaccaacaaccbaababaabbbcbccbbcbccbcbaccbccbcabacacbaaacbcaacacaaccbbbbbbcacabccbcbaaaacbaabcacbcbccbbcbababbaaabcaaccccbaacbbabbcbabcccbcbccaccbbababbbbabaaabcbabbbabcabbbcaabcaacccbcccabbaaaaabbabccbbbbcaccbbaacbbacbaccaabcccbabcccbcbccbbacbbcbbaaabaccbbbacabbabcabbbacbbbccabbbbcccabbcbbbbbccccabbabccaabbbbcbbbaacbbccbaacbbccbccbcacaccabacbaacbcbbbaccabbabcbacbcabaabacbcbbacbbbababcccbababaabaaacccbabcacabaabaabbbbbabccbacbaccaacbbccccccbbacbabccabbaaccaabcbbacaabccaccbacbccbacaabbaccabbcbbccabbcaaaaacaacabcabbaabcccbcbacbbbcbbbcaabaccabaaaccacacacabcbcabbbaabababacabcbaccabacaacbababcbccabbbabbcaabccbcbbcbacbbccaaacaabaccabbbbccababcbbbbbcbabcacbbcbabcccccbcaaaababbbbbbbcbcaccccaaacccbabbccabbbaabbbbbccbbcaaaccacaaacaccbbaaaaacbacabbccabcacaabbbbabbbacbcaaacaabacbaccbcacaaabbcaaccaccacacbcbbbbcbbaabaccbcaababccbabcababbabaacaabaaabbbbcaacabbccbbacbaacccbcaccabcabcbbcbcccbcaacabbaacacabaaabacccabbcaaccbcabbbcaacccbbbcabacaccccacaabaaccaabacaaaabbbacbabacbbaabcabcbbcbacccacccbabccabcabbbbbaaabbacaaaccbabbcbbaabbaccbcacbccabacabcabcbccbcaccbcbbcbbbccacbbcbabccaaabaaaaaabaaabccababccbaccbbbbbcaabaabbbbcaababcaaaaaaacabacbaccaabcccbabbcaacccbcccbacabaacbca",
+   "output": "true"
+  }
+ ]
+}

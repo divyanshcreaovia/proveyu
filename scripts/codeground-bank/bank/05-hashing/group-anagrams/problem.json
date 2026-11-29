@@ -1,0 +1,55 @@
+{
+ "key": "group-anagrams",
+ "order": 10,
+ "title": "Group anagrams",
+ "difficulty": "MEDIUM",
+ "statement": "Group words that are anagrams of each other. Sort the words inside each group alphabetically, then sort the groups by their first word. Duplicate words stay in the group.\n\nConstraints: 1 <= number of words <= 10^4, 1 <= |word| <= 20, lowercase letters",
+ "inputFormat": [
+  "words: words on one line, separated by spaces"
+ ],
+ "hint": "Use the sorted letters of a word (or its 26-letter count) as the map key.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "words",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "string[][]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "eat tea tan ate nat bat",
+   "output": "ate eat tea\nbat\nnat tan"
+  },
+  {
+   "input": "a",
+   "output": "a"
+  },
+  {
+   "input": "abc bca xyz",
+   "output": "abc bca\nxyz"
+  },
+  {
+   "input": "ab ba ab",
+   "output": "ab ab ba"
+  },
+  {
+   "input": "z y x",
+   "output": "x\ny\nz"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "listen silent enlist google gogole",
+   "output": "enlist listen silent\ngogole google"
+  },
+  {
+   "input": "aa a",
+   "output": "a\naa"
+  }
+ ]
+}

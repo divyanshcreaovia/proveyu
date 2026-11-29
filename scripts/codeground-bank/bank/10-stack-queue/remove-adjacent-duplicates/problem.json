@@ -1,0 +1,63 @@
+{
+ "key": "remove-adjacent-duplicates",
+ "order": 8,
+ "title": "Remove all adjacent duplicates",
+ "difficulty": "EASY",
+ "statement": "Repeatedly remove two equal neighbouring letters from s until no more can be removed. Return the final string (it is unique).\n\nConstraints: 1 <= |s| <= 10^5, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Push letters on a stack; if the top equals the new letter, pop instead.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "c",
+   "output": "c"
+  },
+  {
+   "input": "bb",
+   "output": ""
+  },
+  {
+   "input": "aab",
+   "output": "b"
+  },
+  {
+   "input": "bccaa",
+   "output": "b"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "caab",
+   "output": "cb"
+  },
+  {
+   "input": "ccccacca",
+   "output": ""
+  },
+  {
+   "input": "bbaacacaabab",
+   "output": "cacbab"
+  },
+  {
+   "input": "cbbbababccacabccaacbcaabccabacaabca",
+   "output": "cbababacabcbcbabacbca"
+  },
+  {
+   "input": "cccacabcabacbbaaacbbbabaaacacbcbaabbcccacacbaaaacabbcbcccacccbbacacbccccccaacabacbbccbabacaacbbccbcbacabcaacbbaababbcbbbccbcbbbbccbbaaabccaccbabaaccbcaccbaabcbabccbaacccbabaabacbbaccaccbbaaccbaabacaabaaaccbacbbbbaccabaabbccccabaccabababacbbaabaccaccbbacaaccbcbbcccbbabcababbcbaaaaaacbccbccabcccabaccbcaaabcccabaabaabcaaaaabcbacbababbbcabcccbcaaaababaaaaabbabaaabcaabcbccccababcbccacbccbccbcbcccaaacbbcbaabbaababacaabcbaccabcaccbbcccbbcacbabacbbcaaaccabbcbbaacbbaaaacbccabcacbbaabaaaabbbbcbabaacbcabbaccbaaaacbacbabbabcabbbacccbabacacbabaaacbbbaaacbbcbbcbbababccacbbbaaacbaaaacbcacccbbaccabcbccaccbbccbcbaaaaccaaccbabbcaaaaacbbabcaabcbbbbbbaabbcabbcbbcbbababccccbabaccaabcbcccccabcabbcabacbbbbcbacbcbbbbababbbccbbbbbbbaacaabbbbaaccbacababbbbcbcabbcbccccababacbcbabccabaabacabcacbcabaaccbabcbaacaacbbaaccbbccabcbaccaaacbaaaccacccabbaaabccbcccaccaccabcbcbbbabcbcaabccbcabaabbbbccabbacaccbaaccccabaabcacbaaabbbabcbaacbcccccbbacbbcacbbbcbcbcacabaccacbcabcabbcaacbacbccbccaaaaaaacaacbccbbbababbbabcabccbacbcacabbacbacbaabccacacccbacbacacbbacacababaabbabbaacccbbccbacbcbaccacccccbbaababcbccccaacbacabbbcccaabbcccbbcbcccabacbaaacccabccacbcacaaccaabbcbabbccaaabaabbbacacababbbbccaccacbccbaccacbcbbccccbbbcccabccbcbaabbbcacabcbaccbbabcaaccbbcbaabccbcccaacaaaaacaacabbccccaabcbcccacccabcaccbabacbcacbacacbcabcabcbbcccaaabacacacbbcabbbcbcbccbcacbaabbcbabcaaaaacacaccaaabcbbbabaaabcbaaabacbcababbcccaaaccbaabbcbccbbbbabbbccaaabaccaaacccbbbbababbcbcccaccaaccabacbbacabccbbacacbcbabcccbcccbbcbbbcaaaabcaacaabcaaaabbaaaaabcbcabbcbacbacaacabbacacbcaaabaccbacbccabcaaabbcacbbcbcbabacbcbbbcbcacbccacaaabcaaabcaabccbabaabacaaabbbbacacacabcbacabcbacacaacacaaccccbbcccbabaccacacbbccccaacbbbccacabbcaabbccacbaccbcacbccabbbcbaccbaacbacaaabcbcaaacababccbcbabbcbcbcbbbbcaaaaacaabbcbbbcacbaabaaaaaccccccaababbcacbcacabaaabbcbccbcaaabcabaacabaaabaabbbbbcbcabbabbbabacbbbcbaabbabaccbbbbacbbcbcbbcaabcccacbaccbbccacbbbbaabbbcababababcabcabcaacbccabcacbcaabbbcbcbbaccaccacbcbaccccccbbcabcaacbccacacc",
+   "output": "cacabcabacacbabacacbcbcacacbcacbcacacacbcabacbababcbacababacacbacbcacbabacabacbacbabcabacbcabcababcabcabcabcbacbababcbabcbacbcbcbacbcbabacbabcacbcbabcbcbcacbabacacbabacbacababacbacbcbcacbcbabcacacabcbabcbcabcacababacbcabacbacabacbcacbababacbcbabcabcacbcbcbabcbcbabcbcbabcbabcabacacbabacacabcbcabcabacbabacabacacacbacbacacacacababacbacbcbcbabcbcbacabcbcabacbacabacbcabacacababcbacacabcababacbcacbacacbcabcababacacbcbacbcbabcacacbcbababcbabacbcabacabcbababcabacbcbacacabacacbcbabcabcbcacbacbacacbcababacbabcacabcbabacbcbcbcacbacabcabcacacabcbacabcbacbabcabacacacbabcacbabcbabcbacabcbcacabacbacbcbabcacabacacbcacacabcabacbcbabacbcbabcacbcbcababababcabcbcacbcbcbcacbcb"
+  }
+ ]
+}

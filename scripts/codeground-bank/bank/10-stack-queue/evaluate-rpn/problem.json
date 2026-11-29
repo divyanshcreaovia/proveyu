@@ -1,0 +1,63 @@
+{
+ "key": "evaluate-rpn",
+ "order": 17,
+ "title": "Evaluate reverse Polish notation",
+ "difficulty": "MEDIUM",
+ "statement": "tokens is an expression in reverse Polish notation: each token is an integer or one of + - * /. Evaluate it. Division truncates toward zero. The expression is valid, never divides by zero and every step fits in a 32-bit integer.\n\nConstraints: 1 <= number of tokens <= 10^4, every number token and every intermediate result is in [-2^31, 2^31 - 1]",
+ "inputFormat": [
+  "tokens: words on one line, separated by spaces"
+ ],
+ "hint": "Push numbers on a stack. On an operator pop two values (the second pop is the left operand) and push the result.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "tokens",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "15 2 *",
+   "output": "30"
+  },
+  {
+   "input": "9 -2 /",
+   "output": "-4"
+  },
+  {
+   "input": "1 10 - 12 -",
+   "output": "-21"
+  },
+  {
+   "input": "15 -5 -",
+   "output": "20"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "4 11 -",
+   "output": "-7"
+  },
+  {
+   "input": "14 11 8 * 18 * 12 0 + -1 17 / + + +",
+   "output": "1610"
+  },
+  {
+   "input": "8 3 / 4 -3 - * 4 -6 + 2 6 - / +",
+   "output": "14"
+  },
+  {
+   "input": "8 10 *",
+   "output": "80"
+  },
+  {
+   "input": "12 18 / 13 / 7 +",
+   "output": "7"
+  }
+ ]
+}

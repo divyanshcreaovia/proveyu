@@ -1,0 +1,11 @@
+{
+ "key": "sliding-window-two-pointers",
+ "title": "Sliding Window and Two Pointers",
+ "summary": "Replace nested loops over pairs and subarrays with pointers that only move forward: pair sums on sorted arrays, 3Sum, fixed and variable windows for longest, shortest and counting problems, exactly-K by subtraction, and the monotonic deque for window maximums.",
+ "order": 6,
+ "prerequisites": [
+  "arrays",
+  "strings",
+  "hashing"
+ ]
+}

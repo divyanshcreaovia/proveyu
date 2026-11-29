@@ -1,0 +1,68 @@
+{
+ "key": "combinations",
+ "order": 20,
+ "title": "Combinations (n choose k)",
+ "difficulty": "MEDIUM",
+ "statement": "Return all combinations of k different numbers from 1..n. Each combination is in increasing order and the list is in lexicographic order.\n\nConstraints: 1 <= n <= 12, 1 <= k <= n",
+ "inputFormat": [
+  "n: an integer",
+  "k: an integer"
+ ],
+ "hint": "Choose the next number from the numbers bigger than the last one you picked.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[][]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1\n1",
+   "output": "1"
+  },
+  {
+   "input": "4\n2",
+   "output": "1 2\n1 3\n1 4\n2 3\n2 4\n3 4"
+  },
+  {
+   "input": "2\n2",
+   "output": "1 2"
+  },
+  {
+   "input": "4\n3",
+   "output": "1 2 3\n1 2 4\n1 3 4\n2 3 4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2\n1",
+   "output": "1\n2"
+  },
+  {
+   "input": "9\n1",
+   "output": "1\n2\n3\n4\n5\n6\n7\n8\n9"
+  },
+  {
+   "input": "3\n3",
+   "output": "1 2 3"
+  },
+  {
+   "input": "3\n1",
+   "output": "1\n2\n3"
+  },
+  {
+   "input": "9\n9",
+   "output": "1 2 3 4 5 6 7 8 9"
+  }
+ ]
+}

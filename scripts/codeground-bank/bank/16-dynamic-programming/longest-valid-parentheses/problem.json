@@ -1,0 +1,63 @@
+{
+ "key": "longest-valid-parentheses",
+ "order": 40,
+ "title": "Longest valid parentheses",
+ "difficulty": "HARD",
+ "statement": "Return the length of the longest substring of s that is a valid parentheses string: every \"(\" is closed by a later \")\" and every \")\" closes an earlier \"(\". Return 0 if there is none.\n\nConstraints: 0 <= |s| <= 10^5, characters ( and )",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Keep a stack of indices (start with -1 as a base). On \")\" pop; the length is i minus the new top, or the new top is i if the stack is empty.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "))",
+   "output": "0"
+  },
+  {
+   "input": ")(",
+   "output": "0"
+  },
+  {
+   "input": ")))",
+   "output": "0"
+  },
+  {
+   "input": "))))(",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "(",
+   "output": "0"
+  },
+  {
+   "input": ")(((())",
+   "output": "4"
+  },
+  {
+   "input": "()(()))((((())(",
+   "output": "6"
+  },
+  {
+   "input": "(()()))))))())())(())(()",
+   "output": "6"
+  },
+  {
+   "input": "()))()())))((((())((())())))))))))()(()))(())(()((()())(((()(())(()))(()((((()(()(()())(())()))())))()))))())(()))()())()(((()))()())(()())))())())())))(())()))(()())(()))((((()))((())())(())()(((()())())((()(((()()))))((()((()))))())(((()()(()))))()(()()))))()()())())()()()))()())()(()))())))()(()()()))()))(()))(((()))())()))(",
+   "output": "94"
+  }
+ ]
+}

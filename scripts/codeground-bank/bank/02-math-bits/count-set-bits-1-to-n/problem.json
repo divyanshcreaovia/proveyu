@@ -1,0 +1,59 @@
+{
+ "key": "count-set-bits-1-to-n",
+ "order": 18,
+ "title": "Total set bits from 1 to N",
+ "difficulty": "HARD",
+ "statement": "Return the total number of set bits in all integers from 1 to n.\n\nConstraints: 1 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Bit k repeats in blocks of 2^(k+1): each full block has 2^k ones, then add the ones in the last partial block.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "long",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3",
+   "output": "4"
+  },
+  {
+   "input": "4",
+   "output": "5"
+  },
+  {
+   "input": "1",
+   "output": "1"
+  },
+  {
+   "input": "7",
+   "output": "12"
+  },
+  {
+   "input": "17",
+   "output": "35"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "1000000000",
+   "output": "14846928141"
+  },
+  {
+   "input": "1073741823",
+   "output": "16106127360"
+  },
+  {
+   "input": "999999937",
+   "output": "14846927007"
+  }
+ ]
+}

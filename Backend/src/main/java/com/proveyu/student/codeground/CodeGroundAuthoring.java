@@ -54,6 +54,8 @@ public class CodeGroundAuthoring {
     private final CodeGroundContent content;
     private final CodeGroundAuthored store;
     private final CodeExecutionService runner;
+    private final CodeGroundJudge judge;
+    private final CodeGroundTests bankTests;
     private final ObjectMapper json;
     private final AdminAuditService audit;
 
@@ -120,6 +122,7 @@ public class CodeGroundAuthoring {
 
     /** Saves the draft; what students see changes only on publish. */
     public void saveProblem(UUID admin, Spec spec) {
+        refuseBank(spec);
         List<String> errors = check(spec, topicKeys());
         if (!errors.isEmpty()) throw invalid(errors);
         store.saveProblem(spec.key(), spec.topicKey(), write(spec));
@@ -149,6 +152,7 @@ public class CodeGroundAuthoring {
             topics.add(t.key());
             for (Spec p : t.problems() == null ? List.<Spec>of() : t.problems()) {
                 if (p == null) continue;
+                refuseBank(p);
                 Spec spec = new Spec(p.key(), t.key(), p.title(), p.difficulty(), p.statement(), p.args(), p.returnType(), p.hint(), p.note(),
                         p.tests(), p.hiddenTests(), p.solution());
                 check(spec, topics).forEach(e -> errors.add((spec.key() == null ? "A problem" : spec.key()) + ": " + e));
@@ -169,6 +173,7 @@ public class CodeGroundAuthoring {
     public Published publish(UUID admin, String key) {
         CodeGroundAuthored.ProblemRow row = row(key);
         Spec s = spec(row.spec());
+        if (s.bank()) return publishBank(admin, key, row, s);
         List<String> errors = check(s, topicKeys());
         if (!errors.isEmpty()) return new Published(false, errors, null, List.of());
 
@@ -206,6 +211,48 @@ public class CodeGroundAuthoring {
         return new Published(true, List.of(), null, List.of());
     }
 
+    /**
+     * A problem-bank problem: its full reference program (C++) must pass every visible and hidden test within the time limit, and
+     * every language's starter must read the first test. The bank checked all this before export; this re-checks it on the real judge.
+     */
+    private Published publishBank(UUID admin, String key, CodeGroundAuthored.ProblemRow row, Spec s) {
+        if (s.solution() == null || s.starters() == null || s.tests() == null || s.tests().isEmpty() || s.timeLimitMs() == null) {
+            return new Published(false, List.of("This bank problem is incomplete; export it again from scripts/codeground-bank"), null, List.of());
+        }
+        List<IoCase> all = new ArrayList<>(s.tests());
+        all.addAll(bankTests.hidden(key));
+        CodeGroundJudge.Judged j = judge.judge(s.solution().language(), s.solution().code(), s.timeLimitMs(), all);
+        if (j.compileError() != null) return new Published(false, List.of("The reference solution does not compile"), j.compileError(), List.of());
+        List<Failure> failures = new ArrayList<>();
+        for (int i = 0; i < all.size() && failures.size() < 10; i++) {
+            CodeGroundJudge.Outcome o = j.outcomes().get(i);
+            if (o.passed()) continue;
+            boolean visible = i < s.tests().size();
+            failures.add(new Failure((visible ? "Test " + (i + 1) : "Hidden test " + (i - s.tests().size() + 1)), cut(all.get(i).input()),
+                    cut(all.get(i).output()), cut(o.actual()), o.status() == CodeGroundJudge.Status.PASSED ? null : cut(o.error() == null ? o.status().name() : o.error())));
+        }
+        if (!failures.isEmpty()) return new Published(false, List.of("The reference solution does not pass every test on this judge"), null, failures);
+        for (Map.Entry<String, String> e : s.starters().entrySet()) {
+            CodeGroundJudge.Judged r = judge.judge(e.getKey(), e.getValue(), s.timeLimitMs(), List.of(new IoCase(s.tests().get(0).input(), null)));
+            if (r.compileError() != null || r.outcomes().get(0).status() != CodeGroundJudge.Status.PASSED) {
+                String why = r.compileError() != null ? r.compileError() : r.outcomes().get(0).error();
+                return new Published(false, List.of("The " + e.getKey() + " starter does not run on this judge"), why, List.of());
+            }
+        }
+        store.publish(key, row.spec());
+        content.refresh();
+        audit.log(admin, "CODE_GROUND_PUBLISH", "CODE_GROUND_PROBLEM", key, "Published " + s.title());
+        return new Published(true, List.of(), null, List.of());
+    }
+
+    /** Bank problems are changed in scripts/codeground-bank and imported again, so their tests and starters stay checked together. */
+    private void refuseBank(Spec incoming) {
+        boolean stored = incoming != null && incoming.key() != null && store.problem(incoming.key()).map(r -> spec(r.spec()).bank()).orElse(false);
+        if ((incoming != null && incoming.bank()) || stored) {
+            throw bad("'" + incoming.key() + "' comes from the problem bank: change it in scripts/codeground-bank and import the SQL again");
+        }
+    }
+
     public void unpublish(UUID admin, String key) {
         row(key);
         store.publish(key, null);
@@ -217,6 +264,7 @@ public class CodeGroundAuthoring {
         row(key);
         if (store.used(key)) throw bad("Students have already worked on this problem. Unpublish it instead, so their history and points stay");
         store.deleteProblem(key);
+        bankTests.evict();
         content.refresh();
         audit.log(admin, "CODE_GROUND_PROBLEM_DELETE", "CODE_GROUND_PROBLEM", key, "Deleted " + key);
     }

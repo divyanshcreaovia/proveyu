@@ -1,0 +1,55 @@
+{
+ "key": "min-stack",
+ "order": 6,
+ "title": "Min stack",
+ "difficulty": "EASY",
+ "statement": "Run operations on a stack that can also report its minimum. Each row is one operation: [1, x] push x, [2] pop, [3] report the top, [4] report the minimum. Every operation is valid (no pop or report on an empty stack). Return the reported values in order. Every operation must be O(1).\n\nConstraints: 1 <= operations <= 5 * 10^4, -10^9 <= x <= 10^9, at least one report",
+ "inputFormat": [
+  "ops: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Store pairs (value, minimum so far) on the stack.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "ops",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "6\n1 5\n1 3\n4\n2\n4\n3",
+   "output": "3 5 5"
+  },
+  {
+   "input": "7\n1 -2\n1 0\n1 -3\n4\n2\n3\n4",
+   "output": "-3 0 -2"
+  },
+  {
+   "input": "2\n1 7\n3",
+   "output": "7"
+  },
+  {
+   "input": "4\n1 2\n1 2\n2\n4",
+   "output": "2"
+  },
+  {
+   "input": "4\n1 1\n1 9\n4\n3",
+   "output": "1 9"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "5\n1 1000000000\n1 -1000000000\n4\n2\n4",
+   "output": "-1000000000 1000000000"
+  },
+  {
+   "input": "8\n1 4\n1 3\n1 2\n4\n2\n4\n2\n4",
+   "output": "2 3 4"
+  }
+ ]
+}

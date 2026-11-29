@@ -1,0 +1,63 @@
+{
+ "key": "remove-duplicates-sorted-list-ii",
+ "order": 10,
+ "title": "Remove duplicates from a sorted list II",
+ "difficulty": "MEDIUM",
+ "statement": "The list is sorted in non-decreasing order. Delete every value that appears more than once, so only values that were unique are left. Return the list.\n\nConstraints: 0 <= nodes <= 300, -100 <= value <= 100",
+ "inputFormat": [
+  "head: the list values on one line, separated by spaces (an empty line for an empty list)"
+ ],
+ "hint": "Use a dummy node before the head and skip whole runs of equal values.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "head",
+   "type": "ListNode"
+  }
+ ],
+ "returnType": "ListNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "-3",
+   "output": "-3"
+  },
+  {
+   "input": "-3 -2",
+   "output": "-3 -2"
+  },
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "-2 -1 3 3",
+   "output": "-2 -1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-3 0 4 4",
+   "output": "-3 0"
+  },
+  {
+   "input": "-1 0 4 4",
+   "output": "-1 0"
+  },
+  {
+   "input": "-3 -2 -1 -1 1 2 6",
+   "output": "-3 -2 1 2 6"
+  },
+  {
+   "input": "-3 -3 -3 -3 -3 -2 -2 -1 -1 -1 0 0 0 0 0 0 2 3 3 3 3 4 4 5 5 6 6 6",
+   "output": "2"
+  },
+  {
+   "input": "-3 -3 -3 -3 -3 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 0 0 0 0 1 1 1 1 1 1 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 4 4 4 4 4 4 4 4 4 4 5 5 5 5 5 5 5 5 5 5 5 6 6 6 6 6 6 6 6 6 6 6 6",
+   "output": ""
+  }
+ ]
+}

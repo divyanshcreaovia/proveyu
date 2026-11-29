@@ -1,0 +1,55 @@
+{
+ "key": "product-except-self",
+ "order": 17,
+ "title": "Product of array except self",
+ "difficulty": "MEDIUM",
+ "statement": "Return an array where answer[i] is the product of every element except nums[i]. Do not use division.\n\nConstraints: 2 <= n <= 10^5, -30 <= nums[i] <= 30; every answer and the product of any prefix or suffix of nums fit in a 32-bit integer.",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "answer[i] = (product of everything on the left) x (product of everything on the right).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 3 4",
+   "output": "24 12 8 6"
+  },
+  {
+   "input": "-1 1 0 -3 3",
+   "output": "0 0 9 0 0"
+  },
+  {
+   "input": "2 3",
+   "output": "3 2"
+  },
+  {
+   "input": "0 0 5",
+   "output": "0 0 0"
+  },
+  {
+   "input": "5 -2 1 1",
+   "output": "-2 5 -10 -10"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "0 4 0",
+   "output": "0 0 0"
+  },
+  {
+   "input": "1 1 1 1",
+   "output": "1 1 1 1"
+  }
+ ]
+}

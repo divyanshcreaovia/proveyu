@@ -1,0 +1,63 @@
+{
+ "key": "length-of-last-word",
+ "order": 12,
+ "title": "Length of the last word",
+ "difficulty": "EASY",
+ "statement": "Return the length of the last word in s. Words are separated by spaces and s may have extra spaces at the start or the end. There is at least one word.\n\nConstraints: 1 <= |s| <= 10^4, English letters and spaces",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Skip trailing spaces from the right, then count characters until the next space.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "Hello World",
+   "output": "5"
+  },
+  {
+   "input": "   fly me   to   the moon  ",
+   "output": "4"
+  },
+  {
+   "input": "zayax yaxc ",
+   "output": "4"
+  },
+  {
+   "input": "cxza   ",
+   "output": "4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "  yyyaa a x ccca",
+   "output": "4"
+  },
+  {
+   "input": "  zzaz acyaaz ",
+   "output": "6"
+  },
+  {
+   "input": "  zcyy cyxzy b ay z aaaz zyza aac ",
+   "output": "3"
+  },
+  {
+   "input": "zzac xccc abaxxy bzxa ya x zxbzz   ",
+   "output": "5"
+  },
+  {
+   "input": "y xbz yazcbc a bcxb z xzab azacac a zz a caz xcbzbb c yz xzc xaz az yx bcxx yxyxza c xcbzay zcbxzy b azazx bazb zc c zbbaca xxz xxzyz czabc xbxxa ycczc x zbxbz y xxyacc bcbyxz x bz ba yayxac cbyza baz xxbaa bybyxx aaza yaccy cczxab xyyab ccbxxb ybyz xbz cxcbx axc c baabb aazzcx yacz xa yxa z bazzza bxzz cyax aby zabxyz yb xxbbyx zxcz ya x b bzbxxx c x za xbzzxc by cbyacb axb byyaa z ybxay yxa cbzx xy zzya c z czz yccxa xaz y xbazcy zacx ycyz bzcyba czx ybbzbx zc a zxcz xxayc babc bbb cxxyzy bx zx bcyayz cbxcx acxz azy zz yyzxbx yax aza c z cxax xcza cx xbz c c azb zzycx xczaaa azyca yyzyza zacaby zzaxbb abzaaa cc b b abbaxx zb cbcy aayc yy cbcc ac b zby bx y azcxzz by zbcb xbzczx xzy cbzyx abccyb cxcyx x ay cybc cy ca baxyax xxcc ybbyyb bzyay cxaa ca ycxyay b zb ybc a xaycbc zzcb acazzx y z bz bxb bay bb xazx zxxzy ycy bcbxby ba bx zx zbczbz yaca acbac zx cx cb xxcyx zbycb abcb zxbxz zxcabb y aya xb xxcazc accx aa yycz b cazz zxbx yyxba aza xzyxaz bbxzyx xyybc a z axbx xb cyyxyy zbbxcy z cacbz ayc y xacxa c x x ybxx y b ba zc za zxxzb xxa yxx abzcz zabzyz y cyyb xyb xa zx cz azxzzy bcaca bcy ayxxx ycy a zxbb xz xx z aby ya zzb za by xaz cx czbb cbya bby xxazaz c yzybcx xxcb yab zbcxy yab zbxz acxa ycb zbcxbc a bzaccb caa zxzybc b ca xc xxxbxz ccyx zzb ax a bcxzac zyby x xcyxb a zbxby bxycy zbbxax cycyya bxz a axxaa zzyb z xbxyx cxazcx xbxzx y yczc zaa z aaay bbz zz cy ac zbxb bxxzb c azzx yyayyz ybcyc xy zcbyza bxzyz zyxxzx ybyzzy azc z cxy z ybzby c yzabbb zyy xyxzx aaxzzz a cybcxc ayzcbb xczyzb a x xxzbc czbx xbzxbc xyyycy bxac zx yyyxz xcbxz cz bccbx xbzyy xycyc zxyxc zyyyy zccyyz zxyac xxcxyz bzyc abac bayc bb acayx az a ay bzbzyy yca yazzz c b ayayz bac yxcazy zcccc azabac ax cxa z c bby yzaby xcybbb zzb bx xcxxyy abyycb zyz zcz zzc yby bxzz bxbac abbba zabzzz caab bacbyz zazbc ycc aazzb ayxac yxaab bcx zbbcy azxz b zyybyx zczb cb za abz zcbzcc bcxbz b ybbyyz xxxxc c bxa xa x b b xx yzxz zaybc aya ccczb ccxbb xazy azbzyz acca czzzaz czayx cyay zzbbc yb zxax acc ccabz cyazc zcyx b x axczyb zcacc bzczb cxab aabcc xbzzz yxzzyy aycxax zz bxza yx aaycby zbbayz xyc y bbzyyz aaybz xy xbcx cyy yczaa c zbxc y bbxaz aa bzza zycy z cyb cx czbzca cx cyxzcz a cbyxyz xaa cbccb zc acab abyxy xb x x ac a yaa b cxbb zz bxbcay zbcxa ba z yzbac yx zc zcbbz y zcaz cxaac y yyb yxycz ybx aycaa xcbz b b xaz yc xyxz x xa xy by yyycbc yy yaz yab cczxcz bbaxxc xbccac byzbx xb ycxzxa azy baxyx byyxx cazczz zy z zz bbzzxa axyc zzccy ybccza yx ac c bcb bac bzzbxb bcyyy yyxzxa caxca yba ay aczy yxbay ba a zyyazc xy cxaabb cy baa babx cyyyya bz ccbyzz xzaxc zc ccx xxbxx bcxcxx y xc a axya axx abbab b cba xcybbb y xa axyxy zy byayc acbbcb zby zza yaba zcczx ybza acxbxc ycc cc xab bx yba xcbxy azbz cxxzb z by ccya y xcyb xbbc bac ybcz yx abycb ccaac yc cyxyca xax baybcz zxbb zzca yca za ybxx cx yxzc zy acayac b ycx cza xbbz xz xzyyz xzaab zz yzby a czyzb zccc bxacy zzzxx by cab baxz byabcx cyy y yyc ayy a c xzy yaxy zxyx x xczzcc ya ccyyc za xxzaxc zaa aaxyax bcaxy ba czzyac bcabx xaxb acyb zxa xzcz bcc acyz zayc xzaxza zxab cyxccx yaxay zx xyb byyyz ayc acccz abxx bxz c c zxzxcb ccybx ycz xxcyy xyxaa bz xxxz y zbcz ya cab baxabz yxzy bcybz zbc bc cyyz cy acabc zxy yxyac xy ycaza cb zcx xax xcbzzc ycyax zxx cbbbc bcx ycaxab zcxz zbaa y z yacyy x ayx bayx xxbz z bcca xbczz abbcbc xycaz xa a bc a xy ayaz xbz ac axx aaz ac b cab byza aayzaz cbac acabcz xacb ax bbaxax byccba cacc xybyac azccxc abczbb xcccxa za zbyy c cycycy y by aca cbc accba y zxabzc ",
+   "output": "6"
+  }
+ ]
+}

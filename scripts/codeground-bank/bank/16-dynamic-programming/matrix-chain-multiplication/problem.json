@@ -1,0 +1,59 @@
+{
+ "key": "matrix-chain-multiplication",
+ "order": 34,
+ "title": "Matrix chain multiplication",
+ "difficulty": "HARD",
+ "statement": "There are n - 1 matrices; matrix i has size dims[i] x dims[i + 1]. Multiplying a p x q matrix by a q x r matrix costs p x q x r. Return the minimum total cost to multiply the whole chain.\n\nConstraints: 2 <= n <= 100, 1 <= dims[i] <= 100",
+ "inputFormat": [
+  "dims: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Interval DP: cost(i, j) = min over k of cost(i, k) + cost(k + 1, j) + dims[i] x dims[k + 1] x dims[j + 1].",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "dims",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "40 20 30 10 30",
+   "output": "26000"
+  },
+  {
+   "input": "10 20 30",
+   "output": "6000"
+  },
+  {
+   "input": "10 20",
+   "output": "0"
+  },
+  {
+   "input": "1 2 3 4 3",
+   "output": "30"
+  },
+  {
+   "input": "10 30 5 60",
+   "output": "4500"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "10 27 79 46 45 70 74 77 3 62 83 1 19 52 84 2 37 79 80 11 41 15 49 85 51 38 100 26 4 57 89 11 12 76 83 70 73 95 8 54 58 97 18 99 94 52 68 77 12 92 47 61 73 21 85 65 10 49 65 67 47 20 100 9 85 56 7 92 69 10 48 38 48 44 40 19 76 36 33 80 82 69 79 26 80 73 42 51 69 56 60 82 38 10 59 93 76 81 53 58",
+   "output": "277902"
+  },
+  {
+   "input": "91 37 59 84 3 53 3 90 24 72 48 87 94 41 36 94 45 84 5 26 81 98 89 45 74 45 12 91 61 91 86 38 4 32 64 53 5 62 51 23 27 43 44 70 92 61 47 6 12 21 22 83 8 13 80 22 4 81 46 18",
+   "output": "438831"
+  },
+  {
+   "input": "5 4 3 2 1",
+   "output": "38"
+  }
+ ]
+}

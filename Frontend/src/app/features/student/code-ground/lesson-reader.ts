@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
-import { Guide, LanguageKey } from './code-ground.models';
+import { TitleCasePipe } from '@angular/common';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { Guide, LanguageKey, ProblemCard, Slide } from './code-ground.models';
 import { CodeLanguage } from './code-ground.service';
 
 const TABS: { key: LanguageKey; label: string; file: string }[] = [
@@ -16,9 +18,15 @@ const TAGS: Record<string, { icon: string; tone: string }> = {
   'Syntax': { icon: 'bi-code-slash', tone: 'syntax' },
   'Pattern': { icon: 'bi-diagram-3', tone: 'pattern' },
   'Complexity': { icon: 'bi-speedometer2', tone: 'cost' },
+  'Template': { icon: 'bi-file-earmark-code', tone: 'pattern' },
   'Common mistakes': { icon: 'bi-exclamation-triangle', tone: 'warn' },
+  'Pitfalls': { icon: 'bi-exclamation-triangle', tone: 'warn' },
+  'Interview tips': { icon: 'bi-person-workspace', tone: 'real' },
+  'Practice': { icon: 'bi-trophy', tone: 'adv' },
+  'Roadmap': { icon: 'bi-signpost-split', tone: 'adv' },
   'Going further': { icon: 'bi-rocket-takeoff', tone: 'adv' },
 };
+const LEVEL_TONE: Record<string, string> = { Beginner: 'beg', Intermediate: 'mid', Advanced: 'adv' };
 
 /**
  * A topic's learning guide as a short lesson: contents on the left, one slide at a time on the right (a carousel; arrow keys work).
@@ -27,6 +35,7 @@ const TAGS: Record<string, { icon: string; tone: string }> = {
 @Component({
   selector: 'pm-lesson-reader',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TitleCasePipe],
   styleUrl: './cg-shared.scss',
   template: `
     @let g = guide();
@@ -36,6 +45,7 @@ const TAGS: Record<string, { icon: string; tone: string }> = {
         <h2 class="lr-toc-h">Learning guide</h2>
         <ol>
           @for (s of g.slides; track $index) {
+            @if (s.level && s.level !== g.slides[$index - 1]?.level) { <li class="lr-lvl" [attr.data-level]="levelTone(s.level)">{{ s.level }}</li> }
             <li>
               <button type="button" [class.lr-t-on]="$index === index()" [attr.aria-current]="$index === index() ? 'step' : null" (click)="go($index)">
                 <span class="lr-t-n" [class.lr-t-seen]="g.read || $index < index()">
@@ -58,9 +68,19 @@ const TAGS: Record<string, { icon: string; tone: string }> = {
         </div>
         <div class="lr-body" aria-live="polite" aria-roledescription="slide" [attr.aria-label]="(index() + 1) + ' of ' + g.slides.length">
           @let tag = tagOf(slide().tag);
-          <span class="lr-tag" [attr.data-tone]="tag.tone"><i class="bi" [class]="tag.icon" aria-hidden="true"></i> {{ slide().tag }}</span>
+          <div class="lr-chips">
+            <span class="lr-tag" [attr.data-tone]="tag.tone"><i class="bi" [class]="tag.icon" aria-hidden="true"></i> {{ slide().tag }}</span>
+            @if (slide().level; as lv) { <span class="lr-level" [attr.data-level]="levelTone(lv)">{{ lv }}</span> }
+            @if (slide().pattern; as pt) { <span class="lr-pattern"><i class="bi bi-diagram-3" aria-hidden="true"></i> {{ pt }}</span> }
+          </div>
           <h3>{{ slide().title }}</h3>
           @if (slide().points.length) { <ul>@for (p of slide().points; track $index) { <li>{{ p }}</li> }</ul> }
+          @if (visual(); as v) {
+            <figure class="lr-visual">
+              <img [src]="v.url" [alt]="v.caption" loading="lazy" decoding="async" />
+              <figcaption>{{ v.caption }}</figcaption>
+            </figure>
+          }
           @if (slide().code) {
             <figure class="lr-code">
               <figcaption>
@@ -74,6 +94,21 @@ const TAGS: Record<string, { icon: string; tone: string }> = {
               <pre class="cg-code" role="tabpanel" [attr.aria-label]="label() + ' example'"><code>@for (l of lines(); track $index) {<span class="lr-ln">{{ $index + 1 }}</span>{{ l }}
 }</code></pre>
             </figure>
+          }
+          @if (practice().length) {
+            <div class="lr-practice">
+              <div class="lr-practice-h"><i class="bi bi-trophy" aria-hidden="true"></i> Practise this</div>
+              <ul>
+                @for (p of practice(); track p.key) {
+                  <li><button type="button" (click)="open.emit(p.key)">
+                    <i class="bi" [class.bi-check-circle-fill]="p.solved" [class.bi-circle]="!p.solved" [class.lr-p-done]="p.solved" aria-hidden="true"></i>
+                    <span class="lr-p-title">{{ p.title }}</span>
+                    <span class="lr-p-diff" [attr.data-d]="p.difficulty">{{ p.difficulty | titlecase }}</span>
+                    <span class="visually-hidden">{{ p.solved ? 'solved' : 'not solved yet' }}</span>
+                  </button></li>
+                }
+              </ul>
+            </div>
           }
         </div>
         <div class="lr-foot">
@@ -141,14 +176,45 @@ const TAGS: Record<string, { icon: string; tone: string }> = {
     .lr-foot { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .85rem 1.5rem; border-top: 1px solid var(--cg-line);
       background: var(--cg-sub); }
     .lr-keys { font-size: .72rem; color: var(--pm-muted); }
+    .lr-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .7rem; }
+    .lr-chips .lr-tag { margin-bottom: 0; }
+    .lr-level, .lr-pattern { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .55rem; border-radius: 999px; font-size: .7rem;
+      font-weight: 600; border: 1px solid var(--cg-line); color: var(--pm-muted); }
+    .lr-level[data-level='beg'] { color: #16a34a; border-color: color-mix(in srgb, #16a34a 40%, transparent); }
+    .lr-level[data-level='mid'] { color: #d97706; border-color: color-mix(in srgb, #d97706 40%, transparent); }
+    .lr-level[data-level='adv'] { color: #dc2626; border-color: color-mix(in srgb, #dc2626 40%, transparent); }
+    .lr-lvl { font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--pm-muted); padding: .7rem .5rem .2rem; }
+    .lr-lvl:first-child { padding-top: 0; }
+    .lr-visual { margin: 1.4rem 0 0; max-width: 760px; }
+    .lr-visual img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--cg-line); border-radius: 10px; padding: .75rem; }
+    .lr-visual figcaption { margin-top: .45rem; font-size: .8rem; color: var(--pm-muted); }
+    .lr-practice { margin-top: 1.5rem; max-width: 760px; border: 1px solid var(--cg-line); border-radius: 10px; overflow: hidden; }
+    .lr-practice-h { padding: .55rem .85rem; font-size: .78rem; font-weight: 700; color: var(--pm-heading); background: var(--cg-sub);
+      border-bottom: 1px solid var(--cg-line); }
+    .lr-practice ul { list-style: none; margin: 0; padding: 0; display: block; max-width: none; }
+    .lr-practice li + li { border-top: 1px solid var(--cg-line); }
+    .lr-practice button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: .6rem; width: 100%;
+      padding: .55rem .85rem; font-size: .88rem; color: var(--pm-label); }
+    .lr-practice button:hover { background: var(--cg-sub); color: var(--pm-heading); }
+    .lr-practice button:focus-visible { outline: 2px solid var(--pm-link); outline-offset: -2px; }
+    .lr-p-title { flex: 1; min-width: 0; }
+    .lr-p-done { color: var(--cg-ok); }
+    .lr-p-diff { font-size: .72rem; font-weight: 600; }
+    .lr-p-diff[data-d='EASY'] { color: #16a34a; }
+    .lr-p-diff[data-d='MEDIUM'] { color: #d97706; }
+    .lr-p-diff[data-d='HARD'] { color: #dc2626; }
     @media (max-width: 991.98px) { .lr { grid-template-columns: minmax(0, 1fr); } .lr-toc { position: static; } .lr-keys { display: none; } }
   `],
 })
 export class LessonReader {
   guide = input.required<Guide>();
+  /** The topic's problems, for the practice links on pattern slides. */
+  problems = input<ProblemCard[]>([]);
   saving = input(false);
   completed = output<void>();
   practise = output<void>();
+  open = output<string>();
+  private sanitizer = inject(DomSanitizer);
 
   private topicKey = computed(() => this.guide().topicKey);
   /** Back to the first slide when another topic's guide is shown (not when the same guide is marked read). */
@@ -161,6 +227,23 @@ export class LessonReader {
   file = computed(() => TABS.find(t => t.key === this.lang())!.file);
   label = computed(() => TABS.find(t => t.key === this.lang())!.label);
   lines = computed(() => (this.slide().code?.[this.lang()] ?? '// No example in this language yet').split('\n'));
+  /** The picture as an image: an SVG shown through <img> cannot run scripts (the server also checks it). */
+  visual = computed<{ url: SafeUrl; caption: string } | null>(() => {
+    const v = this.slide().visual;
+    if (!v?.svg) return null;
+    const bytes = new TextEncoder().encode(v.svg);
+    let bin = '';
+    bytes.forEach(b => (bin += String.fromCharCode(b)));
+    return { url: this.sanitizer.bypassSecurityTrustUrl('data:image/svg+xml;base64,' + btoa(bin)), caption: v.caption };
+  });
+  practice = computed(() => {
+    const byKey = new Map(this.problems().map(p => [p.key, p] as const));
+    return (this.slide().problems ?? []).map(k => byKey.get(k)).filter((p): p is ProblemCard => !!p);
+  });
+
+  levelTone(level: Slide['level']): string {
+    return LEVEL_TONE[level ?? ''] ?? 'beg';
+  }
 
   tagOf(tag: string): { icon: string; tone: string } {
     return TAGS[tag] ?? { icon: 'bi-bookmark', tone: 'idea' };

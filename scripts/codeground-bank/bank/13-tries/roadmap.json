@@ -1,0 +1,24 @@
+{
+ "problems": {
+  "implement-trie": {
+   "order": 1,
+   "pattern": "Basic trie operations"
+  },
+  "trie-count-prefix": {
+   "order": 2,
+   "pattern": "Prefix counters"
+  },
+  "word-dictionary-wildcard": {
+   "order": 3,
+   "pattern": "Wildcard search (DFS)"
+  },
+  "longest-word-in-dictionary": {
+   "order": 4,
+   "pattern": "Build words letter by letter"
+  },
+  "count-distinct-substrings": {
+   "order": 5,
+   "pattern": "Suffix trie"
+  }
+ }
+}

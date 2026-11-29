@@ -1,0 +1,68 @@
+{
+ "key": "regular-expression-matching",
+ "order": 41,
+ "title": "Regular expression matching",
+ "difficulty": "HARD",
+ "statement": "Return true if the whole string s matches the pattern p. In p, \".\" matches any single letter and \"x*\" matches zero or more copies of the character x before it (the star always follows a letter or a dot).\n\nConstraints: 0 <= |s| <= 20, 0 <= |p| <= 20, s has lowercase letters, p has lowercase letters, . and *",
+ "inputFormat": [
+  "s: one line of text",
+  "p: one line of text"
+ ],
+ "hint": "dp[i][j]: do s[0..i) and p[0..j) match? For \"x*\": skip it (dp[i][j - 2]) or use it once more if the letter matches (dp[i - 1][j]).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "p",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "bb\n.a",
+   "output": "false"
+  },
+  {
+   "input": "aa\na*",
+   "output": "true"
+  },
+  {
+   "input": "abbaa\na*.*.b*a",
+   "output": "true"
+  },
+  {
+   "input": "bbaba\nb*ba*.*b",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "abbb\nabb*.b*",
+   "output": "true"
+  },
+  {
+   "input": "a\nb*.b*bba",
+   "output": "false"
+  },
+  {
+   "input": "aaab\na*a..*b",
+   "output": "true"
+  },
+  {
+   "input": "ababaab\nb*",
+   "output": "false"
+  },
+  {
+   "input": "abaabaa\n.*a*b.*",
+   "output": "true"
+  }
+ ]
+}

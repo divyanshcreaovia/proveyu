@@ -1,0 +1,7 @@
+def solve(nums):
+    n = len(nums)
+    drops = 0
+    for i in range(n):
+        if nums[i] > nums[(i + 1) % n]:
+            drops += 1
+    return drops <= 1

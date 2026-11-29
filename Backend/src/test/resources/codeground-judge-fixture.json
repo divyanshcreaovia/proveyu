@@ -1,0 +1,130 @@
+{
+"problem": "two-sum",
+"timeLimitMs": 1000,
+"tests": [
+{
+"input": "2 7 11 15\n9",
+"output": "0 1"
+},
+{
+"input": "3 2 4\n6",
+"output": "1 2"
+},
+{
+"input": "3 3\n6",
+"output": "0 1"
+},
+{
+"input": "-1 -2 -3 -4 -5\n-8",
+"output": "2 4"
+},
+{
+"input": "0 4 3 0\n0",
+"output": "0 3"
+},
+{
+"input": "1 5 9 2\n11",
+"output": "2 3"
+},
+{
+"input": "10 -10\n0",
+"output": "0 1"
+},
+{
+"input": "1 2\n3",
+"output": "0 1"
+},
+{
+"input": "-500000000 500000000\n0",
+"output": "0 1"
+},
+{
+"input": "500000000 500000000\n1000000000",
+"output": "0 1"
+},
+{
+"input": "-500000000 -500000000\n-1000000000",
+"output": "0 1"
+},
+{
+"input": "0 0\n0",
+"output": "0 1"
+},
+{
+"input": "1 5 5 3\n10",
+"output": "1 2"
+},
+{
+"input": "5 1 1 9\n14",
+"output": "0 3"
+},
+{
+"input": "4 4 1 2\n8",
+"output": "0 1"
+},
+{
+"input": "7 -3 2 10\n7",
+"output": "1 3"
+},
+{
+"input": "1 2 3 4 5 6 7 8 9 10\n19",
+"output": "8 9"
+},
+{
+"input": "-18 6 -2\n-12",
+"output": "0 1"
+},
+{
+"input": "-7 -10 -2\n-12",
+"output": "1 2"
+},
+{
+"input": "-4 13\n9",
+"output": "0 1"
+},
+{
+"input": "-16 -15 6 10 14 -9 14 -1\n-3",
+"output": "2 5"
+},
+{
+"input": "2 4 8 12 0 6 -3 -18\n-16",
+"output": "0 7"
+},
+{
+"input": "17 -9 8 -19 -11 13 20 -8\n5",
+"output": "5 7"
+},
+{
+"input": "-20 0 -11 4 4 16 -13 5 11\n-24",
+"output": "2 6"
+},
+{
+"input": "-5 0 -4\n-4",
+"output": "1 2"
+},
+{
+"input": "2 14\n16",
+"output": "0 1"
+},
+{
+"input": "14 -15 -20 15 -10 8 -10\n-35",
+"output": "1 2"
+},
+{
+"input": "-20 -15 -14 9 -12 20 -13\n-25",
+"output": "4 6"
+},
+{
+"input": "13 0 -11\n13",
+"output": "0 1"
+},
+{
+"input": "-15 -8 0 4 -20 -8 -5 -20 -5 -7\n4",
+"output": "2 3"
+}
+],
+"stdout": {
+"cpp": "\n##PROVEYU-CASE 0##\n\n##PROVEYU-ANSWER 0 0.0##\n0 1\n\n##PROVEYU-CASE 1##\n\n##PROVEYU-ANSWER 1 0.0##\n1 2\n\n##PROVEYU-CASE 2##\n\n##PROVEYU-ANSWER 2 0.0##\n0 1\n\n##PROVEYU-CASE 3##\n\n##PROVEYU-ANSWER 3 0.0##\n2 4\n\n##PROVEYU-CASE 4##\n\n##PROVEYU-ANSWER 4 0.0##\n0 3\n\n##PROVEYU-CASE 5##\n\n##PROVEYU-ANSWER 5 0.0##\n2 3\n\n##PROVEYU-CASE 6##\n\n##PROVEYU-ANSWER 6 0.0##\n0 1\n\n##PROVEYU-CASE 7##\n\n##PROVEYU-ANSWER 7 0.0##\n0 1\n\n##PROVEYU-CASE 8##\n\n##PROVEYU-ANSWER 8 0.0##\n0 1\n\n##PROVEYU-CASE 9##\n\n##PROVEYU-ANSWER 9 0.0##\n0 1\n\n##PROVEYU-CASE 10##\n\n##PROVEYU-ANSWER 10 0.0##\n0 1\n\n##PROVEYU-CASE 11##\n\n##PROVEYU-ANSWER 11 0.0##\n0 1\n\n##PROVEYU-CASE 12##\n\n##PROVEYU-ANSWER 12 0.0##\n1 2\n\n##PROVEYU-CASE 13##\n\n##PROVEYU-ANSWER 13 0.0##\n0 3\n\n##PROVEYU-CASE 14##\n\n##PROVEYU-ANSWER 14 0.0##\n0 1\n\n##PROVEYU-CASE 15##\n\n##PROVEYU-ANSWER 15 0.0##\n1 3\n\n##PROVEYU-CASE 16##\n\n##PROVEYU-ANSWER 16 0.0##\n8 9\n\n##PROVEYU-CASE 17##\n\n##PROVEYU-ANSWER 17 0.0##\n0 1\n\n##PROVEYU-CASE 18##\n\n##PROVEYU-ANSWER 18 0.0##\n1 2\n\n##PROVEYU-CASE 19##\n\n##PROVEYU-ANSWER 19 0.0##\n0 1\n\n##PROVEYU-CASE 20##\n\n##PROVEYU-ANSWER 20 0.0##\n2 5\n\n##PROVEYU-CASE 21##\n\n##PROVEYU-ANSWER 21 0.0##\n0 7\n\n##PROVEYU-CASE 22##\n\n##PROVEYU-ANSWER 22 0.0##\n5 7\n\n##PROVEYU-CASE 23##\n\n##PROVEYU-ANSWER 23 0.0##\n2 6\n\n##PROVEYU-CASE 24##\n\n##PROVEYU-ANSWER 24 0.0##\n1 2\n\n##PROVEYU-CASE 25##\n\n##PROVEYU-ANSWER 25 0.0##\n0 1\n\n##PROVEYU-CASE 26##\n\n##PROVEYU-ANSWER 26 0.0##\n1 2\n\n##PROVEYU-CASE 27##\n\n##PROVEYU-ANSWER 27 0.0##\n4 6\n\n##PROVEYU-CASE 28##\n\n##PROVEYU-ANSWER 28 0.0##\n0 1\n\n##PROVEYU-CASE 29##\n\n##PROVEYU-ANSWER 29 0.0##\n2 3\n",
+"python": "\n##PROVEYU-CASE 0##\n\n##PROVEYU-ANSWER 0 0.0##\n0 1\n\n##PROVEYU-CASE 1##\n\n##PROVEYU-ANSWER 1 0.0##\n1 2\n\n##PROVEYU-CASE 2##\n\n##PROVEYU-ANSWER 2 0.0##\n0 1\n\n##PROVEYU-CASE 3##\n\n##PROVEYU-ANSWER 3 0.0##\n2 4\n\n##PROVEYU-CASE 4##\n\n##PROVEYU-ANSWER 4 0.0##\n0 3\n\n##PROVEYU-CASE 5##\n\n##PROVEYU-ANSWER 5 0.0##\n2 3\n\n##PROVEYU-CASE 6##\n\n##PROVEYU-ANSWER 6 0.0##\n0 1\n\n##PROVEYU-CASE 7##\n\n##PROVEYU-ANSWER 7 0.0##\n0 1\n\n##PROVEYU-CASE 8##\n\n##PROVEYU-ANSWER 8 0.0##\n0 1\n\n##PROVEYU-CASE 9##\n\n##PROVEYU-ANSWER 9 0.0##\n0 1\n\n##PROVEYU-CASE 10##\n\n##PROVEYU-ANSWER 10 0.0##\n0 1\n\n##PROVEYU-CASE 11##\n\n##PROVEYU-ANSWER 11 0.0##\n0 1\n\n##PROVEYU-CASE 12##\n\n##PROVEYU-ANSWER 12 0.0##\n1 2\n\n##PROVEYU-CASE 13##\n\n##PROVEYU-ANSWER 13 0.0##\n0 3\n\n##PROVEYU-CASE 14##\n\n##PROVEYU-ANSWER 14 0.0##\n0 1\n\n##PROVEYU-CASE 15##\n\n##PROVEYU-ANSWER 15 0.0##\n1 3\n\n##PROVEYU-CASE 16##\n\n##PROVEYU-ANSWER 16 0.0##\n8 9\n\n##PROVEYU-CASE 17##\n\n##PROVEYU-ANSWER 17 0.0##\n0 1\n\n##PROVEYU-CASE 18##\n\n##PROVEYU-ANSWER 18 0.0##\n1 2\n\n##PROVEYU-CASE 19##\n\n##PROVEYU-ANSWER 19 0.0##\n0 1\n\n##PROVEYU-CASE 20##\n\n##PROVEYU-ANSWER 20 0.0##\n2 5\n\n##PROVEYU-CASE 21##\n\n##PROVEYU-ANSWER 21 0.0##\n0 7\n\n##PROVEYU-CASE 22##\n\n##PROVEYU-ANSWER 22 0.0##\n5 7\n\n##PROVEYU-CASE 23##\n\n##PROVEYU-ANSWER 23 0.0##\n2 6\n\n##PROVEYU-CASE 24##\n\n##PROVEYU-ANSWER 24 0.0##\n1 2\n\n##PROVEYU-CASE 25##\n\n##PROVEYU-ANSWER 25 0.0##\n0 1\n\n##PROVEYU-CASE 26##\n\n##PROVEYU-ANSWER 26 0.0##\n1 2\n\n##PROVEYU-CASE 27##\n\n##PROVEYU-ANSWER 27 0.0##\n4 6\n\n##PROVEYU-CASE 28##\n\n##PROVEYU-ANSWER 28 0.0##\n0 1\n\n##PROVEYU-CASE 29##\n\n##PROVEYU-ANSWER 29 0.0##\n2 3\n"
+}
+}

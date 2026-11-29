@@ -1,0 +1,95 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "The topic that separates good from great",
+  "points": [
+   "Graph questions test whether you can turn a story (courses, cities, a grid, words) into nodes and edges, and then pick BFS, DFS, Dijkstra, union-find or topological sort.",
+   "Grid problems (islands, rotting oranges, flood fill) are graphs in disguise, and they appear in many online tests.",
+   "Striver A2Z has a full graph section of more than 50 problems; NeetCode and LeetCode 150 each have 10 to 15 graph questions."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Google Maps and ride apps find the fastest route on a graph of roads (Dijkstra and A*).",
+   "Course prerequisites, build tools (npm, Maven, Gradle) and spreadsheets order work with a topological sort.",
+   "Social networks (friend suggestions), the web (PageRank), network routers and recommendation systems are all graphs."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "Nodes, edges, and a visited set",
+  "points": [
+   "Store the graph as an adjacency list: for every node, the list of its neighbours. It uses O(V + E) memory.",
+   "BFS (queue) visits nodes in layers, so the first time you reach a node it is by the fewest edges. DFS (stack or recursion) goes as deep as possible and is great for components, cycles and paths.",
+   "Always keep a visited set, otherwise a cycle makes your loop run forever.",
+   "Weighted edges: Dijkstra with a min-heap (no negative weights), Bellman-Ford (negative weights, or \"at most k edges\"), Floyd-Warshall (all pairs, small graphs).",
+   "Pick the tool by the question: connected? (BFS/DFS/union-find), order of tasks? (topological sort), cheapest tree? (Kruskal/Prim), shortest path? (BFS or Dijkstra)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Adjacency list and DFS",
+  "points": [
+   "Build the adjacency list from the edge list, then DFS: mark the node, visit every unvisited neighbour."
+  ],
+  "code": {
+   "javascript": "const n = 4, edges = [[0, 1], [0, 2], [1, 3]];\nconst adj = Array.from({ length: n }, () => []);\nfor (const [u, v] of edges) { adj[u].push(v); adj[v].push(u); }\nadj.forEach((a) => a.sort((x, y) => x - y));\nconst seen = new Array(n).fill(false), order = [];\nfunction dfs(u) {\n  seen[u] = true; order.push(u);\n  for (const v of adj[u]) if (!seen[v]) dfs(v);\n}\ndfs(0);\nconsole.log(order.join(' '));   // 0 1 3 2",
+   "python": "n, edges = 4, [(0, 1), (0, 2), (1, 3)]\nadj = [[] for _ in range(n)]\nfor u, v in edges:\n    adj[u].append(v)\n    adj[v].append(u)\nfor a in adj:\n    a.sort()\nseen, order = [False] * n, []\n\n\ndef dfs(u):\n    seen[u] = True\n    order.append(u)\n    for v in adj[u]:\n        if not seen[v]:\n            dfs(v)\n\n\ndfs(0)\nprint(*order)   # 0 1 3 2",
+   "java": "import java.util.*;\n\npublic class Main {\n    static List<List<Integer>> adj = new ArrayList<>();\n    static boolean[] seen;\n    static StringBuilder order = new StringBuilder();\n    static void dfs(int u) {\n        seen[u] = true;\n        order.append(order.length() > 0 ? \" \" : \"\").append(u);\n        for (int v : adj.get(u)) if (!seen[v]) dfs(v);\n    }\n    public static void main(String[] args) {\n        int n = 4; int[][] edges = {{0, 1}, {0, 2}, {1, 3}};\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (int[] e : edges) { adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }\n        for (List<Integer> a : adj) Collections.sort(a);\n        seen = new boolean[n];\n        dfs(0);\n        System.out.println(order);   // 0 1 3 2\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nvector<vector<int>> adj;\nvector<bool> seen;\nstring order_;\nvoid dfs(int u) {\n    seen[u] = true;\n    order_ += (order_.empty() ? \"\" : \" \") + to_string(u);\n    for (int v : adj[u]) if (!seen[v]) dfs(v);\n}\nint main() {\n    int n = 4; vector<pair<int, int>> edges = {{0, 1}, {0, 2}, {1, 3}};\n    adj.assign(n, {});\n    for (auto [u, v] : edges) { adj[u].push_back(v); adj[v].push_back(u); }\n    for (auto& a : adj) sort(a.begin(), a.end());\n    seen.assign(n, false);\n    dfs(0);\n    cout << order_ << endl;   // 0 1 3 2\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Topological sort (Kahn's algorithm)",
+  "points": [
+   "Count the incoming edges of every node. Start with the nodes that have 0, remove them one at a time, and lower the count of their neighbours.",
+   "If you cannot remove all nodes, the graph has a cycle (so course schedules and build orders are impossible)."
+  ],
+  "code": {
+   "javascript": "const n = 4, edges = [[0, 1], [0, 2], [1, 3], [2, 3]];\nconst adj = Array.from({ length: n }, () => []), indeg = new Array(n).fill(0);\nfor (const [u, v] of edges) { adj[u].push(v); indeg[v]++; }\nconst q = [], order = [];\nfor (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);\nfor (let h = 0; h < q.length; h++) {\n  const u = q[h]; order.push(u);\n  for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);\n}\nconsole.log(order.join(' '));   // 0 1 2 3",
+   "python": "from collections import deque\n\nn, edges = 4, [(0, 1), (0, 2), (1, 3), (2, 3)]\nadj = [[] for _ in range(n)]\nindeg = [0] * n\nfor u, v in edges:\n    adj[u].append(v)\n    indeg[v] += 1\nq = deque(i for i in range(n) if indeg[i] == 0)\norder = []\nwhile q:\n    u = q.popleft()\n    order.append(u)\n    for v in adj[u]:\n        indeg[v] -= 1\n        if indeg[v] == 0:\n            q.append(v)\nprint(*order)   # 0 1 2 3",
+   "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        int n = 4; int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};\n        List<List<Integer>> adj = new ArrayList<>(); int[] indeg = new int[n];\n        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n        for (int[] e : edges) { adj.get(e[0]).add(e[1]); indeg[e[1]]++; }\n        Deque<Integer> q = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);\n        StringBuilder sb = new StringBuilder();\n        while (!q.isEmpty()) {\n            int u = q.poll();\n            sb.append(sb.length() > 0 ? \" \" : \"\").append(u);\n            for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v);\n        }\n        System.out.println(sb);   // 0 1 2 3\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int n = 4; vector<pair<int, int>> edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}};\n    vector<vector<int>> adj(n); vector<int> indeg(n, 0);\n    for (auto [u, v] : edges) { adj[u].push_back(v); indeg[v]++; }\n    queue<int> q;\n    for (int i = 0; i < n; i++) if (indeg[i] == 0) q.push(i);\n    string out;\n    while (!q.empty()) {\n        int u = q.front(); q.pop();\n        out += (out.empty() ? \"\" : \" \") + to_string(u);\n        for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);\n    }\n    cout << out << endl;   // 0 1 2 3\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "BFS and DFS visit every node and edge once: O(V + E). Kahn's algorithm is also O(V + E).",
+   "Dijkstra with a heap is O((V + E) log V). Bellman-Ford is O(V x E). Floyd-Warshall is O(V^3), fine up to about 400 nodes.",
+   "An adjacency list needs O(V + E) memory; an adjacency matrix needs O(V^2), too much for 10^5 nodes.",
+   "On a grid with R rows and C columns, there are R x C nodes and about 4 x R x C edges."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "No visited set (infinite loop on a cycle), or marking visited when you pop instead of when you push (the same node gets queued many times).",
+   "Using BFS for weighted shortest paths. It is only right when every edge costs the same; use Dijkstra for weights.",
+   "Dijkstra with negative weights gives wrong answers. Use Bellman-Ford there.",
+   "Recursive DFS on a 300 x 300 grid can overflow the stack in Java and Python; use an explicit stack or BFS.",
+   "Forgetting that a graph can be disconnected: start a search from every unvisited node."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Union-Find (disjoint set union) answers \"are these connected?\" in almost O(1) and powers Kruskal's minimum spanning tree and \"redundant connection\".",
+   "Strongly connected components (Kosaraju, Tarjan), bridges and articulation points are the standard hard graph topics.",
+   "Multi-source BFS (rotting oranges, 01 matrix, walls and gates) starts from all sources at once.",
+   "Dijkstra variants: minimum effort path, cheapest flights with at most k stops (needs the number of stops in the state), network delay time."
+  ],
+  "code": null
+ }
+]

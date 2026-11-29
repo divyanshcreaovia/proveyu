@@ -1,0 +1,10 @@
+{
+ "key": "searching-sorting",
+ "title": "Searching and Sorting",
+ "summary": "Search sorted data in O(log n), find first / last positions, search rotated arrays and matrices, binary search on the answer for min / max problems, and write merge sort and quick sort yourself.",
+ "order": 7,
+ "prerequisites": [
+  "arrays",
+  "sliding-window-two-pointers"
+ ]
+}

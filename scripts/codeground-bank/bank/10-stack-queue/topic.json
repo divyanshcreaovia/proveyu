@@ -1,0 +1,10 @@
+{
+ "key": "stack-queue",
+ "title": "Stack and Queue",
+ "summary": "Use stacks and queues to match brackets, cancel neighbours, design a min stack and a two-stack queue, evaluate expressions, and solve next-greater, stock span and histogram problems in O(n) with a monotonic stack.",
+ "order": 10,
+ "prerequisites": [
+  "arrays",
+  "strings"
+ ]
+}

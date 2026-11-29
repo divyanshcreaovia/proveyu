@@ -1,0 +1,63 @@
+{
+ "key": "word-dictionary-wildcard",
+ "order": 2,
+ "title": "Design a word dictionary with wildcards",
+ "difficulty": "MEDIUM",
+ "statement": "Support two operations. \"a:word\" adds a word. \"s:pattern\" asks whether a stored word matches the pattern, where \".\" can stand for any single letter and the lengths must be equal. Return \"true\" or \"false\" for every s token, in order.\n\nConstraints: 1 <= tokens <= 10^4, 1 to 25 lowercase letters (or dots in a pattern), at least one s token",
+ "inputFormat": [
+  "ops: words on one line, separated by spaces"
+ ],
+ "hint": "Store the words in a trie. For a \".\", try every child at that level (DFS).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "ops",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "string[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "a:ba a:ca s:b a:ba a:ba s:.b.",
+   "output": "false false"
+  },
+  {
+   "input": "s:aba s:. a:cbba a:a s:ab.",
+   "output": "false false false"
+  },
+  {
+   "input": "a:b a:acba s:a.a s:..c",
+   "output": "false false"
+  },
+  {
+   "input": "a:baa a:cbb a:cbac a:bbc s:.b. s:cb..",
+   "output": "true true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "a:aacb a:acc s:... a:a a:abc a:a a:bbc a:aacb s:.",
+   "output": "true true"
+  },
+  {
+   "input": "s:.. s:b s:.. s:.a",
+   "output": "false false false false"
+  },
+  {
+   "input": "a:cccb a:cccb s:. s:.bac a:bcb a:b a:a a:ac s:c.a. a:ac a:ac s:.c.b a:bbcc a:ac a:ac a:cccb s:..ac s:.",
+   "output": "false false false true false true"
+  },
+  {
+   "input": "s:ca s:.c. a:aa s:.c",
+   "output": "false false false"
+  },
+  {
+   "input": "a:c s:b s:b. s:bbcb s:a a:c a:bb a:bbcb a:a a:a a:a a:a a:abaa a:a s:. a:c a:c a:abaa a:a s:. s:a.aa s:c a:a s:.b s:c s:a a:a a:a a:c s:. s:a a:abaa s:c a:a s:bbcb s:c s:. s:. s:a a:c s:a..a a:a a:bb s:c a:c s:bc a:a s:c a:abaa s:bc a:c s:a a:bc a:c s:a s:. a:bbcb a:bb a:a s:c a:a s:. s:. s:c s:.bcb a:bbcb s:..c. a:bb a:bb a:a a:abaa s:bbcb s:b s:.ba. a:bb a:a s:bc s:.baa s:c s:...a s:. a:c s:.bcb a:c a:abaa s:a a:bc a:bbcb a:c s:. s:. s:.bcb s:.bcb s:. a:a s:. a:c s:b s:.... s:bb a:b a:a a:b s:bbcb a:a s:. s:abaa s:c s:a s:c a:a a:c a:a a:a s:. s:. s:a a:b a:c a:bc s:c s:a a:abaa s:bbc. s:bb",
+   "output": "false false false false true true true true true true true true true true true true true true true true true false true false true true true true true true true true true true false true true true true true true true true true true true true true true false true true true true true true true true true true true true true true true"
+  }
+ ]
+}

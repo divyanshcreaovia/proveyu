@@ -1,0 +1,63 @@
+{
+ "key": "implement-trie",
+ "order": 1,
+ "title": "Implement a trie (prefix tree)",
+ "difficulty": "MEDIUM",
+ "statement": "Support three operations on a set of words. Each token is \"i:word\" (insert word), \"s:word\" (is word in the set?) or \"p:prefix\" (does any inserted word start with prefix?). Return \"true\" or \"false\" for every s and p token, in order.\n\nConstraints: 1 <= tokens <= 2 x 10^4, words have 1 to 20 lowercase letters, at least one s or p token",
+ "inputFormat": [
+  "ops: words on one line, separated by spaces"
+ ],
+ "hint": "A trie node has 26 children and an \"end of word\" flag. Insert and search both walk one letter per step.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "ops",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "string[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "i:bb s:bb s:a i:a s:a",
+   "output": "true false true"
+  },
+  {
+   "input": "i:bbaba p:b i:bbb s:bbaba i:ab s:ab",
+   "output": "true true true"
+  },
+  {
+   "input": "i:abbab s:ba i:babab s:ba i:aaaba s:babab",
+   "output": "false false true"
+  },
+  {
+   "input": "s:aba p:a s:ababa s:ababa",
+   "output": "false false false false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "p:bab i:bab i:ba p:bbbba s:aaba",
+   "output": "false false false"
+  },
+  {
+   "input": "p:aaaab s:aab i:aabba p:aabba p:aabba p:abbb p:baab s:aaa p:aab s:aaaab",
+   "output": "false false true true false false false true false"
+  },
+  {
+   "input": "i:b i:bbbba i:a p:bbbb s:b p:a s:b p:a s:b",
+   "output": "true true true true true true"
+  },
+  {
+   "input": "p:bbaba p:ababa i:bb i:baa p:ababa p:abab s:bb i:abab s:aba s:ababa i:bbaa s:abab s:bbaa s:abab i:abba s:abba i:bb s:aaba i:bbaba s:ababa s:aaba p:aaba p:abab p:baa i:bbaba p:bbaba s:a p:bbaba p:abba i:bbaa p:aba i:ababa s:aaba s:b i:aba s:b",
+   "output": "false false false false true false false true true true true false false false false true true true false true true true false false false"
+  },
+  {
+   "input": "p:b i:a s:aabab p:a p:a p:a s:aab p:ab p:a i:ab p:a s:ababa s:ab s:aab p:b s:abab s:a i:aabab i:abab p:b i:abab p:ba i:ababa s:a s:a s:ab p:aab i:b s:ababa i:a i:a i:ab p:abab i:a i:aaba s:a s:a s:ab p:aabab p:aaba i:a p:aaba s:aaba s:a p:ab p:a i:abab s:b p:b p:ab s:a p:aabab p:ab s:aab p:abab p:a p:ababa s:ba p:aabab s:b p:a p:ababa p:a i:a p:ab p:a p:a p:aaba p:aabab s:abab i:a i:ab p:b p:ab p:ababa i:a i:ab p:abab i:b s:abab s:ba s:ab s:abab p:b s:a p:ba p:ba s:b s:aabab i:a i:b i:a i:ababa i:ab p:aab i:aab i:ababa i:a i:b s:a s:abab s:ab p:ba s:abab s:ba s:a s:aab p:aaba i:ab i:a s:ba i:a i:aaba p:ab i:b s:ba s:a i:a i:aabab s:a i:aab p:ab i:ba i:ab i:b p:b s:a i:aaba i:a i:b i:aaba s:aabab p:a s:a p:ba p:a s:aaba s:ab i:ab p:a i:ab p:a s:aabab i:a s:a s:ab s:abab i:a i:ab p:ba p:abab p:abab i:aab s:aab p:aab i:aaba s:abab s:a i:a p:ab p:aabab p:abab i:a s:a i:a i:aab s:a p:abab p:ba i:aaba i:a s:ababa p:ab p:a i:abab p:ab p:ba s:ab i:a s:a s:abab s:ab s:a i:aabab i:a s:aabab i:b s:aab p:abab i:ab i:a s:abab i:aaba p:aaba p:a p:aabab s:ab i:ab i:ab s:a i:aabab p:ba p:a p:b i:aaba s:ababa p:b s:aabab s:ba s:ab s:aabab p:aabab s:ab s:b i:aab p:a i:ab s:a i:a i:aab p:a s:ab i:abab p:aaba s:aabab i:aabab i:ab p:b p:aabab s:aabab p:ba p:aab i:a s:a i:ab p:ab i:ab p:abab s:b i:aab p:a p:ab p:a i:ba s:aab s:abab p:a p:aabab p:aaba i:ba s:ba s:ab p:ab s:aaba i:abab p:b i:a s:abab p:aab i:aabab p:a s:aab s:ba p:b i:aab p:a p:a s:aabab s:aab p:ba s:ababa p:a i:aaba i:a p:a s:ab p:ba i:a i:aabab s:ba s:a s:ababa s:a i:a i:aabab s:a p:a i:aabab p:aaba s:a i:a i:a i:abab p:b p:ab p:b i:a i:aab i:ab p:aabab s:a s:ab p:a i:a p:ababa i:ab i:aaba s:ab s:aabab p:aabab p:aaba s:ba i:abab i:ababa p:ba p:aabab p:a p:a p:ba p:b s:a s:ababa i:a s:ababa s:ba i:ab s:a i:ab s:abab p:aabab s:ababa s:a i:abab i:abab i:a s:abab i:aaba i:abab i:ab s:ba s:a p:ab p:aab i:aab s:aabab s:abab s:ab i:a i:a i:b s:ab p:ab p:ab p:b p:a i:ab s:ba i:ababa p:aab i:ba s:aab s:abab p:aaba i:ba p:a p:abab i:ababa s:aabab s:a i:aab s:aab p:abab i:a p:aab i:b i:ab s:a i:ab i:ba s:a s:ababa s:ab s:aaba i:aabab s:ababa s:a i:a i:aab p:b i:aaba i:a i:a p:aab i:aaba i:ab s:aabab s:a s:a i:abab p:a p:b i:a i:aaba i:abab i:ababa i:ba i:a s:ba s:ab i:abab s:ababa p:b p:aabab s:a s:aabab s:a i:a p:ab p:a s:b i:a s:abab s:ab p:a p:a s:aab s:a p:aaba s:ab i:ab s:ababa i:ababa i:abab s:b s:a i:abab s:ba p:ab i:aab s:abab p:aabab p:aaba i:ababa s:aaba p:ab i:a p:b i:aaba i:aab p:b p:a s:a s:aabab i:a p:ab s:ab p:ba p:ab i:ab s:a p:ba p:ab i:a s:b i:ababa p:ababa p:aab s:aabab p:a i:abab s:a p:ba p:ab s:aabab p:aaba p:ab i:b p:b p:abab s:aab i:a i:aab p:a s:a p:a i:ababa p:ab p:ba i:a p:ba s:ab p:ba p:ababa i:aabab s:b i:a p:aaba p:b i:aaba s:abab i:ba p:ababa s:ababa p:ababa p:b i:abab i:aab i:ababa p:a p:ababa p:a i:ab p:a p:aab i:abab i:ab s:b s:aaba p:aab p:a i:aabab i:ababa i:a p:a i:aab i:aabab s:a s:aabab i:aab i:b p:a p:b s:b i:aaba s:ababa i:ababa i:b s:ababa s:ba s:a s:ba p:b p:a s:b p:aab s:ababa i:a i:a s:ab p:a i:ababa i:ab p:a i:aaba i:ab i:aabab p:abab s:aabab s:a s:b s:aabab p:aaba p:ababa s:ab i:abab i:ab i:ab p:aabab p:ab i:aabab s:ab p:a p:ababa p:aabab s:aab i:b i:aaba i:aabab p:a p:ab s:aab p:abab s:ababa s:b i:ababa s:b i:aabab s:a p:aab s:aabab s:ababa i:a s:ab i:ab p:aab p:a s:ba i:b i:a p:ba p:ba i:a i:aaba i:a i:ab s:a s:a i:ab i:aaba s:ababa s:ba i:a s:aaba s:ab s:a p:aaba i:a p:aaba i:aaba i:aaba s:a s:aabab p:a i:ab s:ababa p:aaba i:ababa p:a s:ab s:aabab s:b p:ba p:ab p:ab i:ab p:b s:a s:a s:ab i:ab p:a s:aaba i:a i:a i:aab s:ab p:a p:a p:a i:ababa s:ab i:ab i:aaba p:ab s:ab s:a p:a p:ab s:ab i:ba i:a s:ab s:ba s:a p:aab s:a s:abab p:aabab p:ababa i:aaba s:ab i:abab s:aab i:aab i:ababa p:ababa i:aab p:b s:aaba s:aabab s:ab s:abab p:aabab i:abab i:ababa i:ab s:ab s:a p:aab i:abab s:aaba p:a i:aabab s:ab i:b i:aaba s:ab i:a s:a p:b p:ab p:aabab s:aaba p:ab i:ba i:a p:aabab s:a i:ab i:ab p:a p:aaba i:a i:a i:aabab s:ababa i:ababa p:a s:a i:aabab s:ab p:ba s:aaba p:ababa i:aabab i:aab p:abab p:a s:a i:aab p:aabab s:ba p:aaba i:abab s:ba i:a i:ba p:a s:aabab i:aabab s:b p:ab s:ab s:ba p:ababa i:a s:a i:aaba p:aaba i:ab s:a i:aabab s:ab s:abab i:a i:aab p:aaba p:abab p:abab p:a s:aaba s:ab i:b i:aab p:ababa p:a p:ab s:b p:b s:ababa i:ab s:aaba p:aab s:ab p:ab s:aabab i:aab p:ba p:aabab s:ab i:aab s:a p:aabab s:a i:b i:aabab p:ab i:a p:aab p:aabab s:ab i:ba p:ab s:ababa i:a p:aaba s:b s:ab i:aab p:ab p:a i:aabab p:ba s:aabab s:a",
+   "output": "false false true true true false false true true false true false false false true false false true true true true true true true true true true true true true true true true true true true true true true false true true true false true true true true true true true true true true true true true true true true false true true true true false false true true true true true true false true false true true true false true false true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true true"
+  }
+ ]
+}

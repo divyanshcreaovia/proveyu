@@ -1,0 +1,12 @@
+{
+ "key": "graphs",
+ "title": "Graphs",
+ "summary": "Model a problem as a graph or grid and solve it with BFS, DFS, flood fill, multi-source BFS, cycle checks, topological sort, union-find, MST, Dijkstra, Bellman-Ford, Floyd-Warshall, SCCs and bridges.",
+ "order": 15,
+ "prerequisites": [
+  "recursion-backtracking",
+  "stack-queue",
+  "trees",
+  "heap-priority-queue"
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "key": "coin-change-min",
+ "order": 8,
+ "title": "Coin change: fewest coins",
+ "difficulty": "MEDIUM",
+ "statement": "Return the fewest coins needed to make amount, with unlimited coins of each value. Return -1 if it cannot be made.\n\nConstraints: 1 <= n <= 12, 1 <= coins[i] <= 10^4, 0 <= amount <= 10^4",
+ "inputFormat": [
+  "coins: integers on one line, separated by spaces (an empty line for an empty array)",
+  "amount: an integer"
+ ],
+ "hint": "dp[a] = 1 + min(dp[a - coin]) over all coins <= a, with dp[0] = 0.",
+ "note": "Greedy (largest coin first) is wrong: coins [1, 3, 4] and amount 6 needs 2 coins (3 + 3), not 3.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "coins",
+   "type": "int[]"
+  },
+  {
+   "name": "amount",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 5\n11",
+   "output": "3"
+  },
+  {
+   "input": "2\n3",
+   "output": "-1"
+  },
+  {
+   "input": "1\n0",
+   "output": "0"
+  },
+  {
+   "input": "186 419 83 408\n6249",
+   "output": "20"
+  },
+  {
+   "input": "3 7\n5",
+   "output": "-1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "301 160 367 192 378 464 209 453 397 355 163 418\n10000",
+   "output": "22"
+  },
+  {
+   "input": "7 11\n10000",
+   "output": "912"
+  },
+  {
+   "input": "2 5 10 1\n27",
+   "output": "4"
+  }
+ ]
+}

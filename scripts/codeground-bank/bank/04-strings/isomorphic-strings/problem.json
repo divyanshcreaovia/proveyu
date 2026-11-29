@@ -1,0 +1,68 @@
+{
+ "key": "isomorphic-strings",
+ "order": 8,
+ "title": "Isomorphic strings",
+ "difficulty": "EASY",
+ "statement": "Two strings are isomorphic if the characters of s can be replaced to get t, where every character maps to exactly one character and no two characters map to the same one. Return true if s and t are isomorphic.\n\nConstraints: 1 <= |s| = |t| <= 5 x 10^4, printable ASCII characters without spaces",
+ "inputFormat": [
+  "s: one line of text",
+  "t: one line of text"
+ ],
+ "hint": "Keep two maps (s to t and t to s) and check both stay consistent.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "t",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "egg\nadd",
+   "output": "true"
+  },
+  {
+   "input": "foo\nbar",
+   "output": "false"
+  },
+  {
+   "input": "paper\ntitle",
+   "output": "true"
+  },
+  {
+   "input": "badc\nbaba",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "cbc\nyzy",
+   "output": "true"
+  },
+  {
+   "input": "bcacd\nyzxzw",
+   "output": "true"
+  },
+  {
+   "input": "ddbdcaaacddbbaca\nxzzyzxxyxzzzxxyy",
+   "output": "false"
+  },
+  {
+   "input": "bbdabccdcacdabadbbabcbbbcdaaacadbc\nyywxyzzwzxzwxyxwyyxyzyyyzwxxxzxwyz",
+   "output": "true"
+  },
+  {
+   "input": "dcbbdbccacbccdbabccacbbcbdbdabcbdbdbbbbcaaacaaddccbaabcdaabcdbddbbbacdbcacccdabbdcccacdadbcaabdddbdccadbbaabcaabbdadabbbdadcaccdcbcaddcadbbbabbbbbcccdbdbaacbddbcbddbcacbbdcaddaadbccaaccccaabdaaacacdaccacdcacadaaaabadcadddbdbcdadaaaadadccbbcdddccccaddaabacacacccbdacbaadacbbccaddcbadcbbbbbacadbdaaabbbccdbcdbbddbbbbadaabbdbadccbcaccbbbadcdcdaabadbdcbcbaddbbbcacadabdcbbbbbbbabbdbababadcaddbbbadddaabdbbddbdccacbdbddddbacbacbdcbaadbdadabcabbababbbcbbcccdbcdbddcadabadcdccdccccadaaaddcacacdcbadbbdcdbbcddcabcddbdbadacbddbacabbadcbdbadddabccdadddcdacdacbddcbdcdaaaacddbbbdddcdaacbcbbcbbdcacdcaabaddbaddbbcccbdccdcddadaaadbdcdcaddabdcccbbabbadccaabddcddbbddaddddccdabaaadbbcdababcaccdbbdbcdccdcabdddcadbcbcdaccaabcdabbbccbcabccdcbbddabcacdbdadcdcbdbcabdaddacdcbddaaabbaaaaaadacccbdbabbadacadbbcadabbccbbbcbdcbadbcdcccacbaccbccdadaaadababdcadccabdacdccbabbabacaadaccdcbabacacdcdddcadbacacbcdbddbbcdbdacabbbadddddbdaabdddbacaadbacdcdbcabddbdcdbaacbadbaacbbabbcdccccdbcbdbadadcacaacdccabcabbbccbaadbabcacbbbbaadabcddbcadcacabdbbcbddaabcbaadbadacccdccdcacabdcadbcadadbcaacddacacddaacaadabbabccdacaadddacdbaadddbdcbcabddbcdcbbccadaaababcacacbadaaabaacdcbdcadaacbccbdbbdbdaabdaccacaacaaadaacdbaaabbacabbdabcabdacdcdbababdbddccbbbcbbdabccaacadaaaaabbcdbaadadbdccddbcadbadcbbbdadbbbddaadacabbabbbdddbacdbabaaccdaddbdcaadcbbbbadcbdaabcdaacaaadcaddccabbdddaadccaacababbddcbcddbccdcdcdcabcbbbadccbadbbaccdcbbaddcadcdcadcbdbddacacacbbcddddcbccbcccdacadbbdbccaabbbbbdcbcacdbacbccdcaacbaddcbbcbbbbcbcbadadabdabdbaabaccdadcbbcacdabcaccabbaccabdabdbdabbbbdabdbdaddcabaacdcabdaaccdccbcabdddabcbaabcbdccaabddcadbcabbbaabdcbdccabcabcdcadccbabbaddbbddaddabbbbabcababcbdbcadbadcabcbadbacabccbdcabddababbadbdcbcaaaaadddccbccbabaacbddbbcaaccddbbbbcdcaaacccdbddabdcdadcadcbbbdbacccdaadddbcdbcacdbcabbadbcaadbadcbddaddabbacaccadacdddbccabacbddaacddacababdcdabbbabcaddabbcabcadacadcbdbdaabaccdcdbaddaaaaadacdbddbbdcbcbabdabcaadbadcaadbdddcddadccab\nzzxxyyxyzyzyyyzyzyzzzxxyzxzyxzzzzyzzyzyzyxxxzxyzyyxxzxxxzzzyzzyyyyxyzxyxyxxxxxzyzyyzxxyxxzyxyzxyyxyxyzyyyyxxyzxzxyxyyyxyzyyxyyxxxyzyyzyzxzyxxxzyyxxzyyzzxxyxyxyzyxxzzzyxxxzzzzyxyyzzyzxyxyzxyxzzyyyyzxxyzzxzyyyyzxyxyzxyyzxyxyxzyzyyzyyxzxzzzzxzxxyxzxxxyxzyzxyxyzzxxyyxzyxzxyxxyzxyxzxyxzyzzxzxxxzzyxyyxzxxyyxyyyyyzxyzzxxxxyzyxzyzzyyyyxzzzxyzzzxxxzzzyzxxyyzyzyxzxzxzzxzzxzzxzzyxxxzxyyxxyyyzzyyyxyxxzxxzxxyzxyyyyyxxxzyxyzxxzyzxxxxxxxxxzxzxyzzzzzyxxzxxzyxzyzyxyzyxzyyyzzyxzzyyzyzzyyzxyyxzzyxxxzyzyzyzzyyyyyzzzzyzxyzyxyyzxxzxxyzxzzxzxxyyzxyyxzxzxzyxyxyzxzzxxyyxxxyzzzyzyxxzzzyxyxyyzzyzyxyxyxzxxzxyyxyxxyzzyzyzyxxyyzyyyzyyzxyyxzyyxzyxxyzzzxxzzzyzzxzzxxyzyzxzzyyyzxxxyzyxxzyzzzyyyxxyxzxxzyyyyzxyzzyyzxxxzyxzzzyyyxyyzyzxxzzzyzxzxyxyxzxzxyxyyzxxxyyzxxzyzyxyxxyxzzzxyzzxxyxxzxxxzzyzzzyyyxyzzyyxyyzyyxyxyxzyzyzzzyzzyyyyxxxyzxzxyxxxzzzzzxxxyxyxzyzxzxzyzxyzyxxxyzzyzzzxxxxyyxyyzxxyyzzxzzyyyyzzzxxzxzxxzxxzyyyyxyxxzxxyzxyxxzxzzxzyxzzyxzzxyyxxyyyyyzzyzxyzzxzzyxzyxyzyxzzzzzxxxxxzxxzzxxxzxzzxxxzxzyxzzxzyxxxzyzxyzzzyzzyzzxyyzyzyxyyzxzxyyxxzzyyzxzzxyyyzyzxxyzzyzxyxyyyyxyxyxxzzyzxxyxyzyzyxzyzxyyyxzzzyxxyzxyxzxyzyzyxzyzyzxzxxxyxyxyxzzyyzxyzyyyyyzyzzyzzzyxzzzzyyzxyyxxzyxyxzxyyzxyxzxzxxyyzzzxyxyzyyzyzxzzyxzxzyyxxxxzyyzyzzzzyxxyzyxzyzyxxyzzzzyzzxyxyxzyyzyxyzzyyzzxyxzyxxyzyxxzxzyxxyzxzyzzzzzzyyyzzxyzyyzxyyyxxzzxxyyxyxxzyyyzyzzzxzyyzxxzxzyzzzyyxyzxxyzzyxxyxzzzyyzyxzxxxyyyzzzyxzxxzyxyzzzzzxyzxzyyzzyzyzyzzyzzyzyyyzzzxyyyxyzxxxxyyzzzzyxyyyzyxyyxzzzyxyxxxzzyzyxxyxzyyxxzzxzxyyzxzzxxxxzyyzxxxxzyyzzyyxzxzyzzxzxxyzxxxxxxxxxxxzyzyyzzzxzzyzyzzxyzzxyxyzxzxzxzxyxzxxxzzxxyzxyyzxzzyyzzyzyyxxyyxzxzxxxyyzzzzyzzzzyzzyxyxxxyzyyxzzyyyxxzyxzyxzyzyzxzzyyzxyxxxxyyyzxxyxyzyxzyyzzyyzxxyzzyxzxyxyyzxyyzxyyyxyzyxyyxxxzyzyyxyxzyzzzyzzxyzyxzyzxyyxyxxyyyyzzzyxzxzzzyzzzxzzxxxyzxzyyzzyxxzyyxyyxyzzyzxzyzyyzxxzyxyyyxyyxxyzzxyzxyxyyzzyxzzzxxzzyxxyzxyyzxzyxxxyyzzyzxxyzyxxxxyyxyxzxxyxyyxzzxzzxxyzxzzyzzzzxxyzzxyxyzyxzyyyxyyyyxxyxzyzyzzzzyzzzyzxxyxzzxzyyzzxxzzxxzyz",
+   "output": "false"
+  }
+ ]
+}

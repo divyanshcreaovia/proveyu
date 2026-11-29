@@ -1,0 +1,63 @@
+{
+ "key": "letter-combinations",
+ "order": 16,
+ "title": "Letter combinations of a phone number",
+ "difficulty": "MEDIUM",
+ "statement": "Digits 2-9 map to letters like a phone keypad (2: abc, 3: def, 4: ghi, 5: jkl, 6: mno, 7: pqrs, 8: tuv, 9: wxyz). Return all letter strings the digit string can make, in lexicographic order.\n\nConstraints: 1 <= |digits| <= 6, every digit is 2-9",
+ "inputFormat": [
+  "digits: one line of text"
+ ],
+ "hint": "One recursion level per digit: loop over its letters and append each.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "digits",
+   "type": "string"
+  }
+ ],
+ "returnType": "string[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "532",
+   "output": "jda jdb jdc jea jeb jec jfa jfb jfc kda kdb kdc kea keb kec kfa kfb kfc lda ldb ldc lea leb lec lfa lfb lfc"
+  },
+  {
+   "input": "426",
+   "output": "gam gan gao gbm gbn gbo gcm gcn gco ham han hao hbm hbn hbo hcm hcn hco iam ian iao ibm ibn ibo icm icn ico"
+  },
+  {
+   "input": "3",
+   "output": "d e f"
+  },
+  {
+   "input": "48",
+   "output": "gt gu gv ht hu hv it iu iv"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "72862",
+   "output": "patma patmb patmc patna patnb patnc patoa patob patoc pauma paumb paumc pauna paunb paunc pauoa pauob pauoc pavma pavmb pavmc pavna pavnb pavnc pavoa pavob pavoc pbtma pbtmb pbtmc pbtna pbtnb pbtnc pbtoa pbtob pbtoc pbuma pbumb pbumc pbuna pbunb pbunc pbuoa pbuob pbuoc pbvma pbvmb pbvmc pbvna pbvnb pbvnc pbvoa pbvob pbvoc pctma pctmb pctmc pctna pctnb pctnc pctoa pctob pctoc pcuma pcumb pcumc pcuna pcunb pcunc pcuoa pcuob pcuoc pcvma pcvmb pcvmc pcvna pcvnb pcvnc pcvoa pcvob pcvoc qatma qatmb qatmc qatna qatnb qatnc qatoa qatob qatoc qauma qaumb qaumc qauna qaunb qaunc qauoa qauob qauoc qavma qavmb qavmc qavna qavnb qavnc qavoa qavob qavoc qbtma qbtmb qbtmc qbtna qbtnb qbtnc qbtoa qbtob qbtoc qbuma qbumb qbumc qbuna qbunb qbunc qbuoa qbuob qbuoc qbvma qbvmb qbvmc qbvna qbvnb qbvnc qbvoa qbvob qbvoc qctma qctmb qctmc qctna qctnb qctnc qctoa qctob qctoc qcuma qcumb qcumc qcuna qcunb qcunc qcuoa qcuob qcuoc qcvma qcvmb qcvmc qcvna qcvnb qcvnc qcvoa qcvob qcvoc ratma ratmb ratmc ratna ratnb ratnc ratoa ratob ratoc rauma raumb raumc rauna raunb raunc rauoa rauob rauoc ravma ravmb ravmc ravna ravnb ravnc ravoa ravob ravoc rbtma rbtmb rbtmc rbtna rbtnb rbtnc rbtoa rbtob rbtoc rbuma rbumb rbumc rbuna rbunb rbunc rbuoa rbuob rbuoc rbvma rbvmb rbvmc rbvna rbvnb rbvnc rbvoa rbvob rbvoc rctma rctmb rctmc rctna rctnb rctnc rctoa rctob rctoc rcuma rcumb rcumc rcuna rcunb rcunc rcuoa rcuob rcuoc rcvma rcvmb rcvmc rcvna rcvnb rcvnc rcvoa rcvob rcvoc satma satmb satmc satna satnb satnc satoa satob satoc sauma saumb saumc sauna saunb saunc sauoa sauob sauoc savma savmb savmc savna savnb savnc savoa savob savoc sbtma sbtmb sbtmc sbtna sbtnb sbtnc sbtoa sbtob sbtoc sbuma sbumb sbumc sbuna sbunb sbunc sbuoa sbuob sbuoc sbvma sbvmb sbvmc sbvna sbvnb sbvnc sbvoa sbvob sbvoc sctma sctmb sctmc sctna sctnb sctnc sctoa sctob sctoc scuma scumb scumc scuna scunb scunc scuoa scuob scuoc scvma scvmb scvmc scvna scvnb scvnc scvoa scvob scvoc"
+  },
+  {
+   "input": "42248",
+   "output": "gaagt gaagu gaagv gaaht gaahu gaahv gaait gaaiu gaaiv gabgt gabgu gabgv gabht gabhu gabhv gabit gabiu gabiv gacgt gacgu gacgv gacht gachu gachv gacit gaciu gaciv gbagt gbagu gbagv gbaht gbahu gbahv gbait gbaiu gbaiv gbbgt gbbgu gbbgv gbbht gbbhu gbbhv gbbit gbbiu gbbiv gbcgt gbcgu gbcgv gbcht gbchu gbchv gbcit gbciu gbciv gcagt gcagu gcagv gcaht gcahu gcahv gcait gcaiu gcaiv gcbgt gcbgu gcbgv gcbht gcbhu gcbhv gcbit gcbiu gcbiv gccgt gccgu gccgv gccht gcchu gcchv gccit gcciu gcciv haagt haagu haagv haaht haahu haahv haait haaiu haaiv habgt habgu habgv habht habhu habhv habit habiu habiv hacgt hacgu hacgv hacht hachu hachv hacit haciu haciv hbagt hbagu hbagv hbaht hbahu hbahv hbait hbaiu hbaiv hbbgt hbbgu hbbgv hbbht hbbhu hbbhv hbbit hbbiu hbbiv hbcgt hbcgu hbcgv hbcht hbchu hbchv hbcit hbciu hbciv hcagt hcagu hcagv hcaht hcahu hcahv hcait hcaiu hcaiv hcbgt hcbgu hcbgv hcbht hcbhu hcbhv hcbit hcbiu hcbiv hccgt hccgu hccgv hccht hcchu hcchv hccit hcciu hcciv iaagt iaagu iaagv iaaht iaahu iaahv iaait iaaiu iaaiv iabgt iabgu iabgv iabht iabhu iabhv iabit iabiu iabiv iacgt iacgu iacgv iacht iachu iachv iacit iaciu iaciv ibagt ibagu ibagv ibaht ibahu ibahv ibait ibaiu ibaiv ibbgt ibbgu ibbgv ibbht ibbhu ibbhv ibbit ibbiu ibbiv ibcgt ibcgu ibcgv ibcht ibchu ibchv ibcit ibciu ibciv icagt icagu icagv icaht icahu icahv icait icaiu icaiv icbgt icbgu icbgv icbht icbhu icbhv icbit icbiu icbiv iccgt iccgu iccgv iccht icchu icchv iccit icciu icciv"
+  },
+  {
+   "input": "8",
+   "output": "t u v"
+  },
+  {
+   "input": "72",
+   "output": "pa pb pc qa qb qc ra rb rc sa sb sc"
+  },
+  {
+   "input": "88",
+   "output": "tt tu tv ut uu uv vt vu vv"
+  }
+ ]
+}

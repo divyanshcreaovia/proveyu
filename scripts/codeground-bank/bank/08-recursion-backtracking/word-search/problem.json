@@ -1,0 +1,64 @@
+{
+ "key": "word-search",
+ "order": 24,
+ "title": "Word search in a grid",
+ "difficulty": "HARD",
+ "statement": "board is a grid of letters, given as one word per row. Return true if word can be traced through horizontally or vertically adjacent cells, using each cell at most once.\n\nConstraints: 1 <= rows, cols <= 6 (all rows have the same length), 1 <= |word| <= 15, board and word use uppercase English letters",
+ "inputFormat": [
+  "board: words on one line, separated by spaces",
+  "word: one line of text"
+ ],
+ "hint": "DFS from every cell; mark the cell as used while you are inside it and unmark it on the way back.",
+ "note": "When the word cannot exist (a letter appears more often in the word than in the grid), return false before searching.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "board",
+   "type": "string[]"
+  },
+  {
+   "name": "word",
+   "type": "string"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "ABCE SFCS ADEE\nABCCED",
+   "output": "true"
+  },
+  {
+   "input": "ABCE SFCS ADEE\nSEE",
+   "output": "true"
+  },
+  {
+   "input": "ABCE SFCS ADEE\nABCB",
+   "output": "false"
+  },
+  {
+   "input": "A\nA",
+   "output": "true"
+  },
+  {
+   "input": "AB CD\nACDB",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "AAAAAA AAAAAA AAAAAA AAAAAA AAAAAA AAAAAB\nBAAAAAAAAAAAAAA",
+   "output": "true"
+  },
+  {
+   "input": "AAAA AAAA AAAA\nAAAAAAAAAAAAB",
+   "output": "false"
+  },
+  {
+   "input": "CBAAAB AACABC CAACCB ACAABC AAAACB BCBCCA\nCCBBBABB",
+   "output": "false"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "key": "nth-digit",
+ "order": 18,
+ "title": "Nth digit of 123456789101112...",
+ "difficulty": "HARD",
+ "statement": "Write the positive integers one after another: 123456789101112131415... Return the n-th digit (1-indexed).\n\nConstraints: 1 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Skip whole blocks: 9 one-digit numbers, 90 two-digit numbers, 900 three-digit numbers...",
+ "note": "The block sizes (9 x 10^k x digits) pass 2^31 quickly. Use long for the counters.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3",
+   "output": "3"
+  },
+  {
+   "input": "11",
+   "output": "0"
+  },
+  {
+   "input": "12",
+   "output": "1"
+  },
+  {
+   "input": "9",
+   "output": "9"
+  },
+  {
+   "input": "190",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2147483647",
+   "output": "2"
+  },
+  {
+   "input": "1000000000",
+   "output": "1"
+  },
+  {
+   "input": "10",
+   "output": "1"
+  },
+  {
+   "input": "189",
+   "output": "9"
+  }
+ ]
+}

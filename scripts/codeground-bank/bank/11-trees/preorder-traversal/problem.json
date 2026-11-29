@@ -1,0 +1,63 @@
+{
+ "key": "preorder-traversal",
+ "order": 4,
+ "title": "Preorder traversal",
+ "difficulty": "EASY",
+ "statement": "Return the values of the tree in preorder (node, then left subtree, then right subtree). Return an empty array for an empty tree.\n\nConstraints: 0 <= nodes <= 10^4, -100 <= value <= 100",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "Recursion, or an explicit stack: pop a node, record it, push right then left.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2 null -16 -3 null null 22 32",
+   "output": "2 -16 -3 22 32"
+  },
+  {
+   "input": "18 14 null -12 null 7 null 33",
+   "output": "18 14 -12 7 33"
+  },
+  {
+   "input": "-16 24 30 null 22",
+   "output": "-16 24 22 30"
+  },
+  {
+   "input": "27 null -3",
+   "output": "27 -3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-2 21 13 35 null 18",
+   "output": "-2 21 35 13 18"
+  },
+  {
+   "input": "-12 -9 2 -16 -14 -8 -3 null null null null null -15 null null -19 -4 34 2",
+   "output": "-12 -9 -16 -14 2 -8 -15 -19 34 2 -4 -3"
+  },
+  {
+   "input": "26 -12 14 16 26 null -16 31",
+   "output": "26 -12 16 31 26 14 -16"
+  },
+  {
+   "input": "25 22 22 -7 null 3 -7 null null -1 null 19 null 23 null null 27 21 9 null null null null -3",
+   "output": "25 22 -7 22 3 -1 23 21 9 -3 -7 19 27"
+  },
+  {
+   "input": "-7 2 38 30 13 24 21 -16 31 36 25 -8 21 -3 23 5 -10 9 -14 null 15 -12 18 -15 1 15 35 39 14 16 -13 -1 -18 38 -13 39 30 3 18 25 null -18 3 28 null -15 -4 -4 -8 5 9 40 39 null null 36 -14 -8 23 null null 11 35 7 -18 -3 23 null -3 21 -10 39 -18 null 1 36 24 33 -1 1 -17 -8 null null null -14 -1 36 -4 -16 14 2 24 -8 20 -17 -12 -17 null -12 null 32 null -19 40 null 30 null 29 4 -11 -7 8 14 40 32 null 26 4 30 40 -13 -12 25 null null -9 -18 null -13 2 -7 4 3 12 8 -14 38 null null null null null 16 null null 21 23 17 25 27 null 39 0 23 null 12 -14 7 -16 12 15 25 null 7 -7 22 28 11 7 -20 4 36 null 18 4 9 26 null 10 31 16 null -19 21 -12 -16 -15 null 37 17 24 14 16 3 -15 null null -5 35 -2 -13 11 null 4 30 -16 10 -9 -19 null 8 -5 23 33 null null null null 38 null -12 6 null null -5 40 null null null null null null -12 -10 -20 26 27 -1 null null null 36 null null -3 null null null null 26 19 35 null 34 null null -10 -7 11 -15 35 35 null -20 -20 null null null 39 -6 null 15 27 null null 36 null 35 null null null null null 6 null null null null 25 40 29 -11 -19 null null null 18 null 17 0 14 null 29 27 null null null 5 33 11 null null null 10 null null null null null -2 24 27 17 25 40 -20 -7 null 30 -14 null 19 null -9 13 25 null null null null 12 21 38 null null -2 null 14 22 12 null -15 null 24 null null null 40 null -9 32 null null null null null null null null -19 27 12 null -13 null 16 11 null null 3 -7 -8 -20 -4 -15 null null -18 null 29 -5 -5 null 1 null null null null 2 null null 17 null null null null null 11 -8 40 null 30 null null null 16 20 null 3 39 -14 2 31 15 null 40 null null -18 15 16 null 15 12 null 12 null 8 null 35 5 null null 6 null null null null 6 23 null 36 null 16 null null null null null -8 null 35 null null -6 null -6 null null null null null null -14 null -18 null null null 30 20 null null null null null null -9 null null 13 null null null null null null null null 10 null -11 -2 null null 35 8 18 null 31 20 null null 24 null null null 5 -18 33 11 -11 null null 4 null -18 -16 16 -7 6 7 34 33 4 3 null 31 2 null 19 null null null null null 33 null null null null -14 null null 3 -19 -12 -11 -19 null -9 null null null null null 34 18 20 9 null 37 null -12 null null null null 17 null null null null -17 null null null null null null null null 21 null null null null null null null null -6 -3 -3 null null 26 -7 -17 -16 null null null 25 10 -1 26 null null null null null null null -4 null 1 -13 null 9 34 16 -5 null null null null 35 0 25 null null 6 19 14 null null 16 -19 null null null 13 38 25 8 2 null 24 -5 null null null null null null -16 24 null null 6 null null null 0 17 4 -13 null null null 18 null null 27 null 39 null null 5 null null null 17 null -20 null null null null null null null null null null null null null null 17 null null 27 null null null null null null null null null null null null null null 22 null null 4 37 null 27 null null null null 17 null 4 null -11 null -20 null 30 5 null -15 35 null -3 10 13 null null null 34 null null null 33 null null -20 3 null null 13 null null null null -9 1 -11 -6 39 null null 7 27 null null null null null null null null null null null null null null -8 null null null null 35 6 null null null 10 27 null null null null null -1 null null -19 21 null null null null null null 32 null null null null null null null null -2 null null null null 5 31 null -1 35 null 28 null null 10 null null null null null null null null null null null null 30 null 11 24 26 22 null null null null null null null null null null null null null -10 5 null null null -13 null null null 34 null 30",
+   "output": "-7 2 30 -16 5 -1 11 4 -12 29 12 -12 17 27 8 -16 -11 -15 5 35 35 -7 37 33 5 17 -20 11 6 17 8 24 10 14 -18 7 14 16 3 -2 40 -15 24 6 -17 23 27 36 -18 32 -5 17 16 25 -10 38 -3 26 35 40 -20 -8 -2 -7 35 21 4 -13 30 -14 -6 11 19 -6 23 30 4 -9 40 30 13 25 -14 -16 -13 -3 -13 10 -9 12 -18 -6 21 -12 -19 38 30 -3 -3 31 9 39 21 25 8 -2 20 -5 14 -10 -9 23 22 12 -9 26 -7 33 -15 30 39 -18 -18 -13 2 38 24 13 -17 17 -16 27 -14 3 1 -7 -12 6 40 4 18 36 3 -5 -9 40 32 12 24 8 -14 13 36 15 25 33 38 -12 -10 -1 25 -12 -18 1 -17 16 -20 26 -19 10 3 -8 21 27 27 -11 25 12 -2 10 -1 -1 -13 35 26 18 28 38 24 -8 -15 -15 -14 23 17 36 16 8 18 -1 25 27 -3 11 31 -4 36 39 -4 0 26 3 20 -4 23 19 -7 24 1 -13 -8 35 -20 5 9 22 -4 -18 34 4 -8 16 37 33 -5 27 35 1 -4 -16 12 34 -15 11 -11 35 14 -14 7 -10 -18 -7 29 4 0 17 6 25 4 -8 2 -16 11 -5 -18 -16 6 -11 10 27 19 -20 -5 16 14 30 -7 16 5 -1 -15 1 6 -19 -15 35 -19 30 5 21 11 24 -13 7 12 35 35 24 15 -20 2 34 13 -3 38 10 13 33 25 8 34 32 26 22 34 25 -20 17 4 2 3 24 33 -5 21 15 5 -8 7 20 -7 39 -6 22 15 11 31 9 -17 28 27 -8 2 40 19 11 36 30 -12 7 35 -20 35 40 -17 4 36 6 16 39 -12 18 21 -3 39 14 36 32 4 9 25 20 33 -16 -20 3 24 40 3 39 -14 -14 -19 26 29 -14 2 3 6 13 -2 -19 -11 31 -12 0 17 -9 -11 4 1 -11 5 31 -13 -6 -1 39 35 15 -19 40 10 -19 40 -9 18 31 23 16 -8 30 16 18 23 29 -19 17 -18 15 0 16 34 18 27 7 28 27 10 -10 30 21 14 15 20 39 9 5 12 37 -13"
+  }
+ ]
+}

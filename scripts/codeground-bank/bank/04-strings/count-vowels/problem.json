@@ -1,0 +1,59 @@
+{
+ "key": "count-vowels",
+ "order": 2,
+ "title": "Count vowels",
+ "difficulty": "EASY",
+ "statement": "Return how many characters of s are vowels (a, e, i, o, u in either case).\n\nConstraints: 1 <= |s| <= 10^5, printable ASCII",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Check each character against the set aeiouAEIOU.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "hello",
+   "output": "2"
+  },
+  {
+   "input": "AEIOU",
+   "output": "5"
+  },
+  {
+   "input": "rhythm",
+   "output": "0"
+  },
+  {
+   "input": "Programming is fun",
+   "output": "5"
+  },
+  {
+   "input": "x",
+   "output": "0"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "qExUcAixxd aUeOxu Ee eizyezayczbau iOzxEzUbAOeUxaIEyxUyxbaibiEziczcduOccaauuIIbbxOxiUAUyUIoEazUybOcAAAd iOdidiIobcAAOyb oeuieIucOEccEooAbiocUacEzIozcadbidu cdoidaUUEayubEcIIIbiebAUzxIzizAyeAdaccibcEouyaxeUAixdaziczUEozyaaobuce yxoxuyxAAuddOIUUdcabUExuei OOxz daIzU UubadEzdOzyAOeAEOuEueoiOOaueeUAIzdyU i uciEyuyaEAxbccoyIUdUa axcO OAyIezdOue  xzUEczzcbbiEcA zuEdEOUoozoEyOdAcox EbAa Ouxcxi zueb EyUxeuU A zuAuaoAAybue yAucxzbEIAz z  EueioiOouobUIEAUI ExcUdiAxAy ieuabUzdOcziOabaAd A IUUicOzcEudIIEaOEyOUAeibuybyiiUEza iEuyUzxUdiieIiiIieIyIeIyUeEaAAxOzI execbyxduubdEuodueadyoIA aduoaOyUceuc  zUOU UAAaAzacxauOxEde AoIcAdzbzUxId OUydAacaOzbiudIxcuOcuyOxAazdIuuAaicoycbyyUe e IuyuoOEOxUuIAiUixxAcEaxoycIbO oauciuOudEzueadezdoE ociibeexdOuydiAEaooubUdIuUEcadoobAabuuIdzuExoddAzaEEboddxIdoUcoyUaEUiiIixEAbuczdU ybzidcdbodbIeizIIOAbOAybeOo I AexeIE zOuEaiIo yeAEzAEEzUyOciIiazdooyEcAEudzcEAIxAa AaocUoAcuIacIEiIAOIcaUeEbO xbdAAO ezUIae zUxUzzbAueiAIxzebEI  yioAbbebOyioiAyiddAzExAxcxeAiaxe aiicIAAUaoceOydydxAedcdE bbAxIyizaaoiyxyiE yEiuyayaEzeExzcEaoOyIbbexa xezouyi  bOOcdcOzzxAOooa   xIcEydyiIIIzU y A UEoooeUxcEizEEOydEOibuzOiiEouId z xE bzdaOicAz AaIedxdcbaexIc czEeEu AoOooyxdocy iici cxuyiyExaOduAUyiAE yeAIcAUezie AEEdx zbExycccaxA OEbiOazUodaaEybozyaieUcUcEIEedEcceEOaUIEece uz AEOUbiOcixOoAUaoexOAuzUieEduuboebaidAzuAxIUaceIux UdiUzzAczdyAIo AxcOcoAuEx i cddxbaIcoxizxiyOcOdaxzdEu  AcAOxOy EAabczdczboE  exzedAuIzaIcIOAuby byAacozAaAiAcyedbx yuI ayicAOdbezIoUxyEc uobzUyzEuzbic IObbu aUxAubOiIdAEaeoUIUAII EUOEuAxzoceUyiauobboeE i udayUiEAbEOOecaOE AzaAbeyyd oOzUucoEAAaoecdcOyadyeOUibduobzaOOyioOoOEbizeo EeEcaAobEiEoAUAudAueUaIecObAdzeyIOiUAyciyAyuIoUIcexOuEuauoibIzcbOzxedzeyizIbEbxdueyOIUxaayzUIIIIeyyeIIUOibeAIdOAEoOUiyuO auoy de cyyzAbUuEIUAu oIyxdAauobxEAiOAIoAbyiEyyecucoUcixu yAzIEEoibAuIzuiexeeyoaixOaIzxxOxxzaAcaOdbxyuyay daoAczbAeUxEdaOoxOIxiececu cAzoziIacUcoEezuzcbxEoiyIudIdidAAU auecbOcedcuxeEyizecoeUiooyxbeixEIeEaO beEbAOod dozbx xE iEOebbc xO  E zdzccxEIzdai oeuioaiUdbizbuoIEO ouecdxoy EeyUdo bU  bebxecixAxUoEeiboyaauic  diUEuaz xbyuIdIxuia xoAaAaOUxzAxaUbIoeyadaEEoiIeEAdzAIooxzaIUaudocOUbeeEOe ezuaUzEiaOyUUUUxzyudxAioazObaceoEzzaxcixUdecubbOIiboiEaUOcAAAEEUye uEAouayAuaxOudaIAbyEizIeuOxzOyebUixa eExOzOAaiabxIccUEAdicOyUdaayuyzU uieIUuedUAdE UiyeUec zIIyEOUbbdxidEcozoeoc xoyiboeAxiyaoEOUziEUozcadIzAExzzAOy cdcUaayAyxxIabUdyuuUbOExiI iiaeoAAxxOzuuodic OcAUoxbUAUxUdcxdIx iAEcccybAaUiUizxObxyOeyeizEIziiEdaeEUxAeAoAcyUaebxUuoezcdIxddi yOcuEziy odybAIiaOoOuaexUabUuAAEaOcizbUxyEuiAiioezxAE EeIbeOxdcbbdAIdUoiOxoUyodxEbz ayEizy EadbyoayIbUxeiOdeOIUOeie zoOeIzxUeAEdcya UOI  xoyxUAucIaeAUuUzobUooIiEAUxEUzU d EObedddabAxeAI xIAuxiIExee UauaOaabzyzy ydcyxoocEdUbz yOcAIei dIuUxUcidiAEAzIz bbAcbyyAeOcuuxbUcuyaOxUoE AuOxxdexzoxUOieidIoceeAdxi ue eE cUeiycdbiAeEbcIdyuyAezb abzzbObUO b AO xdcUIcUeebUybuIoiAOcdbazUydAdIUiIdyAdiiEudOibAzOioaoxbcc  ozio UiOexe UAizAiIIbuIOoOozuOduuOz iOxExdUaoOEziE ioaEIuOAEccEdoOaOxOoUIzzcUidi yEzooziyAoAubyzaodbbxecUyUxyzxioadbydbeAox zAod d AdAauidcE ouidceoycbI xduiAUAidad AuAAEo eiUObuEOuOeIAU e caoIzAIbbOe OUzAEc  cuIbIU idxeUzUoAzez z eozucycbdeOIoxoiOuEdzzcAdzyA zuxUAaUyyyxyeyEzzauxdyUcuzcIuIuzOxxdbcozb udIouOAeEzybeiuo yuc xcuyzbadAAbxoUzdbUUUoUibAAbuOxcyxeoocyiIcyxbIaIzxbyEIUud   zeEAzUieibcAdiUoiUucIuaUUadzo oibAbOyyciAaAEziEbEod EuIcIaOoo OcIbIEaAziudxUoO bEuAciEueooIieu xyeadidebdaoaIOUO aUodyIdxeUdExyUexeEacobuIdAEuA  zOyuduxEuIIdeOOAoeOI d caEAxeAbEy  eIOiUOuUyeexEdxyi dzeedAiIcacioUyOoIUUcoeucAdceoayEdeuocoyxIcdycuObdAuuyyIoayEeUeedyuaauIIOAdeuIOOUOxIdEAicxUoxboOaUxdOaudebEzy AOeyoiUEoybbxUI AxudoUiUubUyodudA UaObIeUbAaU oU bxuUOdiIIzxcoiExxiUAIiyeoeeccIdyEUdOdcuoy xzAbxUEOIAeeEAbcibdIoEIUabAd ObOcOOUOeUzIyOOaduduoy UEiUozuEcOdUcAcEE xUIEOzbeoOEyidezIaUaueIA dUdIbAeEUedyEbiA cUeioybo yxooeEIcccaacAAUudAe x iicyoAUOA UbyxOxaA o yuAubzObaAxEEzaoodbO UEdocuyAOExdyAiyOAy euyAAaEIcucoocOOxyAdUbOIUdiOea iobxoOeubeOa UbcaeaAoOUx z Ubbax OuUaauAIyouxbEIAbxuadaIiaxyiobzAyI cdAoUzxEIayOuzouUzcyczUAUaxzczaOu dbEI EEuIxoIyoaex ouuecabexOyExbAuo IEEbiObbbyUeuuEoxcczUzouubdU OUEyciUoE iyubUAzIziAio uodx EocuIxiOzycxzIdUcubdudIEabei aOeobAiOAEIxoOdueUboOzUzadzUibuiAa U ubA UOaOeaAI ouyAeOeOazdzIOIcUciEdeyxOxAbyyOeUIoxuUcb EaIce yudyxcIdcEcyzaEUizUyyecyiiIbdUUocbuoEAxxzyAEbbEe IdbOzeyxxAobIEOAy czEyceudozIdcoiobiEiIUxxIOdzIUeOOOoxoUzOyiooccOzezAieIuUIziaid ibeUaOEu OEbzIaxA zeOxaeAIEacUAeeAOyyIuxd zoxdcidOcAUO zzyxAoibdUaozzde ecyexoezEyaOciEOAbbIAiOyiyizbEUccAOiiayuyEExzdudEAoUezU OuuOOyuIyxAeAOuOccbyaoOybIxczAUaEd  yUExxAuyEcUIIE zuIAayIxe odz IccxxaxOx EOx dcbxcyaOzEEAUuUzyOadIbEIcOUydoIeiceeccxo ocEzioEEd ObuxidzazIxziAyzcAiUyidUuIdcbIeOdo xiabIibIAIu aIceiy abdUicy xaeEuyIiIAOyAEUUyyzuEbUEUecxeAIbciIyaadyAbiboze zx EiAEiaexiax iOeyExOuAbOAOxxcyxEzbEixyEEzxzzobzzdbixioAocaoiya IUayIzAiduzi dezcAUzoe zeuzyyeeao EoEzcIc yo yOEuuIEaoIuz ouUxidbyaiEuyzyucezAxyaIoaeaAaouobbodUiAzxIUadeEUiy ocyaOzI UIuxazxxb  duuxubyeoIduxaiAeuauyozuUExoaUedoUUuidocyIiU ebIodzUUdezOouzEU AibcdA EUzxEcEOuxdaAaxIbdbdIOOycOuuq",
+   "output": "2943"
+  },
+  {
+   "input": "aaaa",
+   "output": "4"
+  },
+  {
+   "input": "Q",
+   "output": "0"
+  }
+ ]
+}

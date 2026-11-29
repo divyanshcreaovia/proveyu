@@ -1,0 +1,68 @@
+{
+ "key": "strongly-connected-components",
+ "order": 25,
+ "title": "Number of strongly connected components",
+ "difficulty": "HARD",
+ "statement": "A directed graph has n nodes numbered 0..n-1 and edges given as rows [u, v] meaning u -> v. Return the number of strongly connected components (maximal groups of nodes where every node can reach every other node).\n\nConstraints: 1 <= n <= 5000, 0 <= edges <= 5 x 10^4, u != v, no repeated edges",
+ "inputFormat": [
+  "n: an integer",
+  "edges: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Kosaraju: DFS to get the finishing order, reverse all edges, then DFS in reverse finishing order. Each DFS tree is one component.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2\n2\n0 1\n1 0",
+   "output": "1"
+  },
+  {
+   "input": "1\n0",
+   "output": "1"
+  },
+  {
+   "input": "5\n5\n0 3\n1 3\n1 4\n3 2\n4 2",
+   "output": "5"
+  },
+  {
+   "input": "4\n4\n1 3\n2 1\n2 3\n3 0",
+   "output": "4"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "7\n0",
+   "output": "7"
+  },
+  {
+   "input": "2\n0",
+   "output": "2"
+  },
+  {
+   "input": "3\n4\n0 2\n1 0\n1 2\n2 0",
+   "output": "2"
+  },
+  {
+   "input": "15\n5\n3 11\n4 11\n7 13\n11 7\n12 13",
+   "output": "15"
+  },
+  {
+   "input": "75\n33\n4 6\n9 6\n11 69\n13 67\n14 66\n16 27\n23 27\n23 72\n25 30\n32 68\n34 71\n42 21\n42 41\n43 50\n44 67\n48 39\n48 49\n48 73\n50 30\n51 18\n51 57\n54 17\n54 41\n57 44\n63 50\n63 67\n67 5\n69 13\n69 60\n70 61\n71 48\n74 11\n74 32",
+   "output": "75"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "key": "linked-list",
+ "title": "Linked List",
+ "summary": "Build and walk linked lists, then solve the classic interview problems in O(1) extra space: dummy nodes, reversal (whole, part, k-groups), slow and fast pointers, cycle detection, merging, splitting and merge sort.",
+ "order": 9,
+ "prerequisites": [
+  "basics",
+  "recursion-backtracking"
+ ]
+}

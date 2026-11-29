@@ -1,0 +1,60 @@
+{
+ "key": "min-window-substring",
+ "order": 27,
+ "title": "Minimum window substring",
+ "difficulty": "HARD",
+ "statement": "Return the shortest substring of s that contains every character of t, counting repeats. If several are equally short, return the one that starts first. Return an empty string if there is none.\n\nConstraints: 1 <= |s|, |t| <= 10^5, letters",
+ "inputFormat": [
+  "s: one line of text",
+  "t: one line of text"
+ ],
+ "hint": "Sliding window with a count of how many characters of t are still missing.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "t",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "ADOBECODEBANC\nABC",
+   "output": "BANC"
+  },
+  {
+   "input": "a\na",
+   "output": "a"
+  },
+  {
+   "input": "a\naa",
+   "output": ""
+  },
+  {
+   "input": "aaflslflsldkalskaaa\naaa",
+   "output": "aaa"
+  },
+  {
+   "input": "abc\ncba",
+   "output": "abc"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bba\nab",
+   "output": "ba"
+  },
+  {
+   "input": "cabwefgewcwaefgcf\ncae",
+   "output": "cwae"
+  }
+ ]
+}

@@ -154,7 +154,7 @@ class CodeGroundIT extends IntegrationTestBase {
         assertThat(r.get("hidden")).hasSize(sumN.hiddenTests().size());
         java.util.List<String> fields = new java.util.ArrayList<>();
         r.get("hidden").get(0).fieldNames().forEachRemaining(fields::add);
-        assertThat(fields).containsExactlyInAnyOrder("index", "passed", "timedOut");
+        assertThat(fields).containsExactlyInAnyOrder("index", "passed", "timedOut", "status");   // status: PASSED, WRONG_ANSWER, ... (no test data)
     }
 
     @Test

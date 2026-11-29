@@ -1,0 +1,68 @@
+{
+ "key": "combination-sum-iii",
+ "order": 13,
+ "title": "Combination sum III",
+ "difficulty": "MEDIUM",
+ "statement": "Use exactly k different numbers from 1 to 9 so that they add up to n. Return all valid combinations (each in increasing order, listed in lexicographic order), or an empty array if there is none.\n\nConstraints: 2 <= k <= 9, 1 <= n <= 60",
+ "inputFormat": [
+  "k: an integer",
+  "n: an integer"
+ ],
+ "hint": "Backtrack over the numbers 1..9, stop when k numbers are used or the sum is too big.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "k",
+   "type": "int"
+  },
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[][]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "7\n27",
+   "output": ""
+  },
+  {
+   "input": "7\n40",
+   "output": "1 4 5 6 7 8 9\n2 3 5 6 7 8 9"
+  },
+  {
+   "input": "4\n10",
+   "output": "1 2 3 4"
+  },
+  {
+   "input": "9\n27",
+   "output": ""
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "4\n5",
+   "output": ""
+  },
+  {
+   "input": "4\n33",
+   "output": ""
+  },
+  {
+   "input": "2\n26",
+   "output": ""
+  },
+  {
+   "input": "6\n14",
+   "output": ""
+  },
+  {
+   "input": "2\n38",
+   "output": ""
+  }
+ ]
+}

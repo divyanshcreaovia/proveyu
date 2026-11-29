@@ -1,0 +1,68 @@
+{
+ "key": "kth-missing-positive",
+ "order": 9,
+ "title": "Kth missing positive number",
+ "difficulty": "EASY",
+ "statement": "arr is sorted, strictly increasing, and holds positive integers. Return the k-th positive integer that is missing from arr.\n\nConstraints: 1 <= n <= 1000, 1 <= arr[i] <= 1000, 1 <= k <= 1000",
+ "inputFormat": [
+  "arr: integers on one line, separated by spaces (an empty line for an empty array)",
+  "k: an integer"
+ ],
+ "hint": "Before index i there are arr[i] - (i + 1) missing numbers. Binary search for the first index where that count reaches k.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "arr",
+   "type": "int[]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "123 350 479 613\n383",
+   "output": "385"
+  },
+  {
+   "input": "43 296 362 925 987\n830",
+   "output": "833"
+  },
+  {
+   "input": "38 235 440 512 961\n284",
+   "output": "286"
+  },
+  {
+   "input": "519 771\n553",
+   "output": "554"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "50 53 252 636 658 792\n686",
+   "output": "691"
+  },
+  {
+   "input": "125\n649",
+   "output": "650"
+  },
+  {
+   "input": "8 210 255 331 747 887\n427",
+   "output": "431"
+  },
+  {
+   "input": "3 11 20 243 368 398 491 542 630 777 865 920\n486",
+   "output": "493"
+  },
+  {
+   "input": "2 5 9 10 11 12 17 24 26 30 34 40 44 46 54 55 57 60 61 62 66 69 70 80 84 90 91 94 101 105 107 108 116 125 132 133 135 137 144 146 147 149 158 161 166 176 177 179 188 189 196 199 203 205 209 212 216 229 230 231 238 239 242 243 246 247 262 265 266 282 284 286 287 289 294 298 305 309 313 316 317 319 322 324 327 332 341 344 347 348 349 351 354 355 357 363 379 381 391 394 395 397 398 399 400 404 405 406 407 409 413 414 415 416 421 423 427 431 437 439 443 460 461 466 469 479 482 483 490 497 499 501 503 505 506 508 510 514 516 517 531 537 538 543 544 546 554 555 557 559 562 563 566 567 576 578 586 592 599 606 607 622 625 633 636 642 644 646 649 650 651 653 654 655 659 662 665 676 677 681 685 695 703 708 712 713 715 724 731 732 735 737 748 749 754 760 770 773 775 782 784 788 790 791 792 801 802 807 810 815 818 823 825 827 829 831 836 839 850 855 861 865 866 874 875 878 879 882 885 890 891 894 897 902 907 908 910 912 914 917 919 920 929 931 933 934 940 947 950 951 952 953 958 959 962 977 978 998\n485",
+   "output": "660"
+  }
+ ]
+}

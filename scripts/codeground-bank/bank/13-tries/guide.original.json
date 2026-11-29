@@ -1,0 +1,86 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "The structure behind autocomplete",
+  "points": [
+   "A trie (prefix tree) stores words letter by letter, so all words with the same start share the same path.",
+   "Prefix questions (starts with, autocomplete, word search, longest common prefix) are O(length of the word) with a trie, no matter how many words are stored.",
+   "Striver A2Z and NeetCode each have a small trie chapter, and tries also power the \"maximum XOR of two numbers\" trick."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "The suggestions in a search bar or a phone keyboard come from a trie (or something built on it).",
+   "Spell checkers, IP routing tables (longest prefix match) and contact search in your phone use prefix trees.",
+   "Word games such as Scrabble solvers and Boggle use a trie to stop searching as soon as a prefix is not a word."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "One node per letter",
+  "points": [
+   "Every node has up to 26 children (one per letter) and a flag that says \"a word ends here\". The root is empty.",
+   "Insert: walk down one letter at a time and create the missing nodes. Search: walk down; the word exists if you can walk the whole way and the end flag is set.",
+   "Starts-with: the same walk, but you do not need the end flag.",
+   "Add a counter to each node (words passing through, words ending here) to answer \"how many words start with this prefix?\" quickly."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Insert and search in a trie",
+  "points": [
+   "A node is a map from a letter to a child node plus a flag. The code walks the same path for insert, search and starts-with."
+  ],
+  "code": {
+   "javascript": "class Trie {\n  constructor() { this.root = { kids: {}, end: false }; }\n  insert(w) { let n = this.root; for (const c of w) { n.kids[c] = n.kids[c] || { kids: {}, end: false }; n = n.kids[c]; } n.end = true; }\n  find(w) { let n = this.root; for (const c of w) { n = n.kids[c]; if (!n) return null; } return n; }\n  search(w) { const n = this.find(w); return !!n && n.end; }\n  startsWith(p) { return this.find(p) !== null; }\n}\nconst t = new Trie();\nt.insert('apple'); t.insert('app');\nconsole.log(t.search('app'), t.search('ap'), t.startsWith('ap'));   // true false true",
+   "python": "class Trie:\n    def __init__(self):\n        self.root = {}\n\n    def insert(self, w):\n        n = self.root\n        for c in w:\n            n = n.setdefault(c, {})\n        n['#'] = True\n\n    def find(self, w):\n        n = self.root\n        for c in w:\n            if c not in n:\n                return None\n            n = n[c]\n        return n\n\n    def search(self, w):\n        n = self.find(w)\n        return n is not None and '#' in n\n\n    def starts_with(self, p):\n        return self.find(p) is not None\n\n\nt = Trie()\nt.insert('apple')\nt.insert('app')\nprint(str(t.search('app')).lower(), str(t.search('ap')).lower(), str(t.starts_with('ap')).lower())   # true false true",
+   "java": "import java.util.*;\n\npublic class Main {\n    static class Node { Map<Character, Node> kids = new HashMap<>(); boolean end; }\n    static Node root = new Node();\n    static void insert(String w) {\n        Node n = root;\n        for (char c : w.toCharArray()) n = n.kids.computeIfAbsent(c, k -> new Node());\n        n.end = true;\n    }\n    static Node find(String w) {\n        Node n = root;\n        for (char c : w.toCharArray()) { n = n.kids.get(c); if (n == null) return null; }\n        return n;\n    }\n    public static void main(String[] args) {\n        insert(\"apple\"); insert(\"app\");\n        Node a = find(\"app\"), b = find(\"ap\");\n        System.out.println((a != null && a.end) + \" \" + (b != null && b.end) + \" \" + (find(\"ap\") != null));   // true false true\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nstruct Node { map<char, Node*> kids; bool end = false; };\nNode* root = new Node();\nvoid insert(const string& w) {\n    Node* n = root;\n    for (char c : w) { if (!n->kids.count(c)) n->kids[c] = new Node(); n = n->kids[c]; }\n    n->end = true;\n}\nNode* find(const string& w) {\n    Node* n = root;\n    for (char c : w) { if (!n->kids.count(c)) return nullptr; n = n->kids[c]; }\n    return n;\n}\nint main() {\n    insert(\"apple\"); insert(\"app\");\n    Node *a = find(\"app\"), *b = find(\"ap\");\n    cout << boolalpha << (a && a->end) << \" \" << (b && b->end) << \" \" << (find(\"ap\") != nullptr) << endl;   // true false true\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Count words by prefix",
+  "points": [
+   "Store in every node how many words pass through it. After walking down the prefix, that counter is the answer.",
+   "To erase a word, walk down again and subtract 1 from every counter on the way."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Insert, search and starts-with all cost O(L), where L is the length of the word. The number of stored words does not matter.",
+   "Memory is O(total letters x alphabet) with arrays of 26 children; a map per node saves space for sparse tries.",
+   "Compared with a hash set of words, a trie is slower for exact lookups but the only simple way to answer prefix queries."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Forgetting the end-of-word flag: then \"app\" looks like a word just because \"apple\" was inserted.",
+   "Using the same code for search and starts-with without checking the flag in search.",
+   "Allocating 26 children for every node with huge input, which wastes memory; use a map or compress the trie.",
+   "Not resetting the root or the counters between test cases."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "A binary trie over the bits of numbers solves \"maximum XOR of two numbers\": at every bit, go to the child with the opposite bit if it exists.",
+   "Word search II: build a trie of the words and walk the grid with it, so you stop as soon as no word has this prefix.",
+   "Counting distinct substrings: insert every suffix of the string; every new node is a new substring."
+  ],
+  "code": null
+ }
+]

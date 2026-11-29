@@ -1,0 +1,51 @@
+{
+ "key": "sort-array",
+ "order": 3,
+ "title": "Sort an array",
+ "difficulty": "EASY",
+ "statement": "Return nums sorted in increasing order. Write the sort yourself (merge sort is a good choice).\n\nConstraints: 1 <= n <= 5 x 10^4, -5 x 10^4 <= nums[i] <= 5 x 10^4",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Bubble or selection sort is O(n^2) and too slow for the largest test; merge sort is O(n log n).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "5 2 3 1",
+   "output": "1 2 3 5"
+  },
+  {
+   "input": "5 1 1 2 0 0",
+   "output": "0 0 1 1 2 5"
+  },
+  {
+   "input": "1",
+   "output": "1"
+  },
+  {
+   "input": "-3 3 -2 2",
+   "output": "-3 -2 2 3"
+  },
+  {
+   "input": "9 8 7 6 5 4 3 2 1",
+   "output": "1 2 3 4 5 6 7 8 9"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "0 0 0",
+   "output": "0 0 0"
+  }
+ ]
+}

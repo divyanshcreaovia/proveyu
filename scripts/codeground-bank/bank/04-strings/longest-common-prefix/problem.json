@@ -1,0 +1,59 @@
+{
+ "key": "longest-common-prefix",
+ "order": 6,
+ "title": "Longest common prefix",
+ "difficulty": "EASY",
+ "statement": "Return the longest string that is a prefix of every word. Return an empty string if there is none.\n\nConstraints: 1 <= number of words <= 200, 1 <= |word| <= 200, lowercase letters",
+ "inputFormat": [
+  "words: words on one line, separated by spaces"
+ ],
+ "hint": "Compare the first word with each other word and shorten the prefix while they differ.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "words",
+   "type": "string[]"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "flower flow flight",
+   "output": "fl"
+  },
+  {
+   "input": "dog racecar car",
+   "output": ""
+  },
+  {
+   "input": "alone",
+   "output": "alone"
+  },
+  {
+   "input": "ab abc abcd",
+   "output": "ab"
+  },
+  {
+   "input": "same same",
+   "output": "same"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "interviewykstz interviewjh interviewspj intervieweuf interviewy interviewfevnv interviewohb interview interviewivdu interviewc interviewwv interviewo interviewyogph interviewyd interviewwvf interviewtqnai interviewk interviewtyoqw interview interview interviewzr interviewrft interviewue interviewdp interviewz interviewdhe interview interviewyvb interviewff interviewbsfox interviewlytyl interviewc interviewqi interviewbhjp interviewjzy interview interviewyub interviewfhhoc interview interviewr interview interviewfdj interviewvxqu interviewwlm interviewtbxg interviewsyxm interview interviewp interviewad interviewb interview interviewy interview interviewfj interview interviewvl interview interviewpxoo interviewy interviewyfevy interviewjyq interviewfzsh interviewjohz interviewzo interviewja interview intervieww interviewvllbh intervieww interviewxaibe interviewst interview intervieww interviewhbe interviewnzemi interviewanc interviewwtve interviewd interviewzgg interviewzdf interviewgmgky interviewvdzu interviewhgq interviewv interview interviewu interviewthbr interviewjso interviewcptbp interviewxjvcd interviewdruy interviewo interviewq interview interviewtuk interviewnwzxk interview interviewysr interviewvv interviewvhw interviewl interviewdire interviewqzmtf interviewtmve interview interviewp interviewuxp interviewyjgwk interviewnxadg interviewhx interviewy interviewbxggf interviewzqj interviewptrrg interviewpr interviewxz interviewlg interviewfnu interviewqnip interviewelx interviewzbmfr interviewolrft interviewp interviewnfpke interview interviewvpszc interviewup interviewcgs interviewv interview interviewxkxi interviewbobk interviewpoazs interview interviewv interviewqymk interviewksfni interviewbzy interviewj interviewogkz interviewppa interviewak interviewzo interviewmcn interviewje interviewrd interviewqlo interview interviewh interviewsagbd interviewk interviewgk interviewdj interviewsacm interviewdy interviewdi interviewy interviewkbe interviewmr interviewlgic interview interview interviewwnbbr interview interviewgr interviewj interviewrga interviewi interviewwz interviewhm interviewig interview interviewzdyl interviewsbt interviewbvvvz interviewhkbf interviewyykom interviewgnesm interviewiav interviewr interviewivdv interview interviewaiq interviewvjqmy interviewge interview interview interviewlm interview interviewumhu interviewii interviewt interviewkvu intervieww interviewuebj interviewcazmi interviewb interviewhwbz interview interviewp",
+   "output": "interview"
+  },
+  {
+   "input": "a a b",
+   "output": ""
+  },
+  {
+   "input": "prefix pre",
+   "output": "pre"
+  }
+ ]
+}

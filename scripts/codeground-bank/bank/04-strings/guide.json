@@ -1,0 +1,601 @@
+[
+ {
+  "level": "Beginner",
+  "tag": "Why it matters",
+  "title": "Text is in every coding round",
+  "points": [
+   "Service-company tests (TCS NQT, Infosys, Accenture, Capgemini) love short string tasks: reverse words, palindromes, count vowels, title case, compression, Roman numerals.",
+   "Product-company interviews use strings for the harder patterns: longest substring without repeats, minimum window, longest palindrome, KMP.",
+   "Most string questions are array techniques in disguise: scans, two pointers, counting and sliding windows. What you learned in Arrays applies directly.",
+   "Language details (immutable strings, char codes, equals vs ==, substring end index) cause bugs that interviewers like to probe."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Real-world use",
+  "title": "Where you meet strings outside an exam",
+  "points": [
+   "Ctrl+F and grep find a pattern inside a long text: that is string matching (KMP is one way to do it fast).",
+   "Sign-up forms parse and validate input character by character, like the atoi problem: skip spaces, read a sign, read digits, reject the rest.",
+   "Simple file formats compress runs of the same symbol (run-length encoding), like the string compression problem.",
+   "Search boxes suggest words by prefix; spell checkers and DNA tools compare two sequences."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Core idea",
+  "title": "A string is an array of characters",
+  "points": [
+   "s[i] is the character at index i, read in O(1). Indexes run 0..n - 1, just like an array.",
+   "Characters are small numbers (ASCII): 'A' = 65, 'a' = 97, '0' = 48. So c - 'a' gives 0..25 for a lowercase letter, c - '0' gives the digit value, and upper case is lower case - 32.",
+   "In Python, Java and JavaScript a string cannot be changed. s = s + c inside a loop copies the whole string every time (O(n^2) in total). Collect pieces in a list / StringBuilder and join once. C++ std::string can be changed in place.",
+   "Most problems are solved with array patterns (scan, two pointers, counting, windows) plus three string tools: runs of equal characters, expanding around a centre, and the KMP prefix function."
+  ],
+  "code": null,
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 194\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"194\" fill=\"#ffffff\"/><text x=\"20\" y=\"22\" font-weight=\"bold\">s = &quot;coder&quot;: an array of characters</text><text x=\"20\" y=\"50\" font-size=\"12\" fill=\"#94a3b8\">index</text><text x=\"20\" y=\"82\">char</text><rect x=\"120\" y=\"58\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"148\" y=\"83\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"148\" y=\"51\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"176\" y=\"58\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"204\" y=\"83\" text-anchor=\"middle\" font-family=\"monospace\">o</text><text x=\"204\" y=\"51\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"232\" y=\"58\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"260\" y=\"83\" text-anchor=\"middle\" font-family=\"monospace\">d</text><text x=\"260\" y=\"51\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"288\" y=\"58\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"316\" y=\"83\" text-anchor=\"middle\" font-family=\"monospace\">e</text><text x=\"316\" y=\"51\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"344\" y=\"58\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"372\" y=\"83\" text-anchor=\"middle\" font-family=\"monospace\">r</text><text x=\"372\" y=\"51\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><text x=\"20\" y=\"122\">code</text><text x=\"148\" y=\"122\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">99</text><text x=\"204\" y=\"122\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">111</text><text x=\"260\" y=\"122\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2563eb\" font-family=\"monospace\">100</text><text x=\"316\" y=\"122\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">101</text><text x=\"372\" y=\"122\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">114</text><text x=\"430\" y=\"70\" fill=\"#2563eb\" font-family=\"monospace\">s[2] = &#x27;d&#x27;</text><text x=\"430\" y=\"94\" font-family=\"monospace\">length = 5</text><text x=\"430\" y=\"118\" font-size=\"13\" font-family=\"monospace\">&#x27;d&#x27; - &#x27;a&#x27; = 100 - 97 = 3</text><text x=\"20\" y=\"160\" font-size=\"13\">Python, Java and JavaScript strings are immutable: s[0] = &#x27;C&#x27; is not allowed.</text><text x=\"20\" y=\"180\" font-size=\"13\">Build a new string with a list + join or a StringBuilder. C++ std::string can be changed.</text></svg>",
+   "caption": "Each character has an index and a numeric code; subtracting codes turns letters into 0..25."
+  },
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Syntax",
+  "title": "Strings in Python, JavaScript, Java and C++",
+  "points": [
+   "Length: len(s), s.length, s.length(), s.size(). Character: s[i], s[i], s.charAt(i), s[i]. Code: ord(c), s.charCodeAt(i), (int) c, (int) c. Back: chr(x), String.fromCharCode(x), (char) x, (char) x.",
+   "Substring of [i, j): s[i:j], s.substring(i, j), s.substring(i, j). In C++ it is s.substr(i, length), the second argument is a length, not an end index.",
+   "Builders: Python list + \"\".join(parts); JavaScript array + join(''); Java StringBuilder (append, reverse, toString); C++ std::string with += or push_back (amortised O(1)).",
+   "Split into words: s.split() in Python (any spaces), s.trim().split(/\\s+/) in JavaScript, s.trim().split(\"\\\\s+\") in Java, a stringstream with >> in C++.",
+   "Compare: == works in Python, JavaScript and C++. In Java, == compares references: use a.equals(b)."
+  ],
+  "code": {
+   "python": "def letter_index(c):\n    return ord(c) - ord('a')          # 'a'..'z' -> 0..25\n\n\ndef to_upper(s):\n    out = []                          # collect, then join once\n    for c in s:\n        if 'a' <= c <= 'z':\n            c = chr(ord(c) - 32)      # 'a' is 97, 'A' is 65\n        out.append(c)\n    return \"\".join(out)\n\n\ndef last_word(s):\n    words = s.split()                 # splits on runs of spaces\n    return words[-1] if words else \"\"",
+   "javascript": "function letterIndex(c) {\n  return c.charCodeAt(0) - 97;        // 'a'..'z' -> 0..25\n}\n\nfunction toUpper(s) {\n  const out = [];\n  for (let i = 0; i < s.length; i++) {\n    let c = s[i];\n    if (c >= 'a' && c <= 'z') c = String.fromCharCode(c.charCodeAt(0) - 32);\n    out.push(c);\n  }\n  return out.join('');\n}\n\nfunction lastWord(s) {\n  const words = s.trim().split(/\\s+/);\n  return words[words.length - 1];\n}",
+   "java": "static int letterIndex(char c) {\n    return c - 'a';                   // char arithmetic gives an int\n}\n\nstatic String toUpper(String s) {\n    StringBuilder sb = new StringBuilder();\n    for (int i = 0; i < s.length(); i++) {\n        char c = s.charAt(i);\n        if (c >= 'a' && c <= 'z') c = (char) (c - 32);\n        sb.append(c);\n    }\n    return sb.toString();\n}\n\nstatic String lastWord(String s) {\n    String[] words = s.trim().split(\"\\\\s+\");\n    return words[words.length - 1];\n}",
+   "cpp": "int letterIndex(char c) {\n    return c - 'a';\n}\n\nstring toUpper(string s) {            // std::string is mutable\n    for (char& c : s)\n        if (c >= 'a' && c <= 'z') c = c - 32;\n    return s;\n}\n\nstring lastWord(const string& s) {\n    stringstream ss(s);\n    string w, last;\n    while (ss >> w) last = w;         // >> skips spaces\n    return last;\n}"
+  },
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Scan and classify each character",
+  "points": [
+   "Recognise it: the answer comes from looking at each character once and asking a simple question: is it a vowel, a letter, a digit, the start of a word?",
+   "Count vowels: check each character against the set \"aeiouAEIOU\" (a string, a set, or a boolean array of 128).",
+   "Title case: a letter is the start of a word when it is at index 0 or comes right after a space. Upper-case it; lower-case every other letter.",
+   "Library helpers: Python c.isalpha(), c.isdigit(), c.upper(); Java Character.isLetter / isDigit / toUpperCase; C++ isalpha, isdigit, toupper (cast the result back to char); JavaScript regex tests like /[a-z]/i.test(c) and c.toUpperCase().",
+   "Time O(n), extra space O(1) besides the output.",
+   "Common mistake: building the answer with s = s + c in a loop (O(n^2) in Java, JavaScript, Python)."
+  ],
+  "code": {
+   "python": "def title_case(s):\n    out = []\n    for i, c in enumerate(s):\n        if i == 0 or s[i - 1] == ' ':\n            out.append(c.upper())\n        else:\n            out.append(c.lower())\n    return \"\".join(out)",
+   "javascript": "function titleCase(s) {\n  const out = [];\n  for (let i = 0; i < s.length; i++) {\n    if (i === 0 || s[i - 1] === ' ') out.push(s[i].toUpperCase());\n    else out.push(s[i].toLowerCase());\n  }\n  return out.join('');\n}",
+   "java": "static String titleCase(String s) {\n    StringBuilder sb = new StringBuilder();\n    for (int i = 0; i < s.length(); i++) {\n        char c = s.charAt(i);\n        if (i == 0 || s.charAt(i - 1) == ' ') sb.append(Character.toUpperCase(c));\n        else sb.append(Character.toLowerCase(c));\n    }\n    return sb.toString();\n}",
+   "cpp": "string titleCase(string s) {\n    for (size_t i = 0; i < s.size(); i++) {\n        if (i == 0 || s[i - 1] == ' ') s[i] = (char)toupper(s[i]);\n        else s[i] = (char)tolower(s[i]);\n    }\n    return s;\n}"
+  },
+  "visual": null,
+  "pattern": "Scan and classify",
+  "problems": [
+   "count-vowels",
+   "title-case"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Scan from the right",
+  "points": [
+   "Recognise it: the question is about the end of the string: the last word, the last odd digit, trailing spaces.",
+   "Length of the last word: start at the last index, skip spaces, then count characters until the next space or the start.",
+   "Largest odd number: a number is odd when its last digit is odd, and keeping more leading digits makes it larger. Find the last odd digit from the right at index i; the answer is s[0..i]. No odd digit: empty string.",
+   "Time O(n) in the worst case, often much less; extra space O(1).",
+   "Common mistake: splitting on a single space. Java s.split(\" \") keeps an empty first word when s starts with a space, and Python s.split(\" \") keeps empty words. Scanning from the right avoids this and needs no extra space."
+  ],
+  "code": {
+   "python": "def length_of_last_word(s):\n    i = len(s) - 1\n    while i >= 0 and s[i] == ' ':\n        i -= 1                        # skip trailing spaces\n    n = 0\n    while i >= 0 and s[i] != ' ':\n        n += 1\n        i -= 1\n    return n",
+   "javascript": "function lengthOfLastWord(s) {\n  let i = s.length - 1;\n  while (i >= 0 && s[i] === ' ') i--;\n  let n = 0;\n  while (i >= 0 && s[i] !== ' ') { n++; i--; }\n  return n;\n}",
+   "java": "static int lengthOfLastWord(String s) {\n    int i = s.length() - 1;\n    while (i >= 0 && s.charAt(i) == ' ') i--;\n    int n = 0;\n    while (i >= 0 && s.charAt(i) != ' ') { n++; i--; }\n    return n;\n}",
+   "cpp": "int lengthOfLastWord(const string& s) {\n    int i = (int)s.size() - 1;\n    while (i >= 0 && s[i] == ' ') i--;\n    int n = 0;\n    while (i >= 0 && s[i] != ' ') { n++; i--; }\n    return n;\n}"
+  },
+  "visual": null,
+  "pattern": "Scan from the right",
+  "problems": [
+   "length-of-last-word",
+   "largest-odd-number"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Two pointers from both ends",
+  "points": [
+   "Recognise it: reverse, palindrome, \"reads the same forwards and backwards\", mirror positions i and n - 1 - i.",
+   "Put i at the start and j at the end. Reverse: swap s[i] and s[j] and move both inwards until they meet. Palindrome: compare s[i] and s[j]; any difference means no.",
+   "Valid palindrome with noise: if s[i] is not a letter or digit, i++; if s[j] is not, j--; otherwise compare in lower case and move both.",
+   "Time O(n), extra space O(1) (in Java, Python and JavaScript reversing needs a char array / list because strings cannot be changed).",
+   "Common mistake: building a cleaned, reversed copy and comparing works but uses O(n) space; in an interview say it, then do the two-pointer version."
+  ],
+  "code": {
+   "python": "def is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if not s[i].isalnum():\n            i += 1\n        elif not s[j].isalnum():\n            j -= 1\n        elif s[i].lower() != s[j].lower():\n            return False\n        else:\n            i += 1\n            j -= 1\n    return True",
+   "javascript": "function isAlnum(c) {\n  return /[a-z0-9]/i.test(c);\n}\n\nfunction isPalindrome(s) {\n  let i = 0, j = s.length - 1;\n  while (i < j) {\n    if (!isAlnum(s[i])) i++;\n    else if (!isAlnum(s[j])) j--;\n    else if (s[i].toLowerCase() !== s[j].toLowerCase()) return false;\n    else { i++; j--; }\n  }\n  return true;\n}",
+   "java": "static boolean isPalindrome(String s) {\n    int i = 0, j = s.length() - 1;\n    while (i < j) {\n        char a = s.charAt(i), b = s.charAt(j);\n        if (!Character.isLetterOrDigit(a)) i++;\n        else if (!Character.isLetterOrDigit(b)) j--;\n        else if (Character.toLowerCase(a) != Character.toLowerCase(b)) return false;\n        else { i++; j--; }\n    }\n    return true;\n}",
+   "cpp": "bool isPalindrome(const string& s) {\n    int i = 0, j = (int)s.size() - 1;\n    while (i < j) {\n        if (!isalnum((unsigned char)s[i])) i++;\n        else if (!isalnum((unsigned char)s[j])) j--;\n        else if (tolower(s[i]) != tolower(s[j])) return false;\n        else { i++; j--; }\n    }\n    return true;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 218\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"218\" fill=\"#ffffff\"/><defs><marker id=\"mb\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker></defs><text x=\"20\" y=\"63\" font-weight=\"bold\">step 1</text><rect x=\"130\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"152\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">T</text><text x=\"152\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"174\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"196\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"196\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"218\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"240\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"240\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"262\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"284\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">o</text><text x=\"284\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"306\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"328\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">,</text><text x=\"328\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"350\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"372\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">·</text><text x=\"372\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><rect x=\"394\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"416\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"416\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><rect x=\"438\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"460\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"460\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">7</text><rect x=\"482\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"504\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">t</text><text x=\"504\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">8</text><text x=\"152\" y=\"94\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">i</text><text x=\"504\" y=\"94\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">j</text><line x1=\"162\" y1=\"90\" x2=\"192\" y2=\"90\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><line x1=\"494\" y1=\"90\" x2=\"464\" y2=\"90\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><text x=\"20\" y=\"116\" font-size=\"13\">compare s[i] and s[j] ignoring case: &#x27;T&#x27; = &#x27;t&#x27;, so move both inwards</text><text x=\"20\" y=\"153\" font-weight=\"bold\">step 4</text><rect x=\"130\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"152\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">T</text><rect x=\"174\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"196\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"218\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"240\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"262\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"284\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">o</text><rect x=\"306\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"328\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">,</text><rect x=\"350\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"372\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">·</text><rect x=\"394\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"416\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"438\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"460\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"482\" y=\"130\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"504\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">t</text><text x=\"284\" y=\"184\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">i</text><text x=\"372\" y=\"184\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">j</text><text x=\"20\" y=\"206\" font-size=\"13\">the space and &#x27;,&#x27; are not letters or digits: j skips them, meets i, and the answer is true</text></svg>",
+   "caption": "Two pointers on \"Taco, cat\": compare the ends ignoring case, and skip characters that are not letters or digits."
+  },
+  "pattern": "Two pointers from both ends",
+  "problems": [
+   "reverse-string",
+   "valid-palindrome"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Split into words, then join",
+  "points": [
+   "Recognise it: the question is about words, not characters: reverse the words, capitalise each word, count words.",
+   "Split on spaces, work on the list of words, join with a single space. Python s.split() and JavaScript / Java split on \\s+ (after trim) also handle repeated spaces.",
+   "In-place version (C++ or a char array): reverse the whole string, then reverse each word. This is the same reversal trick as rotating an array.",
+   "Time O(n), extra space O(n) for the list of words.",
+   "Common mistake: Python s.split(\" \") and Java s.split(\" \") keep empty words when there are several spaces in a row."
+  ],
+  "code": {
+   "python": "def reverse_words(s):\n    words = s.split()              # any run of spaces separates words\n    words.reverse()\n    return \" \".join(words)",
+   "javascript": "function reverseWords(s) {\n  return s.trim().split(/\\s+/).reverse().join(' ');\n}",
+   "java": "static String reverseWords(String s) {\n    String[] words = s.trim().split(\"\\\\s+\");\n    StringBuilder sb = new StringBuilder();\n    for (int i = words.length - 1; i >= 0; i--) {\n        sb.append(words[i]);\n        if (i > 0) sb.append(' ');\n    }\n    return sb.toString();\n}",
+   "cpp": "string reverseWords(const string& s) {\n    stringstream ss(s);\n    vector<string> words;\n    string w;\n    while (ss >> w) words.push_back(w);\n    string out;\n    for (int i = (int)words.size() - 1; i >= 0; i--) {\n        out += words[i];\n        if (i > 0) out += ' ';\n    }\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Split and join words",
+  "problems": [
+   "reverse-words"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Walk two strings together",
+  "points": [
+   "Recognise it: two (or more) strings are compared position by position: subsequence, common prefix, merging.",
+   "Is subsequence: pointer i in s, walk every character of t; when t's character equals s[i], i++. s is a subsequence when i reaches len(s). Greedy matching the earliest possible character is always safe.",
+   "Longest common prefix: look at column j = 0, 1, 2, ... of the first word; stop at the first j where some word is too short or has a different character. The answer is the first word cut at j.",
+   "Time O(len(t)) for the subsequence; O(total characters) for the common prefix. Extra space O(1).",
+   "Common mistake: forgetting the empty string s, which is a subsequence of every t."
+  ],
+  "code": {
+   "python": "def is_subsequence(s, t):\n    i = 0\n    for c in t:\n        if i < len(s) and s[i] == c:\n            i += 1                    # matched s[i], look for the next one\n    return i == len(s)",
+   "javascript": "function isSubsequence(s, t) {\n  let i = 0;\n  for (const c of t) if (i < s.length && s[i] === c) i++;\n  return i === s.length;\n}",
+   "java": "static boolean isSubsequence(String s, String t) {\n    int i = 0;\n    for (int j = 0; j < t.length(); j++)\n        if (i < s.length() && s.charAt(i) == t.charAt(j)) i++;\n    return i == s.length();\n}",
+   "cpp": "bool isSubsequence(const string& s, const string& t) {\n    size_t i = 0;\n    for (char c : t)\n        if (i < s.size() && s[i] == c) i++;\n    return i == s.size();\n}"
+  },
+  "visual": null,
+  "pattern": "Walk two strings",
+  "problems": [
+   "is-subsequence",
+   "longest-common-prefix"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Depth counter for brackets",
+  "points": [
+   "Recognise it: only one kind of bracket, and words like balanced, valid, depth, nesting, primitive parts.",
+   "Keep depth: + 1 on '(' and - 1 on ')'. A primitive part ends each time depth comes back to 0.",
+   "Remove the outer pair of every primitive part: write '(' only if depth was already > 0 before it, and ')' only if depth is still > 0 after it.",
+   "Time O(n), extra space O(1) besides the output. With several bracket kinds ( ), [ ], { } you need a real stack: see the Stack and Queue topic.",
+   "Common mistake: changing depth and testing it in the wrong order. For '(' test then add; for ')' subtract then test."
+  ],
+  "code": {
+   "python": "def remove_outer(s):\n    out = []\n    depth = 0\n    for c in s:\n        if c == '(':\n            if depth > 0:\n                out.append(c)\n            depth += 1\n        else:\n            depth -= 1\n            if depth > 0:\n                out.append(c)\n    return \"\".join(out)",
+   "javascript": "function removeOuter(s) {\n  const out = [];\n  let depth = 0;\n  for (const c of s) {\n    if (c === '(') {\n      if (depth > 0) out.push(c);\n      depth++;\n    } else {\n      depth--;\n      if (depth > 0) out.push(c);\n    }\n  }\n  return out.join('');\n}",
+   "java": "static String removeOuter(String s) {\n    StringBuilder sb = new StringBuilder();\n    int depth = 0;\n    for (char c : s.toCharArray()) {\n        if (c == '(') {\n            if (depth > 0) sb.append(c);\n            depth++;\n        } else {\n            depth--;\n            if (depth > 0) sb.append(c);\n        }\n    }\n    return sb.toString();\n}",
+   "cpp": "string removeOuter(const string& s) {\n    string out;\n    int depth = 0;\n    for (char c : s) {\n        if (c == '(') {\n            if (depth > 0) out += c;\n            depth++;\n        } else {\n            depth--;\n            if (depth > 0) out += c;\n        }\n    }\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Depth counter",
+  "problems": [
+   "remove-outer-parentheses"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Character counts and maps",
+  "points": [
+   "Recognise it: frequencies (\"most common\", \"sort by frequency\", anagram) or a rule about which character goes with which (isomorphic, pattern words).",
+   "A count array beats a hash map when the alphabet is small: 26 for lowercase letters (index c - 'a'), 128 for ASCII (index = the code). It counts as O(1) space.",
+   "Isomorphic strings: keep two maps, s to t and t to s. The first time you see a pair, link both ways; later, both links must still agree. One map is not enough: \"ab\" and \"cc\" would pass.",
+   "Sort characters by frequency: count, then sort the distinct characters by (count descending, character ascending), then write each one count times. O(n + k log k) for k distinct characters.",
+   "Common mistake: using a 26-array when the input also has upper case or digits. Read the character set in the constraints."
+  ],
+  "code": {
+   "python": "def is_isomorphic(s, t):\n    st = [-1] * 128                 # code in s -> code in t\n    ts = [-1] * 128                 # code in t -> code in s\n    for a, b in zip(s, t):\n        x, y = ord(a), ord(b)\n        if st[x] == -1 and ts[y] == -1:\n            st[x], ts[y] = y, x     # first time: link both ways\n        elif st[x] != y or ts[y] != x:\n            return False\n    return True",
+   "javascript": "function isIsomorphic(s, t) {\n  const st = new Array(128).fill(-1), ts = new Array(128).fill(-1);\n  for (let i = 0; i < s.length; i++) {\n    const x = s.charCodeAt(i), y = t.charCodeAt(i);\n    if (st[x] === -1 && ts[y] === -1) { st[x] = y; ts[y] = x; }\n    else if (st[x] !== y || ts[y] !== x) return false;\n  }\n  return true;\n}",
+   "java": "static boolean isIsomorphic(String s, String t) {\n    int[] st = new int[128], ts = new int[128];\n    Arrays.fill(st, -1);\n    Arrays.fill(ts, -1);\n    for (int i = 0; i < s.length(); i++) {\n        int x = s.charAt(i), y = t.charAt(i);\n        if (st[x] == -1 && ts[y] == -1) { st[x] = y; ts[y] = x; }\n        else if (st[x] != y || ts[y] != x) return false;\n    }\n    return true;\n}",
+   "cpp": "bool isIsomorphic(const string& s, const string& t) {\n    vector<int> st(128, -1), ts(128, -1);\n    for (size_t i = 0; i < s.size(); i++) {\n        int x = s[i], y = t[i];\n        if (st[x] == -1 && ts[y] == -1) { st[x] = y; ts[y] = x; }\n        else if (st[x] != y || ts[y] != x) return false;\n    }\n    return true;\n}"
+  },
+  "visual": null,
+  "pattern": "Character counts and maps",
+  "problems": [
+   "isomorphic-strings",
+   "sort-characters-by-frequency"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Runs of equal characters",
+  "points": [
+   "Recognise it: compress, count and say, \"consecutive equal characters\", groups.",
+   "Use two indexes: i is the start of a run; move j forward while s[j] == s[i]. Now s[i..j-1] is one run of length j - i. Write what the problem wants, then set i = j.",
+   "String compression writes the character, then the length if it is above 1. Count and say writes the length, then the digit, and repeats this n - 1 times starting from \"1\".",
+   "Each character is looked at once per pass: O(n) time.",
+   "Common mistake: forgetting the last run when you only write a run at the moment the character changes. The i / j loop avoids that."
+  ],
+  "code": {
+   "python": "def compress(s):\n    out = []\n    i = 0\n    while i < len(s):\n        j = i\n        while j < len(s) and s[j] == s[i]:\n            j += 1                    # s[i:j] is one run\n        out.append(s[i])\n        if j - i > 1:\n            out.append(str(j - i))\n        i = j\n    return \"\".join(out)",
+   "javascript": "function compress(s) {\n  const out = [];\n  let i = 0;\n  while (i < s.length) {\n    let j = i;\n    while (j < s.length && s[j] === s[i]) j++;\n    out.push(s[i]);\n    if (j - i > 1) out.push(String(j - i));\n    i = j;\n  }\n  return out.join('');\n}",
+   "java": "static String compress(String s) {\n    StringBuilder sb = new StringBuilder();\n    int i = 0;\n    while (i < s.length()) {\n        int j = i;\n        while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;\n        sb.append(s.charAt(i));\n        if (j - i > 1) sb.append(j - i);\n        i = j;\n    }\n    return sb.toString();\n}",
+   "cpp": "string compress(const string& s) {\n    string out;\n    size_t i = 0;\n    while (i < s.size()) {\n        size_t j = i;\n        while (j < s.size() && s[j] == s[i]) j++;\n        out += s[i];\n        if (j - i > 1) out += to_string(j - i);\n        i = j;\n    }\n    return out;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 202\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"520\" height=\"202\" fill=\"#ffffff\"/><rect x=\"40\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"60\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"60\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"80\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"100\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"100\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"120\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"140\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"140\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"160\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"180\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"180\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"200\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"220\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"220\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"240\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"260\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"260\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><rect x=\"280\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"300\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"300\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><rect x=\"320\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"340\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"340\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">7</text><rect x=\"360\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"380\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"380\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">8</text><rect x=\"400\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"420\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"420\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">9</text><rect x=\"440\" y=\"40\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"460\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"460\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">10</text><path d=\"M43,82 V88 H117 V82\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"80\" y=\"104\" text-anchor=\"middle\" font-size=\"13\">a2</text><path d=\"M123,82 V88 H157 V82\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"140\" y=\"104\" text-anchor=\"middle\" font-size=\"13\">b</text><path d=\"M163,82 V88 H357 V82\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"260\" y=\"104\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2563eb\">c5</text><path d=\"M363,82 V88 H477 V82\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"420\" y=\"104\" text-anchor=\"middle\" font-size=\"13\">a3</text><text x=\"20\" y=\"136\" font-size=\"13\">run of c: i = 3, j stops at 8 (first different letter), length 5</text><text x=\"20\" y=\"177\" font-weight=\"bold\">result</text><rect x=\"90\" y=\"154\" width=\"36\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"108\" y=\"176\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"126\" y=\"154\" width=\"36\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"144\" y=\"176\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"162\" y=\"154\" width=\"36\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"180\" y=\"176\" text-anchor=\"middle\" font-family=\"monospace\">b</text><rect x=\"198\" y=\"154\" width=\"36\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"216\" y=\"176\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"234\" y=\"154\" width=\"36\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"252\" y=\"176\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"270\" y=\"154\" width=\"36\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"288\" y=\"176\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"306\" y=\"154\" width=\"36\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"324\" y=\"176\" text-anchor=\"middle\" font-family=\"monospace\">3</text></svg>",
+   "caption": "aabcccccaaa splits into the runs aa, b, ccccc, aaa, which compress to a2bc5a3."
+  },
+  "pattern": "Runs of equal characters",
+  "problems": [
+   "string-compression",
+   "count-and-say"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Digit-by-digit addition",
+  "points": [
+   "Recognise it: numbers given as strings (often too long for any integer type), and \"do not convert to an integer\".",
+   "Walk both strings from the last digit, like school addition. total = carry + digit of a + digit of b; write total % base; carry = total / base. Continue while either string has digits left or carry > 0.",
+   "The digits come out from the right, so reverse at the end (or fill a result array from the back).",
+   "Base 2 for binary strings, base 10 for decimal. Time O(n + m), extra space O(n + m).",
+   "Common mistake: stopping when both strings end and forgetting the last carry (\"1\" + \"1\" = \"10\")."
+  ],
+  "code": {
+   "python": "def add_binary(a, b):\n    i, j, carry = len(a) - 1, len(b) - 1, 0\n    out = []\n    while i >= 0 or j >= 0 or carry:\n        total = carry\n        if i >= 0:\n            total += ord(a[i]) - ord('0')\n            i -= 1\n        if j >= 0:\n            total += ord(b[j]) - ord('0')\n            j -= 1\n        out.append(str(total % 2))\n        carry = total // 2\n    return \"\".join(reversed(out))",
+   "javascript": "function addBinary(a, b) {\n  let i = a.length - 1, j = b.length - 1, carry = 0;\n  const out = [];\n  while (i >= 0 || j >= 0 || carry) {\n    let total = carry;\n    if (i >= 0) total += a.charCodeAt(i--) - 48;\n    if (j >= 0) total += b.charCodeAt(j--) - 48;\n    out.push(total % 2);\n    carry = Math.floor(total / 2);\n  }\n  return out.reverse().join('');\n}",
+   "java": "static String addBinary(String a, String b) {\n    int i = a.length() - 1, j = b.length() - 1, carry = 0;\n    StringBuilder sb = new StringBuilder();\n    while (i >= 0 || j >= 0 || carry > 0) {\n        int total = carry;\n        if (i >= 0) total += a.charAt(i--) - '0';\n        if (j >= 0) total += b.charAt(j--) - '0';\n        sb.append(total % 2);\n        carry = total / 2;\n    }\n    return sb.reverse().toString();\n}",
+   "cpp": "string addBinary(const string& a, const string& b) {\n    int i = (int)a.size() - 1, j = (int)b.size() - 1, carry = 0;\n    string out;\n    while (i >= 0 || j >= 0 || carry > 0) {\n        int total = carry;\n        if (i >= 0) total += a[i--] - '0';\n        if (j >= 0) total += b[j--] - '0';\n        out += char('0' + total % 2);\n        carry = total / 2;\n    }\n    reverse(out.begin(), out.end());\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Digit-by-digit addition",
+  "problems": [
+   "add-binary"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Long multiplication in an array",
+  "points": [
+   "Recognise it: multiply two numbers given as strings, too long for 64-bit integers.",
+   "The product of an n-digit and an m-digit number has at most n + m digits: make res of size n + m filled with 0.",
+   "For i from the last digit of a and j from the last digit of b: p = a[i] x b[j] + res[i + j + 1]; res[i + j + 1] = p % 10; res[i + j] += p / 10. Cell i + j may go above 9 for a moment; it is fixed when it is the i + j + 1 cell of a later step.",
+   "Skip leading zeros at the end, but keep one digit, so \"0\" x \"123\" gives \"0\".",
+   "Time O(n x m), extra space O(n + m)."
+  ],
+  "code": {
+   "python": "def multiply(a, b):\n    res = [0] * (len(a) + len(b))\n    for i in range(len(a) - 1, -1, -1):\n        for j in range(len(b) - 1, -1, -1):\n            p = (ord(a[i]) - 48) * (ord(b[j]) - 48) + res[i + j + 1]\n            res[i + j + 1] = p % 10\n            res[i + j] += p // 10\n    k = 0\n    while k < len(res) - 1 and res[k] == 0:\n        k += 1                        # skip leading zeros, keep one digit\n    return \"\".join(str(d) for d in res[k:])",
+   "javascript": "function multiply(a, b) {\n  const res = new Array(a.length + b.length).fill(0);\n  for (let i = a.length - 1; i >= 0; i--)\n    for (let j = b.length - 1; j >= 0; j--) {\n      const p = (a.charCodeAt(i) - 48) * (b.charCodeAt(j) - 48) + res[i + j + 1];\n      res[i + j + 1] = p % 10;\n      res[i + j] += Math.floor(p / 10);\n    }\n  let k = 0;\n  while (k < res.length - 1 && res[k] === 0) k++;\n  return res.slice(k).join('');\n}",
+   "java": "static String multiply(String a, String b) {\n    int[] res = new int[a.length() + b.length()];\n    for (int i = a.length() - 1; i >= 0; i--)\n        for (int j = b.length() - 1; j >= 0; j--) {\n            int p = (a.charAt(i) - '0') * (b.charAt(j) - '0') + res[i + j + 1];\n            res[i + j + 1] = p % 10;\n            res[i + j] += p / 10;\n        }\n    int k = 0;\n    while (k < res.length - 1 && res[k] == 0) k++;\n    StringBuilder sb = new StringBuilder();\n    for (; k < res.length; k++) sb.append(res[k]);\n    return sb.toString();\n}",
+   "cpp": "string multiply(const string& a, const string& b) {\n    vector<int> res(a.size() + b.size(), 0);\n    for (int i = (int)a.size() - 1; i >= 0; i--)\n        for (int j = (int)b.size() - 1; j >= 0; j--) {\n            int p = (a[i] - '0') * (b[j] - '0') + res[i + j + 1];\n            res[i + j + 1] = p % 10;\n            res[i + j] += p / 10;\n        }\n    size_t k = 0;\n    while (k + 1 < res.size() && res[k] == 0) k++;\n    string out;\n    for (; k < res.size(); k++) out += char('0' + res[k]);\n    return out;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 620 222\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"620\" height=\"222\" fill=\"#ffffff\"/><text x=\"20\" y=\"22\" font-size=\"13\" font-weight=\"bold\">a[i] x b[j] goes to res[i + j + 1]; its carry goes to res[i + j]</text><text x=\"30\" y=\"73\" font-weight=\"bold\">a</text><rect x=\"60\" y=\"50\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"80\" y=\"73\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"80\" y=\"43\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"100\" y=\"50\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"120\" y=\"73\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"120\" y=\"43\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><text x=\"30\" y=\"129\" font-weight=\"bold\">b</text><rect x=\"60\" y=\"106\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"80\" y=\"129\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"80\" y=\"99\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"100\" y=\"106\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"120\" y=\"129\" text-anchor=\"middle\" font-family=\"monospace\">5</text><text x=\"120\" y=\"99\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><text x=\"20\" y=\"197\" font-weight=\"bold\">res</text><rect x=\"60\" y=\"174\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"80\" y=\"197\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"80\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"100\" y=\"174\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"120\" y=\"197\" text-anchor=\"middle\" font-family=\"monospace\">0</text><text x=\"120\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"140\" y=\"174\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"160\" y=\"197\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"160\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"180\" y=\"174\" width=\"40\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"200\" y=\"197\" text-anchor=\"middle\" font-family=\"monospace\">5</text><text x=\"200\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><text x=\"250\" y=\"64\" font-size=\"13\" font-family=\"monospace\">i=1 j=1: 3x5 + 0 = 15   res 0 0 1 5</text><text x=\"250\" y=\"92\" font-size=\"13\" font-family=\"monospace\">i=1 j=0: 3x4 + 1 = 13   res 0 1 3 5</text><text x=\"250\" y=\"120\" font-size=\"13\" font-family=\"monospace\">i=0 j=1: 2x5 + 3 = 13   res 0 2 3 5</text><text x=\"250\" y=\"148\" font-size=\"13\" font-family=\"monospace\">i=0 j=0: 2x4 + 2 = 10   res 1 0 3 5</text><text x=\"250\" y=\"197\" fill=\"#16a34a\" font-weight=\"bold\">23 x 45 = 1035</text></svg>",
+   "caption": "23 x 45: each digit product lands at position i + j + 1 and its carry at i + j, giving 1035."
+  },
+  "pattern": "Long multiplication",
+  "problems": [
+   "multiply-strings"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Parse step by step",
+  "points": [
+   "Recognise it: turn text into a value by fixed rules (atoi, parse a number, validate a format). The rules come in a fixed order.",
+   "Write one small loop per stage and keep one index i: skip leading spaces; read one optional '+' or '-'; read digits while they last. Anything else stops the reading.",
+   "Build the value with val = val x 10 + digit. Clamp to [-2^31, 2^31 - 1]. Stop as soon as val passes 2^31, so even a 200-digit input cannot overflow a 64-bit variable.",
+   "Time O(n), extra space O(1).",
+   "Common mistakes: accepting a second sign (\"+-12\" is 0), reading digits after a letter, overflow in a 32-bit int before the clamp, and an empty or all-space string (answer 0)."
+  ],
+  "code": {
+   "python": "def my_atoi(s):\n    i, n = 0, len(s)\n    while i < n and s[i] == ' ':\n        i += 1\n    sign = 1\n    if i < n and s[i] in '+-':\n        sign = -1 if s[i] == '-' else 1\n        i += 1\n    val, limit = 0, 2 ** 31\n    while i < n and '0' <= s[i] <= '9':\n        val = val * 10 + ord(s[i]) - ord('0')\n        if val > limit:\n            break                     # already out of range\n        i += 1\n    return max(-limit, min(limit - 1, sign * val))",
+   "javascript": "function myAtoi(s) {\n  let i = 0;\n  const n = s.length;\n  while (i < n && s[i] === ' ') i++;\n  let sign = 1;\n  if (i < n && (s[i] === '+' || s[i] === '-')) { sign = s[i] === '-' ? -1 : 1; i++; }\n  let val = 0;\n  const limit = 2147483648;\n  while (i < n && s[i] >= '0' && s[i] <= '9') {\n    val = val * 10 + (s.charCodeAt(i) - 48);\n    if (val > limit) break;\n    i++;\n  }\n  return Math.max(-limit, Math.min(limit - 1, sign * val));\n}",
+   "java": "static int myAtoi(String s) {\n    int i = 0, n = s.length(), sign = 1;\n    while (i < n && s.charAt(i) == ' ') i++;\n    if (i < n && (s.charAt(i) == '+' || s.charAt(i) == '-')) {\n        if (s.charAt(i) == '-') sign = -1;\n        i++;\n    }\n    long val = 0, limit = 2147483648L;\n    while (i < n && Character.isDigit(s.charAt(i))) {\n        val = val * 10 + (s.charAt(i) - '0');\n        if (val > limit) break;\n        i++;\n    }\n    return (int) Math.max(-limit, Math.min(limit - 1, sign * val));\n}",
+   "cpp": "int myAtoi(const string& s) {\n    size_t i = 0, n = s.size();\n    int sign = 1;\n    while (i < n && s[i] == ' ') i++;\n    if (i < n && (s[i] == '+' || s[i] == '-')) {\n        if (s[i] == '-') sign = -1;\n        i++;\n    }\n    long long val = 0, limit = 2147483648LL;\n    while (i < n && isdigit((unsigned char)s[i])) {\n        val = val * 10 + (s[i] - '0');\n        if (val > limit) break;\n        i++;\n    }\n    return (int)max(-limit, min(limit - 1, sign * val));\n}"
+  },
+  "visual": null,
+  "pattern": "Parse step by step",
+  "problems": [
+   "string-to-integer-atoi"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Symbol tables: Roman numerals",
+  "points": [
+   "Recognise it: convert between a number and a symbol system with fixed values (Roman numerals, currency notes, units).",
+   "Roman to integer: walk left to right; if the next symbol is bigger than this one (IV, IX, XL, XC, CD, CM), subtract this one, otherwise add it.",
+   "Integer to Roman: list the 13 values from big to small with the subtractive pairs included: 1000 M, 900 CM, 500 D, 400 CD, 100 C, 90 XC, 50 L, 40 XL, 10 X, 9 IX, 5 V, 4 IV, 1 I. Take each value as many times as it fits (greedy).",
+   "Both are O(length of the numeral); n <= 3999 keeps it tiny. Extra space O(1).",
+   "Common mistake: leaving out the subtractive pairs in the table, which writes 4 as IIII."
+  ],
+  "code": {
+   "python": "def to_roman(n):\n    vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]\n    syms = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"]\n    out = []\n    for v, sym in zip(vals, syms):\n        while n >= v:\n            out.append(sym)\n            n -= v\n    return \"\".join(out)\n\n\ndef from_roman(s):\n    value = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for i in range(len(s)):\n        if i + 1 < len(s) and value[s[i]] < value[s[i + 1]]:\n            total -= value[s[i]]\n        else:\n            total += value[s[i]]\n    return total",
+   "javascript": "function toRoman(n) {\n  const vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];\n  const syms = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"];\n  let out = \"\";\n  for (let k = 0; k < vals.length; k++)\n    while (n >= vals[k]) { out += syms[k]; n -= vals[k]; }\n  return out;\n}\n\nfunction fromRoman(s) {\n  const value = {I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000};\n  let total = 0;\n  for (let i = 0; i < s.length; i++) {\n    if (i + 1 < s.length && value[s[i]] < value[s[i + 1]]) total -= value[s[i]];\n    else total += value[s[i]];\n  }\n  return total;\n}",
+   "java": "static String toRoman(int n) {\n    int[] vals = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};\n    String[] syms = {\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"};\n    StringBuilder sb = new StringBuilder();\n    for (int k = 0; k < vals.length; k++)\n        while (n >= vals[k]) { sb.append(syms[k]); n -= vals[k]; }\n    return sb.toString();\n}\n\nstatic int value(char c) {\n    switch (c) {\n        case 'I': return 1;\n        case 'V': return 5;\n        case 'X': return 10;\n        case 'L': return 50;\n        case 'C': return 100;\n        case 'D': return 500;\n        default: return 1000;\n    }\n}\n\nstatic int fromRoman(String s) {\n    int total = 0;\n    for (int i = 0; i < s.length(); i++) {\n        int v = value(s.charAt(i));\n        if (i + 1 < s.length() && v < value(s.charAt(i + 1))) total -= v;\n        else total += v;\n    }\n    return total;\n}",
+   "cpp": "string toRoman(int n) {\n    int vals[] = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};\n    string syms[] = {\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"};\n    string out;\n    for (int k = 0; k < 13; k++)\n        while (n >= vals[k]) { out += syms[k]; n -= vals[k]; }\n    return out;\n}\n\nint fromRoman(const string& s) {\n    map<char, int> value = {{'I', 1}, {'V', 5}, {'X', 10}, {'L', 50}, {'C', 100}, {'D', 500}, {'M', 1000}};\n    int total = 0;\n    for (size_t i = 0; i < s.size(); i++) {\n        if (i + 1 < s.size() && value[s[i]] < value[s[i + 1]]) total -= value[s[i]];\n        else total += value[s[i]];\n    }\n    return total;\n}"
+  },
+  "visual": null,
+  "pattern": "Symbol table",
+  "problems": [
+   "roman-to-integer",
+   "integer-to-roman"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Simulate the layout (zigzag)",
+  "points": [
+   "Recognise it: the text is written in some shape (zigzag, columns, diagonals) and then read row by row.",
+   "Do not build the 2D picture. Keep one string builder per row and a row index r with a direction step = +1 or -1. Append each character to row r; flip step at the first and the last row; move r.",
+   "The answer is the rows joined in order.",
+   "numRows = 1 is a special case: return s (the direction would never flip). Time O(n), extra space O(n).",
+   "Math alternative: characters of row r sit at a fixed cycle of 2 x (numRows - 1) positions, so you can jump straight to them."
+  ],
+  "code": {
+   "python": "def convert(s, num_rows):\n    if num_rows == 1:\n        return s\n    rows = [[] for _ in range(num_rows)]\n    r, step = 0, 1\n    for c in s:\n        rows[r].append(c)\n        if r == 0:\n            step = 1\n        elif r == num_rows - 1:\n            step = -1\n        r += step\n    return \"\".join(\"\".join(row) for row in rows)",
+   "javascript": "function convert(s, numRows) {\n  if (numRows === 1) return s;\n  const rows = Array.from({length: numRows}, () => []);\n  let r = 0, step = 1;\n  for (const c of s) {\n    rows[r].push(c);\n    if (r === 0) step = 1;\n    else if (r === numRows - 1) step = -1;\n    r += step;\n  }\n  return rows.map(row => row.join('')).join('');\n}",
+   "java": "static String convert(String s, int numRows) {\n    if (numRows == 1) return s;\n    StringBuilder[] rows = new StringBuilder[numRows];\n    for (int k = 0; k < numRows; k++) rows[k] = new StringBuilder();\n    int r = 0, step = 1;\n    for (char c : s.toCharArray()) {\n        rows[r].append(c);\n        if (r == 0) step = 1;\n        else if (r == numRows - 1) step = -1;\n        r += step;\n    }\n    StringBuilder out = new StringBuilder();\n    for (StringBuilder row : rows) out.append(row);\n    return out.toString();\n}",
+   "cpp": "string convert(const string& s, int numRows) {\n    if (numRows == 1) return s;\n    vector<string> rows(numRows);\n    int r = 0, step = 1;\n    for (char c : s) {\n        rows[r] += c;\n        if (r == 0) step = 1;\n        else if (r == numRows - 1) step = -1;\n        r += step;\n    }\n    string out;\n    for (auto& row : rows) out += row;\n    return out;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 620 234\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"620\" height=\"234\" fill=\"#ffffff\"/><defs><marker id=\"mm\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#94a3b8\"/></marker></defs><text x=\"10\" y=\"55\" font-size=\"12\" fill=\"#94a3b8\">row 0</text><text x=\"10\" y=\"105\" font-size=\"12\" fill=\"#94a3b8\">row 1</text><text x=\"10\" y=\"155\" font-size=\"12\" fill=\"#94a3b8\">row 2</text><line x1=\"70\" y1=\"68\" x2=\"70\" y2=\"82\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"70\" y1=\"118\" x2=\"70\" y2=\"132\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"86.2635\" y1=\"133.737\" x2=\"103.737\" y2=\"116.263\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"136.263\" y1=\"83.7365\" x2=\"153.737\" y2=\"66.2635\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"170\" y1=\"68\" x2=\"170\" y2=\"82\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"170\" y1=\"118\" x2=\"170\" y2=\"132\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"186.263\" y1=\"133.737\" x2=\"203.737\" y2=\"116.263\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"236.263\" y1=\"83.7365\" x2=\"253.737\" y2=\"66.2635\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"270\" y1=\"68\" x2=\"270\" y2=\"82\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"270\" y1=\"118\" x2=\"270\" y2=\"132\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"286.263\" y1=\"133.737\" x2=\"303.737\" y2=\"116.263\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"336.263\" y1=\"83.7365\" x2=\"353.737\" y2=\"66.2635\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><line x1=\"370\" y1=\"68\" x2=\"370\" y2=\"82\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#mm)\"/><rect x=\"55\" y=\"35\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"70\" y=\"55\" text-anchor=\"middle\" font-family=\"monospace\">P</text><rect x=\"55\" y=\"85\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"70\" y=\"105\" text-anchor=\"middle\" font-family=\"monospace\">A</text><rect x=\"55\" y=\"135\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"70\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">Y</text><rect x=\"105\" y=\"85\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"120\" y=\"105\" text-anchor=\"middle\" font-family=\"monospace\">P</text><rect x=\"155\" y=\"35\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"170\" y=\"55\" text-anchor=\"middle\" font-family=\"monospace\">A</text><rect x=\"155\" y=\"85\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"170\" y=\"105\" text-anchor=\"middle\" font-family=\"monospace\">L</text><rect x=\"155\" y=\"135\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"170\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">I</text><rect x=\"205\" y=\"85\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"220\" y=\"105\" text-anchor=\"middle\" font-family=\"monospace\">S</text><rect x=\"255\" y=\"35\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"270\" y=\"55\" text-anchor=\"middle\" font-family=\"monospace\">H</text><rect x=\"255\" y=\"85\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"270\" y=\"105\" text-anchor=\"middle\" font-family=\"monospace\">I</text><rect x=\"255\" y=\"135\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"270\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">R</text><rect x=\"305\" y=\"85\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"320\" y=\"105\" text-anchor=\"middle\" font-family=\"monospace\">I</text><rect x=\"355\" y=\"35\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"370\" y=\"55\" text-anchor=\"middle\" font-family=\"monospace\">N</text><rect x=\"355\" y=\"85\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"370\" y=\"105\" text-anchor=\"middle\" font-family=\"monospace\">G</text><text x=\"420\" y=\"55\" font-size=\"13\" font-family=\"monospace\">row 0: P A H N</text><text x=\"420\" y=\"105\" font-size=\"13\" font-family=\"monospace\">row 1: A P L S I I G</text><text x=\"420\" y=\"155\" font-size=\"13\" font-family=\"monospace\">row 2: Y I R</text><text x=\"20\" y=\"200\" font-size=\"13\">r moves 0 1 2 1 0 1 2 1 0 ..., bouncing at the first and the last row</text><text x=\"20\" y=\"222\" font-size=\"13\" fill=\"#16a34a\" font-weight=\"bold\">answer: rows read one after another = PAHNAPLSIIGYIR</text></svg>",
+   "caption": "PAYPALISHIRING in 3 zigzag rows: append each letter to its row, bounce at the top and bottom, then read the rows."
+  },
+  "pattern": "Simulate the layout",
+  "problems": [
+   "zigzag-conversion"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Brute-force matching (and the s + s trick)",
+  "points": [
+   "Recognise it: find a short pattern inside a text, when the sizes are small (here up to 10^4).",
+   "Try every start i from 0 to n - m; compare needle[j] with hay[i + j] until a mismatch or j == m. The first full match is the answer.",
+   "Worst case O(n x m), for texts like \"aaaa...ab\". Built-ins (Python find, JavaScript indexOf, Java indexOf, C++ find) are fine in a test; in an interview, be ready to write the loop and to mention KMP for O(n + m).",
+   "Rotate string: goal is a rotation of s exactly when the lengths are equal and goal appears inside s + s, because s + s contains every rotation of s.",
+   "Common mistake: looping i up to n - 1 instead of n - m, and then reading past the end of the text."
+  ],
+  "code": {
+   "python": "def find_first(hay, needle):\n    n, m = len(hay), len(needle)\n    for i in range(n - m + 1):\n        j = 0\n        while j < m and hay[i + j] == needle[j]:\n            j += 1\n        if j == m:\n            return i\n    return -1",
+   "javascript": "function findFirst(hay, needle) {\n  const n = hay.length, m = needle.length;\n  for (let i = 0; i + m <= n; i++) {\n    let j = 0;\n    while (j < m && hay[i + j] === needle[j]) j++;\n    if (j === m) return i;\n  }\n  return -1;\n}",
+   "java": "static int findFirst(String hay, String needle) {\n    int n = hay.length(), m = needle.length();\n    for (int i = 0; i + m <= n; i++) {\n        int j = 0;\n        while (j < m && hay.charAt(i + j) == needle.charAt(j)) j++;\n        if (j == m) return i;\n    }\n    return -1;\n}",
+   "cpp": "int findFirst(const string& hay, const string& needle) {\n    int n = hay.size(), m = needle.size();\n    for (int i = 0; i + m <= n; i++) {\n        int j = 0;\n        while (j < m && hay[i + j] == needle[j]) j++;\n        if (j == m) return i;\n    }\n    return -1;\n}"
+  },
+  "visual": null,
+  "pattern": "Brute-force matching",
+  "problems": [
+   "find-first-occurrence",
+   "rotate-string"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Sliding window with last-seen positions",
+  "points": [
+   "Recognise it: \"longest substring\" with a rule about repeated characters.",
+   "The window s[left..right] never has a repeat. Move right one step at a time. If the new character was last seen at an index >= left, it repeats inside the window: jump left to that index + 1.",
+   "Store last[c] = right after each step; the answer is the largest right - left + 1.",
+   "Each index enters the window once and left only moves forward: O(n) time, O(alphabet) space (128 for ASCII).",
+   "Common mistake: moving left to last[c] + 1 even when that index is before left. That would move left backwards; check last[c] >= left first."
+  ],
+  "code": {
+   "python": "def longest_unique(s):\n    last = [-1] * 128                 # last index of each character\n    left = best = 0\n    for right, ch in enumerate(s):\n        c = ord(ch)\n        if last[c] >= left:           # repeat inside the window\n            left = last[c] + 1\n        last[c] = right\n        best = max(best, right - left + 1)\n    return best",
+   "javascript": "function longestUnique(s) {\n  const last = new Array(128).fill(-1);\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s.charCodeAt(right);\n    if (last[c] >= left) left = last[c] + 1;\n    last[c] = right;\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+   "java": "static int longestUnique(String s) {\n    int[] last = new int[128];\n    Arrays.fill(last, -1);\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        int c = s.charAt(right);\n        if (last[c] >= left) left = last[c] + 1;\n        last[c] = right;\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+   "cpp": "int longestUnique(const string& s) {\n    vector<int> last(128, -1);\n    int left = 0, best = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        int c = s[right];\n        if (last[c] >= left) left = last[c] + 1;\n        last[c] = right;\n        best = max(best, right - left + 1);\n    }\n    return best;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 226\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"520\" height=\"226\" fill=\"#ffffff\"/><defs><marker id=\"mo\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><text x=\"20\" y=\"63\" font-weight=\"bold\">before</text><rect x=\"120\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"142\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"142\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"164\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"186\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"186\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"208\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"230\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"230\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"252\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"274\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"274\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"296\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"318\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"318\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"340\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"362\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"362\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><rect x=\"384\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"406\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"406\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><rect x=\"428\" y=\"40\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"450\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"450\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">7</text><text x=\"142\" y=\"92\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2563eb\" font-weight=\"bold\">left</text><text x=\"274\" y=\"92\" text-anchor=\"middle\" font-size=\"12\" fill=\"#ea580c\" font-weight=\"bold\">right</text><text x=\"20\" y=\"114\" font-size=\"13\">add s[3] = &#x27;a&#x27;: its last index 0 is inside the window [0, 2]</text><text x=\"20\" y=\"163\" font-weight=\"bold\">after</text><rect x=\"120\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"142\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"164\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"186\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">b</text><rect x=\"208\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"230\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"252\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"274\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"296\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"318\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">b</text><rect x=\"340\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"362\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"384\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"406\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">b</text><rect x=\"428\" y=\"140\" width=\"44\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"450\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"186\" y=\"192\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2563eb\" font-weight=\"bold\">left</text><text x=\"274\" y=\"192\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2563eb\" font-weight=\"bold\">right</text><path d=\"M142,136 Q164,118 182,136\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#mo)\"/><text x=\"20\" y=\"214\" font-size=\"13\">left jumps to 0 + 1 = 1; the window is &#x27;bca&#x27;, length 3</text></svg>",
+   "caption": "Adding the second 'a' to the window abc makes left jump past the first 'a'; the window becomes bca."
+  },
+  "pattern": "Sliding window",
+  "problems": [
+   "longest-unique-substring"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Expand around the centre",
+  "points": [
+   "Recognise it: palindromic substrings: the longest one, or how many there are.",
+   "Every palindrome has a centre: a letter (odd length) or the gap between two letters (even length). That is 2n - 1 centres.",
+   "From each centre, grow l to the left and r to the right while s[l] == s[r]. Each successful step is one more palindrome (for counting); the last good window is the longest one at that centre.",
+   "Time O(n^2) in the worst case (\"aaaa...\"), extra space O(1). Fine for n up to a few thousand. Manacher's algorithm does it in O(n) but is rarely asked.",
+   "For \"the first one if lengths tie\", visit centres left to right and replace the best only when strictly longer."
+  ],
+  "code": {
+   "python": "def longest_palindrome(s):\n    start, length = 0, 1\n    for c in range(2 * len(s) - 1):\n        l = c // 2\n        r = l + c % 2                 # odd centre: l == r; even: r = l + 1\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1\n            r += 1\n        if r - l - 1 > length:        # palindrome is s[l+1 .. r-1]\n            start, length = l + 1, r - l - 1\n    return s[start:start + length]",
+   "javascript": "function longestPalindrome(s) {\n  let start = 0, length = 1;\n  for (let c = 0; c < 2 * s.length - 1; c++) {\n    let l = c >> 1, r = l + (c % 2);\n    while (l >= 0 && r < s.length && s[l] === s[r]) { l--; r++; }\n    if (r - l - 1 > length) { start = l + 1; length = r - l - 1; }\n  }\n  return s.substring(start, start + length);\n}",
+   "java": "static String longestPalindrome(String s) {\n    int start = 0, length = 1, n = s.length();\n    for (int c = 0; c < 2 * n - 1; c++) {\n        int l = c / 2, r = l + c % 2;\n        while (l >= 0 && r < n && s.charAt(l) == s.charAt(r)) { l--; r++; }\n        if (r - l - 1 > length) { start = l + 1; length = r - l - 1; }\n    }\n    return s.substring(start, start + length);\n}",
+   "cpp": "string longestPalindrome(const string& s) {\n    int start = 0, length = 1, n = s.size();\n    for (int c = 0; c < 2 * n - 1; c++) {\n        int l = c / 2, r = l + c % 2;\n        while (l >= 0 && r < n && s[l] == s[r]) { l--; r++; }\n        if (r - l - 1 > length) { start = l + 1; length = r - l - 1; }\n    }\n    return s.substr(start, length);   // substr takes a length\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 180\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"180\" fill=\"#ffffff\"/><rect x=\"150\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"174\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">x</text><text x=\"174\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"198\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"222\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"222\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"246\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"270\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"270\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"294\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"318\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"318\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"342\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"366\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"366\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"390\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"414\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">y</text><text x=\"414\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><line x1=\"294\" y1=\"30\" x2=\"294\" y2=\"86\" stroke=\"#2563eb\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><text x=\"20\" y=\"63\" font-size=\"13\" fill=\"#2563eb\">centre 2 | 3</text><path d=\"M249,84 V90 H339 V84\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"294\" y=\"106\" text-anchor=\"middle\" font-size=\"13\">1. b = b</text><path d=\"M201,112 V118 H387 V112\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"294\" y=\"134\" text-anchor=\"middle\" font-size=\"13\">2. a = a</text><path d=\"M153,140 V146 H435 V140\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"1.5\"/><text x=\"294\" y=\"162\" text-anchor=\"middle\" font-size=\"13\" fill=\"#ea580c\">3. x != y: stop</text><text x=\"460\" y=\"54\" font-size=\"13\" font-weight=\"bold\">2n - 1 centres:</text><text x=\"460\" y=\"74\" font-size=\"13\">n letters (odd length)</text><text x=\"460\" y=\"94\" font-size=\"13\">n - 1 gaps (even length)</text><text x=\"460\" y=\"160\" fill=\"#16a34a\" font-weight=\"bold\">found: abba</text></svg>",
+   "caption": "Expanding from the gap between the two b's: b = b, then a = a, then x != y stops, so the palindrome is abba."
+  },
+  "pattern": "Expand around centre",
+  "problems": [
+   "palindromic-substrings",
+   "longest-palindromic-substring"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Sliding window with a missing count",
+  "points": [
+   "Recognise it: \"smallest substring that contains all characters of t\" (with repeats), or any \"shortest window that satisfies a counting rule\".",
+   "need[c] = how many more copies of c the window still needs (start with the counts of t); missing = total characters still needed (start with len(t)).",
+   "Move right: if need[s[right]] > 0, missing--; then need[s[right]]--. While missing == 0 the window is valid: record it if shorter, then remove s[left]: need[s[left]]++, and if it becomes > 0, missing++; left++.",
+   "need can go below 0: that just means the window has extra copies, which is fine.",
+   "Each index enters and leaves once: O(|s| + |t|) time, O(alphabet) space.",
+   "Common mistake: comparing two whole count arrays at every step (O(52) each) is still OK, but recounting the window from scratch is O(n^2)."
+  ],
+  "code": {
+   "python": "def min_window(s, t):\n    need = [0] * 128\n    for c in t:\n        need[ord(c)] += 1\n    missing, left = len(t), 0\n    best_l, best_len = 0, len(s) + 1\n    for right in range(len(s)):\n        c = ord(s[right])\n        if need[c] > 0:\n            missing -= 1\n        need[c] -= 1\n        while missing == 0:            # valid: try to shrink\n            if right - left + 1 < best_len:\n                best_l, best_len = left, right - left + 1\n            d = ord(s[left])\n            need[d] += 1\n            if need[d] > 0:\n                missing += 1\n            left += 1\n    return \"\" if best_len > len(s) else s[best_l:best_l + best_len]",
+   "javascript": "function minWindow(s, t) {\n  const need = new Array(128).fill(0);\n  for (let i = 0; i < t.length; i++) need[t.charCodeAt(i)]++;\n  let missing = t.length, left = 0, bestL = 0, bestLen = s.length + 1;\n  for (let right = 0; right < s.length; right++) {\n    const c = s.charCodeAt(right);\n    if (need[c] > 0) missing--;\n    need[c]--;\n    while (missing === 0) {\n      if (right - left + 1 < bestLen) { bestL = left; bestLen = right - left + 1; }\n      const d = s.charCodeAt(left++);\n      need[d]++;\n      if (need[d] > 0) missing++;\n    }\n  }\n  return bestLen > s.length ? \"\" : s.substring(bestL, bestL + bestLen);\n}",
+   "java": "static String minWindow(String s, String t) {\n    int[] need = new int[128];\n    for (char c : t.toCharArray()) need[c]++;\n    int missing = t.length(), left = 0, bestL = 0, bestLen = s.length() + 1;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        if (need[c] > 0) missing--;\n        need[c]--;\n        while (missing == 0) {\n            if (right - left + 1 < bestLen) { bestL = left; bestLen = right - left + 1; }\n            char d = s.charAt(left++);\n            need[d]++;\n            if (need[d] > 0) missing++;\n        }\n    }\n    return bestLen > s.length() ? \"\" : s.substring(bestL, bestL + bestLen);\n}",
+   "cpp": "string minWindow(const string& s, const string& t) {\n    vector<int> need(128, 0);\n    for (char c : t) need[c]++;\n    int missing = t.size(), left = 0, bestL = 0, bestLen = s.size() + 1;\n    for (int right = 0; right < (int)s.size(); right++) {\n        char c = s[right];\n        if (need[c] > 0) missing--;\n        need[c]--;\n        while (missing == 0) {\n            if (right - left + 1 < bestLen) { bestL = left; bestLen = right - left + 1; }\n            char d = s[left++];\n            need[d]++;\n            if (need[d] > 0) missing++;\n        }\n    }\n    return bestLen > (int)s.size() ? \"\" : s.substr(bestL, bestLen);\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 620 196\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"620\" height=\"196\" fill=\"#ffffff\"/><text x=\"20\" y=\"18\" font-size=\"13\">t = ABC: grow right until nothing is missing, then shrink left while that stays true.</text><text x=\"20\" y=\"69\" font-weight=\"bold\">first</text><rect x=\"130\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"148\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">A</text><text x=\"148\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"166\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"184\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">D</text><text x=\"184\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"202\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"220\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">O</text><text x=\"220\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"238\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"256\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">B</text><text x=\"256\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"274\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"292\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">E</text><text x=\"292\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"310\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"328\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">C</text><text x=\"328\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><rect x=\"346\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"364\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">O</text><text x=\"364\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><rect x=\"382\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"400\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">D</text><text x=\"400\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">7</text><rect x=\"418\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"436\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">E</text><text x=\"436\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">8</text><rect x=\"454\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"472\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">B</text><text x=\"472\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">9</text><rect x=\"490\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"508\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">A</text><text x=\"508\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">10</text><rect x=\"526\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"544\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">N</text><text x=\"544\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">11</text><rect x=\"562\" y=\"46\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"580\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">C</text><text x=\"580\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">12</text><text x=\"20\" y=\"104\" font-size=\"13\">right reaches C at 5: missing = 0. Window ADOBEC (6). Now shrink from the left.</text><text x=\"20\" y=\"149\" font-weight=\"bold\">best</text><rect x=\"130\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"148\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">A</text><rect x=\"166\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"184\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">D</text><rect x=\"202\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"220\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">O</text><rect x=\"238\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"256\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">B</text><rect x=\"274\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"292\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">E</text><rect x=\"310\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"328\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">C</text><rect x=\"346\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"364\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">O</text><rect x=\"382\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"400\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">D</text><rect x=\"418\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"436\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">E</text><rect x=\"454\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"472\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">B</text><rect x=\"490\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"508\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">A</text><rect x=\"526\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"544\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">N</text><rect x=\"562\" y=\"126\" width=\"36\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"580\" y=\"149\" text-anchor=\"middle\" font-family=\"monospace\">C</text><text x=\"20\" y=\"184\" font-size=\"13\" fill=\"#16a34a\">the shortest window that holds A, B and C is BANC (indexes 9..12, length 4)</text></svg>",
+   "caption": "For t = ABC the window first becomes valid at ADOBEC; shrinking and growing later finds the shortest one, BANC."
+  },
+  "pattern": "Minimum window",
+  "problems": [
+   "min-window-substring"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "KMP prefix function",
+  "points": [
+   "Recognise it: find all (possibly overlapping) occurrences of a pattern in O(n + m), or questions about a prefix that is also a suffix (borders, repeated patterns).",
+   "f[i] = length of the longest proper prefix of s[0..i] that is also a suffix of s[0..i]. f[0] = 0. Keep k = f[i - 1]; while k > 0 and s[i] != s[k], fall back k = f[k - 1]; if s[i] == s[k], k++; f[i] = k.",
+   "Longest prefix which is also a suffix of s is simply f[n - 1].",
+   "Search: build f on pattern + \"#\" + text (\"#\" is a character that appears in neither). Every position i with f[i] == m ends a match, which starts in the text at i - 2m.",
+   "Time O(n + m): k goes up by at most 1 per step, so all fallbacks together are O(n). Space O(n + m) (or O(m) if you run the text through the pattern's table).",
+   "The Z-function is an equal alternative: z[i] = length of the longest common prefix of s and s[i..]."
+  ],
+  "code": {
+   "python": "def prefix_function(s):\n    f = [0] * len(s)\n    k = 0\n    for i in range(1, len(s)):\n        while k > 0 and s[i] != s[k]:\n            k = f[k - 1]               # fall back to a shorter border\n        if s[i] == s[k]:\n            k += 1\n        f[i] = k\n    return f\n\n\ndef find_all(text, pat):\n    f = prefix_function(pat + \"#\" + text)\n    m = len(pat)\n    out = [i - 2 * m for i in range(len(f)) if f[i] == m]\n    return out if out else [-1]",
+   "javascript": "function prefixFunction(s) {\n  const f = new Array(s.length).fill(0);\n  let k = 0;\n  for (let i = 1; i < s.length; i++) {\n    while (k > 0 && s[i] !== s[k]) k = f[k - 1];\n    if (s[i] === s[k]) k++;\n    f[i] = k;\n  }\n  return f;\n}\n\nfunction findAll(text, pat) {\n  const f = prefixFunction(pat + \"#\" + text), m = pat.length, out = [];\n  for (let i = 0; i < f.length; i++) if (f[i] === m) out.push(i - 2 * m);\n  return out.length ? out : [-1];\n}",
+   "java": "static int[] prefixFunction(String s) {\n    int[] f = new int[s.length()];\n    int k = 0;\n    for (int i = 1; i < s.length(); i++) {\n        while (k > 0 && s.charAt(i) != s.charAt(k)) k = f[k - 1];\n        if (s.charAt(i) == s.charAt(k)) k++;\n        f[i] = k;\n    }\n    return f;\n}\n\nstatic int[] findAll(String text, String pat) {\n    int[] f = prefixFunction(pat + \"#\" + text);\n    int m = pat.length();\n    List<Integer> out = new ArrayList<>();\n    for (int i = 0; i < f.length; i++) if (f[i] == m) out.add(i - 2 * m);\n    if (out.isEmpty()) return new int[]{-1};\n    int[] res = new int[out.size()];\n    for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n    return res;\n}",
+   "cpp": "vector<int> prefixFunction(const string& s) {\n    vector<int> f(s.size(), 0);\n    int k = 0;\n    for (size_t i = 1; i < s.size(); i++) {\n        while (k > 0 && s[i] != s[k]) k = f[k - 1];\n        if (s[i] == s[k]) k++;\n        f[i] = k;\n    }\n    return f;\n}\n\nvector<int> findAll(const string& text, const string& pat) {\n    vector<int> f = prefixFunction(pat + \"#\" + text), out;\n    int m = pat.size();\n    for (int i = 0; i < (int)f.size(); i++) if (f[i] == m) out.push_back(i - 2 * m);\n    if (out.empty()) out.push_back(-1);\n    return out;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 220\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"660\" height=\"220\" fill=\"#ffffff\"/><text x=\"20\" y=\"63\" font-weight=\"bold\">s</text><rect x=\"90\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"114\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"114\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"138\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"162\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"162\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"186\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"210\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"210\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"234\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"258\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">c</text><text x=\"258\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"282\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"306\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"306\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"330\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"354\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">b</text><text x=\"354\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><rect x=\"378\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"402\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"402\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><text x=\"20\" y=\"111\" font-weight=\"bold\">f</text><rect x=\"90\" y=\"88\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"114\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"138\" y=\"88\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"162\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"186\" y=\"88\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"210\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"234\" y=\"88\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"258\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"282\" y=\"88\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"306\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"330\" y=\"88\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"354\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"378\" y=\"88\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"402\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">3</text><path d=\"M93,128 V134 H231 V128\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"162\" y=\"150\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2563eb\">prefix aba</text><path d=\"M285,128 V134 H423 V128\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"354\" y=\"150\" text-anchor=\"middle\" font-size=\"13\" fill=\"#16a34a\">suffix aba</text><text x=\"450\" y=\"58\" font-size=\"13\">f[i] = length of the longest</text><text x=\"450\" y=\"76\" font-size=\"13\">proper prefix of s[0..i] that</text><text x=\"450\" y=\"94\" font-size=\"13\">is also a suffix of it</text><text x=\"450\" y=\"118\" font-size=\"13\" fill=\"#ea580c\" font-weight=\"bold\">mismatch: k = f[k - 1]</text><text x=\"20\" y=\"190\" font-size=\"13\">f[6] = 3: &#x27;aba&#x27; starts and ends abacaba. After a mismatch, the next longer</text><text x=\"20\" y=\"208\" font-size=\"13\">candidate is f[k - 1], so we never move back in the text: O(n) in total.</text></svg>",
+   "caption": "Prefix function of abacaba: f[6] = 3 because aba is both a prefix and a suffix."
+  },
+  "pattern": "KMP prefix function",
+  "problems": [
+   "longest-prefix-suffix",
+   "find-all-occurrences"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Longest palindromic prefix with KMP",
+  "points": [
+   "Recognise it: \"add the fewest characters in front to make a palindrome\". Only the part after the longest palindromic prefix has to be mirrored.",
+   "A prefix of s is a palindrome exactly when it equals a suffix of reverse(s). Build f on s + \"#\" + reverse(s); the last value k is the length of the longest palindromic prefix. The \"#\" stops a match from running across the middle.",
+   "Answer: reverse(s[k:]) + s.",
+   "Time O(n), extra space O(n). Checking every prefix with two pointers is O(n^2), too slow for n = 2 x 10^5.",
+   "The same \"glue two strings with a separator, then run KMP\" idea finds a pattern in a text (previous slide) and the longest overlap of two strings."
+  ],
+  "code": {
+   "python": "def prefix_function(s):\n    f = [0] * len(s)\n    k = 0\n    for i in range(1, len(s)):\n        while k > 0 and s[i] != s[k]:\n            k = f[k - 1]\n        if s[i] == s[k]:\n            k += 1\n        f[i] = k\n    return f\n\n\ndef shortest_palindrome(s):\n    k = prefix_function(s + \"#\" + s[::-1])[-1]   # longest palindromic prefix\n    return s[k:][::-1] + s",
+   "javascript": "function prefixFunction(s) {\n  const f = new Array(s.length).fill(0);\n  let k = 0;\n  for (let i = 1; i < s.length; i++) {\n    while (k > 0 && s[i] !== s[k]) k = f[k - 1];\n    if (s[i] === s[k]) k++;\n    f[i] = k;\n  }\n  return f;\n}\n\nfunction shortestPalindrome(s) {\n  const rev = s.split('').reverse().join('');\n  const f = prefixFunction(s + \"#\" + rev);\n  const k = f[f.length - 1];\n  return rev.substring(0, s.length - k) + s;\n}",
+   "java": "static int[] prefixFunction(String s) {\n    int[] f = new int[s.length()];\n    int k = 0;\n    for (int i = 1; i < s.length(); i++) {\n        while (k > 0 && s.charAt(i) != s.charAt(k)) k = f[k - 1];\n        if (s.charAt(i) == s.charAt(k)) k++;\n        f[i] = k;\n    }\n    return f;\n}\n\nstatic String shortestPalindrome(String s) {\n    String rev = new StringBuilder(s).reverse().toString();\n    int[] f = prefixFunction(s + \"#\" + rev);\n    int k = f[f.length - 1];\n    return rev.substring(0, s.length() - k) + s;\n}",
+   "cpp": "vector<int> prefixFunction(const string& s) {\n    vector<int> f(s.size(), 0);\n    int k = 0;\n    for (size_t i = 1; i < s.size(); i++) {\n        while (k > 0 && s[i] != s[k]) k = f[k - 1];\n        if (s[i] == s[k]) k++;\n        f[i] = k;\n    }\n    return f;\n}\n\nstring shortestPalindrome(const string& s) {\n    string rev(s.rbegin(), s.rend());\n    vector<int> f = prefixFunction(s + \"#\" + rev);\n    int k = f.back();\n    return rev.substr(0, s.size() - k) + s;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 620 198\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"620\" height=\"198\" fill=\"#ffffff\"/><text x=\"20\" y=\"22\" font-size=\"13\" font-weight=\"bold\">s = &quot;aacecaaa&quot;: run the prefix function on s + &quot;#&quot; + reverse(s)</text><rect x=\"40\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"56\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"72\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"88\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"104\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"120\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"136\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"152\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">e</text><rect x=\"168\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"184\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"200\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"216\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"232\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"248\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"264\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"280\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"296\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"312\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">#</text><rect x=\"328\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"344\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"360\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"376\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"392\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"408\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"424\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"440\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"456\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"472\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">e</text><rect x=\"488\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"504\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"520\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"536\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"552\" y=\"40\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"568\" y=\"62\" text-anchor=\"middle\" font-family=\"monospace\">a</text><path d=\"M43,76 V82 H261 V76\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"152\" y=\"98\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2563eb\">prefix of s</text><path d=\"M363,76 V82 H581 V76\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"472\" y=\"98\" text-anchor=\"middle\" font-size=\"13\" fill=\"#16a34a\">suffix of reverse(s)</text><text x=\"20\" y=\"132\" font-size=\"13\">last f value = 7: the first 7 letters &#x27;aacecaa&#x27; already form a palindrome</text><text x=\"20\" y=\"173\" font-weight=\"bold\">answer</text><rect x=\"90\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"106\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"122\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"138\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"154\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"170\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"186\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"202\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"218\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"234\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">e</text><rect x=\"250\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"266\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">c</text><rect x=\"282\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"298\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"314\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"330\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">a</text><rect x=\"346\" y=\"150\" width=\"32\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"362\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\">a</text><text x=\"392\" y=\"173\" font-size=\"13\" fill=\"#ea580c\">add reverse(&#x27;a&#x27;) in front</text></svg>",
+   "caption": "For aacecaaa the last prefix-function value is 7, so only the final 'a' must be mirrored in front: aaacecaaa."
+  },
+  "pattern": "Palindromic prefix with KMP",
+  "problems": [
+   "shortest-palindrome"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Complexity",
+  "title": "Cheat sheet",
+  "points": [
+   "s[i] and length: O(1). Comparing, copying, slicing, concatenating, hashing a string: O(length), not O(1).",
+   "Building with s = s + c in a loop: O(n^2) in Java, JavaScript and Python. A list + join, StringBuilder or C++ += is O(n) in total.",
+   "O(n) time, O(1) or O(alphabet) space: scans, two pointers, split / join (O(n) space), depth counter, counts and maps, runs, parsing, zigzag, both sliding windows.",
+   "O(n^2) time, O(1) space: expand around centre (fine for n <= a few thousand). O(n x m): brute-force matching and long multiplication. O(n + m): addition of digit strings.",
+   "O(n + m): KMP / Z-function search and the shortest palindrome trick, with O(n + m) space.",
+   "Sorting characters: O(n log n), or O(n + alphabet) with a count array.",
+   "Budget: about 10^8 simple steps per second. |s| = 10^5 or more needs O(n) or O(n log n); |s| = 1000 allows O(n^2)."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pitfalls",
+  "title": "What loses marks",
+  "points": [
+   "Java: comparing strings with == instead of equals(). It compares references and may pass small tests but fail hidden ones.",
+   "Substring ends: s[i:j], substring(i, j) exclude j. C++ substr(i, len) takes a length. Mixing them up is the most common off-by-one.",
+   "Character sets: c - 'a' only works for lowercase letters. Check whether input has upper case, digits, spaces or punctuation, and size count arrays to 26, 52, 62 or 128.",
+   "C++: toupper / tolower return int (cast back to char); pass (unsigned char) to isalpha / isdigit / isalnum.",
+   "Splitting: Java and Python split(\" \") keep empty words between repeated spaces; split on \\s+ or use Python split().",
+   "Overflow while parsing digits (atoi): stop or clamp before a 32-bit int overflows.",
+   "Edge cases: empty string, one character, all characters equal, no answer (return \"\", -1 or [-1] exactly as asked)."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Interview tips",
+  "title": "How to talk through a string question",
+  "points": [
+   "Ask first: which characters can appear (lowercase only, ASCII, Unicode)? Is it case-sensitive? Do spaces and punctuation count? Can the string be empty?",
+   "Say the brute force, then name the pattern: mirror positions -> two pointers; substring with a rule -> sliding window; palindromic substrings -> expand around centre; pattern search -> KMP; runs -> i / j groups.",
+   "Built-ins are fine to mention (reverse, split, find), but be ready to write the loop yourself and to state its cost.",
+   "A count array of 26 or 128 is O(1) space; say so when you use it.",
+   "Trace on a tiny input out loud (\"abba\", \"a\", \"\"), then state time and space.",
+   "Next topic: Hashing, which makes counting and lookups O(1) for any kind of key."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ }
+]

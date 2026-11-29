@@ -1,0 +1,73 @@
+{
+ "key": "unbounded-knapsack",
+ "order": 30,
+ "title": "Unbounded knapsack",
+ "difficulty": "MEDIUM",
+ "statement": "There are n item types with the given weights and values (weights[i] and values[i] belong to item i), and you may take as many copies of each type as you like. Return the maximum total value with total weight at most capacity.\n\nConstraints: 1 <= n <= 1000, weights and values have the same length, 1 <= weights[i] <= 1000, 1 <= values[i] <= 10^4, 1 <= capacity <= 1000",
+ "inputFormat": [
+  "weights: integers on one line, separated by spaces (an empty line for an empty array)",
+  "values: integers on one line, separated by spaces (an empty line for an empty array)",
+  "capacity: an integer"
+ ],
+ "hint": "dp[c] = max over item i of dp[c - w[i]] + v[i]. Loop c upward, so an item can be reused.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "weights",
+   "type": "int[]"
+  },
+  {
+   "name": "values",
+   "type": "int[]"
+  },
+  {
+   "name": "capacity",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "11 5\n3 8\n50",
+   "output": "80"
+  },
+  {
+   "input": "4 7\n30 5\n39",
+   "output": "270"
+  },
+  {
+   "input": "8\n7\n49",
+   "output": "42"
+  },
+  {
+   "input": "5 7\n9 1\n60",
+   "output": "108"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "12 1 5 1 9 9 12\n27 31 28 38 4 36 4\n52",
+   "output": "1976"
+  },
+  {
+   "input": "5 9 8 1 2 8 5 6 11 11 3 9\n18 14 8 16 1 8 20 39 31 26 24 32\n29",
+   "output": "464"
+  },
+  {
+   "input": "4 12 12 7 6\n39 2 40 22 38\n36",
+   "output": "351"
+  },
+  {
+   "input": "7 8 2 1 12 11 6 3 12\n19 2 14 38 17 5 34 22 22\n3",
+   "output": "114"
+  },
+  {
+   "input": "7 9 7 8 11 11 3 5 2 4\n40 24 11 12 15 16 4 20 30 18\n38",
+   "output": "570"
+  }
+ ]
+}

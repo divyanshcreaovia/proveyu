@@ -1,0 +1,63 @@
+{
+ "key": "substrings-containing-abc",
+ "order": 14,
+ "title": "Number of substrings containing all three characters",
+ "difficulty": "MEDIUM",
+ "statement": "s contains only the letters a, b and c. Count the substrings that contain at least one a, one b and one c.\n\nConstraints: 3 <= |s| <= 6 x 10^4",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Keep the last index of each letter. A substring ending at i is valid for every start up to min(last), so add min(last) + 1.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 500,
+ "tests": [
+  {
+   "input": "cbbba",
+   "output": "1"
+  },
+  {
+   "input": "baba",
+   "output": "0"
+  },
+  {
+   "input": "ccb",
+   "output": "0"
+  },
+  {
+   "input": "bacbc",
+   "output": "5"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bbcabccb",
+   "output": "17"
+  },
+  {
+   "input": "acbabbba",
+   "output": "11"
+  },
+  {
+   "input": "acbbcbbbccbbcccbbab",
+   "output": "45"
+  },
+  {
+   "input": "aabcaca",
+   "output": "11"
+  },
+  {
+   "input": "aabcabccaacaccbbcaaccaaaabbabaacabbcabcababbcabbbaaacccbbbbaccaabcabbcbbcbaacaccaabbccbaacbbcbaaabcabccbbcbabcbaaacacbaaaabcbbcabbaacbbacbbbbabaaaabbbcbabbcabbaabcbacabbacbcaabcaabaaaaacbcbaabcacbaacaacbaaabcccbbcabcbabaccbbccaaccacccccbcaaccacaaacbbacaabcbcbbabcccacbcaabcbabbcabcabbbacbcbcbccbccccbacaccbbacacaacaacaabacbaccbbcaabcbcaaaabccccabacaaabcbcaaacbbbaabbbcbabbabcabaabaaabaaccbcbcaacbacaabbbabaaabcbcaababcacabcbbacacbacacccaacbabaaccacbcbcaacccbaacaabbbcaaccbcacbbbacabbaaaaabbbcbccbabbacbcbabacabbcaacccacacccaaabcbabaabccbcacaabcbbbbbbccabbacccbacaaabcabbbbccccbbaababacaabaaccbcccbcccbaaacacbcbccababababcbabbbabcbcabcbbcaabccacbabbabcaacacacaaaaabcabbacbabcacacacccabbabbbbcacabbaacacabaabccaaacbbbbbacabbaabcaabcbccbcacaabbcbcbaaccaacbbccacabbbababbcbacbccbbabcaaaabbcbcbbccabcbbcacbacababcbbabaccabaccbbabcabbcabaaaacccbbabccabcbcbaaccbacccbaabbbcabcacbcbcabaccabbccabcabaabacacbbcbccbbacbbaacabbcaaaacbccccbabcbbbcabbbababbaaaabbbacacccaaacbacabacabbaabbcaccbabacbaacccbacababcbbbccaabcabacaacbbaaabababcbcabcbbacbbbcabccbbbbcacabcbbbcbaacbcbccbccbaaccbaccccabcacbccbbabaabaacaabbbbacacabcacaacbbabccbcccbbcaccccbcaabbaccbabbcabbbbaacbabbabcbbcbabcbcbbbbbaacbaabaabcccabbcbbcaabacacaaabbcbbaaabaccacbcbccacaacbabbabbacccbbaacababbbcccccaabaabacaacacbacababcbaaacabbaabccccacccaaacabcccaaaacbccacccabbaccaaaaaccacbaabccbbacbaccaaaacacbaacbbbbacbcccbaacacaaaaccaabbccaabbacbbbcaacaabbbbcacaaaccaaccabbcccabbbbccabacaccabbbbcbbaacacbaccbbccacabaccbccaacbbaababbbbaabaabbaaaacbbcaccacaabacbabcaaabacccacbacbabcaccbacaacccacbacbbcbbbabbbbbbcccbccacaacacbbababbacaccaaacbcacbaaacbaabccbcacbaaba",
+   "output": "1286592"
+  }
+ ]
+}

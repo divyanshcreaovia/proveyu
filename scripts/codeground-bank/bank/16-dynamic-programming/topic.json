@@ -1,0 +1,12 @@
+{
+ "key": "dynamic-programming",
+ "title": "Dynamic Programming",
+ "summary": "Define a state, a transition and base cases, then go from memoised recursion to a table to O(1) or one-row memory, for 1D, grid, knapsack, string, LIS, interval, partition and state-machine DP.",
+ "order": 16,
+ "prerequisites": [
+  "recursion-backtracking",
+  "arrays",
+  "strings",
+  "greedy"
+ ]
+}

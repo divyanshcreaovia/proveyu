@@ -1,0 +1,68 @@
+{
+ "key": "minimum-spanning-tree",
+ "order": 18,
+ "title": "Minimum spanning tree weight",
+ "difficulty": "MEDIUM",
+ "statement": "A connected undirected graph has n nodes numbered 0..n-1 and edges given as rows [u, v, weight]. Return the total weight of a minimum spanning tree.\n\nConstraints: 2 <= n <= 1000, n - 1 <= edges <= 3 x 10^4, u != v, no repeated edges, 1 <= weight <= 1000",
+ "inputFormat": [
+  "n: an integer",
+  "edges: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Kruskal: sort the edges by weight and add an edge when it joins two different components (union-find). Or Prim's with a heap.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2\n1\n0 1 8",
+   "output": "8"
+  },
+  {
+   "input": "3\n3\n1 0 11\n0 2 19\n2 1 12",
+   "output": "23"
+  },
+  {
+   "input": "5\n6\n2 0 18\n2 3 20\n3 1 12\n2 1 11\n1 0 16\n4 0 20",
+   "output": "59"
+  },
+  {
+   "input": "4\n3\n1 0 7\n3 1 1\n2 0 16",
+   "output": "24"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "4\n4\n1 3 15\n0 2 4\n1 0 6\n2 1 7",
+   "output": "25"
+  },
+  {
+   "input": "7\n11\n1 2 14\n4 0 3\n6 3 1\n5 3 8\n6 2 14\n4 1 1\n6 5 2\n4 2 6\n3 1 9\n0 2 17\n5 1 11",
+   "output": "22"
+  },
+  {
+   "input": "11\n18\n9 3 2\n2 7 19\n8 6 7\n7 5 5\n1 5 15\n5 10 7\n10 1 20\n1 7 17\n0 10 9\n9 8 10\n8 1 9\n7 10 17\n4 1 17\n3 5 3\n4 2 18\n6 10 2\n6 5 5\n10 4 13",
+   "output": "73"
+  },
+  {
+   "input": "19\n34\n12 13 11\n1 14 1\n11 2 17\n7 13 12\n12 5 14\n17 9 14\n10 18 20\n15 16 6\n16 6 14\n7 15 6\n9 13 16\n16 5 7\n0 2 12\n10 0 18\n7 8 14\n8 6 19\n6 13 16\n9 15 14\n13 0 14\n18 2 4\n3 8 13\n17 7 8\n8 18 15\n16 13 17\n0 12 8\n11 10 5\n4 7 3\n5 1 1\n1 13 9\n3 9 11\n2 17 3\n14 0 4\n17 6 18\n10 14 12",
+   "output": "129"
+  },
+  {
+   "input": "88\n172\n80 86 2\n67 69 20\n6 22 1\n18 74 7\n17 20 16\n44 52 15\n59 16 11\n26 2 14\n65 73 12\n52 84 12\n19 36 6\n56 43 5\n27 63 20\n14 44 19\n50 19 16\n29 40 17\n65 79 7\n27 81 18\n1 32 9\n78 82 15\n74 8 4\n86 41 17\n87 55 20\n81 53 17\n66 8 4\n21 80 16\n66 9 19\n10 58 9\n41 15 15\n86 67 10\n6 57 14\n1 83 6\n43 45 1\n16 53 1\n11 1 12\n81 50 16\n75 19 7\n56 8 16\n84 79 2\n17 28 8\n74 64 19\n5 72 9\n66 29 15\n68 30 16\n82 7 4\n37 10 11\n45 63 17\n30 44 9\n64 3 19\n84 22 18\n56 54 6\n18 78 16\n7 58 20\n27 2 11\n43 13 7\n48 42 9\n68 8 20\n34 42 8\n11 54 15\n33 6 1\n12 7 13\n14 13 1\n38 85 8\n17 22 18\n13 67 15\n68 39 20\n36 59 6\n5 69 12\n40 52 16\n6 24 3\n67 44 9\n63 44 10\n29 18 13\n46 58 4\n59 10 20\n49 48 9\n36 62 15\n28 67 17\n4 81 18\n81 44 5\n3 82 14\n43 62 5\n0 46 11\n64 68 9\n69 0 19\n45 46 19\n7 10 18\n52 58 19\n58 11 3\n55 45 11\n60 79 18\n83 26 17\n17 33 1\n76 44 5\n72 44 16\n35 12 17\n8 25 14\n33 45 19\n24 52 12\n22 61 6\n7 39 9\n42 60 8\n74 53 14\n2 7 20\n64 70 15\n18 64 16\n61 7 1\n48 33 19\n0 80 15\n73 75 13\n40 18 9\n45 49 19\n36 61 8\n70 31 15\n26 21 8\n16 87 15\n86 84 1\n8 71 15\n73 5 5\n70 26 3\n57 83 17\n31 11 17\n86 43 8\n75 58 17\n25 42 1\n19 52 12\n47 75 9\n41 46 14\n20 24 20\n21 13 18\n16 10 16\n77 48 13\n22 29 6\n71 0 14\n51 11 7\n6 32 10\n39 19 12\n79 53 19\n53 54 9\n64 36 13\n67 87 9\n17 78 3\n23 85 4\n9 79 5\n72 61 20\n30 78 18\n11 70 20\n34 29 12\n78 51 8\n39 16 1\n39 75 11\n23 75 7\n30 31 6\n80 54 13\n19 61 13\n55 37 7\n68 3 15\n33 69 20\n32 75 2\n73 32 16\n17 56 13\n62 29 14\n35 28 10\n29 59 18\n15 0 8\n1 54 11\n61 46 5\n42 23 7\n85 47 5\n38 58 18\n87 57 4\n83 60 9",
+   "output": "634"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "key": "longest-substring-k-distinct",
+ "order": 11,
+ "title": "Longest substring with at most K distinct characters",
+ "difficulty": "MEDIUM",
+ "statement": "Return the length of the longest substring of s that has at most k different characters.\n\nConstraints: 1 <= |s| <= 10^5, 1 <= k <= 26, lowercase letters",
+ "inputFormat": [
+  "s: one line of text",
+  "k: an integer"
+ ],
+ "hint": "Window plus a count map; shrink from the left while the map has more than k letters.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "c\n4",
+   "output": "1"
+  },
+  {
+   "input": "dddde\n4",
+   "output": "5"
+  },
+  {
+   "input": "cecc\n3",
+   "output": "4"
+  },
+  {
+   "input": "eda\n3",
+   "output": "3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "babdce\n3",
+   "output": "4"
+  },
+  {
+   "input": "bccba\n2",
+   "output": "4"
+  },
+  {
+   "input": "adbadb\n2",
+   "output": "2"
+  },
+  {
+   "input": "beccceecceaddbabbdbccacdddaaeccbabeba\n1",
+   "output": "3"
+  },
+  {
+   "input": "daabbceabbebbadcddaacdbcbdaedceacbaddadaacecbedecdbacadeebceddececceaddabaadaedbcccbabdbbebceecbdebeebdddbdbeaecddbdeedccbbedaaeaecdaddaaadbbbeddeabcdebecddbcaeecdddaddccdbadbecebabecaeabbcecccccbbdceaadeecbeecbbdbcddededcebadeeeacceeedeecbbcaaecaaaaddcedaaebebccdadedbccccebbcaabbdaeaaddabadaedeccbbaebadaaedaccaccbbbadddeacceccacbddaedddadcaedacacceeadeceeeeaabddbcdedeabedaedcaabbaadeeedbebcbdaaddcecbeccdecceedbeaddcdedeccaaacaedcdccabceadecbdcdbaabddcbbccdeacccbdaababaaaadeeebdbeabbcebaaaaadedbddbceaceebdabbeabdbbbcacdddbabadeaaeccdecedcbbbababaddebcddebcaeccbcadaeadaebadadadabbceecbebacaaabbdaaaabdadddccabeebdbbdcccdcadcdebcdbadcaaddbdacedadaabcbbbecdaeadecbacbdccdceadedcbeadcccbbdecbadedadcbddcbeaaacaeebebebaecbecceeeecebcedadddecedaabebacbeceebccbaddeaaddedcaecbedcabdacbadaceecdeabaadbebbcabdabdcbcbccbeddceedcaebabadcbbecabebacceabbeccbecbacbdbeaeaaedeabbeeddbadbadaedbcbcbbdeabaaeecbedbcdedccadbdbdceeddbaeabeabceaaedaeedbedadbbdeadcbdbbeceaabbbebbacaaeaaaaddbeddeaadddcbcbeeedcaeccbabbbebddaaecbeeadaeaacbccaaeeacbcddbabbceecbdedccedeebbcbeddbbcaebecbcedcacbeeecabadbccbadddbeeabbabaabdccdadbbdadeceacbdbecddadbecbabebcecdeaaaabebccedbaddbebddaedabdaccbbebabbdcdcccbadeeebadbbceecbbaecdeadedebaadecaeeeaebccdcebbaaeedceecdaebbbedecedbacbebaaceaeadebacdcabecbbabdeabcaebabbaacecaeceabdcdedeabaceecaeddeacaaaacbbcbdbbbadceeadcdbbcaeabacdaeeeebdcdbacaecdbebaebddeaabbccdeabbedbaddeccdebdadaebdbbcbeebdaebbdcabbcccaddacbbcdcbdaebdebaaeadcaabdedaadbbeeccaadccdebcbcbaacadbeceedaacbebdcaaecceedeabeadaacaceddededaebdacddbaccacdcbbbabbbceecdbcdbdceeecaccabcbaacadececdabbbbebdceeeebedddaeceeecdbdbcbbcbdebdbedededccbdcacadadabeeabdcdabcdedabacdeddaccdaedaedecceccdacaacecdcbbabdbdbebaeeaedeebeebcebccdcbabedcaeabbdabacdaeeddbabeccbcbcdabddbdecbaeaeccddeebcbebeccdbcccabecdadedadaaddaeaeaabbaccebdcdbbcbeecadecccabceabaeaaebccdbebabecabdebaecccdadcdacbceebeacccabaebaaddbcecaddadbcabacdaceeceacbcbdeaabbcaecbdebeaccdeaecaecbeadbaeddcddedeabeecdadddacbddbccdedeadbaceedbeedeeeacbbeeddbebebbaebdadcdebebbaedcadcdcaaebbacedaceebeeacaeabbcebabecbdedcacccebdddeeccccddadddeaecbecdcaddcaeeebccbceaedbaebbeddeaeaaeacecbbcedbedecbbdedacbddbacadeeaaeceadddcaacdbeccdaedabccabdbddcaebcedbeabbbaaaddbaadcceaeceebdccabdbedecbdbbeceacddcddddebebbdedeaccbbcbebedcbceeaacaeddaaedcebdcedceecdaacddbecedecbedbdaecdedcaddeededbbaddbedbaeabccaadbecccddbddadeecaaedcdcadadacdebcdabbdaaccacdceecdeadcecdadcdbdbeedbccaebeceeabeacbbbedcddebcbbaedadbbedcadedeaeaebddbeaacbcbabcdaeebcbbedebeabacddbcdebebcbbabdeaecdaeecbbbbbcacbdeeadeeaccbcddbcebcdcbccaccaddabedabacdeebedbcaedadbcccbaeabdbcdbdeacaabdaedccebadcbbbcdbbeeccbabadedcbcbbdcbeadedcebbacebdbeddebcbabaeaebbedeebeecbbceacebcabebeabcecbdaebdbdcddbaddcbcdbaecacdcddabddceaddbebaddcebaacddaebeeadaaeccadbadbaddbbeaddbaaeececacdeedbbbabbecaadbbaddaeacccbdedccdecdacdbabecaabdcaceceebcaebeccaebdbdecdacedabeebbacbaadecdedddadadbbdbdcaddabdabaaaadbd\n2",
+   "output": "9"
+  }
+ ]
+}

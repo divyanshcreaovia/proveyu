@@ -1,0 +1,9 @@
+{
+ "key": "arrays",
+ "title": "Arrays",
+ "summary": "Solve array questions in one pass: running state, read / write pointers, reversal, Kadane, prefix and suffix, voting, matrix walks, intervals, cyclic sort, Floyd and merge-sort counting, from O(n^2) ideas to O(n).",
+ "order": 3,
+ "prerequisites": [
+  "basics"
+ ]
+}

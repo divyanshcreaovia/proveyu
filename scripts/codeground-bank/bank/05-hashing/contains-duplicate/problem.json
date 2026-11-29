@@ -1,0 +1,51 @@
+{
+ "key": "contains-duplicate",
+ "order": 1,
+ "title": "Contains duplicate",
+ "difficulty": "EASY",
+ "statement": "Return true if some value appears at least twice in nums.\n\nConstraints: 1 <= n <= 10^5, -10^9 <= nums[i] <= 10^9",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Put the values in a set; a value already in the set is a duplicate.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 3 1",
+   "output": "true"
+  },
+  {
+   "input": "1 2 3 4",
+   "output": "false"
+  },
+  {
+   "input": "7",
+   "output": "false"
+  },
+  {
+   "input": "1 1 1 3 3 4 3 2 4 2",
+   "output": "true"
+  },
+  {
+   "input": "-1 1",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "0 0",
+   "output": "true"
+  }
+ ]
+}

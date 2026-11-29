@@ -1,0 +1,104 @@
+{
+ "problems": {
+  "recursive-power": {
+   "order": 1,
+   "pattern": "Shrink the input"
+  },
+  "recursive-palindrome": {
+   "order": 2,
+   "pattern": "Shrink the input"
+  },
+  "fibonacci": {
+   "order": 3,
+   "pattern": "Tree recursion and memoization"
+  },
+  "tower-of-hanoi": {
+   "order": 4,
+   "pattern": "Solve n from n - 1"
+  },
+  "josephus-problem": {
+   "order": 5,
+   "pattern": "Solve n from n - 1"
+  },
+  "subset-sums": {
+   "order": 6,
+   "pattern": "Take or skip"
+  },
+  "binary-strings-no-consecutive-ones": {
+   "order": 7,
+   "pattern": "Build a string with rules"
+  },
+  "generate-parentheses": {
+   "order": 8,
+   "pattern": "Build a string with rules"
+  },
+  "letter-combinations": {
+   "order": 9,
+   "pattern": "Build a string with rules"
+  },
+  "subsets": {
+   "order": 10,
+   "pattern": "Choose the next item (start index)"
+  },
+  "combinations": {
+   "order": 11,
+   "pattern": "Choose the next item (start index)"
+  },
+  "combination-sum": {
+   "order": 12,
+   "pattern": "Choose the next item (start index)"
+  },
+  "combination-sum-iii": {
+   "order": 13,
+   "pattern": "Choose the next item (start index)"
+  },
+  "permutations": {
+   "order": 14,
+   "pattern": "Permutations with a used array"
+  },
+  "subsets-ii": {
+   "order": 15,
+   "pattern": "Skip duplicates at the same level"
+  },
+  "combination-sum-ii": {
+   "order": 16,
+   "pattern": "Skip duplicates at the same level"
+  },
+  "permutations-ii": {
+   "order": 17,
+   "pattern": "Skip duplicates at the same level"
+  },
+  "palindrome-partitioning": {
+   "order": 18,
+   "pattern": "Partition a string"
+  },
+  "restore-ip-addresses": {
+   "order": 19,
+   "pattern": "Partition a string"
+  },
+  "rat-in-a-maze": {
+   "order": 20,
+   "pattern": "Grid DFS with mark and unmark"
+  },
+  "word-search": {
+   "order": 21,
+   "pattern": "Grid DFS with mark and unmark"
+  },
+  "m-coloring": {
+   "order": 22,
+   "pattern": "Place and check constraints"
+  },
+  "n-queens-count": {
+   "order": 23,
+   "pattern": "Place and check constraints"
+  },
+  "sudoku-solver": {
+   "order": 24,
+   "pattern": "Place and check constraints"
+  },
+  "kth-permutation-sequence": {
+   "order": 25,
+   "pattern": "Count instead of generate"
+  }
+ }
+}

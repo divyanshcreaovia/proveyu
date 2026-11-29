@@ -1,0 +1,55 @@
+{
+ "key": "next-greater-circular",
+ "order": 9,
+ "title": "Next greater element (circular)",
+ "difficulty": "MEDIUM",
+ "statement": "nums is circular: after the last element comes the first. For each element return the first strictly greater value found by walking forward, or -1 if there is none.\n\nConstraints: 1 <= n <= 10^5, -10^4 <= nums[i] <= 10^4",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces"
+ ],
+ "hint": "Monotonic stack, walking the array twice (indices 0..2n-1 taken mod n).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 2 1",
+   "output": "2 -1 2"
+  },
+  {
+   "input": "1 2 3 4 3",
+   "output": "2 3 4 -1 4"
+  },
+  {
+   "input": "5",
+   "output": "-1"
+  },
+  {
+   "input": "3 3 3",
+   "output": "-1 -1 -1"
+  },
+  {
+   "input": "5 4 3 2 1",
+   "output": "-1 5 5 5 5"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2 1 2 4 3",
+   "output": "4 2 4 -1 4"
+  },
+  {
+   "input": "1 1 2",
+   "output": "2 2 -1"
+  }
+ ]
+}

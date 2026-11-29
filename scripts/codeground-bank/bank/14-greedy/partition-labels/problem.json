@@ -1,0 +1,63 @@
+{
+ "key": "partition-labels",
+ "order": 12,
+ "title": "Partition labels",
+ "difficulty": "MEDIUM",
+ "statement": "Split s into as many parts as possible so that every letter appears in at most one part. Return the sizes of the parts in order.\n\nConstraints: 1 <= |s| <= 500, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Store the last index of every letter. Extend the current part to the farthest last index and cut when you reach it.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "miw",
+   "output": "1 1 1"
+  },
+  {
+   "input": "aw",
+   "output": "1 1"
+  },
+  {
+   "input": "p",
+   "output": "1"
+  },
+  {
+   "input": "bk",
+   "output": "1 1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "elzytomq",
+   "output": "1 1 1 1 1 1 1 1"
+  },
+  {
+   "input": "uscx",
+   "output": "1 1 1 1"
+  },
+  {
+   "input": "vvpgqnayxmjpaxffp",
+   "output": "2 15"
+  },
+  {
+   "input": "fbdhgadafehahfagbehh",
+   "output": "20"
+  },
+  {
+   "input": "afhacdggaehadbdgccdffaahbbghebafefebhfgfgegbadchdabehgfchgegfaabcdhcaebcegfcggfehfadbhffcegbcchhfgaghghdcghgffddeaeacggehagahhddbhdgbdaggeefefhbedgdheafghgdebeeaeegdeghadcbhebfcaabhadchbcdffhdedgefbebfgbhhfhbaagfgahaechdbedfachabcdehceegeddcbdedhdbfheebahbadahbbcccdaaacdgdcfhdhdgbgbbadgacgdfefhabecehecdceggddffebbhhhbfdhgfafhdfbhcagfedhcffa",
+   "output": "342"
+  }
+ ]
+}

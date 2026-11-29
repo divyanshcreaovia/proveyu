@@ -1,0 +1,68 @@
+{
+ "key": "build-tree-inorder-postorder",
+ "order": 28,
+ "title": "Build a tree from inorder and postorder",
+ "difficulty": "MEDIUM",
+ "statement": "Rebuild the binary tree from its inorder and postorder traversals (all values are different). Return the tree in level order, with null for missing children.\n\nConstraints: 1 <= nodes <= 3000, 1 <= value <= 3000, all values are different, inorder and postorder come from the same tree",
+ "inputFormat": [
+  "inorder: integers on one line, separated by spaces (an empty line for an empty array)",
+  "postorder: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "The last postorder value is the root; split the inorder list at its position.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "inorder",
+   "type": "int[]"
+  },
+  {
+   "name": "postorder",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "TreeNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2290 659 1806\n2290 1806 659",
+   "output": "659 2290 1806"
+  },
+  {
+   "input": "1122 2822 2358 2239 2322\n2822 1122 2358 2322 2239",
+   "output": "2239 2358 2322 1122 null null null null 2822"
+  },
+  {
+   "input": "1627 2683 1740 251 1328\n1627 2683 251 1328 1740",
+   "output": "1740 2683 1328 1627 null 251"
+  },
+  {
+   "input": "1908 2464 388 1519 1297\n388 2464 1908 1519 1297",
+   "output": "1297 1519 null 1908 null null 2464 null 388"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "499 2106 2221\n2106 2221 499",
+   "output": "499 null 2221 2106"
+  },
+  {
+   "input": "2104\n2104",
+   "output": "2104"
+  },
+  {
+   "input": "243 2620 2106 2907 1654\n2620 2907 2106 1654 243",
+   "output": "243 null 1654 2106 null 2620 2907"
+  },
+  {
+   "input": "1578 1891 1516 81 2999 2757 849 2213 1949 1462 2706 2058 370 479 2949 1585 322 1043 947 1925 2367 492 1466 658 660\n1578 1516 1891 2999 81 1949 2213 1462 2058 370 2949 1043 1925 947 322 1466 492 2367 1585 479 2706 849 660 658 2757",
+   "output": "2757 81 658 1891 2999 849 660 1578 1516 null null null 2706 null null null null null null 1462 479 2213 null 370 1585 null 1949 2058 null 2949 2367 null null null null null null 322 492 null 947 null 1466 1043 1925"
+  },
+  {
+   "input": "2666 1486 263 1582 2783 1002 1454 2839 532 2110 704 1958 381 283 948 523 113 2768 1198 2956 1504 473 2692 2755 1862 2996 2322 1313 1836 1327 2206 1357 1586 2606 2972 843 2933 1411 1923 691 671 2931 2177 2369 2590 2600 2094 1173 1887 1218 1150 2214 908 2216 1471 1274 1385 592 1228 1989 1686 1781 2696 2429 240 1363 216 858 1818 672 488 243 2207 789 2109 2519 2067 1333 1297 1919 161 483 2825 1990 1587 405 2555 1247 110 1343 2706 968 271 75 1339 1200 1342 77 2219 866 734 2929 2859 2830 2547 2465 2993 795 2403 2697 1780 1728 1119 961 886 897 2457 1328 2409 2722 1624 668 2081 399 682 2363 1165 2225 2790 1255 1506 1203 1472 1380 1337 2518 52 736 331 1177 2446 1250 2455 1879 1689 1185 544 797 2773 1912 1757 229 2183 1172 666 3000 571 1760 919 1535 1877 1984 249 1409 991 1808 2886 390\n263 1486 2666 2783 1002 1582 532 2839 1454 704 283 113 523 948 381 1198 2956 2768 1958 2110 473 1862 2755 2692 1504 2322 1313 1836 1357 2206 1586 1327 843 2972 2933 1411 671 691 2369 2177 2931 1923 2600 2590 2606 2996 1173 1150 1218 1887 908 2216 2214 1274 592 1385 1686 1781 1989 1228 240 2429 1363 2696 1471 2094 858 1818 672 2207 243 488 1297 1333 1919 2067 2519 161 483 2109 1587 1990 110 968 2706 1343 1247 75 271 2555 405 2825 1342 77 866 2830 2859 2929 2465 2547 734 2993 2403 795 2219 1200 2697 1339 1119 1728 886 2457 897 961 1780 2409 1624 668 2722 2081 1328 789 216 682 2363 2225 1165 1255 1472 1203 1380 52 2518 1337 1506 2790 2446 2455 1250 1177 331 1185 1689 544 1912 2773 797 229 2183 1172 1757 666 1879 1760 919 571 3000 1984 249 991 1409 1877 1535 736 2886 1808 390 399",
+   "output": "399 216 390 2094 789 1808 null 2996 1471 488 1328 736 2886 1504 2606 2214 2696 672 243 1780 2081 2790 1535 null null 2110 2692 1327 2590 1887 2216 1228 1363 1818 null null 2207 1339 961 2722 null 1165 1506 3000 1877 1454 1958 473 2755 1836 1586 1923 2600 1173 1218 908 null 1385 1989 2429 null 858 null null null 2825 2697 1728 897 2409 668 2363 2225 1255 1337 1879 571 null 1409 1582 2839 704 2768 null null null 1862 1313 null 2206 null 1411 2931 null null null null null 1150 null null 1274 592 null 1781 null 240 null null 2109 405 1200 null null 1119 886 2457 null null 1624 null 682 null null null null null 1380 2518 331 666 null 919 249 991 2666 1002 null 532 null null 381 2956 null null 2322 null null 1357 2933 null 691 2177 null null null null null null 1686 null null null null 483 1990 2555 null 2219 null null null null null null null null null null 1203 null null 52 null 1177 1757 null 1760 null 1984 null null null null 1486 2783 null null null null 948 1198 null null null null null 2972 null null 671 null 2369 null null 161 null null 1587 null 271 77 795 null 1472 null null null 1250 797 1172 null null null null null 263 null null 283 523 null null null 843 null null null null 2519 null null null 1247 75 1342 null 2993 2403 null null 2446 2455 544 2773 2183 null null null null null null 113 null null null 2067 null 1343 null null null null 734 null null null null null null null 1689 null null 1912 229 null null null null 1919 110 2706 866 2547 null 1185 null null null null 1333 null null null null 968 null null 2929 2465 null null null 1297 null null null 2859 null null null null null 2830"
+  }
+ ]
+}

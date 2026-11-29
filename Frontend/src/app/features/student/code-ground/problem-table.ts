@@ -28,6 +28,7 @@ type Filter = 'ALL' | Difficulty;
       }
       <div role="rowgroup" (keydown)="onKey($event)">
         @for (p of rows(); track p.key) {
+          @if (p.head) { <div class="pt-group" role="row"><span role="cell"><i class="bi bi-diagram-3" aria-hidden="true"></i> {{ p.head }}</span></div> }
           <button type="button" class="pt-row pt-item" role="row" [class.pt-on]="p.key === selected()" [attr.aria-current]="p.key === selected() ? 'true' : null"
                   [attr.data-key]="p.key" (click)="open.emit(p.key)">
             <span role="cell" class="cg-status" [class.cg-status-solved]="p.solved" [class.cg-status-tried]="!p.solved && p.attempted">
@@ -64,6 +65,9 @@ type Filter = 'ALL' | Difficulty;
     .pt-n { color: var(--pm-muted); font-variant-numeric: tabular-nums; }
     .pt-d { text-align: right; }
     .pt-empty { padding: 1.25rem .75rem; color: var(--pm-muted); font-size: .85rem; }
+    .pt-group { padding: .85rem .75rem .3rem; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pm-muted); }
+    .pt-group:first-child { padding-top: .4rem; }
+    :host(.pt-compact) .pt-group { padding: .6rem .6rem .2rem; }
     :host(.pt-compact) .pt-item { grid-template-columns: 28px minmax(0, 1fr) 64px; padding: 0 .6rem; }
   `],
   host: { '[class.pt-compact]': 'compact()' },
@@ -77,9 +81,18 @@ export class ProblemTable {
   readonly filters: { value: Filter; label: string }[] = [{ value: 'ALL', label: 'All' }, { value: 'EASY', label: 'Easy' }, { value: 'MEDIUM', label: 'Medium' }, { value: 'HARD', label: 'Hard' }];
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  rows = computed(() => this.topic().problems
-    .map((p, i) => ({ ...p, n: i + 1, label: p.difficulty === 'EASY' ? 'Easy' : p.difficulty === 'MEDIUM' ? 'Medium' : 'Hard' }))
-    .filter(p => this.filter() === 'ALL' || p.difficulty === this.filter()));
+  /** In roadmap order; head: the pattern's name above the first problem of each pattern (when the problems have patterns). */
+  rows = computed(() => {
+    const list = this.topic().problems
+      .map((p, i) => ({ ...p, n: i + 1, label: p.difficulty === 'EASY' ? 'Easy' : p.difficulty === 'MEDIUM' ? 'Medium' : 'Hard', head: null as string | null }))
+      .filter(p => this.filter() === 'ALL' || p.difficulty === this.filter());
+    let last: string | null | undefined;
+    for (const p of list) {
+      if (p.pattern && p.pattern !== last) p.head = p.pattern;
+      last = p.pattern;
+    }
+    return list;
+  });
 
   onKey(e: KeyboardEvent): void {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;

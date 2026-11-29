@@ -1,0 +1,92 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "Always give me the smallest (or largest) item",
+  "points": [
+   "A heap (priority queue) gives you the smallest or largest element in O(1) and lets you insert or remove in O(log n).",
+   "Every \"k-th largest\", \"top k\", \"merge k sorted lists\", \"running median\" and \"task scheduler\" question is a heap question.",
+   "Dijkstra and Prim, two of the most important graph algorithms, are built on a heap."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Operating systems pick the next process to run from a priority queue, and event-driven servers keep timers in a heap.",
+   "Leaderboards and \"top 10 trending\" lists keep only the best k items instead of sorting everything.",
+   "Hospitals and support desks work through patients or tickets by priority, not by arrival time."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "A tree stored in an array",
+  "points": [
+   "A min-heap is a complete binary tree where every parent is smaller than or equal to its children, so the root is the minimum. It is stored in an array: the children of index i are 2i + 1 and 2i + 2.",
+   "Insert: put the item at the end and move it up while it is smaller than its parent. Remove the root: move the last item to the top and move it down.",
+   "For the k largest items keep a min-heap of size k: the root is the smallest of the k, so a bigger new item pushes it out. For the k smallest use a max-heap of size k.",
+   "Python has only a min-heap (heapq): store negative numbers to get a max-heap. Java uses PriorityQueue and C++ uses priority_queue (a max-heap by default)."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Using the built-in heap",
+  "points": [
+   "Push three numbers and pop them: a min-heap always returns the smallest remaining one."
+  ],
+  "code": {
+   "javascript": "class MinHeap {\n  constructor() { this.a = []; }\n  push(x) { const a = this.a; a.push(x); let i = a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (a[p] <= a[i]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }\n  pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { let s = i, l = 2 * i + 1, r = l + 1; if (l < a.length && a[l] < a[s]) s = l; if (r < a.length && a[r] < a[s]) s = r; if (s === i) break; [a[s], a[i]] = [a[i], a[s]]; i = s; } } return top; }\n  get size() { return this.a.length; }\n}\nconst h = new MinHeap();\n[5, 1, 3].forEach((x) => h.push(x));\nconst out = [];\nwhile (h.size) out.push(h.pop());\nconsole.log(out.join(' '));   // 1 3 5",
+   "python": "import heapq\n\nh = []\nfor x in [5, 1, 3]:\n    heapq.heappush(h, x)\nout = []\nwhile h:\n    out.append(heapq.heappop(h))\nprint(*out)   # 1 3 5",
+   "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        PriorityQueue<Integer> h = new PriorityQueue<>();\n        for (int x : new int[]{5, 1, 3}) h.add(x);\n        StringBuilder sb = new StringBuilder();\n        while (!h.isEmpty()) sb.append(sb.length() > 0 ? \" \" : \"\").append(h.poll());\n        System.out.println(sb);   // 1 3 5\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    priority_queue<int, vector<int>, greater<int>> h;   // min-heap\n    for (int x : {5, 1, 3}) h.push(x);\n    string out;\n    while (!h.empty()) { out += (out.empty() ? \"\" : \" \") + to_string(h.top()); h.pop(); }\n    cout << out << endl;   // 1 3 5\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Top k with a heap of size k",
+  "points": [
+   "Keep a min-heap with at most k numbers. For each new number push it; if the heap has more than k items, pop the smallest.",
+   "At the end the heap holds the k largest numbers, in O(n log k) time and O(k) space."
+  ],
+  "code": {
+   "javascript": "class MinHeap {\n  constructor() { this.a = []; }\n  push(x) { const a = this.a; a.push(x); let i = a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (a[p] <= a[i]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }\n  pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { let s = i, l = 2 * i + 1, r = l + 1; if (l < a.length && a[l] < a[s]) s = l; if (r < a.length && a[r] < a[s]) s = r; if (s === i) break; [a[s], a[i]] = [a[i], a[s]]; i = s; } } return top; }\n  get size() { return this.a.length; }\n}\nconst k = 2, h = new MinHeap();\nfor (const x of [3, 1, 5, 2, 4]) { h.push(x); if (h.size > k) h.pop(); }\nconsole.log(h.pop() + ' ' + h.pop());   // 4 5",
+   "python": "import heapq\n\nk, h = 2, []\nfor x in [3, 1, 5, 2, 4]:\n    heapq.heappush(h, x)\n    if len(h) > k:\n        heapq.heappop(h)\nprint(*sorted(h))   # 4 5",
+   "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        int k = 2;\n        PriorityQueue<Integer> h = new PriorityQueue<>();\n        for (int x : new int[]{3, 1, 5, 2, 4}) { h.add(x); if (h.size() > k) h.poll(); }\n        int a = h.poll(), b = h.poll();\n        System.out.println(a + \" \" + b);   // 4 5\n    }\n}",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    int k = 2;\n    priority_queue<int, vector<int>, greater<int>> h;\n    for (int x : {3, 1, 5, 2, 4}) { h.push(x); if ((int)h.size() > k) h.pop(); }\n    int a = h.top(); h.pop();\n    int b = h.top();\n    cout << a << \" \" << b << endl;   // 4 5\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Peek at the top: O(1). Push and pop: O(log n). Build a heap from n items: O(n) with heapify (not n pushes).",
+   "Top k of n items with a heap of size k: O(n log k), better than sorting (O(n log n)) when k is small.",
+   "Searching for an arbitrary value in a heap is O(n): a heap is not sorted, only the top is guaranteed."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Using a max-heap when you need a min-heap of size k (or the other way round) for the \"k largest\" question.",
+   "Forgetting that heapq in Python is a min-heap only: push -x to simulate a max-heap and negate again when you pop.",
+   "Treating the underlying array as sorted. Only the root is the minimum; the rest is only partly ordered.",
+   "Comparing two values with a - b in a comparator: it can overflow for large ints. Use Integer.compare or compare with < and >."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Two heaps (a max-heap for the lower half and a min-heap for the upper half) keep the running median of a stream.",
+   "Merge k sorted lists with a heap of (value, list, index): O(N log k).",
+   "Heap + greedy: task scheduler, connect ropes with minimum cost, reorganize string, meeting rooms II.",
+   "Heap sort sorts in O(n log n) in place: build a max-heap, then repeatedly move the root to the end."
+  ],
+  "code": null
+ }
+]

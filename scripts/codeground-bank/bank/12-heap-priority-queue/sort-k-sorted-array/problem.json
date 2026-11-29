@@ -1,0 +1,68 @@
+{
+ "key": "sort-k-sorted-array",
+ "order": 9,
+ "title": "Sort a nearly sorted array",
+ "difficulty": "MEDIUM",
+ "statement": "Every element of nums is at most k positions away from its place in the sorted array. Return the sorted array. Aim for O(n log k).\n\nConstraints: 1 <= n <= 10^5, 0 <= k < n, -10^4 <= nums[i] <= 10^4",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)",
+  "k: an integer"
+ ],
+ "hint": "A min-heap of the next k + 1 elements always contains the next smallest value.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "-24 -20\n0",
+   "output": "-24 -20"
+  },
+  {
+   "input": "-10 1 -41 11 42\n3",
+   "output": "-41 -10 1 11 42"
+  },
+  {
+   "input": "-41 -49 37\n1",
+   "output": "-49 -41 37"
+  },
+  {
+   "input": "-26 -8 -43 6 16\n4",
+   "output": "-43 -26 -8 6 16"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "9 -25 -29 31 32 43\n4",
+   "output": "-29 -25 9 31 32 43"
+  },
+  {
+   "input": "12 -27 -44 32 -25\n4",
+   "output": "-44 -27 -25 12 32"
+  },
+  {
+   "input": "37 34 43\n1",
+   "output": "34 37 43"
+  },
+  {
+   "input": "-34 -49 -49 -32 -29 -29 -23 -28 -19 -15 -11 -10 -9 3 -3 7 8 6 10 12 11 18 22 24 31 31 29 34 38 43 49\n2",
+   "output": "-49 -49 -34 -32 -29 -29 -28 -23 -19 -15 -11 -10 -9 -3 3 6 7 8 10 11 12 18 22 24 29 31 31 34 38 43 49"
+  },
+  {
+   "input": "-48 -48 -47 -50 -46 -45 -46 -45 -44 -45 -40 -39 -44 -41 -44 -32 -36 -31 -29 -35 -22 -21 -25 -22 -19 -13 -16 -17 -17 -17 -11 -11 -11 -10 -11 -3 -4 -8 -4 -4 2 2 2 -1 1 8 6 5 6 6 10 13 11 12 12 18 15 17 14 14 27 21 24 25 18 28 28 28 29 28 36 33 34 32 34 42 37 42 39 39 49 50 49 48\n4",
+   "output": "-50 -48 -48 -47 -46 -46 -45 -45 -45 -44 -44 -44 -41 -40 -39 -36 -35 -32 -31 -29 -25 -22 -22 -21 -19 -17 -17 -17 -16 -13 -11 -11 -11 -11 -10 -8 -4 -4 -4 -3 -1 1 2 2 2 5 6 6 6 8 10 11 12 12 13 14 14 15 17 18 18 21 24 25 27 28 28 28 28 29 32 33 34 34 36 37 39 39 42 42 48 49 49 50"
+  }
+ ]
+}

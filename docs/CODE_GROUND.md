@@ -24,17 +24,15 @@ mark anything solved. Hidden tests show only pass or fail (never their input, an
 
 ## Where the content lives
 
-* **Built-in problems and guides are files, not database rows:** `Backend/src/main/resources/codeground/*.json` (10 files). They are
-  packed into the jar and read when the backend starts, so a new server needs no import.
-* They are **generated** from `scripts/codeground/` (do not edit the JSON by hand):
-  `topics/*.mjs` (problems, hints, visible tests, JavaScript reference solution), `hidden.mjs` (three hidden inputs per problem),
-  `guides/*.mjs` (lessons), `solutions/` (Python, Java and C++ solutions used only for testing), `lib.mjs` (builds the starter
-  program of every language: an empty `solve()` plus the code that reads the input and prints the answer).
-* `node scripts/codeground/build.mjs` (needs node, python3, javac, g++) runs every reference solution against its tests, compiles and
-  runs every starter in all four languages on every test, runs the typed solutions, and only then writes the JSON.
-  `--quick` checks only the JavaScript reference solutions.
-* Starters for problems added by an admin are made by `CodeGroundStarters.java`, which must give the same text as `lib.mjs`
-  (`CodeGroundAdminIT` compares them for every built-in problem).
+* **Topics, guides and problems live in the database** (`code_ground_topics`, `code_ground_problems`, `code_ground_tests`). The
+  backend ships no problems; a new server gets them by importing the SQL exported from the problem bank.
+* The **problem bank** is `scripts/codeground-bank/` (see its README): per problem `problem.json`, `gen.py` (at least 50 tests),
+  reference solutions in Python and C++, optional `brute.py` / `naive.cpp`; per topic `guide.json` (beginner to advanced, with SVG
+  pictures) and `roadmap.json`. `build.py` checks every problem on a local judge in all four languages, `check_guide.py` every guide,
+  `export_sql.py` writes `sql/` for the server.
+* Bank problems run all their tests in one process per run (the starter calls `solve()` once per case), with a time limit per
+  language: C++ 1x, Java 2x, JavaScript 3x, Python 5x of the problem's limit (`CodeGroundJudge`).
+* Starters for problems added by an admin in the portal are made by `CodeGroundStarters.java` (one test per run, as before).
 * Judge versions the starters must run on: Node 12, Python 3.8, Java 13, GCC 9 (C++14).
 
 ## Admin portal (platform ADMIN)
@@ -83,14 +81,18 @@ Measured on one test machine with a 10-CPU Judge0 VM (short program, one student
 * `JUDGE0_MAX_PARALLEL=10` with a 90 s wait: 60 of 60 got a correct result (the last after 88 s). 60 Runs together finish in 14 s.
 * Pages (overview, problem, leaderboard, submissions) answered 200 users at once with p95 under 0.3 s.
 
-To go further: Judge0 workers (`COUNT` in `judge0.conf`), or compile once per submission instead of once per test.
+To go further: more Judge0 workers (`COUNT` in `judge0.conf`); `JUDGE0_MAX_PARALLEL` and `CODE_QUEUE_WAIT_MS` set how many runs one
+backend sends at once and how long a submission waits for a free slot (with 50 students submitting together, 10 and 60000 gave no
+"judge busy" errors).
 
 ## Tests
 
 * `Backend`: `CodeGroundIT` (content, run, submit, hidden tests, daily, submissions, leaderboard), `CodeGroundAdminIT` (starters, upload,
   publish, hide, schedule), `SecurityIsolationIT` (three colleges: role walls, data isolation, chat, sign-in).
-* `node scripts/codeground/e2e.mjs` against a running backend (test database!) with a student login: sends every reference solution
-  through the API to the real judge, plus the Python, Java and C++ solutions, wrong, broken and endless programs.
+* `python3 scripts/e2e_code_ground_test.py` against a running backend and the real judge: every bank problem's C++ and Python
+  reference ACCEPTED, the naive solutions TIME_LIMIT, the Java / JavaScript starters compile; roles, hidden tests, limits, sandbox.
+* `python3 scripts/e2e_code_ground_load_test.py --students 50`: 50 students at once, positive and negative cases, and every account
+  checked on its own (submissions, drafts, solved, points, other students and another college).
 
 ## Known limits
 

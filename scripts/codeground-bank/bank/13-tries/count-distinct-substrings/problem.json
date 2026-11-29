@@ -1,0 +1,63 @@
+{
+ "key": "count-distinct-substrings",
+ "order": 5,
+ "title": "Count distinct substrings",
+ "difficulty": "HARD",
+ "statement": "Return the number of different non-empty substrings of s.\n\nConstraints: 1 <= |s| <= 1000, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Insert every suffix into a trie: each new trie node is a new distinct substring.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "c",
+   "output": "1"
+  },
+  {
+   "input": "babab",
+   "output": "9"
+  },
+  {
+   "input": "bb",
+   "output": "2"
+  },
+  {
+   "input": "ba",
+   "output": "3"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "bbb",
+   "output": "3"
+  },
+  {
+   "input": "a",
+   "output": "1"
+  },
+  {
+   "input": "cabcbbcabcbccaaccccb",
+   "output": "175"
+  },
+  {
+   "input": "bbabaabbaababaabaabb",
+   "output": "150"
+  },
+  {
+   "input": "baabaaabbbaabaaabaabbbbbbabaaaabbbaaaaabbbabbbbbbbaababbabaababbbbaabbaaaaabaabababbbbbbababababbbbaabaaaabbbabaaaabaabaabaabbabbabbababbaaaaabbaabbbaaaabbbabbabaabbbbbabbbbaabbbbaabbbabbbaabbabba",
+   "output": "18085"
+  }
+ ]
+}

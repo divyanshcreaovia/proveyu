@@ -1,0 +1,63 @@
+{
+ "key": "flatten-binary-tree",
+ "order": 29,
+ "title": "Flatten a binary tree to a linked list",
+ "difficulty": "MEDIUM",
+ "statement": "Rearrange the tree so that every node has no left child and its right child is the next node in the preorder of the original tree. Return the new tree in level order (null for missing children).\n\nConstraints: 0 <= nodes <= 2000, -100 <= value <= 100",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "For each node, attach its right subtree to the rightmost node of its left subtree, then move the left subtree to the right.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "TreeNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "24",
+   "output": "24"
+  },
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "63 null 6 null 27 26 75",
+   "output": "63 null 6 null 27 null 26 null 75"
+  },
+  {
+   "input": "12",
+   "output": "12"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "53 null 32 null 54 null -2",
+   "output": "53 null 32 null 54 null -2"
+  },
+  {
+   "input": "43 34 16 null 5",
+   "output": "43 null 34 null 5 null 16"
+  },
+  {
+   "input": "14 46 null 73",
+   "output": "14 null 46 null 73"
+  },
+  {
+   "input": "28 null -7",
+   "output": "28 null -7"
+  },
+  {
+   "input": "14 36 65 92 79 75 89 92 null 80 98 null 79 76 38 null null 70 null null 98 29 null null null 38 26 null null -2 57 41 43 null null 90 68 null 92 73 30 null 34 null null 99 null 81 null null 29 46 null null 28 null null null null null 61 89 null null null null 1 null null null null 90",
+   "output": "14 null 36 null 92 null 92 null 79 null 80 null 70 null 98 null 98 null -2 null 92 null 29 null 89 null 57 null 73 null 46 null 30 null 28 null 1 null 90 null 65 null 75 null 79 null 29 null 41 null 34 null 43 null 89 null 76 null 38 null 38 null 26 null 90 null 99 null 68 null 81 null 61"
+  }
+ ]
+}

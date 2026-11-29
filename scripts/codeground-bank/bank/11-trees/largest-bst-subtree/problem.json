@@ -1,0 +1,63 @@
+{
+ "key": "largest-bst-subtree",
+ "order": 39,
+ "title": "Largest BST in a binary tree",
+ "difficulty": "HARD",
+ "statement": "Return the number of nodes of the largest subtree (a node with all its descendants) that is a valid binary search tree (strict: left < node < right at every node).\n\nConstraints: 1 <= nodes <= 5 * 10^4, -10^5 <= value <= 10^5 (values may repeat)",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "Return (isBST, size, min, max) from every subtree and combine the children bottom-up.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 500,
+ "tests": [
+  {
+   "input": "1 null 54",
+   "output": "2"
+  },
+  {
+   "input": "-18 -22 26 null null 1 null null 6",
+   "output": "5"
+  },
+  {
+   "input": "3 null 3",
+   "output": "1"
+  },
+  {
+   "input": "2 8",
+   "output": "1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "3 null 1 7 6 null 3 9 null 9",
+   "output": "1"
+  },
+  {
+   "input": "8 8 0 9 null 7 7 null null null 6 3",
+   "output": "2"
+  },
+  {
+   "input": "6 2 1 0 3 null null 4 4 7 9 null 7 null 5 null 5 null 5 null null null null null 8",
+   "output": "2"
+  },
+  {
+   "input": "9 -30 24 null -27 18 48 null 1 15 22 27 56 -8 7 14 null null null null 29 null null -11 null null null null null null 37 -16 -9 null 43 -17 -14 null null 42 null -21",
+   "output": "24"
+  },
+  {
+   "input": "370 208 381 69 289 375 475 22 164 281 293 null 377 418 520 -6 51 122 196 234 286 292 321 null null 414 430 505 531 -23 -4 44 60 74 163 167 203 222 250 282 288 290 null 310 332 407 null 422 441 491 518 524 541 -29 -14 null -1 23 49 55 64 null 81 139 null 166 186 198 null 219 229 248 267 null null null null null 291 301 316 326 369 394 408 null 428 431 458 479 498 515 null 523 528 537 543 -30 null -19 -12 null 19 null 28 null null null 57 62 68 75 84 123 152 null null 172 null null 202 null 221 null null 245 null 251 268 null null 299 null 314 319 324 null 356 null 390 396 null 412 427 null null null 456 471 478 482 497 500 506 517 522 null null null null null null 547 null null -21 -16 null -10 11 21 27 34 null null null null 66 null null 76 83 94 null 136 144 153 169 173 null null 220 null 240 247 null 255 null 275 null null 311 null null null 322 325 340 359 384 391 null 397 null null null null 453 null 462 null 476 null null 488 null null null 504 null null null null null null null 553 null null null null null null null null null null null null null null null 67 null null null null 87 105 125 null 141 146 null 156 null null null 175 null null 236 242 null null 254 null 270 280 null null null null null null 333 342 null null 383 389 null null null null null null 461 470 null null null null null null null 554 null null null null 96 120 null 134 null null 145 147 null null null 176 null null null 243 null null null null null null null 337 null 345 null null null null null null 465 null null null null null 117 null null null null null null null null 184 null null null null null 350 null null 110 null 182 null 349 null 106 null null null 348 null null 108 346",
+   "output": "193"
+  }
+ ]
+}

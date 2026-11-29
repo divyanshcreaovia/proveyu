@@ -1,0 +1,68 @@
+{
+ "key": "bipartite-graph",
+ "order": 12,
+ "title": "Is the graph bipartite?",
+ "difficulty": "MEDIUM",
+ "statement": "An undirected graph has n nodes numbered 0..n-1 and edges given as rows [u, v]. Return true if the nodes can be split into two groups so that every edge joins nodes of different groups. The graph may be disconnected.\n\nConstraints: 1 <= n <= 100, 0 <= edges <= 1000, 0 <= u, v < n, no self loops or repeated edges",
+ "inputFormat": [
+  "n: an integer",
+  "edges: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Color nodes with BFS/DFS: a neighbour must get the opposite color. Do it from every unvisited node.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1\n0",
+   "output": "true"
+  },
+  {
+   "input": "2\n1\n1 0",
+   "output": "true"
+  },
+  {
+   "input": "2\n0",
+   "output": "true"
+  },
+  {
+   "input": "4\n1\n0 3",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "8\n1\n1 7",
+   "output": "true"
+  },
+  {
+   "input": "5\n3\n0 1\n1 2\n3 4",
+   "output": "true"
+  },
+  {
+   "input": "19\n5\n2 8\n5 8\n9 7\n11 10\n18 3",
+   "output": "true"
+  },
+  {
+   "input": "15\n0",
+   "output": "true"
+  },
+  {
+   "input": "20\n15\n0 11\n1 4\n3 12\n4 18\n6 2\n6 17\n9 8\n10 16\n12 7\n12 13\n12 15\n12 19\n13 17\n16 1\n17 15",
+   "output": "true"
+  }
+ ]
+}

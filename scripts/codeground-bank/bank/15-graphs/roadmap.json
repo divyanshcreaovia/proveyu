@@ -1,0 +1,112 @@
+{
+ "problems": {
+  "bfs-traversal": {
+   "order": 1,
+   "pattern": "BFS traversal"
+  },
+  "dfs-traversal": {
+   "order": 2,
+   "pattern": "DFS traversal"
+  },
+  "flood-fill": {
+   "order": 3,
+   "pattern": "Grid flood fill"
+  },
+  "max-area-of-island": {
+   "order": 4,
+   "pattern": "Grid flood fill"
+  },
+  "number-of-provinces": {
+   "order": 5,
+   "pattern": "Connected components"
+  },
+  "number-of-islands": {
+   "order": 6,
+   "pattern": "Connected components"
+  },
+  "shortest-path-unweighted": {
+   "order": 7,
+   "pattern": "BFS shortest path"
+  },
+  "shortest-path-binary-matrix": {
+   "order": 8,
+   "pattern": "BFS shortest path"
+  },
+  "rotting-oranges": {
+   "order": 9,
+   "pattern": "Multi-source BFS"
+  },
+  "zero-one-matrix": {
+   "order": 10,
+   "pattern": "Multi-source BFS"
+  },
+  "surrounded-regions": {
+   "order": 11,
+   "pattern": "Flood fill from the border"
+  },
+  "bipartite-graph": {
+   "order": 12,
+   "pattern": "Bipartite check (2-colouring)"
+  },
+  "cycle-in-undirected-graph": {
+   "order": 13,
+   "pattern": "Cycle in an undirected graph"
+  },
+  "cycle-in-directed-graph": {
+   "order": 14,
+   "pattern": "Cycle in a directed graph (3 colours)"
+  },
+  "eventual-safe-states": {
+   "order": 15,
+   "pattern": "Cycle in a directed graph (3 colours)"
+  },
+  "course-schedule": {
+   "order": 16,
+   "pattern": "Topological sort (Kahn)"
+  },
+  "topological-sort": {
+   "order": 17,
+   "pattern": "Topological sort (Kahn)"
+  },
+  "alien-dictionary": {
+   "order": 18,
+   "pattern": "Topological sort (Kahn)"
+  },
+  "word-ladder": {
+   "order": 19,
+   "pattern": "BFS on an implicit graph"
+  },
+  "redundant-connection": {
+   "order": 20,
+   "pattern": "Union-find"
+  },
+  "minimum-spanning-tree": {
+   "order": 21,
+   "pattern": "Minimum spanning tree (Kruskal)"
+  },
+  "dijkstra-shortest-paths": {
+   "order": 22,
+   "pattern": "Dijkstra"
+  },
+  "path-with-minimum-effort": {
+   "order": 23,
+   "pattern": "Dijkstra"
+  },
+  "cheapest-flights-k-stops": {
+   "order": 24,
+   "pattern": "Bellman-Ford (at most k edges)"
+  },
+  "floyd-warshall": {
+   "order": 25,
+   "pattern": "Floyd-Warshall"
+  },
+  "strongly-connected-components": {
+   "order": 26,
+   "pattern": "Strongly connected components (Kosaraju)"
+  },
+  "bridges-in-graph": {
+   "order": 27,
+   "pattern": "Bridges (Tarjan low-link)"
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "key": "simplify-path",
+ "order": 20,
+ "title": "Simplify path",
+ "difficulty": "MEDIUM",
+ "statement": "Convert an absolute Unix-style path to its canonical form: it starts with one /, has one / between names, no trailing /, and no . or .. parts. \".\" means the current folder, \"..\" means the parent folder (the root has no parent), several slashes count as one, and a name like \"...\" is just a normal name.\n\nConstraints: 1 <= |path| <= 3000, path starts with / and consists of English letters, digits, '.', '_' and '/'",
+ "inputFormat": [
+  "path: one line of text"
+ ],
+ "hint": "Split by \"/\", skip empty and \".\", pop a stack on \"..\", push every other name.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "path",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "/../../../x/",
+   "output": "/x"
+  },
+  {
+   "input": "/a/",
+   "output": "/a"
+  },
+  {
+   "input": "/",
+   "output": "/"
+  },
+  {
+   "input": "/./",
+   "output": "/"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "//.../.../a/./..",
+   "output": "/.../..."
+  },
+  {
+   "input": "//..././",
+   "output": "/..."
+  },
+  {
+   "input": "/bc/bc/a/bc/bc/./bc/a/a/../a/x/a/a/x/.../",
+   "output": "/bc/bc/a/bc/bc/bc/a/a/x/a/a/x/..."
+  },
+  {
+   "input": "/bc/",
+   "output": "/bc"
+  },
+  {
+   "input": "/../../.././.../../../a/x/bc/a/...//./x",
+   "output": "/a/x/bc/a/.../x"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "key": "bottom-view-of-binary-tree",
+ "order": 21,
+ "title": "Bottom view of a binary tree",
+ "difficulty": "MEDIUM",
+ "statement": "Look at the tree from below. The root is in column 0, a left child is one column to the left, a right child one column to the right. For every column, the visible node is the last one reached in level-order (BFS, left child before right child). Return the visible values from the leftmost to the rightmost column.\n\nConstraints: 0 <= nodes <= 5 x 10^4, 0 <= value <= 1000",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)"
+ ],
+ "hint": "Same as the top view, but overwrite the value of a column every time you see it.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "68 71 50",
+   "output": "71 68 50"
+  },
+  {
+   "input": "7 92 null null 31",
+   "output": "92 31"
+  },
+  {
+   "input": "86 90 78",
+   "output": "90 86 78"
+  },
+  {
+   "input": "94",
+   "output": "94"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "54 34 30",
+   "output": "34 54 30"
+  },
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "92 8 92 null null 69 null 97 16 36 null 51",
+   "output": "36 97 51 16"
+  },
+  {
+   "input": "42 70 42 74 null 75 16 5 46 15 97 1 null 55 null 4 null 6 null null 25 null 97 null 0 null null 62 18 null null null null 86 82 14 99 null 77 6 79 64 null null null 74 69 76 55 null 3",
+   "output": "6 3 74 99 76 77 55 97"
+  },
+  {
+   "input": "46 53 66 49 26 20 98 82 43 7 32 60 86 93 34 6 17 29 5 null null 97 null 66 5 50 96 84 54 67 9 23 39 null 32 null 25 40 50 null null 8 54 17 37 69 87 64 93 86 null 78 60 null 53 63 0 76 null 35 37 72 32 92 null 72 null 84 9 35 null null null 41 22 88 9 null 93 82 50 53 54 75 70 99 64 66 48 80 6 null null 91 null null null null null 4 11 null null 48 83 83 85 null null 0 37 33 1 26 null 74 null 44 66 4 46 41 23 35 75 7 74 47 null 83 null 98 61 null null 99 63 98 38 null 90 41 75 75 71 17 61 67 88 92 46 null null 71 null 22 64 null null null null null 94 null 50 null 94 62 null 34 null 43 null null null null null 8 75 86 55 20 93 56 59 83 82 11 67 5 67 42 52 89 51 99 87 null null null null 49 66 null null 63 66 66 94 86 60 null null 61 53 45 null 40 56 46 51 null null 1 39 45 null 56 94 21 96 39 null 16 20 88 17 null null 38 52 92 null null null 35 18 null 46 null null null null 41 95 77 71 10 86 97 null 30 57 33 43 39 40 65 67 36 4 15 0 null 10 null null 63 null 35 60 null 7 null null 7 null null 1 49 null null 30 null 90 52 31 47 null 16 82 47 55 22 null 12 38 93 null null 92 91 62 10 7 null null 34 null 61 55 35 38 69 2 null 69 55 64 85 89 88 null 23 58 96 89 69 39 null null null null 47 null null 49 null 84 null 16 null null null null null null null 84 11 67 null 42 4 70 40 67 43 null 19 3 83 null 11 59 40 47 29 56 6 26 36 94 5 48 18 85 16 25 10 null 1 38 32 27 61 52 null null null null 29 8 35 52 null null null null 81 51 null null null null 89 49 null null null null null null null 10 null null 74 92 46 null 72 null null null 61 74 99 88 null null 63 49 null null 42 28 70 null 44 null null 39 null 34 null null null 58 94 46 19 9 null 13 84 70 22 null null null null null 94 66 3 10 40 92 60 16 30 null null 57 56 69 4 4 1 84 55 30 87 null null null 10 null 77 null 47 32 null 20 null null null 34 49 24 null null 36 29 null null null null null 59 89 56 46 45 7 null 42 24 null 13 54 33 null null 77 48 44 56 null null null null null 37 50 69 null 48 98 null 45 53 null null null null 48 72 71 66 null 69 11 null 20 74 0 null null null 59 null null null null 21 null 18 null null 97 null 68 null 28 null null 8 null null 11 79 20 null 62 null null null null null null null 83 null 80 null null null 20 null 21 null 41 84 null null null null 47 50 73 null 93 null null null null null 36 44 86 null 22 null null null null null 66 5 29 null null 93 null null 96 null null null 27 57 52 82 54 14 null 96 null null 41 11 null null null 7 null null 18 null null 91 null null null 47 null null 7 44 null 34 null 68 99 60 54 null null null 26 null 36 31 null 67 null null null 87 null 81 null 2 null null null 71 null null null 13 null 94 58 null null 59 64 null 16 null 84 59 null 61 null 44 null null 22 88 26 null 20 null null 94 21 16 11 76 null null 52 null null 11 77 67 null null null null null null null null null null 98 21 57 10 null null null null null null null null null null null null 53 null null null null null null null 23 null null null null 80 null null null null null null 17 null null null null null 62 null null 64 null 30 60 31 null null null 79 null null 15 53 72 32 85 null 49 81 null null 97 79 null null null null null null 7 null null null 55 86 88 62 38 null 96 null null 15 null null null null null 60 25 null null null null null null null 57 null null null null null null 79 null null null null 47 42 null null 6 null 10 null null 94 null null null null null null null 28 null 32 null 90 41 0 40 null null null 24 null 91 null null null null null null 10 40 null 89 null 19 null null null 14 null 39 null null null null null null null null null null 62 23 null null null 62 null 2 50 12 64 null 29 20 83 null null null null null null null null null 48 null null null 83 5 null 36 null 66 null null 4 null null null null 81 null 30 null null null null null null null null 34 36 24 null null null 58 null null 82 null 43 23 null null null null null null null 28 null null null null null null null null null null null 12 null 49 43 null 90 null null null null null null null null null 91 null null null null null null 81 88 71 30 76 null null null 71 64 null null null null null 98 null null 8 null 24 null null 17 57 null null null null null null 60 73 41 70 null null null null null 28 null null null null 87 null null null 17 null null 86 null null null null null null null null 29 null null null 90 4 97 null 97 41 null null null null null null null null null null null null null null null null null null 88 null null null null null null 74 null 14",
+   "output": "4 96 30 86 28 97 41 41 74 90 88 14 17 71 62 81"
+  }
+ ]
+}

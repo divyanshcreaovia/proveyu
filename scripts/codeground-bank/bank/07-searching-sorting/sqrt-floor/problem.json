@@ -1,0 +1,59 @@
+{
+ "key": "sqrt-floor",
+ "order": 5,
+ "title": "Square root (floor)",
+ "difficulty": "EASY",
+ "statement": "Return the largest integer r with r x r <= n, without a library square root.\n\nConstraints: 0 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Binary search x in [0, n]: if x * x <= n (compute it in a 64-bit integer so it cannot overflow), x is a candidate and the answer is x or larger; otherwise look lower.",
+ "note": "mid x mid overflows int for mid > 46340. Use long or division.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "4",
+   "output": "2"
+  },
+  {
+   "input": "8",
+   "output": "2"
+  },
+  {
+   "input": "0",
+   "output": "0"
+  },
+  {
+   "input": "1",
+   "output": "1"
+  },
+  {
+   "input": "99",
+   "output": "9"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "2147483647",
+   "output": "46340"
+  },
+  {
+   "input": "2147395600",
+   "output": "46340"
+  },
+  {
+   "input": "15",
+   "output": "3"
+  }
+ ]
+}

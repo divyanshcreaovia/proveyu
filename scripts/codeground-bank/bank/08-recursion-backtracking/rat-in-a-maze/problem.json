@@ -1,0 +1,55 @@
+{
+ "key": "rat-in-a-maze",
+ "order": 17,
+ "title": "Rat in a maze",
+ "difficulty": "MEDIUM",
+ "statement": "maze is an n x n grid where 1 is open and 0 is blocked. A rat starts at the top-left cell and wants to reach the bottom-right cell, moving U, D, L or R through open cells without visiting a cell twice in one path. Return all paths as strings of moves in lexicographic order, or an empty array if there is no path.\n\nConstraints: 2 <= n <= 5, every cell is 0 or 1",
+ "inputFormat": [
+  "maze: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "Mark the cell visited, try the four directions in the order D, L, R, U (already alphabetical), then unmark it.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "maze",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "string[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "5\n1 1 1 0 1\n1 1 0 0 1\n1 1 1 1 1\n0 1 0 1 1\n1 1 0 1 1",
+   "output": "DDRRRDDR DDRRRDRD DDRRRRDD DDRRRRDLDR DRDRRDDR DRDRRDRD DRDRRRDD DRDRRRDLDR RDDRRDDR RDDRRDRD RDDRRRDD RDDRRRDLDR RDLDRRRDDR RDLDRRRDRD RDLDRRRRDD RDLDRRRRDLDR"
+  },
+  {
+   "input": "4\n1 0 1 0\n1 0 1 1\n1 1 0 1\n1 1 1 1",
+   "output": "DDDRRR DDRDRR"
+  },
+  {
+   "input": "3\n0 1 1\n1 1 1\n1 0 1",
+   "output": ""
+  },
+  {
+   "input": "5\n1 1 1 1 1\n1 1 0 1 0\n1 1 1 1 1\n1 0 1 1 0\n1 1 0 1 0",
+   "output": ""
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "4\n1 0 1 1\n1 1 0 1\n1 0 1 1\n1 1 0 1",
+   "output": ""
+  },
+  {
+   "input": "4\n0 1 1 0\n1 1 1 1\n1 1 1 1\n1 1 1 1",
+   "output": ""
+  },
+  {
+   "input": "4\n1 1 1 1\n0 1 1 1\n1 1 0 1\n1 1 1 1",
+   "output": "RDDDRR RDDLDRRR RDRRDD RDRURDDD RRDLDDRR RRDLDLDRRR RRDRDD RRRDDD RRRDLLDDRR RRRDLLDLDRRR"
+  }
+ ]
+}

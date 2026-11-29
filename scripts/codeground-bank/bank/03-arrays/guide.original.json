@@ -1,0 +1,95 @@
+[
+ {
+  "tag": "Why it matters",
+  "title": "The most asked topic in coding rounds",
+  "points": [
+   "Arrays appear in almost every online test and interview, from service companies to product companies.",
+   "Most other structures (strings, stacks, heaps, DP tables) are arrays underneath, so the habits you build here carry over.",
+   "Interviewers use array questions to check whether you can move from a slow O(n²) idea to an O(n) one."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Real-world use",
+  "title": "Where you meet this outside an exam",
+  "points": [
+   "Daily stock prices or sales figures are arrays: best day to buy and sell, biggest gain over a period.",
+   "Calendar apps merge overlapping meeting slots: that is the merge intervals problem.",
+   "Dashboards show running totals and moving averages, which are prefix sums over an array.",
+   "Leaderboards keep scores sorted so the top N can be shown instantly."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Core idea",
+  "title": "One pass with the right state",
+  "points": [
+   "Walk the array once and keep what you need so far: the maximum, the minimum, a running sum or the best answer.",
+   "Two pointers: one from each end (or a slow and a fast pointer) replace a nested loop for sorted data and in-place rewrites.",
+   "Prefix and suffix: answer[i] often equals something about everything before i combined with everything after i.",
+   "If order does not matter, sorting first often makes the problem easy."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Syntax",
+  "title": "Loop, maximum and sum",
+  "points": [
+   "Arrays have a fixed size in Java and C++ (use ArrayList or vector to grow); JavaScript arrays and Python lists grow freely.",
+   "Keep sums in long when there can be many large values."
+  ],
+  "code": {
+   "javascript": "const a = [4, -2, 7, 1];\nlet max = a[0], sum = 0;\nfor (const x of a) {\n  max = Math.max(max, x);\n  sum += x;\n}\nconsole.log(max, sum);   // 7 10",
+   "python": "a = [4, -2, 7, 1]\nprint(max(a), sum(a))   # 7 10",
+   "java": "int[] a = {4, -2, 7, 1};\nint max = a[0];\nlong sum = 0;            // long: 10^5 values of 10^9 pass 2^31\nfor (int x : a) {\n    max = Math.max(max, x);\n    sum += x;\n}\nSystem.out.println(max + \" \" + sum);   // 7 10",
+   "cpp": "vector<int> a = {4, -2, 7, 1};\nint mx = a[0];\nlong long sum = 0;       // long long: many large values overflow int\nfor (int x : a) {\n    mx = max(mx, x);\n    sum += x;\n}\ncout << mx << \" \" << sum;   // 7 10"
+  }
+ },
+ {
+  "tag": "Pattern",
+  "title": "Kadane: best subarray sum",
+  "points": [
+   "At each index, the best subarray ending here either extends the previous one or starts fresh at this element.",
+   "Keep the best value seen anywhere. One pass, O(1) extra space."
+  ],
+  "code": {
+   "javascript": "const a = [-2, 1, -3, 4, -1, 2, 1, -5, 4];\nlet best = a[0], cur = a[0];\nfor (let i = 1; i < a.length; i++) {\n  cur = Math.max(a[i], cur + a[i]);   // extend or start fresh\n  best = Math.max(best, cur);\n}\nconsole.log(best);   // 6 (4 -1 2 1)",
+   "python": "a = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\nbest = cur = a[0]\nfor x in a[1:]:\n    cur = max(x, cur + x)   # extend or start fresh\n    best = max(best, cur)\nprint(best)   # 6 (4 -1 2 1)",
+   "java": "int[] a = {-2, 1, -3, 4, -1, 2, 1, -5, 4};\nint best = a[0], cur = a[0];\nfor (int i = 1; i < a.length; i++) {\n    cur = Math.max(a[i], cur + a[i]);   // extend or start fresh\n    best = Math.max(best, cur);\n}\nSystem.out.println(best);   // 6 (4 -1 2 1)",
+   "cpp": "vector<int> a = {-2, 1, -3, 4, -1, 2, 1, -5, 4};\nint best = a[0], cur = a[0];\nfor (size_t i = 1; i < a.size(); i++) {\n    cur = max(a[i], cur + a[i]);   // extend or start fresh\n    best = max(best, cur);\n}\ncout << best;   // 6 (4 -1 2 1)"
+  }
+ },
+ {
+  "tag": "Complexity",
+  "title": "How fast, how big",
+  "points": [
+   "Reading a[i] is O(1); inserting or deleting in the middle is O(n) because everything after it shifts.",
+   "Rule of thumb: about 10⁸ simple steps per second. With n = 10⁵, O(n²) is 10¹⁰ steps (too slow); O(n log n) and O(n) are fine.",
+   "Sorting costs O(n log n). Do it once, not inside a loop.",
+   "Extra arrays cost memory: 10⁶ ints is about 4 MB, which is fine; a 10⁴ x 10⁴ table of ints is 400 MB, which is not."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Common mistakes",
+  "title": "What loses marks",
+  "points": [
+   "Off-by-one: is it i < n or i <= n? Check the first and last index the loop touches.",
+   "Edge cases: one element, all equal values, all negative values (Kadane must return the largest number, not 0).",
+   "JavaScript's arr.sort() without a comparator sorts as text: [10, 9, 1] becomes [1, 10, 9]. Use sort((a, b) => a - b).",
+   "Changing an array while looping over it with for-each, and sums that overflow int."
+  ],
+  "code": null
+ },
+ {
+  "tag": "Going further",
+  "title": "For advanced learners and interviews",
+  "points": [
+   "Rotate in place with three reversals (whole array, then both parts): O(n) time, O(1) space.",
+   "First missing positive: put each value v at index v - 1 by swapping, then scan for the first wrong slot.",
+   "Trapping rain water with two pointers and counting inversions with merge sort are classic hard rounds.",
+   "Next step: Strings, which are arrays of characters with extra rules."
+  ],
+  "code": null
+ }
+]

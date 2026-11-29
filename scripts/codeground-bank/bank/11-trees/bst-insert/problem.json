@@ -1,0 +1,68 @@
+{
+ "key": "bst-insert",
+ "order": 34,
+ "title": "Insert into a binary search tree",
+ "difficulty": "MEDIUM",
+ "statement": "The tree is a binary search tree with different values and val is not in it. Insert val as a new leaf at the position given by the usual BST search, and return the tree in level order (null for missing children).\n\nConstraints: 0 <= nodes <= 10^4, -10^5 <= value, val <= 10^5",
+ "inputFormat": [
+  "root: the tree in level order on one line, null for a missing child (an empty line for an empty tree)",
+  "val: an integer"
+ ],
+ "hint": "Go left if val is smaller than the node, right otherwise, until you reach an empty spot.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "val",
+   "type": "int"
+  }
+ ],
+ "returnType": "TreeNode",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "59 -20 null -46 null null -22\n-19",
+   "output": "59 -20 null -46 -19 null -22"
+  },
+  {
+   "input": "\n43",
+   "output": "43"
+  },
+  {
+   "input": "-34 -36 -5 null null null 5\n-18",
+   "output": "-34 -36 -5 null null -18 5"
+  },
+  {
+   "input": "\n97",
+   "output": "97"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "29 -6 43 -27 22 null 66 null null null 26\n11",
+   "output": "29 -6 43 -27 22 null 66 null null 11 26"
+  },
+  {
+   "input": "33 -2 91 -9 27 null null null -4 -1\n-39",
+   "output": "33 -2 91 -9 27 null null -39 -4 -1"
+  },
+  {
+   "input": "34 -24 50 null 17 null 52 null null null 78\n65",
+   "output": "34 -24 50 null 17 null 52 null null null 78 65"
+  },
+  {
+   "input": "8 -25 91 -39 3 74 111 null null -15 null 27 null null null -17 -10 23 33 null null null -9 10\n25",
+   "output": "8 -25 91 -39 3 74 111 null null -15 null 27 null null null -17 -10 23 33 null null null -9 10 25"
+  },
+  {
+   "input": "57 -19 null -24 -12 -37 null null 37 null null 21 48\n-21",
+   "output": "57 -19 null -24 -12 -37 -21 null 37 null null null null 21 48"
+  }
+ ]
+}

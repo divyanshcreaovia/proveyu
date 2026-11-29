@@ -1,0 +1,56 @@
+{
+ "key": "median-two-sorted",
+ "order": 23,
+ "title": "Median of two sorted arrays",
+ "difficulty": "HARD",
+ "statement": "a and b are sorted. Return the median of all their elements together (for an even count, the average of the two middle values). Aim for O(log(min(|a|, |b|))).\n\nConstraints: 0 <= |a|, |b| <= 3 x 10^4, |a| + |b| >= 1, -10^6 <= values <= 10^6",
+ "inputFormat": [
+  "a: integers on one line, separated by spaces (an empty line for an empty array)",
+  "b: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Binary search a cut in the shorter array so that the left halves of both arrays hold exactly half of all elements.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "int[]"
+  },
+  {
+   "name": "b",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "double",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1 3\n2",
+   "output": "2.00000"
+  },
+  {
+   "input": "1 2\n3 4",
+   "output": "2.50000"
+  },
+  {
+   "input": "\n1",
+   "output": "1.00000"
+  },
+  {
+   "input": "2\n",
+   "output": "2.00000"
+  },
+  {
+   "input": "1 1\n1 2",
+   "output": "1.00000"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "-5 3 6 12 15\n-12 -10 -6 -3 4 10",
+   "output": "3.00000"
+  }
+ ]
+}

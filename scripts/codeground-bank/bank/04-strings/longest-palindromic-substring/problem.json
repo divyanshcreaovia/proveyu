@@ -1,0 +1,59 @@
+{
+ "key": "longest-palindromic-substring",
+ "order": 17,
+ "title": "Longest palindromic substring",
+ "difficulty": "MEDIUM",
+ "statement": "Return the longest substring of s that is a palindrome. If several have the same length, return the one that starts first.\n\nConstraints: 1 <= |s| <= 1000, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Expand around each centre: n centres for odd lengths and n - 1 for even lengths.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "string",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "babad",
+   "output": "bab"
+  },
+  {
+   "input": "cbbd",
+   "output": "bb"
+  },
+  {
+   "input": "a",
+   "output": "a"
+  },
+  {
+   "input": "forgeeksskeegfor",
+   "output": "geeksskeeg"
+  },
+  {
+   "input": "abcd",
+   "output": "a"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "abbababbbabbaaabbabaaabbaabaabbabaaabbbbbaaaaaababbbbbaabaabbaabbaababaaaaaaabaabbbaaabbbaabbaababbaaaabababbaabbabaaababbbabaaaabaabaaaababaaaaabbbbbaabaaabbaaababbbbaaaababbbababbbbabbaabaaababbbaabbaabbbbaaabaababbbabbaabaababbbaabbbbbbabbaaabaaaaabbaabaaababbbaaaaaabbaaaabababbbbbabbabbbaabbbbabaaababbbbaaabababaabbbabaaaaababbbbaababbababaabaababbbbbaabaababbbbbaaaabbabaaaaaabaaaabaaabbabaaaaabbaaaaaabbababbaaaababbabbabababbbbaaabbbabbbbbabbbaaaaaaabbabbbbbbabaaabbbbbaabbaabababbbaaaaabbabbbabaababbababbbaabababaaaabbaabbaaaababbaaabbbababbbbaaaababbbabaaabaaabaabaabbbbabbababbbabbaaaabbabababbababababababbbbbaaaabbaabbabbbbbbbaabbbabbabaabaabbbaaababbbaaabaabaabbbbabbaabbaaabbbbbaababbbabbabbababbbbbbaabaaabbaabababaaaaaaabbbaaabababbaaaaaabbbabbababbbbaababbaabaaababaabbbaaaabaaabbaaabbabababaababbaabaabaaaaaabbaabaaaabbaaaabbaabbbbaaabaaaababbaababaababaaababbabbbbaabbbabbaaaababaababbbabaabbbbbbbaababbbabaaababaaaaabaaaaaabbbababbbbabbbbbbabaabbabbaaaabbbbaabaabaaababaaaaaaaa",
+   "output": "aababbbabaabbbbbbbaababbbabaa"
+  },
+  {
+   "input": "aaaa",
+   "output": "aaaa"
+  },
+  {
+   "input": "abacdfgdcaba",
+   "output": "aba"
+  }
+ ]
+}

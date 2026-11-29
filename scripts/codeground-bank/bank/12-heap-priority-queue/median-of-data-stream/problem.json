@@ -1,0 +1,63 @@
+{
+ "key": "median-of-data-stream",
+ "order": 12,
+ "title": "Median of a data stream",
+ "difficulty": "HARD",
+ "statement": "Numbers arrive one by one. After each new number, report twice the median of all numbers so far (this keeps the answer an integer: the median of an even count is the average of the two middle values). Return the reported values in order.\n\nConstraints: 1 <= n <= 10^5, -10^4 <= nums[i] <= 10^4",
+ "inputFormat": [
+  "nums: integers on one line, separated by spaces (an empty line for an empty array)"
+ ],
+ "hint": "Keep a max-heap for the smaller half and a min-heap for the larger half, with sizes that differ by at most one.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "nums",
+   "type": "int[]"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "12 26 30 -23",
+   "output": "24 38 52 38"
+  },
+  {
+   "input": "-9 -11",
+   "output": "-18 -20"
+  },
+  {
+   "input": "30 18 0 24",
+   "output": "60 48 36 42"
+  },
+  {
+   "input": "-25 5 11",
+   "output": "-50 -20 10"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "16 20 -24 -15 1 27 -3 25",
+   "output": "32 36 32 1 2 17 2 17"
+  },
+  {
+   "input": "-17 10 29",
+   "output": "-34 -7 20"
+  },
+  {
+   "input": "10 17 24 -30 8 -6 11 -1 -14 -21 -6 -16 -7 8 -10",
+   "output": "20 27 34 27 20 18 20 18 16 7 -2 -7 -12 -7 -12"
+  },
+  {
+   "input": "15 5 19 29 -6 -3 2 20 16 26 29 28 -7",
+   "output": "30 20 30 34 30 20 10 20 30 31 32 35 32"
+  },
+  {
+   "input": "10 -4 -6 27 24 21 -25 -23 5 -29 -9 13 -10 -9 10 27 -7 25 -18 28 -24 7 17 29 0 -29 -12 -14 -25 -9 -4 11 -6 -7 21 -13 -24 -23 0 -2 17 -27 1 -3 -18 -19 -22 14 30 -3 -17 15 9 -18 23 11 19 26 16 8 -8 -9 -9 29 -18 13 30 0 11 -16 1 -22 -24 30 -14 -28 -9 -3 -8 8 21 8 7 9 21 26 13 21 19 -21 -19 -20 -13 -27 -11 19 28 11 22 -23 -2 -25 7 -19 30 4 27 18 14 -15 -5 11 -15 -8 30 22 -2 13 -20 17 -18 -17 -30 12 -16 24 0 8 -8 -5 -4 18 7 -3 -2 -23 -26 -5 27 -8 -11 19 14 -3 30 -11 21 9 2 -4 21 6 -6",
+   "output": "20 6 -8 6 20 31 20 6 10 1 -8 1 -8 -10 -8 1 -8 1 -8 1 -8 1 10 12 10 5 0 -4 -8 -10 -8 -8 -8 -10 -8 -10 -12 -12 -12 -10 -8 -10 -8 -8 -8 -10 -12 -10 -8 -8 -8 -8 -8 -8 -8 -7 -6 -6 -6 -5 -6 -6 -6 -6 -6 -6 -6 -5 -4 -5 -4 -5 -6 -5 -6 -6 -6 -6 -6 -6 -6 -6 -6 -5 -4 -2 0 0 0 0 0 -2 -4 -5 -6 -5 -4 -2 0 -2 -4 -4 -4 -4 -4 -2 0 0 0 0 0 0 0 -2 0 0 0 0 0 0 0 -2 -4 -2 -4 -2 0 0 0 -2 -4 -2 0 -2 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -2 -4"
+  }
+ ]
+}

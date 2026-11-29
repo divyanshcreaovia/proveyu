@@ -1,0 +1,64 @@
+{
+ "key": "power-mod",
+ "order": 14,
+ "title": "Power modulo 10^9 + 7",
+ "difficulty": "MEDIUM",
+ "statement": "Return a^b mod (10^9 + 7). Take 0^0 as 1.\n\nConstraints: 0 <= a <= 2^31 - 1, 0 <= b <= 10^9",
+ "inputFormat": [
+  "a: an integer",
+  "b: an integer"
+ ],
+ "hint": "Fast exponentiation: square the base and halve b each step, so O(log b).",
+ "note": "a can be larger than 10^9 + 7: reduce it modulo 10^9 + 7 first. A product of two values below 10^9 + 7 needs 64 bits: use long in Java and C++, BigInt in JavaScript.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "a",
+   "type": "int"
+  },
+  {
+   "name": "b",
+   "type": "int"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2\n10",
+   "output": "1024"
+  },
+  {
+   "input": "3\n0",
+   "output": "1"
+  },
+  {
+   "input": "0\n5",
+   "output": "0"
+  },
+  {
+   "input": "2\n1000000000",
+   "output": "140625001"
+  },
+  {
+   "input": "1000000000\n1000000000",
+   "output": "312556845"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "7\n123456789",
+   "output": "467332791"
+  },
+  {
+   "input": "1000000006\n2",
+   "output": "1"
+  },
+  {
+   "input": "5\n1",
+   "output": "5"
+  }
+ ]
+}

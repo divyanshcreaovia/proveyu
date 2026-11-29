@@ -1,0 +1,59 @@
+{
+ "key": "power-of-two",
+ "order": 3,
+ "title": "Power of two",
+ "difficulty": "EASY",
+ "statement": "Return true if n is a power of two (1, 2, 4, 8, ...).\n\nConstraints: -2^31 <= n <= 2^31 - 1",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "A power of two has exactly one set bit: n > 0 and n & (n - 1) == 0.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "1",
+   "output": "true"
+  },
+  {
+   "input": "16",
+   "output": "true"
+  },
+  {
+   "input": "3",
+   "output": "false"
+  },
+  {
+   "input": "0",
+   "output": "false"
+  },
+  {
+   "input": "-8",
+   "output": "false"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "1073741824",
+   "output": "true"
+  },
+  {
+   "input": "-2147483648",
+   "output": "false"
+  },
+  {
+   "input": "2147483647",
+   "output": "false"
+  }
+ ]
+}

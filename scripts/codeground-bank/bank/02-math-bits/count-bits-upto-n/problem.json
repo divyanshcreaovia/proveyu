@@ -1,0 +1,55 @@
+{
+ "key": "count-bits-upto-n",
+ "order": 10,
+ "title": "Counting bits 0..N",
+ "difficulty": "MEDIUM",
+ "statement": "Return an array ans of length n + 1 where ans[i] is the number of set bits in i. Do it in O(n).\n\nConstraints: 0 <= n <= 2 x 10^4",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "ans[i] = ans[i >> 1] + (i & 1).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "int[]",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "2",
+   "output": "0 1 1"
+  },
+  {
+   "input": "5",
+   "output": "0 1 1 2 1 2"
+  },
+  {
+   "input": "0",
+   "output": "0"
+  },
+  {
+   "input": "1",
+   "output": "0 1"
+  },
+  {
+   "input": "8",
+   "output": "0 1 1 2 1 2 2 3 1"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "16",
+   "output": "0 1 1 2 1 2 2 3 1 2 2 3 2 3 3 4 1"
+  },
+  {
+   "input": "31",
+   "output": "0 1 1 2 1 2 2 3 1 2 2 3 2 3 3 4 1 2 2 3 2 3 3 4 2 3 3 4 3 4 4 5"
+  }
+ ]
+}

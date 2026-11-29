@@ -1,0 +1,11 @@
+{
+ "key": "recursion-backtracking",
+ "title": "Recursion and Backtracking",
+ "summary": "Write recursive functions with a clear base case, memoise repeated calls, and generate subsets, combinations, permutations, partitions and grid paths with backtracking, pruning dead branches (N-Queens, Sudoku).",
+ "order": 8,
+ "prerequisites": [
+  "basics",
+  "arrays",
+  "strings"
+ ]
+}

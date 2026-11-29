@@ -1,0 +1,55 @@
+{
+ "key": "min-path-sum",
+ "order": 6,
+ "title": "Minimum path sum in a grid",
+ "difficulty": "EASY",
+ "statement": "Move from the top-left to the bottom-right of grid, only right or down. Return the smallest possible sum of the numbers on the path.\n\nConstraints: 1 <= rows, cols <= 200, 0 <= grid[i][j] <= 100",
+ "inputFormat": [
+  "grid: a line with the number of rows, then one row per line (numbers separated by spaces)"
+ ],
+ "hint": "dp[r][c] = grid[r][c] + min(dp[r - 1][c], dp[r][c - 1]).",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "grid",
+   "type": "int[][]"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "3\n1 3 1\n1 5 1\n4 2 1",
+   "output": "7"
+  },
+  {
+   "input": "2\n1 2 3\n4 5 6",
+   "output": "12"
+  },
+  {
+   "input": "1\n7",
+   "output": "7"
+  },
+  {
+   "input": "1\n1 2",
+   "output": "3"
+  },
+  {
+   "input": "2\n1\n9",
+   "output": "10"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "3\n6 1 3 8 9\n2 7 4 6 2\n4 5 3 3 2",
+   "output": "22"
+  },
+  {
+   "input": "2\n0 0\n0 0",
+   "output": "0"
+  }
+ ]
+}

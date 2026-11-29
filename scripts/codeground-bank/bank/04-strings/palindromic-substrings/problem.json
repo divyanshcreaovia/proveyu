@@ -1,0 +1,63 @@
+{
+ "key": "palindromic-substrings",
+ "order": 22,
+ "title": "Count palindromic substrings",
+ "difficulty": "MEDIUM",
+ "statement": "Count the substrings of s that are palindromes. Substrings at different positions count separately, even if they have the same letters.\n\nConstraints: 1 <= |s| <= 1000, lowercase letters",
+ "inputFormat": [
+  "s: one line of text"
+ ],
+ "hint": "Expand around each of the 2n - 1 centers while the two ends match.",
+ "note": null,
+ "pattern": null,
+ "args": [
+  {
+   "name": "s",
+   "type": "string"
+  }
+ ],
+ "returnType": "int",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "bab",
+   "output": "4"
+  },
+  {
+   "input": "ccbcc",
+   "output": "9"
+  },
+  {
+   "input": "b",
+   "output": "1"
+  },
+  {
+   "input": "abaa",
+   "output": "6"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "babbaa",
+   "output": "10"
+  },
+  {
+   "input": "babaabcab",
+   "output": "13"
+  },
+  {
+   "input": "aa",
+   "output": "3"
+  },
+  {
+   "input": "bbabaaabaabbbababbbaabaaabbbbabab",
+   "output": "85"
+  },
+  {
+   "input": "baababbaaabbaaaabbbbbbbaaabbbbbbaaaabbaababababbababbbbaaaabbababaabababbbaaabaaabbbababaabaaaabbaaaaabaabaabbbbaabbaaaababbaabaaabbaaababbabaaaabbabbaaaabaaabbbbababaabbaabbbbbababaabaaabbaaaaababbaababbabbbbabbaaaaabbbaaaabbabbbbbaaabaabaaabbbbbababbabbbabaabbaaaaaabaabbbbbabaaabbbaabbabbbaaaaaaabbabbaaabbbabbaabbbbabbbbbbbabaabbbbabbaabababbbabbaaaaabababbabbaabbbaaabaaabbbbabababbbaabbbabbabbbaaababbbaaaababbaababaabaaaabbbbaabaabaabbbbbabbaabbaabbabbababababaaabbabbaabaaaaaabbbbbbaababbbabbaababaabababbbbaababaabbbbbbbbbbabbabbabbababbbabbaaaabbaababbbbbbaababaabbbbaabaabbbaabbbaabbaaabaabaabbbbaaabbabbbbabbababbbbabbbaaabbabbaabbbbbaaababbbaaababbaaabbbbbaababababbaabbbababbabaaaaabaaaabbbabba",
+   "output": "2062"
+  }
+ ]
+}

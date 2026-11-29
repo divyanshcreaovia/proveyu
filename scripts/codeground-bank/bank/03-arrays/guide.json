@@ -1,0 +1,688 @@
+[
+ {
+  "level": "Beginner",
+  "tag": "Why it matters",
+  "title": "The most asked topic in coding rounds",
+  "points": [
+   "TCS NQT, Infosys, Accenture and Wipro coding rounds almost always have an array question: second largest, rotate, remove duplicates, missing number.",
+   "Product companies go further: Kadane, merge intervals, next permutation, trapping rain water and counting inversions are interview classics.",
+   "Strings, stacks, heaps and DP tables are arrays underneath, so the habits you build here carry over to every later topic.",
+   "Interviewers use arrays to check one skill above all: can you turn a slow O(n^2) double loop into an O(n) single pass?"
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Real-world use",
+  "title": "Where you meet arrays outside an exam",
+  "points": [
+   "Daily stock prices are an array: the best day to buy and sell, the biggest gain over a period (Kadane).",
+   "Calendar apps merge overlapping meetings: that is merge intervals.",
+   "Images are 2D arrays of pixels: rotating a photo by 90 degrees is the rotate-matrix problem.",
+   "Dashboards show running totals and moving averages, which are prefix sums over an array of daily numbers."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Core idea",
+  "title": "Cells side by side, reached by index",
+  "points": [
+   "An array stores n values in one block of memory. a[i] is found by arithmetic (start + i x size), so reading or writing any index is O(1).",
+   "Indexes run from 0 to n - 1. Reading a[n] is an error in Java (exception), undefined behaviour in C++, and undefined / IndexError in JavaScript / Python.",
+   "Inserting or deleting in the middle is O(n): every later element has to move one step. Adding at the end of a list / vector / ArrayList is O(1) on average.",
+   "Most array problems are solved by walking the array once and keeping the right small state (a maximum, a count, a write position) instead of nesting loops."
+  ],
+  "code": null,
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 262\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"262\" fill=\"#ffffff\"/><defs><marker id=\"mb\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker><marker id=\"mo\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><text x=\"20\" y=\"22\" font-weight=\"bold\">a = [7, 2, 9, 4, 5]: values side by side in memory</text><rect x=\"40\" y=\"54\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"68\" y=\"79\" text-anchor=\"middle\" font-family=\"monospace\">7</text><text x=\"68\" y=\"47\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"96\" y=\"54\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"124\" y=\"79\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"124\" y=\"47\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"152\" y=\"54\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"180\" y=\"79\" text-anchor=\"middle\" font-family=\"monospace\">9</text><text x=\"180\" y=\"47\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"208\" y=\"54\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"236\" y=\"79\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"236\" y=\"47\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"264\" y=\"54\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"292\" y=\"79\" text-anchor=\"middle\" font-family=\"monospace\">5</text><text x=\"292\" y=\"47\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><line x1=\"180\" y1=\"128\" x2=\"180\" y2=\"100\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><text x=\"180\" y=\"146\" text-anchor=\"middle\" fill=\"#2563eb\">read a[2]: one jump, O(1)</text><text x=\"370\" y=\"66\">length n = 5</text><text x=\"370\" y=\"88\">indexes 0 .. n - 1</text><text x=\"370\" y=\"110\" fill=\"#ea580c\">a[n] is out of range</text><text x=\"20\" y=\"182\" font-weight=\"bold\">insert 8 at index 1: 2, 9, 4 and 5 each move one step right, O(n)</text><rect x=\"40\" y=\"196\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"68\" y=\"221\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"96\" y=\"196\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"124\" y=\"221\" text-anchor=\"middle\" font-family=\"monospace\">8</text><rect x=\"152\" y=\"196\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"180\" y=\"221\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"208\" y=\"196\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"236\" y=\"221\" text-anchor=\"middle\" font-family=\"monospace\">9</text><rect x=\"264\" y=\"196\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"292\" y=\"221\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"320\" y=\"196\" width=\"56\" height=\"40\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"348\" y=\"221\" text-anchor=\"middle\" font-family=\"monospace\">5</text><line x1=\"134\" y1=\"250\" x2=\"170\" y2=\"250\" stroke=\"#ea580c\" stroke-width=\"1.2\" marker-end=\"url(#mo)\"/><line x1=\"190\" y1=\"250\" x2=\"226\" y2=\"250\" stroke=\"#ea580c\" stroke-width=\"1.2\" marker-end=\"url(#mo)\"/><line x1=\"246\" y1=\"250\" x2=\"282\" y2=\"250\" stroke=\"#ea580c\" stroke-width=\"1.2\" marker-end=\"url(#mo)\"/><line x1=\"302\" y1=\"250\" x2=\"338\" y2=\"250\" stroke=\"#ea580c\" stroke-width=\"1.2\" marker-end=\"url(#mo)\"/></svg>",
+   "caption": "Reading a[2] is one jump; inserting at index 1 moves every later element one step to the right."
+  },
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Syntax",
+  "title": "Arrays in Python, JavaScript, Java and C++",
+  "points": [
+   "Python list and JavaScript array grow freely. Java int[] has a fixed size (use ArrayList<Integer> to grow); C++ uses vector<int>, which grows with push_back.",
+   "Copy before you change: b = a in Python, JavaScript and Java makes a second name for the same array, not a copy. In C++, passing vector<int> by value copies it.",
+   "JavaScript sort() compares as text: [10, 9, 1].sort() gives [1, 10, 9]. Always pass (x, y) => x - y for numbers.",
+   "Sums of many large values overflow int in Java and C++: use long / long long. Python ints never overflow; JavaScript numbers are exact up to 2^53."
+  ],
+  "code": {
+   "python": "def total(a):\n    s = 0\n    for i in range(len(a)):\n        s += a[i]\n    return s\n\n\ndef sorted_copy(a, x):\n    b = a[:]          # a copy; b = a would share the list\n    b.append(x)       # grow at the end, O(1)\n    b.sort()          # ascending, O(n log n)\n    return b",
+   "javascript": "function total(a) {\n  let s = 0;\n  for (let i = 0; i < a.length; i++) s += a[i];\n  return s;\n}\n\nfunction sortedCopy(a, x) {\n  const b = a.slice();          // a copy\n  b.push(x);                    // grow at the end\n  b.sort((p, q) => p - q);      // numeric sort needs a comparator\n  return b;\n}",
+   "java": "static long total(int[] a) {\n    long s = 0;                   // long: the sum can pass 2^31 - 1\n    for (int i = 0; i < a.length; i++) s += a[i];\n    return s;\n}\n\nstatic int[] sortedCopy(int[] a, int x) {\n    int[] b = Arrays.copyOf(a, a.length + 1);   // fixed size: make a new array\n    b[a.length] = x;\n    Arrays.sort(b);\n    return b;\n}",
+   "cpp": "long long total(const vector<int>& a) {\n    long long s = 0;\n    for (size_t i = 0; i < a.size(); i++) s += a[i];\n    return s;\n}\n\nvector<int> sortedCopy(vector<int> a, int x) {   // by value: a is a copy\n    a.push_back(x);\n    sort(a.begin(), a.end());\n    return a;\n}"
+  },
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "One pass with a running state",
+  "points": [
+   "Recognise it: the answer is a maximum, a minimum, a count or a yes / no about the whole array, and each element only needs to be compared with what you have seen so far.",
+   "Decide the state first: largest so far (and second largest), current run length, lowest price so far, number of drops a[i] > a[i + 1].",
+   "is-sorted: any a[i] < a[i - 1] means no. Max consecutive ones: run = run + 1 on a 1, run = 0 on a 0, keep the best run.",
+   "Second largest: if x > first, then second = first and first = x; else if x < first and x > second, second = x. Start both at -1 (values are >= 0) so duplicates of the maximum are skipped.",
+   "Sorted and rotated: count the i where a[i] > a[(i + 1) % n], comparing the last element with the first too. The array qualifies when the count is at most 1.",
+   "Best time to buy and sell: keep the lowest price so far; selling today earns price - lowest. Time O(n), space O(1).",
+   "Common mistake: starting the maximum at 0 when values can be negative. Start from a[0] or the smallest possible value."
+  ],
+  "code": {
+   "python": "def max_profit(prices):\n    lowest = prices[0]\n    best = 0\n    for p in prices:\n        lowest = min(lowest, p)       # cheapest day so far\n        best = max(best, p - lowest)  # sell today\n    return best",
+   "javascript": "function maxProfit(prices) {\n  let lowest = prices[0];\n  let best = 0;\n  for (const p of prices) {\n    lowest = Math.min(lowest, p);\n    best = Math.max(best, p - lowest);\n  }\n  return best;\n}",
+   "java": "static int maxProfit(int[] prices) {\n    int lowest = prices[0];\n    int best = 0;\n    for (int p : prices) {\n        lowest = Math.min(lowest, p);\n        best = Math.max(best, p - lowest);\n    }\n    return best;\n}",
+   "cpp": "int maxProfit(const vector<int>& prices) {\n    int lowest = prices[0];\n    int best = 0;\n    for (int p : prices) {\n        lowest = min(lowest, p);\n        best = max(best, p - lowest);\n    }\n    return best;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 210\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"210\" fill=\"#ffffff\"/><text x=\"200\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">day 0</text><text x=\"260\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">day 1</text><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">day 2</text><text x=\"380\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">day 3</text><text x=\"440\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">day 4</text><text x=\"500\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">day 5</text><text x=\"20\" y=\"63\">price</text><rect x=\"170\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"200\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"230\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"260\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"290\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"320\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"350\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"380\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"410\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"440\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"470\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"500\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"20\" y=\"111\">lowest so far</text><rect x=\"170\" y=\"88\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"200\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"230\" y=\"88\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"260\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"290\" y=\"88\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"320\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"350\" y=\"88\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"380\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"410\" y=\"88\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"440\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"470\" y=\"88\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"500\" y=\"111\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"159\">price - lowest</text><rect x=\"170\" y=\"136\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"200\" y=\"159\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"230\" y=\"136\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"260\" y=\"159\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"290\" y=\"136\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"320\" y=\"159\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"350\" y=\"136\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"380\" y=\"159\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"410\" y=\"136\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"440\" y=\"159\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"470\" y=\"136\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"500\" y=\"159\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"545\" y=\"159\" fill=\"#16a34a\" font-weight=\"bold\">best = 5</text><text x=\"330\" y=\"196\" text-anchor=\"middle\" fill=\"#1f2937\">buy on day 1 (price 1), sell on day 4 (price 6)</text></svg>",
+   "caption": "Keep the lowest price so far; the best value of price - lowest is the answer (5)."
+  },
+  "pattern": "One pass with running state",
+  "problems": [
+   "is-sorted",
+   "max-consecutive-ones",
+   "second-largest",
+   "check-sorted-rotated",
+   "buy-sell-stock"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Scan from the right",
+  "points": [
+   "Recognise it: the condition talks about everything to the right of an element (\"greater than all elements on its right\"), or the work starts at the last digit (adding, carrying).",
+   "Leaders: walk from the last index to the first and keep the maximum seen so far. An element bigger than that maximum is a leader. Collect them, then reverse to get left-to-right order.",
+   "Plus one: from the last digit, a 9 becomes 0 and the carry moves left; any other digit gets + 1 and you stop. If every digit was 9, the answer is 1 followed by n zeros.",
+   "Time O(n), extra space O(1) besides the output.",
+   "Common mistake: scanning from the left and checking every later element, which is O(n^2)."
+  ],
+  "code": {
+   "python": "def leaders(a):\n    best = a[-1]\n    out = [best]                  # the last element is always a leader\n    for i in range(len(a) - 2, -1, -1):\n        if a[i] > best:\n            best = a[i]\n            out.append(best)\n    out.reverse()                 # collected right to left\n    return out",
+   "javascript": "function leaders(a) {\n  let best = a[a.length - 1];\n  const out = [best];\n  for (let i = a.length - 2; i >= 0; i--) {\n    if (a[i] > best) {\n      best = a[i];\n      out.push(best);\n    }\n  }\n  return out.reverse();\n}",
+   "java": "static int[] leaders(int[] a) {\n    int n = a.length;\n    int[] tmp = new int[n];\n    int k = 0, best = a[n - 1];\n    tmp[k++] = best;\n    for (int i = n - 2; i >= 0; i--)\n        if (a[i] > best) {\n            best = a[i];\n            tmp[k++] = best;\n        }\n    int[] out = new int[k];\n    for (int i = 0; i < k; i++) out[i] = tmp[k - 1 - i];   // reverse\n    return out;\n}",
+   "cpp": "vector<int> leaders(const vector<int>& a) {\n    int best = a.back();\n    vector<int> out = {best};\n    for (int i = (int)a.size() - 2; i >= 0; i--)\n        if (a[i] > best) {\n            best = a[i];\n            out.push_back(best);\n        }\n    reverse(out.begin(), out.end());\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Scan from the right",
+  "problems": [
+   "leaders-in-array",
+   "plus-one"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Read and write pointers (filter in place)",
+  "points": [
+   "Recognise it: \"remove\", \"move to the end\", \"keep the order\", \"in place\", \"return the first k values\".",
+   "Pointer r reads every element once; pointer w is the next free slot. When a[r] passes the keep test, put it at a[w] and do w++. a[0..w-1] is always the answer so far.",
+   "Keep tests: remove element: a[r] != val. Remove duplicates (sorted): w == 0 or a[r] != a[w - 1]. At most two copies: w < 2 or a[r] != a[w - 2]. Move zeroes: a[r] != 0 (swap, so the zeros end up at the back).",
+   "Rearrange by sign uses the same idea with two write pointers into a new array: positives go to 0, 2, 4, ... and negatives to 1, 3, 5, ...",
+   "Time O(n), extra space O(1) (O(n) for rearrange by sign).",
+   "Common mistake: for \"at most two copies\" comparing with a[r - 2]. That cell may already be overwritten; compare with a[w - 2], the kept part."
+  ],
+  "code": {
+   "python": "def move_zeroes(a):\n    w = 0                          # next slot for a kept value\n    for r in range(len(a)):        # r reads every element once\n        if a[r] != 0:              # the keep test\n            a[w], a[r] = a[r], a[w]\n            w += 1\n    return a",
+   "javascript": "function moveZeroes(a) {\n  let w = 0;\n  for (let r = 0; r < a.length; r++) {\n    if (a[r] !== 0) {\n      const t = a[w]; a[w] = a[r]; a[r] = t;\n      w++;\n    }\n  }\n  return a;\n}",
+   "java": "static int[] moveZeroes(int[] a) {\n    int w = 0;\n    for (int r = 0; r < a.length; r++) {\n        if (a[r] != 0) {\n            int t = a[w]; a[w] = a[r]; a[r] = t;\n            w++;\n        }\n    }\n    return a;\n}",
+   "cpp": "vector<int> moveZeroes(vector<int> a) {\n    int w = 0;\n    for (int r = 0; r < (int)a.size(); r++) {\n        if (a[r] != 0) {\n            swap(a[w], a[r]);\n            w++;\n        }\n    }\n    return a;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 262\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"700\" height=\"262\" fill=\"#ffffff\"/><text x=\"20\" y=\"18\" font-size=\"13\" fill=\"#16a34a\">green: kept part a[0..w-1]</text><text x=\"230\" y=\"18\" font-size=\"13\" fill=\"#ea580c\">orange: the element r just read</text><text x=\"470\" y=\"18\" font-size=\"13\" fill=\"#2563eb\">w: next free slot</text><text x=\"20\" y=\"56\">start</text><rect x=\"100\" y=\"34\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"124\" y=\"56\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"148\" y=\"34\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"172\" y=\"56\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"196\" y=\"34\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"220\" y=\"56\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"244\" y=\"34\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"268\" y=\"56\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"292\" y=\"34\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"316\" y=\"56\" text-anchor=\"middle\" font-family=\"monospace\">12</text><text x=\"124\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2563eb\" font-weight=\"bold\">w</text><text x=\"360\" y=\"56\">w = 0, r scans from left to right</text><text x=\"20\" y=\"112\">r = 1</text><rect x=\"100\" y=\"90\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"124\" y=\"112\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"148\" y=\"90\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"172\" y=\"112\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"196\" y=\"90\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"220\" y=\"112\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"244\" y=\"90\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"268\" y=\"112\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"292\" y=\"90\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"316\" y=\"112\" text-anchor=\"middle\" font-family=\"monospace\">12</text><text x=\"172\" y=\"138\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2563eb\" font-weight=\"bold\">w</text><text x=\"360\" y=\"112\">1 is kept: swap a[1] with a[0], w = 1</text><text x=\"20\" y=\"168\">r = 3</text><rect x=\"100\" y=\"146\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"124\" y=\"168\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"148\" y=\"146\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"172\" y=\"168\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"196\" y=\"146\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"220\" y=\"168\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"244\" y=\"146\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"268\" y=\"168\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"292\" y=\"146\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"316\" y=\"168\" text-anchor=\"middle\" font-family=\"monospace\">12</text><text x=\"220\" y=\"194\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2563eb\" font-weight=\"bold\">w</text><text x=\"360\" y=\"168\">3 is kept: swap a[3] with a[1], w = 2</text><text x=\"20\" y=\"224\">r = 4</text><rect x=\"100\" y=\"202\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"124\" y=\"224\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"148\" y=\"202\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"172\" y=\"224\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"196\" y=\"202\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"220\" y=\"224\" text-anchor=\"middle\" font-family=\"monospace\">12</text><rect x=\"244\" y=\"202\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"268\" y=\"224\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"292\" y=\"202\" width=\"48\" height=\"34\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"316\" y=\"224\" text-anchor=\"middle\" font-family=\"monospace\">0</text><text x=\"268\" y=\"250\" text-anchor=\"middle\" font-size=\"12\" fill=\"#2563eb\" font-weight=\"bold\">w</text><text x=\"360\" y=\"224\">12 is kept: swap a[4] with a[2], w = 3</text></svg>",
+   "caption": "Move zeroes: each kept value is swapped into slot w, so the kept part grows at the front and the zeros drift to the back."
+  },
+  "pattern": "Read and write pointers",
+  "problems": [
+   "remove-element",
+   "remove-duplicates-sorted",
+   "move-zeroes",
+   "remove-duplicates-ii",
+   "rearrange-by-sign"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "Two sorted arrays: merge with two pointers",
+  "points": [
+   "Recognise it: two inputs that are already sorted, and the output must be sorted too (union, intersection, merge).",
+   "Keep i in a and j in b. Take the smaller of a[i] and b[j], move that pointer, and repeat. When one array runs out, take the rest of the other.",
+   "Union without duplicates: append a value only if it differs from the last appended value. Intersection: move the smaller pointer; when a[i] == b[j], record it and move both.",
+   "Time O(n + m), no sorting needed. A set would also work but loses the sorted order and costs O((n + m) log(n + m)) to sort again.",
+   "This merge step is the heart of merge sort, which comes back in the Advanced part (counting inversions)."
+  ],
+  "code": {
+   "python": "def union_sorted(a, b):\n    out = []\n    i = j = 0\n    while i < len(a) or j < len(b):\n        if j == len(b) or (i < len(a) and a[i] <= b[j]):\n            x = a[i]\n            i += 1\n        else:\n            x = b[j]\n            j += 1\n        if not out or out[-1] != x:   # skip repeats\n            out.append(x)\n    return out",
+   "javascript": "function unionSorted(a, b) {\n  const out = [];\n  let i = 0, j = 0;\n  while (i < a.length || j < b.length) {\n    let x;\n    if (j === b.length || (i < a.length && a[i] <= b[j])) x = a[i++];\n    else x = b[j++];\n    if (out.length === 0 || out[out.length - 1] !== x) out.push(x);\n  }\n  return out;\n}",
+   "java": "static int[] unionSorted(int[] a, int[] b) {\n    List<Integer> out = new ArrayList<>();\n    int i = 0, j = 0;\n    while (i < a.length || j < b.length) {\n        int x;\n        if (j == b.length || (i < a.length && a[i] <= b[j])) x = a[i++];\n        else x = b[j++];\n        if (out.isEmpty() || out.get(out.size() - 1) != x) out.add(x);\n    }\n    int[] res = new int[out.size()];\n    for (int k = 0; k < res.length; k++) res[k] = out.get(k);\n    return res;\n}",
+   "cpp": "vector<int> unionSorted(const vector<int>& a, const vector<int>& b) {\n    vector<int> out;\n    size_t i = 0, j = 0;\n    while (i < a.size() || j < b.size()) {\n        int x;\n        if (j == b.size() || (i < a.size() && a[i] <= b[j])) x = a[i++];\n        else x = b[j++];\n        if (out.empty() || out.back() != x) out.push_back(x);\n    }\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Merge two sorted arrays",
+  "problems": [
+   "union-sorted-arrays"
+  ]
+ },
+ {
+  "level": "Beginner",
+  "tag": "Pattern",
+  "title": "2D arrays: build row by row",
+  "points": [
+   "Create an r x c grid of zeros. Python: [[0] * c for _ in range(r)] (never [[0] * c] * r, which repeats one row). JavaScript: Array.from({length: r}, () => new Array(c).fill(0)).",
+   "Java: new int[r][c] (rows may also have different lengths: new int[r][] then rows[i] = new int[len]). C++: vector<vector<int>> g(r, vector<int>(c, 0)).",
+   "Rows = g.length, columns = g[0].length. Cell (i, j) is row i, column j. The four neighbours are (i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1).",
+   "Pascal's triangle: row i has i + 1 numbers, both ends are 1, and row[j] = prev[j - 1] + prev[j]. Building n rows is O(n^2).",
+   "Row 30 has values up to about 7.8 x 10^7, which still fits in int."
+  ],
+  "code": {
+   "python": "def pascal(n):\n    rows = []\n    for i in range(n):\n        row = [1] * (i + 1)\n        for j in range(1, i):\n            row[j] = rows[i - 1][j - 1] + rows[i - 1][j]\n        rows.append(row)\n    return rows",
+   "javascript": "function pascal(n) {\n  const rows = [];\n  for (let i = 0; i < n; i++) {\n    const row = new Array(i + 1).fill(1);\n    for (let j = 1; j < i; j++) row[j] = rows[i - 1][j - 1] + rows[i - 1][j];\n    rows.push(row);\n  }\n  return rows;\n}",
+   "java": "static int[][] pascal(int n) {\n    int[][] rows = new int[n][];\n    for (int i = 0; i < n; i++) {\n        rows[i] = new int[i + 1];\n        rows[i][0] = rows[i][i] = 1;\n        for (int j = 1; j < i; j++) rows[i][j] = rows[i - 1][j - 1] + rows[i - 1][j];\n    }\n    return rows;\n}",
+   "cpp": "vector<vector<int>> pascal(int n) {\n    vector<vector<int>> rows(n);\n    for (int i = 0; i < n; i++) {\n        rows[i].assign(i + 1, 1);\n        for (int j = 1; j < i; j++) rows[i][j] = rows[i - 1][j - 1] + rows[i - 1][j];\n    }\n    return rows;\n}"
+  },
+  "visual": null,
+  "pattern": "Build row by row",
+  "problems": [
+   "pascals-triangle"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Reverse in place: rotate with three reversals",
+  "points": [
+   "Recognise it: \"rotate by k\", \"shift right / left\", with O(1) extra space.",
+   "First do k = k % n: rotating by n changes nothing, and k can be much larger than n.",
+   "Right rotation: reverse the whole array, then reverse the first k elements, then reverse the remaining n - k. Left rotation by k: reverse the first k, reverse the rest, then reverse the whole array.",
+   "Every element is swapped at most twice: time O(n), extra space O(1). The simple alternative copies into a new array: b[(i + k) % n] = a[i], O(n) space.",
+   "Common mistake: forgetting k % n, or rotating one step at a time k times (O(n x k), too slow when k is 10^9)."
+  ],
+  "code": {
+   "python": "def reverse(a, i, j):\n    while i < j:\n        a[i], a[j] = a[j], a[i]\n        i += 1\n        j -= 1\n\n\ndef rotate_right(a, k):\n    n = len(a)\n    k %= n\n    reverse(a, 0, n - 1)\n    reverse(a, 0, k - 1)\n    reverse(a, k, n - 1)\n    return a",
+   "javascript": "function reverse(a, i, j) {\n  while (i < j) {\n    const t = a[i]; a[i] = a[j]; a[j] = t;\n    i++; j--;\n  }\n}\n\nfunction rotateRight(a, k) {\n  const n = a.length;\n  k %= n;\n  reverse(a, 0, n - 1);\n  reverse(a, 0, k - 1);\n  reverse(a, k, n - 1);\n  return a;\n}",
+   "java": "static void reverse(int[] a, int i, int j) {\n    while (i < j) {\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n        i++; j--;\n    }\n}\n\nstatic int[] rotateRight(int[] a, int k) {\n    int n = a.length;\n    k %= n;\n    reverse(a, 0, n - 1);\n    reverse(a, 0, k - 1);\n    reverse(a, k, n - 1);\n    return a;\n}",
+   "cpp": "vector<int> rotateRight(vector<int> a, int k) {\n    int n = a.size();\n    k %= n;\n    reverse(a.begin(), a.end());\n    reverse(a.begin(), a.begin() + k);\n    reverse(a.begin() + k, a.end());\n    return a;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 226\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"660\" height=\"226\" fill=\"#ffffff\"/><text x=\"20\" y=\"42\">start, k = 3</text><rect x=\"200\" y=\"20\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"222\" y=\"42\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"244\" y=\"20\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"266\" y=\"42\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"288\" y=\"20\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"310\" y=\"42\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"332\" y=\"20\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"354\" y=\"42\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"376\" y=\"20\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"398\" y=\"42\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"420\" y=\"20\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"442\" y=\"42\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"464\" y=\"20\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"486\" y=\"42\" text-anchor=\"middle\" font-family=\"monospace\">7</text><text x=\"20\" y=\"92\">1. reverse all</text><rect x=\"200\" y=\"70\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"222\" y=\"92\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"244\" y=\"70\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"266\" y=\"92\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"288\" y=\"70\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"310\" y=\"92\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"332\" y=\"70\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"354\" y=\"92\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"376\" y=\"70\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"398\" y=\"92\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"420\" y=\"70\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"442\" y=\"92\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"464\" y=\"70\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"486\" y=\"92\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"142\">2. reverse first k</text><rect x=\"200\" y=\"120\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"222\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"244\" y=\"120\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"266\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"288\" y=\"120\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"310\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"332\" y=\"120\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"354\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"376\" y=\"120\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"398\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"420\" y=\"120\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"442\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"464\" y=\"120\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"486\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"192\">3. reverse the rest</text><rect x=\"200\" y=\"170\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"222\" y=\"192\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"244\" y=\"170\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"266\" y=\"192\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"288\" y=\"170\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"310\" y=\"192\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"332\" y=\"170\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"354\" y=\"192\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"376\" y=\"170\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"398\" y=\"192\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"420\" y=\"170\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"442\" y=\"192\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"464\" y=\"170\" width=\"44\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"486\" y=\"192\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"520\" y=\"192\" fill=\"#16a34a\" font-weight=\"bold\">answer</text><text x=\"520\" y=\"42\" font-size=\"13\" fill=\"#2563eb\">blue: the last k</text><text x=\"520\" y=\"60\" font-size=\"13\" fill=\"#2563eb\">go to the front</text></svg>",
+   "caption": "Rotate right by 3: reverse all, reverse the first 3, reverse the last 4."
+  },
+  "pattern": "Reversal",
+  "problems": [
+   "rotate-array"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Next permutation",
+  "points": [
+   "Recognise it: \"next greater arrangement\", \"next lexicographic order\", \"smallest number bigger than this with the same digits\".",
+   "Step 1: from the right, find the first i with a[i] < a[i + 1]. Everything after i never rises, so it is already the largest order of those values.",
+   "Step 2: if i exists, find the rightmost j with a[j] > a[i] and swap a[i] and a[j]. The suffix after i still never rises.",
+   "Step 3: reverse the suffix after i to make it the smallest order. If no i was found (the whole array never rises), reversing everything gives the smallest arrangement, as required.",
+   "Time O(n), extra space O(1). Use >= and <= in the scans so duplicates work."
+  ],
+  "code": {
+   "python": "def next_permutation(a):\n    n = len(a)\n    i = n - 2\n    while i >= 0 and a[i] >= a[i + 1]:\n        i -= 1\n    if i >= 0:\n        j = n - 1\n        while a[j] <= a[i]:\n            j -= 1\n        a[i], a[j] = a[j], a[i]\n    a[i + 1:] = a[i + 1:][::-1]     # reverse the suffix\n    return a",
+   "javascript": "function nextPermutation(a) {\n  const n = a.length;\n  let i = n - 2;\n  while (i >= 0 && a[i] >= a[i + 1]) i--;\n  if (i >= 0) {\n    let j = n - 1;\n    while (a[j] <= a[i]) j--;\n    const t = a[i]; a[i] = a[j]; a[j] = t;\n  }\n  for (let l = i + 1, r = n - 1; l < r; l++, r--) {\n    const t = a[l]; a[l] = a[r]; a[r] = t;\n  }\n  return a;\n}",
+   "java": "static int[] nextPermutation(int[] a) {\n    int n = a.length, i = n - 2;\n    while (i >= 0 && a[i] >= a[i + 1]) i--;\n    if (i >= 0) {\n        int j = n - 1;\n        while (a[j] <= a[i]) j--;\n        int t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n    for (int l = i + 1, r = n - 1; l < r; l++, r--) {\n        int t = a[l]; a[l] = a[r]; a[r] = t;\n    }\n    return a;\n}",
+   "cpp": "vector<int> nextPermutation(vector<int> a) {\n    int n = a.size(), i = n - 2;\n    while (i >= 0 && a[i] >= a[i + 1]) i--;\n    if (i >= 0) {\n        int j = n - 1;\n        while (a[j] <= a[i]) j--;\n        swap(a[i], a[j]);\n    }\n    reverse(a.begin() + i + 1, a.end());\n    return a;   // std::next_permutation does the same\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 240\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"700\" height=\"240\" fill=\"#ffffff\"/><text x=\"20\" y=\"59\">1. find i</text><rect x=\"190\" y=\"36\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"214\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"214\" y=\"29\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"238\" y=\"36\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"262\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"262\" y=\"29\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"286\" y=\"36\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"310\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\">5</text><text x=\"310\" y=\"29\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"334\" y=\"36\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"358\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"358\" y=\"29\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"382\" y=\"36\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"406\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"406\" y=\"29\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><text x=\"450\" y=\"50\" font-size=\"13\">a[1] = 3 &lt; a[2] = 5; i = 1</text><text x=\"450\" y=\"68\" font-size=\"13\">suffix 5 4 2 never rises</text><text x=\"20\" y=\"123\">2. swap</text><rect x=\"190\" y=\"100\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"214\" y=\"123\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"238\" y=\"100\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"262\" y=\"123\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"286\" y=\"100\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"310\" y=\"123\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"334\" y=\"100\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"358\" y=\"123\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"382\" y=\"100\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"406\" y=\"123\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"450\" y=\"114\" font-size=\"13\">swap 3 with 4, the rightmost</text><text x=\"450\" y=\"132\" font-size=\"13\">value bigger than 3</text><text x=\"20\" y=\"187\">3. reverse</text><rect x=\"190\" y=\"164\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"214\" y=\"187\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"238\" y=\"164\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"262\" y=\"187\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"286\" y=\"164\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"310\" y=\"187\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"334\" y=\"164\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"358\" y=\"187\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"382\" y=\"164\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"406\" y=\"187\" text-anchor=\"middle\" font-family=\"monospace\">5</text><text x=\"450\" y=\"178\" font-size=\"13\">reverse the suffix: it becomes</text><text x=\"450\" y=\"196\" font-size=\"13\">the smallest order, 1 4 2 3 5</text><path d=\"M288,206 V212 H428 V206\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"358\" y=\"228\" text-anchor=\"middle\" font-size=\"12\" fill=\"#16a34a\">now ascending</text></svg>",
+   "caption": "Next permutation of 1 3 5 4 2: find i = 1, swap 3 with 4, reverse the suffix to get 1 4 2 3 5."
+  },
+  "pattern": "Next permutation",
+  "problems": [
+   "next-permutation"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Dutch national flag (three-way partition)",
+  "points": [
+   "Recognise it: only three kinds of values (0 / 1 / 2, low / middle / high, less / equal / greater than a pivot) and \"one pass, O(1) space\".",
+   "Keep three pointers. a[0..low-1] are 0s, a[low..mid-1] are 1s, a[mid..high] are not checked yet, a[high+1..n-1] are 2s. Loop while mid <= high.",
+   "a[mid] == 0: swap with a[low], low++, mid++. a[mid] == 1: mid++. a[mid] == 2: swap with a[high], high-- and do not move mid, because the value that came from high is not checked yet.",
+   "Time O(n), one pass, extra space O(1). A two-pass counting sort (count 0s, 1s, 2s, then write them) is also O(n) and is a fine first answer.",
+   "Common mistake: mid++ after the swap with high, which can leave a 0 or 2 in the middle."
+  ],
+  "code": {
+   "python": "def sort_colors(a):\n    low, mid, high = 0, 0, len(a) - 1\n    while mid <= high:\n        if a[mid] == 0:\n            a[low], a[mid] = a[mid], a[low]\n            low += 1\n            mid += 1\n        elif a[mid] == 1:\n            mid += 1\n        else:\n            a[mid], a[high] = a[high], a[mid]\n            high -= 1\n    return a",
+   "javascript": "function sortColors(a) {\n  let low = 0, mid = 0, high = a.length - 1;\n  while (mid <= high) {\n    if (a[mid] === 0) {\n      [a[low], a[mid]] = [a[mid], a[low]];\n      low++; mid++;\n    } else if (a[mid] === 1) {\n      mid++;\n    } else {\n      [a[mid], a[high]] = [a[high], a[mid]];\n      high--;\n    }\n  }\n  return a;\n}",
+   "java": "static int[] sortColors(int[] a) {\n    int low = 0, mid = 0, high = a.length - 1;\n    while (mid <= high) {\n        if (a[mid] == 0) {\n            int t = a[low]; a[low] = a[mid]; a[mid] = t;\n            low++; mid++;\n        } else if (a[mid] == 1) {\n            mid++;\n        } else {\n            int t = a[mid]; a[mid] = a[high]; a[high] = t;\n            high--;\n        }\n    }\n    return a;\n}",
+   "cpp": "vector<int> sortColors(vector<int> a) {\n    int low = 0, mid = 0, high = (int)a.size() - 1;\n    while (mid <= high) {\n        if (a[mid] == 0) swap(a[low++], a[mid++]);\n        else if (a[mid] == 1) mid++;\n        else swap(a[mid], a[high--]);\n    }\n    return a;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 230\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"700\" height=\"230\" fill=\"#ffffff\"/><defs><marker id=\"mb\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker><marker id=\"mo\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><rect x=\"40\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"66\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"92\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"118\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"144\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"170\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"196\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"222\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"248\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"274\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"300\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"326\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">0</text><rect x=\"352\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"378\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"404\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"430\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"456\" y=\"60\" width=\"52\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"482\" y=\"85\" text-anchor=\"middle\" font-family=\"monospace\">2</text><path d=\"M42,52 V46 H142 V52\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"92\" y=\"40\" text-anchor=\"middle\" font-size=\"12\">0s</text><path d=\"M146,52 V46 H246 V52\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"196\" y=\"40\" text-anchor=\"middle\" font-size=\"12\">1s</text><path d=\"M250,52 V46 H402 V52\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"326\" y=\"40\" text-anchor=\"middle\" font-size=\"12\">not checked yet</text><path d=\"M406,52 V46 H506 V52\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"456\" y=\"40\" text-anchor=\"middle\" font-size=\"12\">2s</text><line x1=\"170\" y1=\"132\" x2=\"170\" y2=\"104\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><text x=\"170\" y=\"148\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">low</text><line x1=\"274\" y1=\"132\" x2=\"274\" y2=\"104\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#mo)\"/><text x=\"274\" y=\"148\" text-anchor=\"middle\" fill=\"#ea580c\" font-weight=\"bold\">mid</text><line x1=\"378\" y1=\"132\" x2=\"378\" y2=\"104\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><text x=\"378\" y=\"148\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">high</text><text x=\"530\" y=\"74\" font-size=\"13\">a[mid] = 2:</text><text x=\"530\" y=\"92\" font-size=\"13\">swap it with a[high]</text><text x=\"20\" y=\"178\" font-size=\"13\">a[mid] = 0: swap with a[low], low++, mid++</text><text x=\"20\" y=\"198\" font-size=\"13\">a[mid] = 1: mid++</text><text x=\"20\" y=\"218\" font-size=\"13\">a[mid] = 2: swap with a[high], high-- (mid stays: the new a[mid] is unchecked)</text></svg>",
+   "caption": "The four zones of the Dutch flag: 0s, 1s, not checked yet, 2s, with low, mid and high at their borders."
+  },
+  "pattern": "Dutch national flag",
+  "problems": [
+   "sort-colors"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Kadane: best subarray sum",
+  "points": [
+   "Recognise it: \"contiguous subarray\" plus \"maximum sum\" (or largest gain over a period).",
+   "At each index, the best subarray that ends here either extends the best one ending just before (cur + x) or starts fresh at x. So cur = max(x, cur + x), and best = max(best, cur).",
+   "Why it works: if cur + x < x, the previous run has a negative sum and can only hurt, so drop it.",
+   "Time O(n), extra space O(1). Here the sums fit in int (10^5 x 10^4 = 10^9); use long when they may not.",
+   "To also return the subarray, remember the index where cur last started fresh, and save it with best.",
+   "Common mistake: starting best at 0. With all-negative input the answer is the largest element, not 0. Start best and cur at a[0]."
+  ],
+  "code": {
+   "python": "def max_subarray(a):\n    best = cur = a[0]\n    for x in a[1:]:\n        cur = max(x, cur + x)     # extend or start fresh\n        best = max(best, cur)\n    return best",
+   "javascript": "function maxSubarray(a) {\n  let best = a[0], cur = a[0];\n  for (let i = 1; i < a.length; i++) {\n    cur = Math.max(a[i], cur + a[i]);\n    best = Math.max(best, cur);\n  }\n  return best;\n}",
+   "java": "static int maxSubarray(int[] a) {\n    int best = a[0], cur = a[0];\n    for (int i = 1; i < a.length; i++) {\n        cur = Math.max(a[i], cur + a[i]);\n        best = Math.max(best, cur);\n    }\n    return best;\n}",
+   "cpp": "int maxSubarray(const vector<int>& a) {\n    int best = a[0], cur = a[0];\n    for (size_t i = 1; i < a.size(); i++) {\n        cur = max(a[i], cur + a[i]);\n        best = max(best, cur);\n    }\n    return best;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 194\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"600\" height=\"194\" fill=\"#ffffff\"/><text x=\"20\" y=\"63\" font-weight=\"bold\">a</text><rect x=\"110\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"136\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">-2</text><text x=\"136\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"162\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"188\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"188\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"214\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"240\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">-3</text><text x=\"240\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"266\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"292\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"292\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"318\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"344\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">-1</text><text x=\"344\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"370\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"396\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"396\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><rect x=\"422\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"448\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"448\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><rect x=\"474\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"500\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">-5</text><text x=\"500\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">7</text><rect x=\"526\" y=\"40\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"552\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"552\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">8</text><text x=\"20\" y=\"113\" font-weight=\"bold\">cur</text><rect x=\"110\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"136\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">-2</text><rect x=\"162\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"188\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"214\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"240\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">-2</text><rect x=\"266\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"292\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"318\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"344\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"370\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"396\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"422\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"448\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"474\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"500\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"526\" y=\"90\" width=\"52\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"552\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">5</text><text x=\"20\" y=\"156\" font-size=\"13\">cur = max(x, cur + x). Blue: x alone was bigger, so the run started fresh.</text><text x=\"20\" y=\"180\" font-size=\"13\" fill=\"#16a34a\">best = 6 (green), from the subarray 4, -1, 2, 1 at indexes 3..6</text></svg>",
+   "caption": "Kadane on -2 1 -3 4 -1 2 1 -5 4: cur restarts at index 3 and reaches the best sum 6 at index 6."
+  },
+  "pattern": "Kadane",
+  "problems": [
+   "max-subarray-sum"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Kadane for products: keep the max and the min",
+  "points": [
+   "Recognise it: \"maximum product subarray\". A negative number turns the smallest product into the largest, so one running value is not enough.",
+   "Keep hi and lo: the largest and the smallest product of a subarray ending here. When x < 0, swap hi and lo first. Then hi = max(x, hi x x), lo = min(x, lo x x), best = max(best, hi).",
+   "A zero makes both become 0 and the next element starts fresh automatically through max(x, ...) and min(x, ...).",
+   "Time O(n), extra space O(1).",
+   "Common mistake: updating hi first and then using the new hi to compute lo. Compute both from the old values (the swap trick does this)."
+  ],
+  "code": {
+   "python": "def max_product(a):\n    hi = lo = best = a[0]\n    for x in a[1:]:\n        if x < 0:\n            hi, lo = lo, hi       # a negative swaps the roles\n        hi = max(x, hi * x)\n        lo = min(x, lo * x)\n        best = max(best, hi)\n    return best",
+   "javascript": "function maxProduct(a) {\n  let hi = a[0], lo = a[0], best = a[0];\n  for (let i = 1; i < a.length; i++) {\n    const x = a[i];\n    if (x < 0) { const t = hi; hi = lo; lo = t; }\n    hi = Math.max(x, hi * x);\n    lo = Math.min(x, lo * x);\n    best = Math.max(best, hi);\n  }\n  return best;\n}",
+   "java": "static int maxProduct(int[] a) {\n    int hi = a[0], lo = a[0], best = a[0];\n    for (int i = 1; i < a.length; i++) {\n        int x = a[i];\n        if (x < 0) { int t = hi; hi = lo; lo = t; }\n        hi = Math.max(x, hi * x);\n        lo = Math.min(x, lo * x);\n        best = Math.max(best, hi);\n    }\n    return best;\n}",
+   "cpp": "int maxProduct(const vector<int>& a) {\n    int hi = a[0], lo = a[0], best = a[0];\n    for (size_t i = 1; i < a.size(); i++) {\n        int x = a[i];\n        if (x < 0) swap(hi, lo);\n        hi = max(x, hi * x);\n        lo = min(x, lo * x);\n        best = max(best, hi);\n    }\n    return best;\n}"
+  },
+  "visual": null,
+  "pattern": "Kadane with max and min",
+  "problems": [
+   "max-product-subarray"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Prefix and suffix",
+  "points": [
+   "Recognise it: answer[i] depends on everything to the left of i and everything to the right of i (\"except self\", \"water above bar i\"), or many range-sum questions.",
+   "Product except self: answer[i] = (product of a[0..i-1]) x (product of a[i+1..n-1]). Fill the left products in one pass, then multiply by the right products in a second pass from the end.",
+   "Range sums: build p with p[0] = 0 and p[i + 1] = p[i] + a[i]. Then the sum of a[l..r] is p[r + 1] - p[l], in O(1) per question.",
+   "Time O(n). Using the output array plus one running variable keeps extra space O(1).",
+   "Common mistake: dividing the total product by a[i]. It is not allowed here and breaks when a[i] is 0."
+  ],
+  "code": {
+   "python": "def product_except_self(a):\n    n = len(a)\n    ans = [1] * n\n    left = 1\n    for i in range(n):\n        ans[i] = left            # product of a[0..i-1]\n        left *= a[i]\n    right = 1\n    for i in range(n - 1, -1, -1):\n        ans[i] *= right          # times product of a[i+1..n-1]\n        right *= a[i]\n    return ans",
+   "javascript": "function productExceptSelf(a) {\n  const n = a.length;\n  const ans = new Array(n).fill(1);\n  let left = 1;\n  for (let i = 0; i < n; i++) { ans[i] = left; left *= a[i]; }\n  let right = 1;\n  for (let i = n - 1; i >= 0; i--) { ans[i] *= right; right *= a[i]; }\n  return ans;\n}",
+   "java": "static int[] productExceptSelf(int[] a) {\n    int n = a.length;\n    int[] ans = new int[n];\n    int left = 1;\n    for (int i = 0; i < n; i++) { ans[i] = left; left *= a[i]; }\n    int right = 1;\n    for (int i = n - 1; i >= 0; i--) { ans[i] *= right; right *= a[i]; }\n    return ans;\n}",
+   "cpp": "vector<int> productExceptSelf(const vector<int>& a) {\n    int n = a.size();\n    vector<int> ans(n);\n    int left = 1;\n    for (int i = 0; i < n; i++) { ans[i] = left; left *= a[i]; }\n    int right = 1;\n    for (int i = n - 1; i >= 0; i--) { ans[i] *= right; right *= a[i]; }\n    return ans;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"240\" fill=\"#ffffff\"/><defs><marker id=\"mb\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker></defs><text x=\"20\" y=\"63\">nums</text><rect x=\"200\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"230\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"230\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"260\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"290\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"290\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"320\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"350\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"350\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"380\" y=\"40\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"410\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"410\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><text x=\"20\" y=\"113\">left product</text><rect x=\"200\" y=\"90\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"230\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"260\" y=\"90\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"290\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"320\" y=\"90\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"350\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"380\" y=\"90\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"410\" y=\"113\" text-anchor=\"middle\" font-family=\"monospace\">6</text><text x=\"20\" y=\"163\">right product</text><rect x=\"200\" y=\"140\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"230\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">24</text><rect x=\"260\" y=\"140\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"290\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">12</text><rect x=\"320\" y=\"140\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"350\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"380\" y=\"140\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"410\" y=\"163\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"20\" y=\"213\">answer = left x right</text><rect x=\"200\" y=\"190\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"230\" y=\"213\" text-anchor=\"middle\" font-family=\"monospace\">24</text><rect x=\"260\" y=\"190\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"290\" y=\"213\" text-anchor=\"middle\" font-family=\"monospace\">12</text><rect x=\"320\" y=\"190\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"350\" y=\"213\" text-anchor=\"middle\" font-family=\"monospace\">8</text><rect x=\"380\" y=\"190\" width=\"60\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"410\" y=\"213\" text-anchor=\"middle\" font-family=\"monospace\">6</text><line x1=\"456\" y1=\"108\" x2=\"506\" y2=\"108\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><text x=\"516\" y=\"113\" font-size=\"13\" fill=\"#2563eb\">left to right</text><line x1=\"506\" y1=\"158\" x2=\"456\" y2=\"158\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><text x=\"516\" y=\"163\" font-size=\"13\" fill=\"#2563eb\">right to left</text><text x=\"456\" y=\"213\" font-size=\"13\" fill=\"#16a34a\">8 = (1 x 2) x 4</text></svg>",
+   "caption": "answer[i] is the product of everything left of i times the product of everything right of i."
+  },
+  "pattern": "Prefix and suffix",
+  "problems": [
+   "product-except-self"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Boyer-Moore voting",
+  "points": [
+   "Recognise it: \"appears more than n / 2 times\" (or n / 3) and O(1) extra space.",
+   "Keep a candidate and a counter. Counter 0: take x as the new candidate. x equals the candidate: counter + 1. Otherwise counter - 1.",
+   "Why it works: each - 1 cancels one majority element with one different element. The majority has more than half, so it cannot be cancelled completely.",
+   "More than n / 3: at most two values qualify. Keep two candidates. Check in this order: x == c1, x == c2, k1 == 0, k2 == 0, else both counters - 1. Then count both candidates in a second pass, because they may not qualify.",
+   "Time O(n), extra space O(1). A hash map of counts is O(n) space and a good first answer.",
+   "Common mistake: skipping the second pass when a majority is not guaranteed (n / 3 version)."
+  ],
+  "code": {
+   "python": "def majority_n3(a):\n    c1, c2, k1, k2 = 0, 1, 0, 0       # two different start values\n    for x in a:\n        if x == c1:\n            k1 += 1\n        elif x == c2:\n            k2 += 1\n        elif k1 == 0:\n            c1, k1 = x, 1\n        elif k2 == 0:\n            c2, k2 = x, 1\n        else:\n            k1 -= 1\n            k2 -= 1\n    out = [c for c in (c1, c2) if a.count(c) > len(a) // 3]\n    return sorted(out)",
+   "javascript": "function majorityN3(a) {\n  let c1 = 0, c2 = 1, k1 = 0, k2 = 0;\n  for (const x of a) {\n    if (x === c1) k1++;\n    else if (x === c2) k2++;\n    else if (k1 === 0) { c1 = x; k1 = 1; }\n    else if (k2 === 0) { c2 = x; k2 = 1; }\n    else { k1--; k2--; }\n  }\n  const out = [c1, c2].filter(c => a.filter(x => x === c).length > Math.floor(a.length / 3));\n  return out.sort((p, q) => p - q);\n}",
+   "java": "static int[] majorityN3(int[] a) {\n    int c1 = 0, c2 = 1, k1 = 0, k2 = 0;\n    for (int x : a) {\n        if (x == c1) k1++;\n        else if (x == c2) k2++;\n        else if (k1 == 0) { c1 = x; k1 = 1; }\n        else if (k2 == 0) { c2 = x; k2 = 1; }\n        else { k1--; k2--; }\n    }\n    int n1 = 0, n2 = 0;\n    for (int x : a) { if (x == c1) n1++; else if (x == c2) n2++; }\n    List<Integer> out = new ArrayList<>();\n    if (n1 > a.length / 3) out.add(c1);\n    if (n2 > a.length / 3) out.add(c2);\n    Collections.sort(out);\n    int[] res = new int[out.size()];\n    for (int i = 0; i < res.length; i++) res[i] = out.get(i);\n    return res;\n}",
+   "cpp": "vector<int> majorityN3(const vector<int>& a) {\n    int c1 = 0, c2 = 1, k1 = 0, k2 = 0;\n    for (int x : a) {\n        if (x == c1) k1++;\n        else if (x == c2) k2++;\n        else if (k1 == 0) { c1 = x; k1 = 1; }\n        else if (k2 == 0) { c2 = x; k2 = 1; }\n        else { k1--; k2--; }\n    }\n    vector<int> out;\n    for (int c : {c1, c2})\n        if (count(a.begin(), a.end(), c) > (long)a.size() / 3) out.push_back(c);\n    sort(out.begin(), out.end());\n    return out;\n}"
+  },
+  "visual": null,
+  "pattern": "Boyer-Moore voting",
+  "problems": [
+   "majority-element",
+   "majority-element-ii"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Counting array (bucket by value)",
+  "points": [
+   "Recognise it: the values are small (or can be capped at n) and the question is \"how many are at least / at most x\".",
+   "H-index: an h-index is never more than n, so a paper with more than n citations counts as n. cnt[v] = papers with exactly v citations (capped). Walk h from n down to 0, adding cnt[h]; the first h where the running total is >= h is the answer.",
+   "Time O(n), extra space O(n). The sorting alternative: sort in decreasing order, and h is the number of positions i (0-based) with c[i] >= i + 1. That is O(n log n).",
+   "The same counting idea finds missing and repeated values in 1..n with O(n) space: count each value, then look for counts 0 and 2.",
+   "Common mistake: making the count array as large as the biggest value (10^9 would not fit). Cap first."
+  ],
+  "code": {
+   "python": "def h_index(c):\n    n = len(c)\n    cnt = [0] * (n + 1)\n    for x in c:\n        cnt[min(x, n)] += 1       # more than n counts as n\n    papers = 0\n    for h in range(n, -1, -1):\n        papers += cnt[h]          # papers with at least h citations\n        if papers >= h:\n            return h\n    return 0",
+   "javascript": "function hIndex(c) {\n  const n = c.length;\n  const cnt = new Array(n + 1).fill(0);\n  for (const x of c) cnt[Math.min(x, n)]++;\n  let papers = 0;\n  for (let h = n; h >= 0; h--) {\n    papers += cnt[h];\n    if (papers >= h) return h;\n  }\n  return 0;\n}",
+   "java": "static int hIndex(int[] c) {\n    int n = c.length;\n    int[] cnt = new int[n + 1];\n    for (int x : c) cnt[Math.min(x, n)]++;\n    int papers = 0;\n    for (int h = n; h >= 0; h--) {\n        papers += cnt[h];\n        if (papers >= h) return h;\n    }\n    return 0;\n}",
+   "cpp": "int hIndex(const vector<int>& c) {\n    int n = c.size();\n    vector<int> cnt(n + 1, 0);\n    for (int x : c) cnt[min(x, n)]++;\n    int papers = 0;\n    for (int h = n; h >= 0; h--) {\n        papers += cnt[h];\n        if (papers >= h) return h;\n    }\n    return 0;\n}"
+  },
+  "visual": null,
+  "pattern": "Counting array",
+  "problems": [
+   "h-index"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Values as indexes: mark by negating",
+  "points": [
+   "Recognise it: n values that should be exactly 1..n (or 0..n - 1), with something missing or repeated.",
+   "Use the array itself as a visited table: value v points at index v - 1. Visiting v makes a[v - 1] negative. If a[v - 1] is already negative, v was seen before: it repeats.",
+   "Read values with abs(), because earlier steps may have negated them. At the end, the only index i still positive is the missing value i + 1.",
+   "Time O(n), extra space O(1), but it changes the input (restore it with abs() if needed).",
+   "Math alternative: with S = sum and Q = sum of squares, S - n(n + 1)/2 = rep - miss and Q - n(n + 1)(2n + 1)/6 = rep^2 - miss^2, so rep + miss is the second difference divided by the first. Use 64-bit numbers: Q is about 3.3 x 10^14 for n = 10^5."
+  ],
+  "code": {
+   "python": "def missing_and_repeating(a):\n    rep = -1\n    for x in a:\n        v = abs(x)\n        if a[v - 1] < 0:\n            rep = v               # index v-1 was marked before\n        else:\n            a[v - 1] = -a[v - 1]\n    miss = -1\n    for i in range(len(a)):\n        if a[i] > 0:\n            miss = i + 1          # nobody marked index i\n    return [rep, miss]",
+   "javascript": "function missingAndRepeating(a) {\n  let rep = -1, miss = -1;\n  for (const x of a) {\n    const v = Math.abs(x);\n    if (a[v - 1] < 0) rep = v;\n    else a[v - 1] = -a[v - 1];\n  }\n  for (let i = 0; i < a.length; i++) if (a[i] > 0) miss = i + 1;\n  return [rep, miss];\n}",
+   "java": "static int[] missingAndRepeating(int[] a) {\n    int rep = -1, miss = -1;\n    for (int x : a) {\n        int v = Math.abs(x);\n        if (a[v - 1] < 0) rep = v;\n        else a[v - 1] = -a[v - 1];\n    }\n    for (int i = 0; i < a.length; i++) if (a[i] > 0) miss = i + 1;\n    return new int[]{rep, miss};\n}",
+   "cpp": "vector<int> missingAndRepeating(vector<int> a) {\n    int rep = -1, miss = -1;\n    for (size_t i = 0; i < a.size(); i++) {\n        int v = abs(a[i]);\n        if (a[v - 1] < 0) rep = v;\n        else a[v - 1] = -a[v - 1];\n    }\n    for (size_t i = 0; i < a.size(); i++) if (a[i] > 0) miss = i + 1;\n    return {rep, miss};\n}"
+  },
+  "visual": null,
+  "pattern": "Mark by negating",
+  "problems": [
+   "missing-and-repeating"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Matrix in place: transpose, then reverse",
+  "points": [
+   "Recognise it: \"rotate the image / matrix by 90 degrees\", often \"in place\".",
+   "Clockwise: transpose (swap m[i][j] with m[j][i] for every j > i), then reverse each row. Anticlockwise: reverse each row first, then transpose. 180 degrees: reverse the order of the rows and reverse each row.",
+   "Without in-place: new cell res[j][n - 1 - i] = m[i][j] does the clockwise rotation directly with an extra n x n grid.",
+   "Time O(n^2), which is the size of the matrix, extra space O(1).",
+   "Common mistake: transposing with j starting at 0. Every pair is swapped twice and the matrix ends up unchanged."
+  ],
+  "code": {
+   "python": "def rotate90(m):\n    n = len(m)\n    for i in range(n):\n        for j in range(i + 1, n):          # only above the diagonal\n            m[i][j], m[j][i] = m[j][i], m[i][j]\n    for row in m:\n        row.reverse()\n    return m",
+   "javascript": "function rotate90(m) {\n  const n = m.length;\n  for (let i = 0; i < n; i++)\n    for (let j = i + 1; j < n; j++) {\n      const t = m[i][j]; m[i][j] = m[j][i]; m[j][i] = t;\n    }\n  for (const row of m) row.reverse();\n  return m;\n}",
+   "java": "static int[][] rotate90(int[][] m) {\n    int n = m.length;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++) {\n            int t = m[i][j]; m[i][j] = m[j][i]; m[j][i] = t;\n        }\n    for (int[] row : m)\n        for (int l = 0, r = n - 1; l < r; l++, r--) {\n            int t = row[l]; row[l] = row[r]; row[r] = t;\n        }\n    return m;\n}",
+   "cpp": "vector<vector<int>> rotate90(vector<vector<int>> m) {\n    int n = m.size();\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++) swap(m[i][j], m[j][i]);\n    for (auto& row : m) reverse(row.begin(), row.end());\n    return m;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 620 212\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"620\" height=\"212\" fill=\"#ffffff\"/><defs><marker id=\"mm\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#94a3b8\"/></marker></defs><text x=\"90\" y=\"36\" text-anchor=\"middle\" font-weight=\"bold\">matrix</text><rect x=\"30\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"50\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"70\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"90\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"110\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"130\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"30\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"50\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"70\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"90\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"110\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"130\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"30\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"50\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"70\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"90\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">8</text><rect x=\"110\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"130\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">9</text><text x=\"300\" y=\"36\" text-anchor=\"middle\" font-weight=\"bold\">1. transpose</text><rect x=\"240\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"260\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"280\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"300\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"320\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"340\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"240\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"260\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"280\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"300\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"320\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"340\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">8</text><rect x=\"240\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"260\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"280\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"300\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"320\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"340\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">9</text><text x=\"510\" y=\"36\" text-anchor=\"middle\" font-weight=\"bold\">2. reverse each row</text><rect x=\"450\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"470\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"490\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"510\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"530\" y=\"50\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"550\" y=\"75\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"450\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"470\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">8</text><rect x=\"490\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"510\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"530\" y=\"90\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"550\" y=\"115\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"450\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"470\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">9</text><rect x=\"490\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"510\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"530\" y=\"130\" width=\"40\" height=\"40\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"550\" y=\"155\" text-anchor=\"middle\" font-family=\"monospace\">3</text><line x1=\"162\" y1=\"110\" x2=\"232\" y2=\"110\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#mm)\"/><line x1=\"372\" y1=\"110\" x2=\"442\" y2=\"110\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#mm)\"/><text x=\"310\" y=\"198\" text-anchor=\"middle\" font-size=\"13\">swap a[i][j] with a[j][i] for j &gt; i (blue diagonal stays), then reverse each row</text></svg>",
+   "caption": "Rotating clockwise: transpose across the diagonal, then reverse every row."
+  },
+  "pattern": "Transpose and reverse",
+  "problems": [
+   "rotate-image"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Shrinking boundaries (spiral walk)",
+  "points": [
+   "Recognise it: \"spiral order\", \"layer by layer\", \"walk the border and move inwards\".",
+   "Keep four borders: top, bottom, left, right. Walk the top row left to right, then top++. The right column downwards, then right--. The bottom row right to left, then bottom--. The left column upwards, then left++.",
+   "Before the bottom row and the left column, check top <= bottom and left <= right again, or a single middle row or column is printed twice.",
+   "Every cell is visited once: time O(r x c), extra space O(1) besides the output."
+  ],
+  "code": {
+   "python": "def spiral(m):\n    out = []\n    top, bottom, left, right = 0, len(m) - 1, 0, len(m[0]) - 1\n    while top <= bottom and left <= right:\n        for j in range(left, right + 1):\n            out.append(m[top][j])\n        top += 1\n        for i in range(top, bottom + 1):\n            out.append(m[i][right])\n        right -= 1\n        if top <= bottom:\n            for j in range(right, left - 1, -1):\n                out.append(m[bottom][j])\n            bottom -= 1\n        if left <= right:\n            for i in range(bottom, top - 1, -1):\n                out.append(m[i][left])\n            left += 1\n    return out",
+   "javascript": "function spiral(m) {\n  const out = [];\n  let top = 0, bottom = m.length - 1, left = 0, right = m[0].length - 1;\n  while (top <= bottom && left <= right) {\n    for (let j = left; j <= right; j++) out.push(m[top][j]);\n    top++;\n    for (let i = top; i <= bottom; i++) out.push(m[i][right]);\n    right--;\n    if (top <= bottom) {\n      for (let j = right; j >= left; j--) out.push(m[bottom][j]);\n      bottom--;\n    }\n    if (left <= right) {\n      for (let i = bottom; i >= top; i--) out.push(m[i][left]);\n      left++;\n    }\n  }\n  return out;\n}",
+   "java": "static int[] spiral(int[][] m) {\n    int r = m.length, c = m[0].length, k = 0;\n    int[] out = new int[r * c];\n    int top = 0, bottom = r - 1, left = 0, right = c - 1;\n    while (top <= bottom && left <= right) {\n        for (int j = left; j <= right; j++) out[k++] = m[top][j];\n        top++;\n        for (int i = top; i <= bottom; i++) out[k++] = m[i][right];\n        right--;\n        if (top <= bottom) {\n            for (int j = right; j >= left; j--) out[k++] = m[bottom][j];\n            bottom--;\n        }\n        if (left <= right) {\n            for (int i = bottom; i >= top; i--) out[k++] = m[i][left];\n            left++;\n        }\n    }\n    return out;\n}",
+   "cpp": "vector<int> spiral(const vector<vector<int>>& m) {\n    vector<int> out;\n    int top = 0, bottom = m.size() - 1, left = 0, right = m[0].size() - 1;\n    while (top <= bottom && left <= right) {\n        for (int j = left; j <= right; j++) out.push_back(m[top][j]);\n        top++;\n        for (int i = top; i <= bottom; i++) out.push_back(m[i][right]);\n        right--;\n        if (top <= bottom) {\n            for (int j = right; j >= left; j--) out.push_back(m[bottom][j]);\n            bottom--;\n        }\n        if (left <= right) {\n            for (int i = bottom; i >= top; i--) out.push_back(m[i][left]);\n            left++;\n        }\n    }\n    return out;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 252\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"252\" fill=\"#ffffff\"/><defs><marker id=\"mb\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker><marker id=\"mo\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><rect x=\"70\" y=\"44\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"98\" y=\"77\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"126\" y=\"44\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"154\" y=\"77\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"182\" y=\"44\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"210\" y=\"77\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"238\" y=\"44\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"266\" y=\"77\" text-anchor=\"middle\" font-family=\"monospace\">4</text><rect x=\"70\" y=\"100\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"98\" y=\"133\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"126\" y=\"100\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"154\" y=\"133\" text-anchor=\"middle\" font-family=\"monospace\">6</text><rect x=\"182\" y=\"100\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"210\" y=\"133\" text-anchor=\"middle\" font-family=\"monospace\">7</text><rect x=\"238\" y=\"100\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"266\" y=\"133\" text-anchor=\"middle\" font-family=\"monospace\">8</text><rect x=\"70\" y=\"156\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"98\" y=\"189\" text-anchor=\"middle\" font-family=\"monospace\">9</text><rect x=\"126\" y=\"156\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"154\" y=\"189\" text-anchor=\"middle\" font-family=\"monospace\">10</text><rect x=\"182\" y=\"156\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"210\" y=\"189\" text-anchor=\"middle\" font-family=\"monospace\">11</text><rect x=\"238\" y=\"156\" width=\"56\" height=\"56\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"266\" y=\"189\" text-anchor=\"middle\" font-family=\"monospace\">12</text><line x1=\"111\" y1=\"72\" x2=\"141\" y2=\"72\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"167\" y1=\"72\" x2=\"197\" y2=\"72\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"223\" y1=\"72\" x2=\"253\" y2=\"72\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"266\" y1=\"85\" x2=\"266\" y2=\"115\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"266\" y1=\"141\" x2=\"266\" y2=\"171\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"253\" y1=\"184\" x2=\"223\" y2=\"184\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"197\" y1=\"184\" x2=\"167\" y2=\"184\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"141\" y1=\"184\" x2=\"111\" y2=\"184\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"98\" y1=\"171\" x2=\"98\" y2=\"141\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#mb)\"/><line x1=\"111\" y1=\"128\" x2=\"141\" y2=\"128\" stroke=\"#ea580c\" stroke-width=\"1.6\" marker-end=\"url(#mo)\"/><line x1=\"167\" y1=\"128\" x2=\"197\" y2=\"128\" stroke=\"#ea580c\" stroke-width=\"1.6\" marker-end=\"url(#mo)\"/><text x=\"62\" y=\"77\" text-anchor=\"end\" font-size=\"12\" fill=\"#94a3b8\">top</text><text x=\"62\" y=\"189\" text-anchor=\"end\" font-size=\"12\" fill=\"#94a3b8\">bottom</text><text x=\"98\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">left</text><text x=\"266\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">right</text><text x=\"320\" y=\"66\" font-size=\"13\">1. top row, left to right; top++</text><text x=\"320\" y=\"88\" font-size=\"13\">2. right column, downwards; right--</text><text x=\"320\" y=\"110\" font-size=\"13\">3. bottom row, right to left; bottom--</text><text x=\"320\" y=\"132\" font-size=\"13\">4. left column, upwards; left++</text><text x=\"320\" y=\"154\" font-size=\"13\">repeat while top &lt;= bottom</text><text x=\"320\" y=\"176\" font-size=\"13\">and left &lt;= right (orange: lap 2)</text><text x=\"70\" y=\"238\" font-family=\"monospace\">order: 1 2 3 4 8 12 11 10 9 5 6 7</text></svg>",
+   "caption": "Spiral order of a 3 x 4 matrix: the outer lap (blue) shrinks the four borders, then the inner lap (orange) finishes."
+  },
+  "pattern": "Shrinking boundaries",
+  "problems": [
+   "spiral-matrix"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Mark first, change later",
+  "points": [
+   "Recognise it: one cell's value changes its whole row or column (\"set row and column to zero\"). Changing cells while you scan would wrongly spread the change.",
+   "Pass 1: record which rows and which columns contain a 0 (two boolean arrays). Pass 2: set m[i][j] = 0 when row i or column j is marked.",
+   "Time O(r x c), extra space O(r + c).",
+   "O(1) space version: use row 0 and column 0 as the marker arrays. First remember in two flags whether row 0 and column 0 themselves contain a 0. Mark m[i][0] = m[0][j] = 0 for every zero with i, j >= 1. Clear cells (i, j >= 1) using the markers, then clear row 0 and column 0 using the flags.",
+   "Common mistake: writing zeros during the first scan, so later cells see zeros that were not there at the start."
+  ],
+  "code": {
+   "python": "def set_zeroes(m):\n    r, c = len(m), len(m[0])\n    zero_row = [False] * r\n    zero_col = [False] * c\n    for i in range(r):\n        for j in range(c):\n            if m[i][j] == 0:\n                zero_row[i] = zero_col[j] = True\n    for i in range(r):\n        for j in range(c):\n            if zero_row[i] or zero_col[j]:\n                m[i][j] = 0\n    return m",
+   "javascript": "function setZeroes(m) {\n  const r = m.length, c = m[0].length;\n  const zeroRow = new Array(r).fill(false), zeroCol = new Array(c).fill(false);\n  for (let i = 0; i < r; i++)\n    for (let j = 0; j < c; j++)\n      if (m[i][j] === 0) { zeroRow[i] = true; zeroCol[j] = true; }\n  for (let i = 0; i < r; i++)\n    for (let j = 0; j < c; j++)\n      if (zeroRow[i] || zeroCol[j]) m[i][j] = 0;\n  return m;\n}",
+   "java": "static int[][] setZeroes(int[][] m) {\n    int r = m.length, c = m[0].length;\n    boolean[] zeroRow = new boolean[r], zeroCol = new boolean[c];\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++)\n            if (m[i][j] == 0) { zeroRow[i] = true; zeroCol[j] = true; }\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++)\n            if (zeroRow[i] || zeroCol[j]) m[i][j] = 0;\n    return m;\n}",
+   "cpp": "vector<vector<int>> setZeroes(vector<vector<int>> m) {\n    int r = m.size(), c = m[0].size();\n    vector<bool> zeroRow(r, false), zeroCol(c, false);\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++)\n            if (m[i][j] == 0) zeroRow[i] = zeroCol[j] = true;\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++)\n            if (zeroRow[i] || zeroCol[j]) m[i][j] = 0;\n    return m;\n}"
+  },
+  "visual": null,
+  "pattern": "Mark first, change later",
+  "problems": [
+   "set-matrix-zeroes"
+  ]
+ },
+ {
+  "level": "Intermediate",
+  "tag": "Pattern",
+  "title": "Intervals: sort by start, then merge",
+  "points": [
+   "Recognise it: a list of [start, end] pairs and the words overlap, merge, meeting rooms, free time, insert.",
+   "Merge: sort by start. Go through the intervals; if the next start <= the end of the last merged interval, extend that end to max(end, next end); otherwise start a new merged interval.",
+   "Insert into sorted, non-overlapping intervals: copy every interval that ends before the new one starts; merge every interval with start <= new end into the new one (new = [min of starts, max of ends]); add it; copy the rest. No sorting needed: O(n).",
+   "Merge costs O(n log n) for the sort plus O(n) for the scan.",
+   "Read the touching rule: here [1, 4] and [4, 5] merge, so the test is start <= end (use < if touching intervals must stay apart).",
+   "Common mistake: setting the merged end to the next end without max(). [1, 10] followed by [2, 3] must stay [1, 10]."
+  ],
+  "code": {
+   "python": "def merge(intervals):\n    intervals.sort(key=lambda iv: iv[0])\n    out = []\n    for s, e in intervals:\n        if out and s <= out[-1][1]:          # overlaps or touches\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out",
+   "javascript": "function merge(intervals) {\n  intervals.sort((x, y) => x[0] - y[0]);\n  const out = [];\n  for (const [s, e] of intervals) {\n    if (out.length && s <= out[out.length - 1][1])\n      out[out.length - 1][1] = Math.max(out[out.length - 1][1], e);\n    else out.push([s, e]);\n  }\n  return out;\n}",
+   "java": "static int[][] merge(int[][] intervals) {\n    Arrays.sort(intervals, (x, y) -> Integer.compare(x[0], y[0]));\n    List<int[]> out = new ArrayList<>();\n    for (int[] iv : intervals) {\n        if (!out.isEmpty() && iv[0] <= out.get(out.size() - 1)[1]) {\n            int[] last = out.get(out.size() - 1);\n            last[1] = Math.max(last[1], iv[1]);\n        } else {\n            out.add(new int[]{iv[0], iv[1]});\n        }\n    }\n    return out.toArray(new int[0][]);\n}",
+   "cpp": "vector<vector<int>> merge(vector<vector<int>> intervals) {\n    sort(intervals.begin(), intervals.end());\n    vector<vector<int>> out;\n    for (auto& iv : intervals) {\n        if (!out.empty() && iv[0] <= out.back()[1])\n            out.back()[1] = max(out.back()[1], iv[1]);\n        else\n            out.push_back(iv);\n    }\n    return out;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 210\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"210\" fill=\"#ffffff\"/><text x=\"20\" y=\"75\" font-weight=\"bold\">input</text><line x1=\"130\" y1=\"50\" x2=\"190\" y2=\"50\" stroke=\"#2563eb\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"160\" y=\"38\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">[1, 3]</text><line x1=\"340\" y1=\"50\" x2=\"400\" y2=\"50\" stroke=\"#2563eb\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"370\" y=\"38\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">[8, 10]</text><line x1=\"550\" y1=\"50\" x2=\"640\" y2=\"50\" stroke=\"#2563eb\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"595\" y=\"38\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">[15, 18]</text><line x1=\"160\" y1=\"80\" x2=\"280\" y2=\"80\" stroke=\"#2563eb\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"220\" y=\"102\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">[2, 6]</text><line x1=\"100\" y1=\"130\" x2=\"640\" y2=\"130\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"126\" x2=\"100\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"100\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><line x1=\"160\" y1=\"126\" x2=\"160\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><line x1=\"220\" y1=\"126\" x2=\"220\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"220\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><line x1=\"280\" y1=\"126\" x2=\"280\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"280\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><line x1=\"340\" y1=\"126\" x2=\"340\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"340\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">8</text><line x1=\"400\" y1=\"126\" x2=\"400\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"400\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">10</text><line x1=\"460\" y1=\"126\" x2=\"460\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"460\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">12</text><line x1=\"520\" y1=\"126\" x2=\"520\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"520\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">14</text><line x1=\"580\" y1=\"126\" x2=\"580\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"580\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">16</text><line x1=\"640\" y1=\"126\" x2=\"640\" y2=\"134\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><text x=\"640\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">18</text><text x=\"20\" y=\"178\" font-weight=\"bold\">merged</text><line x1=\"130\" y1=\"174\" x2=\"280\" y2=\"174\" stroke=\"#16a34a\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"205\" y=\"198\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">[1, 6]</text><line x1=\"340\" y1=\"174\" x2=\"400\" y2=\"174\" stroke=\"#16a34a\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"370\" y=\"198\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">[8, 10]</text><line x1=\"550\" y1=\"174\" x2=\"640\" y2=\"174\" stroke=\"#16a34a\" stroke-width=\"8\" stroke-linecap=\"round\"/><text x=\"595\" y=\"198\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\">[15, 18]</text></svg>",
+   "caption": "After sorting by start, [1, 3] and [2, 6] overlap and merge into [1, 6]; the others stay apart."
+  },
+  "pattern": "Merge intervals",
+  "problems": [
+   "merge-intervals",
+   "insert-interval"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Two pointers with left and right maximums",
+  "points": [
+   "Recognise it: water, rain, container, \"bounded by the tallest bar on each side\".",
+   "Water above bar i = min(tallest bar on its left, tallest on its right) - height[i]. Simple version: build prefix maximums L and suffix maximums R (O(n) space) and add min(L[i], R[i]) - h[i].",
+   "O(1) space: pointers l and r at both ends, with lmax and rmax. If h[l] < h[r], the right side already has a bar taller than h[l], so the water at l depends only on lmax: add lmax - h[l] and move l. Otherwise do the same on the right.",
+   "Time O(n), extra space O(1).",
+   "Common mistake: using max instead of min, or forgetting to update lmax / rmax before subtracting (which can give negative water)."
+  ],
+  "code": {
+   "python": "def trap(h):\n    l, r = 0, len(h) - 1\n    lmax = rmax = water = 0\n    while l < r:\n        if h[l] < h[r]:\n            lmax = max(lmax, h[l])\n            water += lmax - h[l]\n            l += 1\n        else:\n            rmax = max(rmax, h[r])\n            water += rmax - h[r]\n            r -= 1\n    return water",
+   "javascript": "function trap(h) {\n  let l = 0, r = h.length - 1, lmax = 0, rmax = 0, water = 0;\n  while (l < r) {\n    if (h[l] < h[r]) {\n      lmax = Math.max(lmax, h[l]);\n      water += lmax - h[l];\n      l++;\n    } else {\n      rmax = Math.max(rmax, h[r]);\n      water += rmax - h[r];\n      r--;\n    }\n  }\n  return water;\n}",
+   "java": "static int trap(int[] h) {\n    int l = 0, r = h.length - 1, lmax = 0, rmax = 0, water = 0;\n    while (l < r) {\n        if (h[l] < h[r]) {\n            lmax = Math.max(lmax, h[l]);\n            water += lmax - h[l];\n            l++;\n        } else {\n            rmax = Math.max(rmax, h[r]);\n            water += rmax - h[r];\n            r--;\n        }\n    }\n    return water;\n}",
+   "cpp": "int trap(const vector<int>& h) {\n    int l = 0, r = (int)h.size() - 1, lmax = 0, rmax = 0, water = 0;\n    while (l < r) {\n        if (h[l] < h[r]) {\n            lmax = max(lmax, h[l]);\n            water += lmax - h[l];\n            l++;\n        } else {\n            rmax = max(rmax, h[r]);\n            water += rmax - h[r];\n            r--;\n        }\n    }\n    return water;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 234\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"600\" height=\"234\" fill=\"#ffffff\"/><text x=\"300\" y=\"24\" text-anchor=\"middle\" font-size=\"13\">water at i = min(tallest on the left, tallest on the right) - height[i]</text><text x=\"80\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"102\" y=\"144\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"120\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"142\" y=\"144\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"160\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"182\" y=\"108\" width=\"36\" height=\"72\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"200\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"222\" y=\"144\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><rect x=\"222\" y=\"108\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"240\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><rect x=\"262\" y=\"108\" width=\"36\" height=\"72\" rx=\"0\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"280\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">5</text><rect x=\"302\" y=\"144\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><rect x=\"302\" y=\"108\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"320\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">6</text><rect x=\"342\" y=\"72\" width=\"36\" height=\"108\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"360\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">7</text><rect x=\"382\" y=\"108\" width=\"36\" height=\"72\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"400\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">8</text><rect x=\"422\" y=\"144\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><rect x=\"422\" y=\"108\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"440\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">9</text><rect x=\"462\" y=\"108\" width=\"36\" height=\"72\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"480\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">10</text><rect x=\"502\" y=\"144\" width=\"36\" height=\"36\" rx=\"0\" fill=\"#94a3b8\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"520\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">11</text><line x1=\"60\" y1=\"180\" x2=\"540\" y2=\"180\" stroke=\"#1f2937\" stroke-width=\"1\"/><text x=\"300\" y=\"222\" text-anchor=\"middle\" font-size=\"13\" fill=\"#2563eb\">heights 0 1 0 2 1 0 1 3 2 1 2 1: blue cells hold water, total = 6</text></svg>",
+   "caption": "Each blue cell is water: its level is the lower of the tallest bars on its two sides; the total here is 6."
+  },
+  "pattern": "Two pointers with running maximums",
+  "problems": [
+   "trapping-rain-water"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Cyclic sort: put every value in its own slot",
+  "points": [
+   "Recognise it: \"smallest missing positive\", \"all numbers that disappeared\", values should be 1..n, and O(n) time with O(1) space.",
+   "The answer is always in 1..n + 1, so values <= 0 or > n can be ignored.",
+   "For each i: while a[i] is in 1..n and a[a[i] - 1] != a[i], swap a[i] into its slot a[i] - 1. Then scan: the first i with a[i] != i + 1 gives the answer i + 1; if all fit, the answer is n + 1.",
+   "Each swap puts one value into its final slot, so there are at most n swaps in total: time O(n), extra space O(1).",
+   "Common mistake: in Python, a[i], a[a[i] - 1] = a[a[i] - 1], a[i] uses the new a[i] for the second index. Save j = a[i] - 1 first. Also, the check a[a[i] - 1] != a[i] (not a[i] != i + 1) stops an endless loop on duplicates."
+  ],
+  "code": {
+   "python": "def first_missing_positive(a):\n    n = len(a)\n    for i in range(n):\n        while 1 <= a[i] <= n and a[a[i] - 1] != a[i]:\n            j = a[i] - 1                 # the slot of value a[i]\n            a[i], a[j] = a[j], a[i]\n    for i in range(n):\n        if a[i] != i + 1:\n            return i + 1\n    return n + 1",
+   "javascript": "function firstMissingPositive(a) {\n  const n = a.length;\n  for (let i = 0; i < n; i++) {\n    while (a[i] >= 1 && a[i] <= n && a[a[i] - 1] !== a[i]) {\n      const j = a[i] - 1;\n      const t = a[i]; a[i] = a[j]; a[j] = t;\n    }\n  }\n  for (let i = 0; i < n; i++) if (a[i] !== i + 1) return i + 1;\n  return n + 1;\n}",
+   "java": "static int firstMissingPositive(int[] a) {\n    int n = a.length;\n    for (int i = 0; i < n; i++) {\n        while (a[i] >= 1 && a[i] <= n && a[a[i] - 1] != a[i]) {\n            int j = a[i] - 1;\n            int t = a[i]; a[i] = a[j]; a[j] = t;\n        }\n    }\n    for (int i = 0; i < n; i++) if (a[i] != i + 1) return i + 1;\n    return n + 1;\n}",
+   "cpp": "int firstMissingPositive(vector<int> a) {\n    int n = a.size();\n    for (int i = 0; i < n; i++)\n        while (a[i] >= 1 && a[i] <= n && a[a[i] - 1] != a[i])\n            swap(a[i], a[a[i] - 1]);   // fine in C++: both sides are read first\n    for (int i = 0; i < n; i++) if (a[i] != i + 1) return i + 1;\n    return n + 1;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 196\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"650\" height=\"196\" fill=\"#ffffff\"/><defs><marker id=\"mm\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#94a3b8\"/></marker></defs><text x=\"20\" y=\"73\" font-weight=\"bold\">before</text><rect x=\"190\" y=\"50\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"218\" y=\"73\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"218\" y=\"43\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"246\" y=\"50\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"274\" y=\"73\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"274\" y=\"43\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"302\" y=\"50\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"330\" y=\"73\" text-anchor=\"middle\" font-family=\"monospace\">-1</text><text x=\"330\" y=\"43\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"358\" y=\"50\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"386\" y=\"73\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"386\" y=\"43\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><text x=\"20\" y=\"153\" font-weight=\"bold\">after placing</text><rect x=\"190\" y=\"130\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"218\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"246\" y=\"130\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"274\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">-1</text><rect x=\"302\" y=\"130\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"330\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"358\" y=\"130\" width=\"56\" height=\"36\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"386\" y=\"153\" text-anchor=\"middle\" font-family=\"monospace\">4</text><line x1=\"218\" y1=\"88\" x2=\"330\" y2=\"127\" stroke=\"#94a3b8\" stroke-width=\"1.3\" marker-end=\"url(#mm)\"/><line x1=\"274\" y1=\"88\" x2=\"386\" y2=\"127\" stroke=\"#94a3b8\" stroke-width=\"1.3\" marker-end=\"url(#mm)\"/><line x1=\"386\" y1=\"88\" x2=\"218\" y2=\"127\" stroke=\"#94a3b8\" stroke-width=\"1.3\" marker-end=\"url(#mm)\"/><text x=\"218\" y=\"184\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">wants 1</text><text x=\"274\" y=\"184\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">wants 2</text><text x=\"330\" y=\"184\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">wants 3</text><text x=\"386\" y=\"184\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">wants 4</text><text x=\"430\" y=\"112\" font-size=\"13\">value v goes to index v - 1;</text><text x=\"430\" y=\"130\" font-size=\"13\">-1 has no slot, it stays</text><text x=\"430\" y=\"154\" font-size=\"13\" fill=\"#ea580c\">first a[i] != i + 1 is at i = 1,</text><text x=\"430\" y=\"172\" font-size=\"13\" fill=\"#16a34a\" font-weight=\"bold\">so the answer is 2</text></svg>",
+   "caption": "Cyclic sort on 3 4 -1 1: each value moves to index value - 1, and the first slot that does not hold its own value gives 2."
+  },
+  "pattern": "Cyclic sort",
+  "problems": [
+   "first-missing-positive"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Floyd's cycle detection on indexes",
+  "points": [
+   "Recognise it: n + 1 values in 1..n, find the repeated one, without changing the array and with O(1) extra space.",
+   "Read the array as a linked list: from index i go to index a[i]. Since two indexes hold the same value, two arrows enter that index, so the walk from 0 runs into a cycle whose entrance is the duplicate.",
+   "Phase 1: slow moves one step (slow = a[slow]), fast moves two (fast = a[a[fast]]) until they meet inside the cycle. Phase 2: put slow back at the start; move both one step at a time; they meet at the cycle entrance.",
+   "Time O(n), extra space O(1), array untouched. The same trick finds the start of a cycle in a linked list.",
+   "Other options: a seen-array (O(n) space), sorting (changes the array), or binary search on the value: count how many values are <= mid (O(n log n))."
+  ],
+  "code": {
+   "python": "def find_duplicate(a):\n    slow = fast = a[0]\n    while True:\n        slow = a[slow]\n        fast = a[a[fast]]\n        if slow == fast:\n            break\n    slow = a[0]\n    while slow != fast:\n        slow = a[slow]\n        fast = a[fast]\n    return slow",
+   "javascript": "function findDuplicate(a) {\n  let slow = a[0], fast = a[0];\n  do {\n    slow = a[slow];\n    fast = a[a[fast]];\n  } while (slow !== fast);\n  slow = a[0];\n  while (slow !== fast) {\n    slow = a[slow];\n    fast = a[fast];\n  }\n  return slow;\n}",
+   "java": "static int findDuplicate(int[] a) {\n    int slow = a[0], fast = a[0];\n    do {\n        slow = a[slow];\n        fast = a[a[fast]];\n    } while (slow != fast);\n    slow = a[0];\n    while (slow != fast) {\n        slow = a[slow];\n        fast = a[fast];\n    }\n    return slow;\n}",
+   "cpp": "int findDuplicate(const vector<int>& a) {\n    int slow = a[0], fast = a[0];\n    do {\n        slow = a[slow];\n        fast = a[a[fast]];\n    } while (slow != fast);\n    slow = a[0];\n    while (slow != fast) {\n        slow = a[slow];\n        fast = a[fast];\n    }\n    return slow;\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 214\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"214\" fill=\"#ffffff\"/><defs><marker id=\"mb\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#2563eb\"/></marker><marker id=\"mo\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#ea580c\"/></marker></defs><rect x=\"60\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"84\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">1</text><text x=\"84\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">0</text><rect x=\"108\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"132\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">3</text><text x=\"132\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">1</text><rect x=\"156\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"180\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"180\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">2</text><rect x=\"204\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"228\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"228\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">3</text><rect x=\"252\" y=\"40\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"276\" y=\"63\" text-anchor=\"middle\" font-family=\"monospace\">2</text><text x=\"276\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">4</text><text x=\"330\" y=\"55\" font-size=\"13\">read a[i] as an edge i -&gt; a[i]</text><text x=\"330\" y=\"74\" font-size=\"13\">values are 1..n, so index 0 is never a target</text><circle cx=\"80\" cy=\"140\" r=\"18\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"80\" y=\"145\" text-anchor=\"middle\" font-family=\"monospace\">0</text><circle cx=\"180\" cy=\"140\" r=\"18\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"180\" y=\"145\" text-anchor=\"middle\" font-family=\"monospace\">1</text><circle cx=\"280\" cy=\"140\" r=\"18\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"280\" y=\"145\" text-anchor=\"middle\" font-family=\"monospace\">3</text><circle cx=\"380\" cy=\"140\" r=\"18\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"380\" y=\"145\" text-anchor=\"middle\" font-family=\"monospace\">2</text><circle cx=\"480\" cy=\"140\" r=\"18\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"480\" y=\"145\" text-anchor=\"middle\" font-family=\"monospace\">4</text><line x1=\"99\" y1=\"140\" x2=\"160\" y2=\"140\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><line x1=\"199\" y1=\"140\" x2=\"260\" y2=\"140\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><line x1=\"299\" y1=\"140\" x2=\"360\" y2=\"140\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><line x1=\"399\" y1=\"140\" x2=\"460\" y2=\"140\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#mb)\"/><path d=\"M480,159 Q430,200 383,160\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"1.5\" marker-end=\"url(#mo)\"/><text x=\"430\" y=\"200\" text-anchor=\"middle\" font-size=\"12\" fill=\"#ea580c\">back to 2</text><text x=\"520\" y=\"134\" font-size=\"13\">two arrows enter 2:</text><text x=\"520\" y=\"152\" font-size=\"13\" fill=\"#16a34a\">the cycle starts at 2,</text><text x=\"520\" y=\"170\" font-size=\"13\" fill=\"#16a34a\">the duplicate value</text></svg>",
+   "caption": "For 1 3 4 2 2 the walk 0 -> 1 -> 3 -> 2 -> 4 -> 2 loops; the loop starts at 2, the duplicate."
+  },
+  "pattern": "Floyd cycle on indexes",
+  "problems": [
+   "find-duplicate-number"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pattern",
+  "title": "Merge sort counting (inversions and pairs)",
+  "points": [
+   "Recognise it: count pairs i < j with a condition comparing a[i] and a[j] (a[i] > a[j], a[i] > 2 x a[j]) and n up to 10^5, so the O(n^2) double loop is too slow.",
+   "Sort with merge sort. Pairs inside each half are counted by the recursive calls; only pairs with i in the left half and j in the right half are left, and both halves are now sorted.",
+   "Inversions: while merging, when a right element a[j] is placed before the left element a[i], it is smaller than every element still waiting in the left half: add mid - i.",
+   "Reverse pairs: before merging, use a second pointer: for each i in the left half, move j forward while a[i] > 2 x a[j] (in 64-bit, since 2 x a[j] can overflow), then add j - mid. Then merge normally.",
+   "Time O(n log n), extra space O(n). The count can reach n(n - 1)/2, about 5 x 10^9: use long / long long."
+  ],
+  "code": {
+   "python": "def count_inversions(a):\n    a = a[:]\n    tmp = [0] * len(a)\n\n    def sort(lo, hi):                # sorts a[lo:hi], returns its inversions\n        if hi - lo < 2:\n            return 0\n        mid = (lo + hi) // 2\n        cnt = sort(lo, mid) + sort(mid, hi)\n        i, j = lo, mid\n        for k in range(lo, hi):\n            if j == hi or (i < mid and a[i] <= a[j]):\n                tmp[k] = a[i]\n                i += 1\n            else:\n                tmp[k] = a[j]\n                j += 1\n                cnt += mid - i       # a[j] beats all of a[i:mid]\n        a[lo:hi] = tmp[lo:hi]\n        return cnt\n\n    return sort(0, len(a))",
+   "javascript": "function sortCount(a, tmp, lo, hi) {\n  if (hi - lo < 2) return 0;\n  const mid = (lo + hi) >> 1;\n  let cnt = sortCount(a, tmp, lo, mid) + sortCount(a, tmp, mid, hi);\n  let i = lo, j = mid;\n  for (let k = lo; k < hi; k++) {\n    if (j === hi || (i < mid && a[i] <= a[j])) tmp[k] = a[i++];\n    else { tmp[k] = a[j++]; cnt += mid - i; }\n  }\n  for (let k = lo; k < hi; k++) a[k] = tmp[k];\n  return cnt;\n}\n\nfunction countInversions(a) {\n  return sortCount(a.slice(), new Array(a.length), 0, a.length);\n}",
+   "java": "static long sortCount(int[] a, int[] tmp, int lo, int hi) {\n    if (hi - lo < 2) return 0;\n    int mid = (lo + hi) >>> 1;\n    long cnt = sortCount(a, tmp, lo, mid) + sortCount(a, tmp, mid, hi);\n    int i = lo, j = mid;\n    for (int k = lo; k < hi; k++) {\n        if (j == hi || (i < mid && a[i] <= a[j])) tmp[k] = a[i++];\n        else { tmp[k] = a[j++]; cnt += mid - i; }\n    }\n    System.arraycopy(tmp, lo, a, lo, hi - lo);\n    return cnt;\n}\n\nstatic long countInversions(int[] a) {\n    return sortCount(a.clone(), new int[a.length], 0, a.length);\n}",
+   "cpp": "long long sortCount(vector<int>& a, vector<int>& tmp, int lo, int hi) {\n    if (hi - lo < 2) return 0;\n    int mid = (lo + hi) / 2;\n    long long cnt = sortCount(a, tmp, lo, mid) + sortCount(a, tmp, mid, hi);\n    int i = lo, j = mid;\n    for (int k = lo; k < hi; k++) {\n        if (j == hi || (i < mid && a[i] <= a[j])) tmp[k] = a[i++];\n        else { tmp[k] = a[j++]; cnt += mid - i; }\n    }\n    copy(tmp.begin() + lo, tmp.begin() + hi, a.begin() + lo);\n    return cnt;\n}\n\nlong long countInversions(vector<int> a) {\n    vector<int> tmp(a.size());\n    return sortCount(a, tmp, 0, a.size());\n}"
+  },
+  "visual": {
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 204\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1f2937\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"204\" fill=\"#ffffff\"/><text x=\"132\" y=\"36\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\">left half (sorted)</text><rect x=\"60\" y=\"46\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"84\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">2</text><rect x=\"108\" y=\"46\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"132\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">5</text><rect x=\"156\" y=\"46\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"180\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">6</text><text x=\"332\" y=\"36\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\">right half (sorted)</text><rect x=\"260\" y=\"46\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"284\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"308\" y=\"46\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"332\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">3</text><rect x=\"356\" y=\"46\" width=\"48\" height=\"36\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"380\" y=\"69\" text-anchor=\"middle\" font-family=\"monospace\">4</text><text x=\"84\" y=\"100\" text-anchor=\"middle\" fill=\"#2563eb\" font-weight=\"bold\">i</text><text x=\"284\" y=\"100\" text-anchor=\"middle\" fill=\"#ea580c\" font-weight=\"bold\">j</text><path d=\"M62,112 V118 H202 V112\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"132\" y=\"134\" text-anchor=\"middle\" font-size=\"13\" fill=\"#16a34a\">all 3 still in the left half are &gt; 1</text><text x=\"430\" y=\"60\" font-size=\"13\">a[j] = 1 &lt; a[i] = 2:</text><text x=\"430\" y=\"78\" font-size=\"13\">place 1 first, and add</text><text x=\"430\" y=\"96\" font-size=\"13\" fill=\"#16a34a\" font-weight=\"bold\">mid - i = 3 inversions</text><text x=\"20\" y=\"178\" font-weight=\"bold\">merged</text><rect x=\"100\" y=\"156\" width=\"40\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"120\" y=\"178\" text-anchor=\"middle\" font-family=\"monospace\">1</text><rect x=\"140\" y=\"156\" width=\"40\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><rect x=\"180\" y=\"156\" width=\"40\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><rect x=\"220\" y=\"156\" width=\"40\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><rect x=\"260\" y=\"156\" width=\"40\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><rect x=\"300\" y=\"156\" width=\"40\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1\"/><text x=\"360\" y=\"178\" font-size=\"13\">(2,1) (5,1) (6,1) counted in one step</text></svg>",
+   "caption": "Merging 2 5 6 with 1 3 4: placing 1 first counts 3 inversions at once, one for each value still in the left half."
+  },
+  "pattern": "Merge sort counting",
+  "problems": [
+   "count-inversions",
+   "count-reverse-pairs"
+  ]
+ },
+ {
+  "level": "Advanced",
+  "tag": "Complexity",
+  "title": "Cheat sheet",
+  "points": [
+   "Access a[i]: O(1). Search in an unsorted array: O(n). Insert or delete in the middle: O(n). Append to a list / vector / ArrayList: O(1) on average.",
+   "O(n) time, O(1) extra space: running state, scan from the right, read / write pointers, reversal, next permutation, Dutch flag, Kadane, voting, mark by negating, cyclic sort, Floyd, trapping rain water.",
+   "O(n) time, O(n) space: counting array, prefix / suffix arrays, a copy into a new array. O(n + m): merging two sorted arrays.",
+   "O(n log n): anything that sorts first (merge intervals, h-index by sorting) and merge sort counting (plus O(n) space).",
+   "Matrix r x c: every full walk is O(r x c). Transpose and spiral need O(1) extra; marking rows / columns needs O(r + c).",
+   "Budget: about 10^8 simple steps per second. n = 10^5 needs O(n log n) or better; O(n^2) is fine up to about n = 10^4; O(n^3) up to about 500.",
+   "Memory: 10^6 ints is about 4 MB (fine); a 10^4 x 10^4 int grid is 400 MB (too much)."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Pitfalls",
+  "title": "What loses marks",
+  "points": [
+   "Off by one: is the loop i < n or i <= n? Check the first and the last index it touches, and arrays of length 1.",
+   "Overflow: sums, products and pair counts can pass 2^31 - 1. Inversions need long; sum of squares for n = 10^5 needs long.",
+   "Wrong start values: max = 0 with negative numbers, Kadane returning 0 for an all-negative array, second largest returning the largest again on duplicates.",
+   "k larger than n in rotations: always k %= n.",
+   "JavaScript sort() without a comparator sorts numbers as text. Java Arrays.sort on int[][] needs a comparator for intervals.",
+   "Aliasing: b = a is the same array in Python, JavaScript and Java. Python [[0] * c] * r repeats one row r times.",
+   "Changing cells while scanning (set matrix zeroes) or changing a list while looping over it with for-each."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ },
+ {
+  "level": "Advanced",
+  "tag": "Interview tips",
+  "title": "How to talk through an array question",
+  "points": [
+   "Start by saying the brute force and its complexity (\"two loops, O(n^2)\"), then improve it. Interviewers want to see the step from slow to fast.",
+   "Ask: can values be negative or zero? Are there duplicates? Is it sorted? Can I change the input? What is n? Each answer points to a pattern.",
+   "Sorted input suggests two pointers or binary search; \"subarray\" suggests Kadane, prefix sums or a sliding window; \"in place\" suggests read / write pointers or swaps; values in 1..n suggest using values as indexes.",
+   "Trace your code on a tiny example out loud (3 to 5 elements), including one edge case: one element, all equal, all negative.",
+   "State time and space at the end, and mention the trade-off (\"O(n) space with a hash map, or O(1) with voting\").",
+   "Next topic: Strings, which are arrays of characters with a few extra rules."
+  ],
+  "code": null,
+  "visual": null,
+  "pattern": null,
+  "problems": null
+ }
+]

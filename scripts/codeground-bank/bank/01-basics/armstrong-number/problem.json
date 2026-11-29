@@ -1,0 +1,63 @@
+{
+ "key": "armstrong-number",
+ "order": 8,
+ "title": "Armstrong number",
+ "difficulty": "EASY",
+ "statement": "A number is an Armstrong number if it equals the sum of its digits, each raised to the power of the number of digits (153 = 1^3 + 5^3 + 3^3). Return true if n is an Armstrong number.\n\nConstraints: 0 <= n <= 10^9",
+ "inputFormat": [
+  "n: an integer"
+ ],
+ "hint": "Count the digits first, then add digit^count for every digit.",
+ "note": "The sum can pass 2^31 (999999999 gives 9 x 9^9, about 3.5 x 10^9): use long for it in Java and C++.",
+ "pattern": null,
+ "args": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returnType": "bool",
+ "cycle": false,
+ "answerOrder": null,
+ "timeLimitMs": 1000,
+ "tests": [
+  {
+   "input": "153",
+   "output": "true"
+  },
+  {
+   "input": "154",
+   "output": "false"
+  },
+  {
+   "input": "0",
+   "output": "true"
+  },
+  {
+   "input": "9474",
+   "output": "true"
+  }
+ ],
+ "hiddenTests": [
+  {
+   "input": "6",
+   "output": "true"
+  },
+  {
+   "input": "370",
+   "output": "true"
+  },
+  {
+   "input": "5",
+   "output": "true"
+  },
+  {
+   "input": "54748",
+   "output": "true"
+  },
+  {
+   "input": "407",
+   "output": "true"
+  }
+ ]
+}

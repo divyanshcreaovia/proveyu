@@ -1,0 +1,10 @@
+{
+ "key": "trees",
+ "title": "Trees and BST",
+ "summary": "Traverse binary trees in every order, solve problems with top-down and bottom-up recursion and level-order BFS, and use the BST order to search, insert, delete, validate and build trees.",
+ "order": 11,
+ "prerequisites": [
+  "recursion-backtracking",
+  "stack-queue"
+ ]
+}
