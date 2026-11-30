@@ -6,7 +6,7 @@ For every metric in the catalog and every dimension it allows, the CXO API (/api
 the same number is computed here independently: raw rows are read from the tables with plain SELECTs and counted / averaged in
 Python (none of the portal's SQL is reused). Read-only: nothing is written to the database.
 
-  BASE=http://localhost:8080 DB_NAME=proveyufinaldb DB_USER=... DB_PASS=... CXO_EMAIL=... CXO_PASSWORD=... \
+  BASE=http://localhost:8080 DB_NAME=proveyufinaldb DB_USER=... DB_PASS=... [DB_HOST=127.0.0.1 DB_PORT=3306] CXO_EMAIL=... CXO_PASSWORD=... \
     python3 scripts/verify_cxo_accuracy.py
 """
 import json
@@ -15,11 +15,12 @@ import subprocess
 import sys
 import urllib.request
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timedelta
 
 BASE = os.environ.get("BASE", "http://localhost:8080")
 DB = os.environ["DB_NAME"]
 TOL = 0.06
+COMPLETE = {"BRANCH", "TOPIC", "DIFFICULTY", "GENDER", "CGPA_BAND", "LANGUAGE", "TYPE", "STATUS", "TIER", "CTC_BAND", "ROUND", "STAGE", "BACKLOG", "TENTH_BAND", "TWELFTH_BAND"}
 ACTIVE = {"OFFERED", "ACCEPTED", "JOINED"}
 PLACED = {"ACCEPTED", "JOINED"}
 
@@ -35,7 +36,7 @@ def call(method, path, body=None, token=None):
 
 def rows(sql):
     env = dict(os.environ, MYSQL_PWD=os.environ.get("DB_PASS", ""))
-    out = subprocess.run(["mysql", "-h127.0.0.1", "-u" + os.environ.get("DB_USER", "root"), "-B", "--raw", DB, "-e", sql],
+    out = subprocess.run(["mysql", "-h" + os.environ.get("DB_HOST", "127.0.0.1"), "-P" + os.environ.get("DB_PORT", "3306"), "-u" + os.environ.get("DB_USER", "root"), "-B", "--raw", DB, "-e", sql],
                          capture_output=True, text=True, env=env, check=True).stdout.splitlines()
     if not out:
         return []
@@ -51,6 +52,40 @@ def month(v):
     return v[:7] if v else None
 
 
+def ist_month(v):
+    """A UTC datetime as the month in India (the portal counts Code ground days in IST)."""
+    return (datetime.strptime(v[:19], "%Y-%m-%d %H:%M:%S") + timedelta(minutes=330)).strftime("%Y-%m") if v else None
+
+
+def gender(g):
+    """Gender as the portal reads it, however the college typed it ("M", "male", "F", "Female" ...)."""
+    u = (g or "").strip().upper()
+    return "Male" if u in ("M", "MALE", "BOY", "MAN") else "Female" if u in ("F", "FEMALE", "GIRL", "WOMAN") else "Not given" if not u else "Other"
+
+
+def level(d):
+    return {"EASY": "Easy", "MEDIUM": "Medium", "HARD": "Hard"}.get((d or "").strip().upper(), "Unknown")
+
+
+def cgpa_band(c):
+    if c is None:
+        return "No CGPA"
+    c = float(c)
+    return "Below 6" if c < 6 else "6-7" if c < 7 else "7-8" if c < 8 else "8-9" if c < 9 else "9 and above"
+
+
+def backlog(s):
+    b = s.get("active_backlogs")
+    return "Not given" if b is None else "With backlogs" if int(b) > 0 else "No backlogs"
+
+
+def pband(v):
+    if v is None:
+        return "Not given"
+    v = float(v)
+    return "Below 60%" if v < 60 else "60-70%" if v < 70 else "70-80%" if v < 80 else "80-90%" if v < 90 else "90% and above"
+
+
 def rnd(x, d):
     return None if x is None else round(x + 1e-9, d)
 
@@ -64,16 +99,16 @@ def main():
 
     # ---------------- raw data (plain SELECTs only)
     branches = {r["id"]: r["code"] for r in rows(f"select id, code from college_branches where college_id='{C}'")}
-    students = rows(f"select id, user_id, branch_id, batch_year, status, first_name, last_name, roll_number, cgpa from college_students "
+    students = rows(f"select id, user_id, branch_id, batch_year, status, first_name, last_name, roll_number, cgpa, gender, active_backlogs, tenth_percent, twelfth_percent from college_students "
                     f"where college_id='{C}' and deleted_at is null")
     st = {s["id"]: s for s in students}
     by_user = {s["user_id"]: s for s in students if s["user_id"]}
     companies = {r["id"]: r for r in rows(f"select id, name, mou_status, deleted_at from college_companies where college_id='{C}'")}
     tiers = {r["tier_rank"]: r["name"] for r in rows(f"select tier_rank, name from college_tiers where college_id='{C}'")}
-    offers = [o for o in rows(f"select student_id, company_id, ctc_lpa, tier_rank, offer_date, status from college_offers where college_id='{C}'")
+    offers = [o for o in rows(f"select student_id, company_id, drive_id, ctc_lpa, tier_rank, offer_date, status from college_offers where college_id='{C}'")
               if o["student_id"] in st]
     drives = rows(f"select id, company_id, ctc_lpa, drive_type, drive_date, status from college_drives where college_id='{C}' and deleted_at is null")
-    all_drives = {r["id"]: r for r in rows(f"select id, company_id from college_drives where college_id='{C}'")}
+    all_drives = {r["id"]: r for r in rows(f"select id, company_id, drive_type from college_drives where college_id='{C}'")}
     apps = [a for a in rows(f"select id, student_id, drive_id, status, created_at from college_applications where college_id='{C}'") if a["student_id"] in st]
     app_by_id = {a["id"]: a for a in apps}
     rounds = {r["id"]: r for r in rows(f"select id, drive_id, seq, round_type, scheduled_at from college_drive_rounds where college_id='{C}'")}
@@ -94,6 +129,13 @@ def main():
     events = [e for e in rows("select attempt_id, kind, occurred_at from prep_proctor_events") if e["attempt_id"] in all_attempts]
     offcampus = [o for o in rows(f"select student_id, job_id, status, applied_at from off_campus_applications where college_id='{C}' and applied_at is not null")
                  if o["student_id"] in st]
+
+    # Code ground: submissions and progress of this college's students; topic and level from the problem bank
+    topic_title = {r["topic_key"]: r["title"] for r in rows("select topic_key, title from code_ground_topics")}
+    bank = {r["problem_key"]: r for r in rows("select problem_key, topic_key, json_unquote(json_extract(spec, '$.difficulty')) as difficulty "
+                                               "from code_ground_problems")}
+    subs = [x for x in rows("select user_id, problem_key, language, verdict, created_at from code_ground_submissions") if x["user_id"] in by_user]
+    progress = [x for x in rows("select user_id, item_type, item_key, done_at from code_ground_progress where done_at is not null") if x["user_id"] in by_user]
 
     def br(s):
         return branches.get(s["branch_id"]) or "Unknown"
@@ -132,14 +174,22 @@ def main():
     def rate(xs, ok):
         return rnd(100.0 * sum(1 for x in xs if ok(x)) / len(xs), 1) if xs else None
 
-    sdims = {"BRANCH": br, "BATCH": lambda s: s["batch_year"] or "Unknown"}
+    sdims = {"BRANCH": br, "BATCH": lambda s: s["batch_year"] or "Unknown", "GENDER": lambda s: gender(s["gender"]),
+             "CGPA_BAND": lambda s: cgpa_band(s["cgpa"]), "BACKLOG": backlog, "TENTH_BAND": lambda s: pband(s["tenth_percent"]),
+             "TWELFTH_BAND": lambda s: pband(s["twelfth_percent"])}
+
+    def offer_type(o):  # the type of the drive the offer came from; DIRECT when it was recorded without one
+        return (all_drives.get(o["drive_id"]) or {}).get("drive_type") or "DIRECT" if o.get("drive_id") else "DIRECT"
     odims = {"COMPANY": lambda o: comp(o["company_id"]), "BRANCH": lambda o: br(st[o["student_id"]]),
-             "BATCH": lambda o: st[o["student_id"]]["batch_year"] or "Unknown", "TIER": tier, "STATUS": lambda o: o["status"]}
+             "BATCH": lambda o: st[o["student_id"]]["batch_year"] or "Unknown", "TIER": tier, "STATUS": lambda o: o["status"],
+             "GENDER": lambda o: gender(st[o["student_id"]]["gender"]), "CGPA_BAND": lambda o: cgpa_band(st[o["student_id"]]["cgpa"]),
+             "TYPE": offer_type, "BACKLOG": lambda o: backlog(st[o["student_id"]])}
     adims = {"STATUS": lambda a: a["status"], "COMPANY": lambda a: drive_comp(a["drive_id"]), "BRANCH": lambda a: br(st[a["student_id"]]),
+             "TYPE": lambda a: (all_drives.get(a["drive_id"]) or {}).get("drive_type") or "Unknown",
              "BATCH": lambda a: st[a["student_id"]]["batch_year"] or "Unknown"}
     tdims = {"TEST": lambda a: tests.get(a["test_id"]) or "Unknown", "BRANCH": lambda a: br(by_user[a["user_id"]]),
              "BATCH": lambda a: by_user[a["user_id"]]["batch_year"] or "Unknown"}
-    xdims = {"TYPE": lambda x: x["interview_type"], "DIFFICULTY": lambda x: x["difficulty"], "BRANCH": lambda x: br(st[x["student_id"]]),
+    xdims = {"TYPE": lambda x: x["interview_type"], "DIFFICULTY": lambda x: level(x["difficulty"]), "BRANCH": lambda x: br(st[x["student_id"]]),
              "BATCH": lambda x: st[x["student_id"]]["batch_year"] or "Unknown"}
     with_ctc = [o for o in active if o["ctc_lpa"] is not None]
     scored = [a for a in attempts if a["score"] is not None and num(a["max_score"]) and num(a["max_score"]) > 0]
@@ -166,7 +216,32 @@ def main():
     andims = {"ANNOUNCEMENT": lambda r: anns[r["announcement_id"]]["title"], "BRANCH": lambda r: br(st[r["student_id"]]),
               "BATCH": lambda r: st[r["student_id"]]["batch_year"] or "Unknown"}
 
+    def plevel(key):
+        return level((bank.get(key) or {}).get("difficulty"))
+
+    def topic_of(key):
+        return topic_title.get((bank.get(key) or {}).get("topic_key")) or "Unknown"
+
+    cu = lambda x: by_user[x["user_id"]]
+    cdims = {"LANGUAGE": lambda x: x["language"], "TOPIC": lambda x: topic_of(x["problem_key"]), "DIFFICULTY": lambda x: plevel(x["problem_key"]),
+             "BRANCH": lambda x: br(cu(x)), "BATCH": lambda x: cu(x)["batch_year"] or "Unknown", "GENDER": lambda x: gender(cu(x)["gender"])}
+    solved = [x for x in progress if x["item_type"] == "PROBLEM"]
+    guides = [x for x in progress if x["item_type"] == "GUIDE"]
+    gdims = {"TOPIC": lambda x: topic_title.get(x["item_key"]) or "Unknown", "BRANCH": lambda x: br(cu(x)),
+             "BATCH": lambda x: cu(x)["batch_year"] or "Unknown"}
+
     M = {
+        "code_submissions": (subs, {**cdims, "STATUS": lambda x: x["verdict"]}, lambda x: ist_month(x["created_at"]), count),
+        "code_accept_rate": (subs, cdims, lambda x: ist_month(x["created_at"]), lambda xs: rate(xs, lambda x: x["verdict"] == "ACCEPTED")),
+        "code_active_coders": (subs, {k: v for k, v in cdims.items() if k not in ("TOPIC", "DIFFICULTY")}, lambda x: ist_month(x["created_at"]),
+                               lambda xs: float(len({x["user_id"] for x in xs}))),
+        "code_problems_solved": (solved, {"TOPIC": lambda x: topic_of(x["item_key"]), "DIFFICULTY": lambda x: plevel(x["item_key"]),
+                                          "BRANCH": lambda x: br(cu(x)), "BATCH": lambda x: cu(x)["batch_year"] or "Unknown",
+                                          "GENDER": lambda x: gender(cu(x)["gender"]), "STUDENT": lambda x: name(cu(x))},
+                                 lambda x: ist_month(x["done_at"]), count),
+        "code_guides_read": (guides, gdims, lambda x: ist_month(x["done_at"]), count),
+        "code_guide_readers": (guides, gdims, lambda x: ist_month(x["done_at"]), lambda xs: float(len({x["user_id"] for x in xs}))),
+        "offer_decisions": (offers, odims, lambda o: month(o["offer_date"]), count),
         "offer_acceptance_rate": ([o for o in offers if o["status"] in ("ACCEPTED", "JOINED", "DECLINED")],
                                   {k: v for k, v in odims.items() if k != "STATUS"}, lambda o: month(o["offer_date"]),
                                   lambda xs: rate(xs, lambda o: o["status"] in PLACED)),
@@ -223,11 +298,24 @@ def main():
             return agg(items)
         groups = defaultdict(list)
         if dim == "MONTH":
+            months = list(window)
+            later = sorted({mfun(x) for x in items if mfun(x) and mfun(x) > window[-1]})
+            if later:  # scheduled later (upcoming drives, interviews): the portal draws the months up to the last one
+                y, m = map(int, window[-1].split("-"))
+                while months[-1] < later[-1]:
+                    m += 1
+                    if m == 13:
+                        y, m = y + 1, 1
+                    months.append(f"{y:04d}-{m:02d}")
             for x in items:
                 k = mfun(x)
-                if k in window:
+                if k in months:
                     groups[k].append(x)
-            return {k: (agg(groups[k]) if groups[k] else (0.0 if units[metric] == "COUNT" else None)) for k in window}
+            out = {k: (agg(groups[k]) if groups[k] else (0.0 if units[metric] == "COUNT" else None)) for k in months}
+            keys = list(out)
+            while keys and not out[keys[0]]:  # leading months with nothing are not drawn
+                out.pop(keys.pop(0))
+            return out
         for x in items:
             groups[str(dims[dim](x))].append(x)
         out = {k: agg(v) for k, v in groups.items()}
@@ -238,6 +326,10 @@ def main():
 
     # ---------------- ask the portal, compare
     jobs = [(m["key"], d) for m in catalog["metrics"] for d in m["dimensions"]]
+    skipped = [f"{k}/{d}" for k, d in jobs if k != "placement_funnel" and (k not in M or (d not in ("NONE", "MONTH") and d not in M[k][1]))]
+    jobs = [j for j in jobs if f"{j[0]}/{j[1]}" not in skipped]
+    if skipped:
+        print("Not checked by this script (no independent count written for them yet):", ", ".join(skipped), "\n")
     ok = bad = 0
     report = []
     for i in range(0, len(jobs), 12):
@@ -246,8 +338,9 @@ def main():
             part = [(k, d) for k, d in chunk if (d == "NONE") == (kind == "KPI")]
             if not part:
                 continue
+            # a complete split (every branch, status, tier...) is asked without a limit: all its groups must come back
             spec = {"title": "verify", "widgets": [{"title": f"{k}:{d}", "type": "KPI" if d == "NONE" else "TABLE" if d == "STUDENT" else "BAR", "metric": k, "dimension": d,
-                                                    "limit": 50 if d == "STUDENT" else 20, "size": "md"} for k, d in part]}
+                                                    "limit": 50 if d == "STUDENT" else None if d in COMPLETE else 20, "size": "md"} for k, d in part]}
             got = call("POST", "/api/v1/cxo/dashboards/run", {"spec": spec}, tok)["data"]
             for (k, d), w in zip(part, got):
                 exp = expected(k, d)
@@ -262,22 +355,77 @@ def main():
                         top = sorted(exp.items(), key=lambda kv: (-(kv[1] if kv[1] is not None else -1), kv[0]))[:50]
                         cut = top[-1][1]
                         exp = {k2: v for k2, v in exp.items() if k2 in g or (v is not None and cut is not None and v > cut)}
-                    good = set(g) == set(exp) and all((g[x] is None and exp[x] is None) or
-                                                      (g[x] is not None and exp[x] is not None and abs(g[x] - exp[x]) <= TOL) for x in exp)
-                    shown = f"{len(g)} groups"
+                    if w.get("groups") and d not in COMPLETE:  # a ranking cut to its top N: it says how many there are, and shows the highest
+                        rest = [v for k2, v in exp.items() if k2 not in g and v is not None]
+                        lowest = min((v for v in g.values() if v is not None), default=None)
+                        good = (w["groups"] == len(exp) and set(g) <= set(exp)
+                                and all((g[x] is None and exp[x] is None) or (g[x] is not None and exp[x] is not None and abs(g[x] - exp[x]) <= TOL) for x in g)
+                                and (lowest is None or all(v <= lowest + TOL for v in rest)))
+                        shown = f"top {len(g)} of {w['groups']} groups"
+                    else:
+                        good = set(g) == set(exp) and all((g[x] is None and exp[x] is None) or
+                                                          (g[x] is not None and exp[x] is not None and abs(g[x] - exp[x]) <= TOL) for x in exp)
+                        shown = f"{len(g)} groups"
                 ok += good
                 bad += not good
                 report.append((good, k, d, shown, exp if not good else None, g if not good else None))
                 print(f"{'OK  ' if good else 'DIFF'} {k:24s} {d:11s} {shown}")
                 if not good:
                     print(f"       portal:   {g}\n       database: {exp}")
+    # ---------------- filters: one value of a split (or a CGPA cut-off) narrows the rows; counted here from the same rows
+    student_of = {"students_total": lambda s: s, "placed_students": lambda s: s, "placement_rate": lambda s: s, "unplaced_students": lambda s: s,
+                  "unplaced_list": lambda s: s}
+    for k in ("offers", "avg_ctc", "highest_ctc", "offer_decisions", "offer_acceptance_rate", "offers_by_ctc"):
+        student_of[k] = lambda o: st[o["student_id"]]
+    for k in ("code_submissions", "code_accept_rate", "code_active_coders", "code_problems_solved", "code_guides_read", "code_guide_readers"):
+        student_of[k] = cu
+    top_company = max({comp(o["company_id"]) for o in active} or {"Unknown"}, key=lambda c: sum(1 for o in active if comp(o["company_id"]) == c))
+    first_topic = next(iter(topic_title.values()), None)
+    tries = [("GENDER", ["Female"]), ("COMPANY", [top_company]), ("DIFFICULTY", ["Hard"]), ("LANGUAGE", ["python"]), ("TYPE", ["INTERNSHIP"]),
+             ("BACKLOG", ["With backlogs"])]
+    two = sorted(set(branches.values()))[:2]
+    if len(two) == 2:
+        tries.append(("BRANCH", two))  # "CSE vs MECH": several branches compared
+    if first_topic:
+        tries.append(("TOPIC", [first_topic]))
+    names = {m["key"] for m in catalog["metrics"]}
+    for metric, (items, dims, mfun, agg) in M.items():
+        if metric not in names or metric == "unplaced_list":
+            continue
+        cases = []
+        for dim, values in tries:
+            if dim in dims:
+                cases.append(({"dimension": dim, "values": values}, lambda x, f=dims[dim], v=values: str(f(x)) in v))
+            elif dim == "GENDER" and metric in student_of:
+                cases.append(({"dimension": dim, "values": values}, lambda x, w=student_of[metric]: gender(w(x)["gender"]) == "Female"))
+        if metric in student_of:
+            cases.append(({"dimension": "CGPA_BAND", "min": 8}, lambda x, w=student_of[metric]: w(x)["cgpa"] is not None and float(w(x)["cgpa"]) >= 8))
+            cases.append(({"dimension": "TWELFTH_BAND", "min": 80}, lambda x, w=student_of[metric]: w(x)["twelfth_percent"] is not None and float(w(x)["twelfth_percent"]) >= 80))
+            cases.append(({"dimension": "TENTH_BAND", "max": 75}, lambda x, w=student_of[metric]: w(x)["tenth_percent"] is not None and float(w(x)["tenth_percent"]) <= 75))
+            if "BACKLOG" not in dims:
+                cases.append(({"dimension": "BACKLOG", "values": ["With backlogs"]}, lambda x, w=student_of[metric]: backlog(w(x)) == "With backlogs"))
+        if "TIER" in odims and items is not None and metric in ("offers", "avg_ctc", "highest_ctc", "offer_decisions", "offer_acceptance_rate", "offers_by_ctc"):
+            cases.append(({"dimension": "CTC_BAND", "min": 8}, lambda x: x["ctc_lpa"] is not None and float(x["ctc_lpa"]) >= 8))
+        for f, keep in cases:
+            spec = {"title": "f", "widgets": [{"title": metric, "type": "KPI", "metric": metric, "dimension": "NONE", "size": "sm", "filters": [f]}]}
+            got = call("POST", "/api/v1/cxo/dashboards/run", {"spec": spec}, tok)["data"]
+            if not got:  # the portal refused the filter for this metric: it then shows nothing, never a total
+                continue
+            exp = agg([x for x in items if keep(x)])
+            g = got[0]["value"]
+            good = (g is None and (exp is None or exp == 0)) or (g is not None and exp is not None and abs(g - exp) <= TOL)
+            ok += good
+            bad += not good
+            label = f["dimension"] + "=" + (",".join(f["values"]) if "values" in f else (">=" + str(f["min"]) if "min" in f else "<=" + str(f["max"])))
+            print(f"{'OK  ' if good else 'DIFF'} {metric:24s} only {label:28s} portal={g} database={exp}")
+
     # ---------------- year on year: a KPI filtered to the latest batch must carry the previous batch's number
     batches = sorted({int(x["batch_year"]) for x in students if x["batch_year"]})
     if len(batches) >= 2:
         latest, prev = batches[-1], batches[-2]
         if prev == latest - 1:
             for m in catalog["metrics"]:
-                if "NONE" not in m["dimensions"] or "BATCH" not in m["dimensions"]:
+                if "NONE" not in m["dimensions"] or "BATCH" not in m["dimensions"] or m["key"] not in M or "BATCH" not in M[m["key"]][1]:
                     continue
                 spec = {"title": "yoy", "widgets": [{"title": m["key"], "type": "KPI", "metric": m["key"], "dimension": "NONE", "batchYear": latest, "size": "sm"}]}
                 w = call("POST", "/api/v1/cxo/dashboards/run", {"spec": spec}, tok)["data"][0]

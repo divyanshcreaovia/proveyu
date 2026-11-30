@@ -1,4 +1,4 @@
-# question ;; scope ;; any of these metrics must be in the plan (comma separated, - for any)
+# question ;; scope ;; any of these metrics must be in the plan (comma separated, - for any, EMPTY: a reply without a dashboard)
 # scope: - none | Y2025 one year | M2024,2026 exactly these years side by side | ALL every batch on record
 placement overview ;; - ;; placement_rate,placed_students
 How is our placement season going this year? ;; Y2026 ;; placement_rate,placed_students
@@ -50,7 +50,7 @@ branch wise placement ;; - ;; placement_rate
 placement by department 2025 ;; Y2025 ;; placement_rate
 which branch is behind ;; - ;; placement_rate
 COMP branch placement 2026 ;; Y2026 ;; placement_rate
-MECH placement ;; - ;; placement_rate
+MECH placement ;; - ;; EMPTY
 average ctc by branch ;; - ;; avg_ctc
 unplaced students ;; - ;; unplaced_students
 who is not placed 2026 ;; Y2026 ;; unplaced_students
@@ -121,5 +121,27 @@ how many students are there ;; - ;; students_total,placed_students
 total students 2026 ;; Y2026 ;; students_total,placed_students
 batch 2025 summary ;; Y2025 ;; placement_rate,placed_students
 tell me about 2027 batch ;; Y2027 ;; placement_rate,placed_students
-what is the weather today ;; - ;; -
-hello ;; - ;; -
+what is the weather today ;; - ;; EMPTY
+hello ;; - ;; EMPTY
+placement status of student Aarav ;; - ;; EMPTY
+How many hard coding problems have CSE students solved? ;; - ;; code_problems_solved
+Which DSA topics are our students weak in? ;; - ;; code_accept_rate,code_problems_solved
+Top coders in 2026 batch ;; Y2026 ;; code_problems_solved
+How many students read the Code ground guides? ;; - ;; code_guides_read
+Package distribution of 2026 batch ;; Y2026 ;; offers_by_ctc
+CGPA above 8 students who are not placed ;; - ;; unplaced_students,unplaced_list
+how many offers were accepted or declined ;; - ;; offer_acceptance_rate,offer_decisions
+Proctoring flags in tests last month ;; - ;; proctoring_flags
+Kitne students ne abhi tak kisi drive me apply nahi kiya? ;; - ;; zero_application_students
+Is our placement better than last year? ;; M2025,2026 ;; placement_rate,placed_students
+Give me NAAC numbers ;; M2025,2026 ;; placement_rate,placed_students
+# found by the scenario sweep (rules mode)
+application status breakdown ;; - ;; applications
+hard ai interviews ;; - ;; ai_interviews
+ai interviews by difficulty ;; - ;; ai_interviews
+top 10 unplaced students by cgpa ;; - ;; unplaced_list
+average package offered in drives ;; - ;; avg_drive_ctc
+guide readers ;; - ;; code_guide_readers,code_guides_read
+sab kuch dikhao ;; - ;; placement_rate,placed_students
+batch 2027 offers between 1 Jan 2026 and 31 Oct 2026 ;; Y2027 ;; offers
+offers from 15/09/2026 to 25/11/2026 ;; - ;; offers

@@ -106,11 +106,11 @@ class CxoIsolationIT extends IntegrationTestBase {
             String comp = branch(t, alpha, "COMP"), it = branch(t, alpha, "IT");
             t.update("insert into college_batches (id, college_id, grad_year, label) values (?,?,?,?)", id(), c, 2025, "2025");
             t.update("insert into college_batches (id, college_id, grad_year, label) values (?,?,?,?)", id(), c, 2026, "2026");
-            s1 = student(t, alpha, "ALPHA", 1, comp, "Female", 9.1, "ACTIVE", 2025, "u-a1", false);
-            s2 = student(t, alpha, "ALPHA", 2, comp, "Male", 7.5, "PLACED", 2025, "u-a2", false);
+            s1 = student(t, alpha, "ALPHA", 1, comp, "F", 9.1, "ACTIVE", 2025, "u-a1", false);
+            s2 = student(t, alpha, "ALPHA", 2, comp, "male", 7.5, "PLACED", 2025, "u-a2", false);
             s3 = student(t, alpha, "ALPHA", 3, it, "Female", 6.5, "ACTIVE", 2026, "u-a3", false);
             s4 = student(t, alpha, "ALPHA", 4, it, null, null, "DEBARRED", 2026, "u-a4", false);
-            s5 = student(t, alpha, "ALPHA", 5, null, "Male", 8.0, "OPTED_OUT", 2026, "u-a5", false);
+            s5 = student(t, alpha, "ALPHA", 5, null, " M ", 8.0, "OPTED_OUT", 2026, "u-a5", false);
             s6 = student(t, alpha, "ALPHA", 6, comp, "Male", 5.5, "ACTIVE", 2026, "u-a6", true); // deleted: counted nowhere
             String acme = company(t, alpha, "ALPHA Acme", false);
             offer(t, alpha, s2, acme, "ACCEPTED", 10.0, "2025-09-10");
@@ -235,6 +235,7 @@ class CxoIsolationIT extends IntegrationTestBase {
             for (Dimension dim : catalog.dimensions(d)) {
                 for (Integer b : new Integer[]{null, 2025, 2026, 2099}) {
                     for (String br : new String[]{null, "COMP", "ZZ"}) {
+                        if (br != null && d.branchCol() == null && !catalog.isFunnel(d)) continue; // kept for the whole college only
                         WidgetSpec w = new WidgetSpec("w", "t", dim == Dimension.NONE ? WidgetType.KPI : WidgetType.BAR, d.key(), dim, b, br, null, null, null, "md");
                         WidgetData r = engine.run(w, col);
                         String key = d.key() + "|" + dim + "|" + b + "|" + br;
@@ -248,7 +249,7 @@ class CxoIsolationIT extends IntegrationTestBase {
                     }
                 }
                 if (dim == Dimension.BATCH || dim == Dimension.YEAR) {
-                    WidgetSpec w = new WidgetSpec("w", "t", WidgetType.BAR, d.key(), dim, null, null, null, null, null, "md", List.of(2025, 2026, 2099));
+                    WidgetSpec w = new WidgetSpec("w", "t", WidgetType.BAR, d.key(), dim, null, null, null, null, null, "md", List.of(2025, 2026, 2099), null);
                     WidgetData r = engine.run(w, col);
                     out.put(d.key() + "|" + dim + "|years", r.labels() + "|" + r.values());
                 }
@@ -288,8 +289,30 @@ class CxoIsolationIT extends IntegrationTestBase {
         });
     }
 
-    WidgetData run(UUID col, String metric, Dimension dim, Integer batch) {
-        return engine.run(new WidgetSpec("w", "t", dim == Dimension.NONE ? WidgetType.KPI : WidgetType.BAR, metric, dim, batch, null, null, null, null, "md"), col);
+    WidgetData run(UUID col, String metric, Dimension dim, Integer batch, com.proveyu.cxo.domain.CxoModel.Filter... filters) {
+        return engine.run(new WidgetSpec("w", "t", dim == Dimension.NONE ? WidgetType.KPI : WidgetType.BAR, metric, dim, batch, null, null, null, null, "md")
+                .withFilters(List.of(filters)), col);
+    }
+
+    /** Filters on real data: every answer below is counted by hand from the seed. */
+    @Test @Order(1)
+    void alphaFiltersCountExactlyTheRowsAsked() {
+        var female = com.proveyu.cxo.domain.CxoModel.Filter.of(Dimension.GENDER, "Female");
+        var acme = com.proveyu.cxo.domain.CxoModel.Filter.of(Dimension.COMPANY, "ALPHA Acme");
+        var nobody = com.proveyu.cxo.domain.CxoModel.Filter.of(Dimension.COMPANY, "Nobody Ltd");
+        var cgpa8 = com.proveyu.cxo.domain.CxoModel.Filter.cgpa(8.0, null);
+        assertThat(run(alpha, "students_total", Dimension.NONE, null, female).value()).isEqualTo(2);        // s1 "F", s3 "Female"
+        assertThat(run(alpha, "students_total", Dimension.NONE, null, cgpa8).value()).isEqualTo(2);          // s1 9.1, s5 8.0 (8.0 counts: "8 and above")
+        assertThat(run(alpha, "students_total", Dimension.NONE, null, com.proveyu.cxo.domain.CxoModel.Filter.cgpa(6.5, 7.5)).value()).isEqualTo(2); // s2 7.5, s3 6.5
+        assertThat(run(alpha, "offers", Dimension.NONE, null, acme).value()).isEqualTo(3);
+        assertThat(run(alpha, "offers", Dimension.NONE, null, nobody).value()).isEqualTo(0);                  // not a recruiter: 0, never the total
+        assertThat(run(alpha, "offers", Dimension.NONE, null, female).value()).isEqualTo(2);                 // s1 joined, s3 offered
+        assertThat(run(alpha, "placement_rate", Dimension.NONE, null, female).value()).isEqualTo(50.0);      // s1 placed of s1, s3
+        assertThat(byLabel(run(alpha, "offers", Dimension.STATUS, null, female))).containsOnlyKeys("JOINED", "OFFERED");
+        assertThat(run(alpha, "ai_interviews", Dimension.NONE, null, com.proveyu.cxo.domain.CxoModel.Filter.of(Dimension.DIFFICULTY, "Hard")).value()).isEqualTo(2); // s1, s3
+        // the students behind a filtered number are exactly those counted
+        WidgetSpec w = new WidgetSpec("w", "t", WidgetType.KPI, "offers", Dimension.NONE, null, null, null, null, null, "sm").withFilters(List.of(female));
+        assertThat(engine.drill(w, null, alpha, 200).rows()).extracting(r -> r.roll()).containsExactlyInAnyOrder("ALPHA-1", "ALPHA-3");
     }
 
     java.util.Map<String, Double> byLabel(WidgetData d) {
@@ -302,7 +325,8 @@ class CxoIsolationIT extends IntegrationTestBase {
     void alphaNumbersAreExactlyWhatWeSeeded() {
         // students and who is counted (the deleted one never is)
         assertThat(run(alpha, "students_total", Dimension.NONE, null).value()).isEqualTo(5);
-        assertThat(byLabel(run(alpha, "students_total", Dimension.GENDER, null))).containsEntry("Female", 2.0).containsEntry("Male", 2.0).containsEntry("Unknown", 1.0);
+        assertThat(byLabel(run(alpha, "students_total", Dimension.GENDER, null))).containsEntry("Female", 2.0).containsEntry("Male", 2.0).containsEntry("Not given", 1.0)
+                .hasSize(3); // "F", "Female", "male", " M " typed by hand are still two groups, not four
         assertThat(byLabel(run(alpha, "students_total", Dimension.CGPA_BAND, null))).containsEntry("9 and above", 1.0).containsEntry("7-8", 1.0).containsEntry("6-7", 1.0)
                 .containsEntry("8-9", 1.0).containsEntry("No CGPA", 1.0);
         assertThat(byLabel(run(alpha, "students_total", Dimension.BRANCH, null))).containsEntry("COMP", 2.0).containsEntry("IT", 2.0).containsEntry("Unknown", 1.0);
@@ -326,7 +350,7 @@ class CxoIsolationIT extends IntegrationTestBase {
         // AI interviews
         assertThat(run(alpha, "ai_interviews", Dimension.NONE, null).value()).isEqualTo(3);
         assertThat(run(alpha, "ai_interview_score", Dimension.NONE, null).value()).isEqualTo(80.0);
-        assertThat(byLabel(run(alpha, "ai_interview_score", Dimension.DIFFICULTY, null))).containsEntry("HARD", 70.0).containsEntry("EASY", 90.0);
+        assertThat(byLabel(run(alpha, "ai_interview_score", Dimension.DIFFICULTY, null))).containsEntry("Hard", 70.0).containsEntry("Easy", 90.0);
         // Code ground
         assertThat(run(alpha, "code_submissions", Dimension.NONE, null).value()).isEqualTo(5);
         assertThat(run(alpha, "code_accept_rate", Dimension.NONE, null).value()).isEqualTo(60.0);
@@ -392,7 +416,7 @@ class CxoIsolationIT extends IntegrationTestBase {
         assertThat(odd).isNotEmpty();
         assertThat(odd.values().stream().filter(v -> v.contains("ALPHA") || v.contains("BRAVO")).toList()).isEmpty();
         assertThat(run(charlie, "median_ctc", Dimension.NONE, null).value()).isNotNull(); // some offers have a package
-        assertThat(byLabel(run(charlie, "students_total", Dimension.GENDER, null))).containsOnlyKeys("Unknown");
+        assertThat(byLabel(run(charlie, "students_total", Dimension.GENDER, null))).containsOnlyKeys("Not given");
         assertThat(byLabel(run(charlie, "students_total", Dimension.CGPA_BAND, null))).containsOnlyKeys("No CGPA");
         assertThat(byLabel(run(charlie, "students_total", Dimension.BRANCH, null))).containsOnlyKeys("Unknown");
     }

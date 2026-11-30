@@ -55,7 +55,7 @@ public class ReportExporter {
     public record Kpis(List<Tile> tiles) implements Section {}
 
     /** @param columns true for a trend over months (vertical columns), else horizontal bars */
-    public record Chart(String title, String caption, boolean columns, List<String> labels, List<Double> values, List<String> shown) implements Section {}
+    public record Chart(String title, String caption, boolean columns, List<String> labels, List<Double> values, List<String> shown, boolean percent) implements Section {}
 
     public record Table(String title, List<String> header, List<List<String>> rows, String note) implements Section {}
 
@@ -88,7 +88,7 @@ public class ReportExporter {
             List<String> shown = new ArrayList<>();
             for (Double v : d.values()) shown.add(format(v, d.unit()));
             if (d.labels().isEmpty()) { sections.add(new Bullets(w.title(), List.of("No data for this view."))); continue; }
-            sections.add(new Chart(w.title(), caption(w), w.dimension() == Dimension.MONTH, d.labels(), d.values(), shown));
+            sections.add(new Chart(w.title(), caption(w), w.dimension() == Dimension.MONTH, d.labels(), d.values(), shown, d.unit() == Unit.PERCENT));
         }
         return new Report(spec.title() == null ? "Placement overview" : spec.title(), spec.summary(), scope, college, notices == null ? List.of() : notices, sections);
     }
@@ -112,7 +112,9 @@ public class ReportExporter {
     private static String caption(WidgetSpec w) {
         if (w.dimension() == Dimension.NONE) return "";
         String by = "by " + w.dimension().name().toLowerCase(Locale.ROOT).replace('_', ' ');
-        return w.title() != null && w.title().toLowerCase(Locale.ROOT).contains(by) ? "" : by; // not "Offers by company by company"
+        String t = w.title() == null ? "" : w.title().toLowerCase(Locale.ROOT);
+        boolean said = t.contains(by) || w.dimension() == Dimension.MONTH && (t.contains("month") || t.contains("trend"));
+        return said ? "" : by; // not "Offers by company by company", not "Offers per month by month"
     }
 
     private static String delta(WidgetData d) {
@@ -284,7 +286,7 @@ public class ReportExporter {
 
         void chart(Chart c) throws IOException {
             int n = Math.min(c.labels().size(), c.columns() ? 24 : 12);
-            double max = c.values().stream().filter(v -> v != null).mapToDouble(Double::doubleValue).max().orElse(1);
+            double max = c.percent() ? 100 : c.values().stream().filter(v -> v != null).mapToDouble(Double::doubleValue).max().orElse(1); // a rate on its true scale
             if (max <= 0) max = 1;
             float need = c.columns() ? 170 : 34 + n * 17;
             ensure(need);
@@ -381,9 +383,10 @@ public class ReportExporter {
                         XSLFTable tab = sl.createTable();
                         int cols = t.header().size();
                         tab.setAnchor(new Rectangle(40, 110, 880, 380));
-                        for (int i = 0; i < cols; i++) tab.setColumnWidth(i, i == 0 ? (cols > 4 ? 220 : 330) : (880.0 - (cols > 4 ? 220 : 330)) / Math.max(1, cols - 1));
                         row(tab, t.header(), true);
                         for (List<String> rr : t.rows().subList(from, Math.min(t.rows().size(), from + 12))) row(tab, rr, false);
+                        // widths only once the cells exist (POI keeps no columns before the first row: setting them earlier fails)
+                        for (int i = 0; i < cols; i++) tab.setColumnWidth(i, i == 0 ? (cols > 4 ? 220 : 330) : (880.0 - (cols > 4 ? 220 : 330)) / Math.max(1, cols - 1));
                     }
                 } else if (s instanceof Bullets b) {
                     XSLFSlide sl = slide(ppt, b.title());
@@ -409,7 +412,7 @@ public class ReportExporter {
 
     private void chartSlide(XSLFSlide sl, Chart c) {
         int n = Math.min(c.labels().size(), c.columns() ? 24 : 12);
-        double max = c.values().stream().filter(v -> v != null).mapToDouble(Double::doubleValue).max().orElse(1);
+        double max = c.percent() ? 100 : c.values().stream().filter(v -> v != null).mapToDouble(Double::doubleValue).max().orElse(1);
         if (max <= 0) max = 1;
         if (c.columns()) {
             double slot = 880.0 / n, area = 290;

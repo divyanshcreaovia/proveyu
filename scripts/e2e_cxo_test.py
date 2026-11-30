@@ -71,7 +71,7 @@ def stream(prompt, token, current=None):
 
 def sql(q):
     env = dict(os.environ, MYSQL_PWD=os.environ.get("DB_PASS", ""))
-    out = subprocess.run(["mysql", "-h127.0.0.1", "-u" + os.environ.get("DB_USER", "root"), "-N", "-B", DB, "-e", q],
+    out = subprocess.run(["mysql", "-h" + os.environ.get("DB_HOST", "127.0.0.1"), "-P" + os.environ.get("DB_PORT", "3306"), "-u" + os.environ.get("DB_USER", "root"), "-N", "-B", DB, "-e", q],
                          capture_output=True, text=True, env=env, check=True).stdout.strip()
     return [row.split("\t") for row in out.splitlines()] if out else []
 
@@ -151,7 +151,8 @@ def main():
               "Monthly trend of offers and drives", "Show the placement funnel and applications by status"]:
         ev2 = stream(q, tok)
         ws = [d for n, d in ev2 if n == "widget"]
-        check(f"builds: {q[:48]}", ev2[-1][0] == "done" and len(ws) >= 4, [n for n, _ in ev2][-3:])
+        # an exact question gets an exact answer (2-3 widgets), a broad one a full dashboard: at least the two things asked for
+        check(f"builds: {q[:48]}", ev2[-1][0] == "done" and len(ws) >= 2 and not any(n == "error" for n, _ in ev2), [n for n, _ in ev2][-3:])
 
     # two builds at once for the same user: the second gets an error event (never an HTTP error that would sign the user out)
     import threading

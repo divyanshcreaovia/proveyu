@@ -1,6 +1,7 @@
 package com.proveyu.cxo.application;
 
 import com.proveyu.cxo.domain.CxoModel.Dimension;
+import com.proveyu.cxo.domain.CxoModel.Filter;
 import com.proveyu.cxo.domain.CxoModel.MetricInfo;
 import com.proveyu.cxo.domain.CxoModel.Unit;
 import com.proveyu.cxo.domain.CxoModel.WidgetSpec;
@@ -9,10 +10,12 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.proveyu.cxo.domain.CxoModel.Dimension.*;
@@ -32,9 +35,57 @@ public class MetricCatalog {
     /** Offers that make a student placed. */
     private static final String PLACED_OFFER = "('ACCEPTED','JOINED')";
 
+    /**
+     * Gender as typed by each college ("M", "male", "Female", "F", "girl"...) read as one of Male / Female / Other / Not given, so the
+     * same people are never split over "M" and "Male".
+     */
+    static final String GENDER_SQL = "case when upper(trim(s.gender)) in ('M','MALE','BOY','MAN') then 'Male'"
+            + " when upper(trim(s.gender)) in ('F','FEMALE','GIRL','WOMAN') then 'Female'"
+            + " when s.gender is null or trim(s.gender) = '' then 'Not given' else 'Other' end";
+
+    /** Splits a widget can also be filtered by ("only TCS", "only girls", "hard problems", "CGPA 8 and above"). */
+    public static final Set<Dimension> FILTERABLE = EnumSet.of(COMPANY, GENDER, DIFFICULTY, TOPIC, TIER, LANGUAGE, CGPA_BAND, CTC_BAND, TYPE, BACKLOG,
+            TENTH_BAND, TWELFTH_BAND, BRANCH);
+
+    /**
+     * Splits that list every group of the college (all its branches, statuses, tiers...): shown whole unless a "top N" was asked, so a
+     * university with 25 branches sees all 25. Rankings (companies, tests, students, jobs, announcements) show the top N instead.
+     */
+    public static final Set<Dimension> COMPLETE = EnumSet.of(BRANCH, TOPIC, DIFFICULTY, GENDER, CGPA_BAND, LANGUAGE, TYPE, STATUS, TIER,
+            CTC_BAND, ROUND, STAGE, BACKLOG, TENTH_BAND, TWELFTH_BAND);
+
+    /** The most groups a split returns: every group of a complete split (within reason), else the top N asked (10 by default, at most 20). */
+    public static int groupLimit(Dimension dim, Integer asked) {
+        if (dim == MONTH) return 36;
+        if (dim == BATCH || dim == YEAR) return 12;
+        if (dim == STUDENT) return clamp(asked, 3, 50, 50);
+        if (COMPLETE.contains(dim)) return asked == null ? 500 : clamp(asked, 3, 500, 500);
+        return clamp(asked, 3, 20, 10);
+    }
+
     private static final String CGPA_BAND_SQL = """
             case when s.cgpa is null then 'No CGPA' when s.cgpa < 6 then 'Below 6' when s.cgpa < 7 then '6-7' when s.cgpa < 8 then '7-8'
                  when s.cgpa < 9 then '8-9' else '9 and above' end""";
+
+    private static final String BACKLOG_SQL = "case when s.active_backlogs is null then 'Not given' when s.active_backlogs > 0 then 'With backlogs' else 'No backlogs' end";
+
+    private static String percentBand(String col) {
+        return "case when " + col + " is null then 'Not given' when " + col + " < 60 then 'Below 60%' when " + col + " < 70 then '60-70%' when "
+                + col + " < 80 then '70-80%' when " + col + " < 90 then '80-90%' else '90% and above' end";
+    }
+
+    private static final String TENTH_BAND_SQL = percentBand("s.tenth_percent"), TWELFTH_BAND_SQL = percentBand("s.twelfth_percent");
+
+    /** The type of the drive an offer came from (ON_CAMPUS, OFF_CAMPUS, POOL, INTERNSHIP, PPO), DIRECT for an offer recorded without a drive. */
+    private static final String OFFER_TYPE_SQL = "coalesce(dr.drive_type, 'DIRECT')";
+
+    /** The column a range filter compares, per split. */
+    private static final Map<Dimension, String> RANGE_COL = Map.of(CGPA_BAND, "s.cgpa", CTC_BAND, "o.ctc_lpa", TENTH_BAND, "s.tenth_percent",
+            TWELFTH_BAND, "s.twelfth_percent");
+
+    /** Student filters (on the students table itself): applied the same way to any metric counted over students, and to the funnel. */
+    private static final Map<Dimension, String> STUDENT_SPLITS = Map.of(GENDER, GENDER_SQL, CGPA_BAND, CGPA_BAND_SQL, BACKLOG, BACKLOG_SQL,
+            TENTH_BAND, TENTH_BAND_SQL, TWELFTH_BAND, TWELFTH_BAND_SQL);
 
     private static final String CTC_BAND_SQL = """
             case when o.ctc_lpa < 3 then 'Below 3 LPA' when o.ctc_lpa < 5 then '3-5 LPA' when o.ctc_lpa < 8 then '5-8 LPA'
@@ -58,6 +109,7 @@ public class MetricCatalog {
                 left join college_branches b on b.id = s.branch_id
                 left join college_companies c on c.id = o.company_id
                 left join college_tiers t on t.college_id = o.college_id and t.tier_rank = o.tier_rank
+                left join college_drives dr on dr.id = o.drive_id
                 where o.college_id = ?""";
         String offers = offersAll + " and o.status in " + ACTIVE_OFFER;
         String apps = """
@@ -79,7 +131,8 @@ public class MetricCatalog {
                 left join college_branches b on b.id = s.branch_id
                 where x.college_id = ?""";
 
-        Map<Dimension, String> studentDims = dims(BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, "s.gender", CGPA_BAND, CGPA_BAND_SQL);
+        Map<Dimension, String> studentDims = dims(BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, GENDER_SQL, CGPA_BAND, CGPA_BAND_SQL,
+                BACKLOG, BACKLOG_SQL, TENTH_BAND, TENTH_BAND_SQL, TWELFTH_BAND, TWELFTH_BAND_SQL);
 
         add(new Def("students_total", "Students", "Students on the college roll (all statuses)", Unit.COUNT,
                 "from " + student + " where s.college_id = ? and s.deleted_at is null", 1, "count(*)",
@@ -123,13 +176,17 @@ public class MetricCatalog {
                 null, "s.batch_year", "b.code", Map.of()));
 
         Map<Dimension, String> offerDims = dims(MONTH, "date_format(o.offer_date, '%Y-%m')", COMPANY, "c.name", BRANCH, "b.code",
-                BATCH, "cast(s.batch_year as char)", TIER, "t.name", STATUS, "o.status", GENDER, "s.gender", CGPA_BAND, CGPA_BAND_SQL);
+                BATCH, "cast(s.batch_year as char)", TIER, "t.name", STATUS, "o.status", GENDER, GENDER_SQL, CGPA_BAND, CGPA_BAND_SQL, TYPE, OFFER_TYPE_SQL,
+                BACKLOG, BACKLOG_SQL);
         add(new Def("offers", "Offers", "Offers made (offered, accepted or joined)", Unit.COUNT, offers, 1, "count(*)",
                 offerDims, "o.offer_date", "s.batch_year", "b.code", Map.of()));
         add(new Def("avg_ctc", "Average CTC", "Average CTC of offers, in LPA", Unit.LPA, offers + " and o.ctc_lpa is not null", 1,
                 "round(avg(o.ctc_lpa), 2)", without(offerDims, STATUS), "o.offer_date", "s.batch_year", "b.code", Map.of()));
         add(new Def("highest_ctc", "Highest CTC", "Highest CTC offered, in LPA", Unit.LPA, offers + " and o.ctc_lpa is not null", 1,
                 "max(o.ctc_lpa)", without(offerDims, STATUS), "o.offer_date", "s.batch_year", "b.code", Map.of()));
+        add(new Def("offer_decisions", "Offer decisions", "Every offer by what the student did with it: still open (offered), accepted, joined "
+                + "or declined. Use with STATUS for \"how many offers were accepted or declined\"", Unit.COUNT, offersAll, 1, "count(*)",
+                offerDims, "o.offer_date", "s.batch_year", "b.code", Map.of()));
         add(new Def("offer_acceptance_rate", "Offer acceptance rate", "Accepted or joined offers as a % of offers students decided on "
                 + "(accepted, joined or declined; offers still open are not counted)", Unit.PERCENT,
                 offersAll + " and o.status in ('ACCEPTED','JOINED','DECLINED')", 1,
@@ -156,7 +213,7 @@ public class MetricCatalog {
                 "round(avg(d.ctc_lpa), 2)", without(driveDims, STATUS), "d.drive_date", null, null, Map.of()));
 
         Map<Dimension, String> appDims = dims(STATUS, "a.status", MONTH, "date_format(a.created_at, '%Y-%m')", COMPANY, "c.name", BRANCH, "b.code",
-                BATCH, "cast(s.batch_year as char)", GENDER, "s.gender");
+                BATCH, "cast(s.batch_year as char)", GENDER, GENDER_SQL, TYPE, "d.drive_type");
         add(new Def("applications", "Applications", "Applications to campus drives", Unit.COUNT, apps, 1, "count(*)",
                 appDims, "a.created_at", "s.batch_year", "b.code", Map.of()));
         add(new Def("selection_rate", "Selection rate", "Selected applications as a % of decided ones (selected or rejected)", Unit.PERCENT,
@@ -193,15 +250,15 @@ public class MetricCatalog {
                 dims(STATUS, "c.mou_status"), null, null, null, Map.of()));
 
         Map<Dimension, String> testDims = dims(MONTH, "date_format(pa.submitted_at, '%Y-%m')", TEST, "pt.title", BRANCH, "b.code",
-                BATCH, "cast(s.batch_year as char)", GENDER, "s.gender");
+                BATCH, "cast(s.batch_year as char)", GENDER, GENDER_SQL);
         add(new Def("mock_test_attempts", "Mock test attempts", "Submitted mock test and college test attempts", Unit.COUNT, attempts, 1,
                 "count(*)", testDims, "pa.submitted_at", "s.batch_year", "b.code", Map.of()));
         add(new Def("mock_test_avg_score", "Average test score", "Average score of submitted attempts, in %", Unit.PERCENT,
                 attempts + " and pa.score is not null and pa.max_score > 0", 1, "round(avg(100 * pa.score / pa.max_score), 1)",
                 testDims, "pa.submitted_at", "s.batch_year", "b.code", Map.of()));
 
-        Map<Dimension, String> aiDims = dims(MONTH, "date_format(x.started_at, '%Y-%m')", TYPE, "x.interview_type", DIFFICULTY, "x.difficulty",
-                BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, "s.gender");
+        Map<Dimension, String> aiDims = dims(MONTH, "date_format(x.started_at, '%Y-%m')", TYPE, "x.interview_type", DIFFICULTY, "case upper(trim(x.difficulty)) when 'EASY' then 'Easy' when 'MEDIUM' then 'Medium' when 'HARD' then 'Hard' end",
+                BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, GENDER_SQL);
         add(new Def("ai_interviews", "AI mock interviews", "AI mock interviews taken by students", Unit.COUNT, sessions, 1, "count(*)",
                 with(aiDims, STATUS, "x.status"), "x.started_at", "s.batch_year", "b.code", Map.of()));
         add(new Def("ai_interview_score", "AI interview score", "Average overall score of finished AI interviews (0-100)", Unit.SCORE,
@@ -230,26 +287,64 @@ public class MetricCatalog {
                 dims(ANNOUNCEMENT, "an.title", MONTH, "date_format(an.created_at, '%Y-%m')", BRANCH, "b.code", BATCH, "cast(s.batch_year as char)"),
                 "an.created_at", "s.batch_year", "b.code", Map.of()));
 
+        // Code ground. A problem's topic comes from the problem bank in the database (code_ground_problems.topic_key, titles from
+        // code_ground_topics), its difficulty from the problem's spec (JSON); a problem that is no longer there shows as "Unknown".
+        String problemJoin = """
+                left join code_ground_problems gp on gp.problem_key = %1$s
+                left join code_ground_topics gt on gt.topic_key = gp.topic_key""";
+        String difficulty = "case upper(json_unquote(json_extract(gp.spec, '$.difficulty'))) when 'EASY' then 'Easy' when 'MEDIUM' then 'Medium'"
+                + " when 'HARD' then 'Hard' end";
+        String difficultyOrder = "min(case upper(json_unquote(json_extract(gp.spec, '$.difficulty'))) when 'EASY' then 1 when 'MEDIUM' then 2 when 'HARD' then 3 else 4 end)";
         String coder = """
                 from code_ground_submissions cs
                 join college_students s on s.user_id = cs.user_id and s.college_id = ? and s.deleted_at is null
                 left join college_branches b on b.id = s.branch_id
+                """ + problemJoin.formatted("cs.problem_key") + """
+
                 where 1 = 1""";
+        String studentLabel = "concat(trim(concat(coalesce(s.first_name, ''), ' ', coalesce(s.last_name, ''))), ' (', "
+                + "coalesce(s.roll_number, '-'), ') · ', coalesce(b.code, '-'), ' · ', coalesce(cast(s.batch_year as char), '-'))";
         Map<Dimension, String> coderDims = dims(MONTH, "date_format(date_add(cs.created_at, interval 330 minute), '%Y-%m')", LANGUAGE, "cs.language",
-                BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, "s.gender");
+                TOPIC, "gt.title", DIFFICULTY, difficulty, BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, GENDER_SQL);
+        Map<Dimension, String> coderSort = Map.of(DIFFICULTY, difficultyOrder);
         add(new Def("code_submissions", "Code ground submissions", "Solutions students submitted on Code ground (the coding practice area)", Unit.COUNT,
-                coder, 1, "count(*)", with(coderDims, STATUS, "cs.verdict"), "cs.created_at", "s.batch_year", "b.code", Map.of()));
-        add(new Def("code_accept_rate", "Code ground accepted rate", "Submissions on Code ground that passed every test, as a % of all submissions",
-                Unit.PERCENT, coder, 1, "round(100 * sum(cs.verdict = 'ACCEPTED') / nullif(count(*), 0), 1)", coderDims, "cs.created_at", "s.batch_year", "b.code", Map.of()));
+                coder, 1, "count(*)", with(coderDims, STATUS, "cs.verdict"), "cs.created_at", "s.batch_year", "b.code", coderSort));
+        add(new Def("code_accept_rate", "Code ground accepted rate", "Submissions on Code ground that passed every test, as a % of all submissions"
+                + " (by TOPIC: which coding topics students find hard)", Unit.PERCENT, coder, 1,
+                "round(100 * sum(cs.verdict = 'ACCEPTED') / nullif(count(*), 0), 1)", coderDims, "cs.created_at", "s.batch_year", "b.code", coderSort));
         add(new Def("code_active_coders", "Students practising code", "Different students who submitted at least one solution on Code ground", Unit.COUNT,
-                coder, 1, "count(distinct cs.user_id)", coderDims, "cs.created_at", "s.batch_year", "b.code", Map.of()));
-        add(new Def("code_problems_solved", "Code problems solved", "Problems solved on Code ground (each student counts a problem once)", Unit.COUNT,
+                coder, 1, "count(distinct cs.user_id)", without(without(coderDims, TOPIC), DIFFICULTY), "cs.created_at", "s.batch_year", "b.code", Map.of()));
+        add(new Def("code_problems_solved", "Code problems solved", "Problems solved on Code ground (each student counts a problem once); by STUDENT:"
+                + " the students who solved the most (top coders), by DIFFICULTY: easy / medium / hard, by TOPIC: per coding topic", Unit.COUNT,
                 """
                 from code_ground_progress cp
                 join college_students s on s.user_id = cp.user_id and s.college_id = ? and s.deleted_at is null
                 left join college_branches b on b.id = s.branch_id
+                """ + problemJoin.formatted("cp.item_key") + """
+
                 where cp.item_type = 'PROBLEM' and cp.done_at is not null""", 1, "count(*)",
-                dims(MONTH, "date_format(date_add(cp.done_at, interval 330 minute), '%Y-%m')", BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, "s.gender"),
+                dims(MONTH, "date_format(date_add(cp.done_at, interval 330 minute), '%Y-%m')", TOPIC, "gt.title", DIFFICULTY, difficulty,
+                        BRANCH, "b.code", BATCH, "cast(s.batch_year as char)", GENDER, GENDER_SQL, STUDENT, studentLabel),
+                "cp.done_at", "s.batch_year", "b.code", coderSort));
+        add(new Def("code_guides_read", "Code ground guides read", "Learning guides (one per coding topic) that students read to the end on Code ground",
+                Unit.COUNT, """
+                from code_ground_progress cp
+                join college_students s on s.user_id = cp.user_id and s.college_id = ? and s.deleted_at is null
+                left join college_branches b on b.id = s.branch_id
+                left join code_ground_topics gt on gt.topic_key = cp.item_key
+                where cp.item_type = 'GUIDE' and cp.done_at is not null""", 1, "count(*)",
+                dims(TOPIC, "gt.title", MONTH, "date_format(date_add(cp.done_at, interval 330 minute), '%Y-%m')", BRANCH, "b.code",
+                        BATCH, "cast(s.batch_year as char)"),
+                "cp.done_at", "s.batch_year", "b.code", Map.of()));
+        add(new Def("code_guide_readers", "Students reading guides", "Students who read at least one Code ground learning guide to the end (use for \"how many students read the guides\")",
+                Unit.COUNT, """
+                from code_ground_progress cp
+                join college_students s on s.user_id = cp.user_id and s.college_id = ? and s.deleted_at is null
+                left join college_branches b on b.id = s.branch_id
+                left join code_ground_topics gt on gt.topic_key = cp.item_key
+                where cp.item_type = 'GUIDE' and cp.done_at is not null""", 1, "count(distinct s.id)",
+                dims(TOPIC, "gt.title", MONTH, "date_format(date_add(cp.done_at, interval 330 minute), '%Y-%m')", BRANCH, "b.code",
+                        BATCH, "cast(s.batch_year as char)"),
                 "cp.done_at", "s.batch_year", "b.code", Map.of()));
 
         String proctor = """
@@ -294,6 +389,47 @@ public class MetricCatalog {
         return out;
     }
 
+    /** Whether the metric's rows are students (or rows of one student each), so student filters (gender, CGPA) can apply. */
+    private static boolean studentRows(Def d) {
+        return d.from() != null && d.from().contains("college_students s");
+    }
+
+    /** Whether the metric's rows are offers (so a package cut-off and the offer's drive type can apply). */
+    private static boolean offerRows(Def d) {
+        return d.from() != null && d.from().contains("from college_offers o");
+    }
+
+    /** The column a value filter on this split compares, or null when the metric cannot be filtered by it. */
+    private String valueSql(Def d, Dimension dim) {
+        if (!FILTERABLE.contains(dim)) return null;
+        if (dim == TYPE) { // only the type of a drive (or of the drive an offer came from): interview or document types are other things
+            if (offerRows(d)) return OFFER_TYPE_SQL;
+            String col = d.dims().get(TYPE);
+            return col != null && col.endsWith("drive_type") ? col : null;
+        }
+        if (dim == CTC_BAND) return offerRows(d) ? CTC_BAND_SQL : null;
+        if (dim == BRANCH) return d.branchCol(); // several branches compared ("CSE vs MECH"); null for numbers kept for the whole college
+        if (d.dims().containsKey(dim)) return d.dims().get(dim);
+        if (STUDENT_SPLITS.containsKey(dim) && studentRows(d)) return STUDENT_SPLITS.get(dim);
+        return null;
+    }
+
+    /** Whether the metric can apply the filter. A widget is never run with a filter it cannot apply (its number would be a total). */
+    public boolean filterable(Def d, Filter f) {
+        if (f == null || !FILTERABLE.contains(f.dimension())) return false;
+        if (isFunnel(d)) return STUDENT_SPLITS.containsKey(f.dimension()) || f.dimension() == BRANCH; // the funnel counts students
+        if (f.isRange()) {
+            if (!Filter.RANGES.contains(f.dimension())) return false;
+            return f.dimension() == CTC_BAND ? offerRows(d) : studentRows(d);
+        }
+        return valueSql(d, f.dimension()) != null;
+    }
+
+    /** The filters a metric can apply, for the model's catalog. */
+    public List<Dimension> filterDimensions(Def d) {
+        return FILTERABLE.stream().filter(x -> filterable(d, Filter.RANGES.contains(x) ? Filter.range(x, 0.0, null) : Filter.of(x, "x"))).toList();
+    }
+
     public boolean isFunnel(Def d) {
         return "placement_funnel".equals(d.key());
     }
@@ -317,11 +453,27 @@ public class MetricCatalog {
             where.append(" and year(").append(d.dateCol()).append(") in (").append(String.join(",", Collections.nCopies(years.size(), "?"))).append(")");
             args.addAll(years);
         }
-        if (w.branchCode() != null && d.branchCol() != null) { where.append(" and ").append(d.branchCol()).append(" = ?"); args.add(w.branchCode()); }
+        if (w.branchCode() != null) {
+            if (d.branchCol() == null) throw new IllegalStateException(d.key() + " cannot be counted per branch"); // never a silent total
+            where.append(" and ").append(d.branchCol()).append(" = ?");
+            args.add(w.branchCode());
+        }
         LocalDate from = w.from(), to = w.to();
         if (dim == MONTH) { LocalDate[] win = monthWindow(w); from = win[0]; to = win[1]; }
         if (d.dateCol() != null && from != null) { where.append(" and ").append(d.dateCol()).append(" >= ?"); args.add(from); }
         if (d.dateCol() != null && to != null) { where.append(" and ").append(d.dateCol()).append(" < ?"); args.add(to.plusDays(1)); }
+        for (Filter f : w.filters()) {
+            if (!filterable(d, f)) throw new IllegalStateException("Filter " + f.dimension() + " does not apply to " + d.key()); // never a silent total
+            if (f.isRange()) {
+                String col = RANGE_COL.get(f.dimension());
+                if (f.min() != null) { where.append(" and ").append(col).append(" >= ?"); args.add(f.min()); }
+                if (f.max() != null) { where.append(" and ").append(col).append(" <= ?"); args.add(f.max()); }
+            } else if (!f.values().isEmpty()) {
+                where.append(" and coalesce(").append(valueSql(d, f.dimension())).append(", 'Unknown') in (")
+                        .append(String.join(",", Collections.nCopies(f.values().size(), "?"))).append(")");
+                args.addAll(f.values());
+            }
+        }
         return new Filters(where, args);
     }
 
@@ -329,6 +481,13 @@ public class MetricCatalog {
         String sql = dim == YEAR ? "cast(year(" + d.dateCol() + ") as char)"
                 : dim == BATCH && !d.dims().containsKey(BATCH) ? "cast(" + d.batchCol() + " as char)" : d.dims().get(dim);
         return "coalesce(" + sql + ", 'Unknown')";
+    }
+
+    /** How many groups a split has in all (to say "top 10 of 34" when a ranking shows only the top ones). */
+    public Query groupCount(Def d, WidgetSpec w, UUID collegeId) {
+        Dimension dim = w.dimension() == null ? NONE : w.dimension();
+        Filters f = filters(d, w, collegeId);
+        return new Query("select count(distinct " + labelSql(d, dim) + ") " + d.from() + f.where(), f.args(), true);
     }
 
     /** The median is not a SQL aggregate here: its rows (label, value) come back and the engine takes the middle. */
@@ -348,9 +507,9 @@ public class MetricCatalog {
         if (isMedian(d)) { // every offer's value with its label; no limit (the engine groups and ranks)
             return new Query("select " + label + " as label, " + d.value() + " as v " + d.from() + where, args, false);
         }
-        String order = dim == CGPA_BAND ? "min(coalesce(s.cgpa, -1)) asc" : dim == MONTH || dim == BATCH || dim == YEAR ? "1 asc" : d.sortBy().containsKey(dim) ? d.sortBy().get(dim) + " asc" : "v desc, 1 asc";
-        int limit = dim == MONTH ? 36 : dim == STUDENT ? clamp(w.limit(), 3, 50, 50) : dim == BATCH || dim == YEAR ? 12 : clamp(w.limit(), 3, 20, 10);
-        args.add(limit);
+        String order = dim == CGPA_BAND ? "min(coalesce(s.cgpa, -1)) asc" : dim == TENTH_BAND ? "min(coalesce(s.tenth_percent, -1)) asc"
+                : dim == TWELFTH_BAND ? "min(coalesce(s.twelfth_percent, -1)) asc" : dim == MONTH || dim == BATCH || dim == YEAR ? "1 asc" : d.sortBy().containsKey(dim) ? d.sortBy().get(dim) + " asc" : "v desc, 1 asc";
+        args.add(groupLimit(dim, w.limit()));
         return new Query("select " + label + " as label, " + d.value() + " as v " + d.from() + where + " group by 1 order by " + order + " limit ?",
                 args, false);
     }
@@ -405,6 +564,22 @@ public class MetricCatalog {
         List<Object> filter = new ArrayList<>(List.of(collegeId.toString()));
         if (w.batchYear() != null) { f.append(" and s.batch_year = ?"); filter.add(w.batchYear()); }
         if (w.branchCode() != null) { f.append(" and b.code = ?"); filter.add(w.branchCode()); }
+        for (Filter x : w.filters()) { // student filters (gender, CGPA, backlogs, 10th / 12th): the funnel counts students
+            if (x.isRange() && RANGE_COL.containsKey(x.dimension()) && x.dimension() != CTC_BAND) {
+                String col = RANGE_COL.get(x.dimension());
+                if (x.min() != null) { f.append(" and ").append(col).append(" >= ?"); filter.add(x.min()); }
+                if (x.max() != null) { f.append(" and ").append(col).append(" <= ?"); filter.add(x.max()); }
+            } else if (x.dimension() == BRANCH && !x.values().isEmpty()) {
+                f.append(" and b.code in (").append(String.join(",", Collections.nCopies(x.values().size(), "?"))).append(")");
+                filter.addAll(x.values());
+            } else if (!x.isRange() && STUDENT_SPLITS.containsKey(x.dimension())) {
+                f.append(" and coalesce(").append(STUDENT_SPLITS.get(x.dimension())).append(", 'Unknown') in (")
+                        .append(String.join(",", Collections.nCopies(x.values().size(), "?"))).append(")");
+                filter.addAll(x.values());
+            } else {
+                throw new IllegalStateException("Filter " + x.dimension() + " does not apply to the placement funnel");
+            }
+        }
         String base = " from college_students s left join college_branches b on b.id = s.branch_id";
         String apps = " join college_applications a on a.student_id = s.id";
         String c = collegeId.toString();

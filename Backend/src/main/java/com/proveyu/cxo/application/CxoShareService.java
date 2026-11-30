@@ -132,11 +132,7 @@ public class CxoShareService {
     }
 
     private CollegeRef ref(UUID collegeId) {
-        String c = collegeId.toString();
-        List<String> branches = jdbc.queryForList("select code from college_branches where college_id = ? order by code", String.class, c);
-        java.util.Set<Integer> batches = new java.util.TreeSet<>(jdbc.queryForList("select grad_year from college_batches where college_id = ?", Integer.class, c));
-        batches.addAll(jdbc.queryForList("select distinct batch_year from college_students where college_id = ? and deleted_at is null and batch_year is not null", Integer.class, c));
-        return new CollegeRef(branches, new java.util.ArrayList<>(batches));
+        return CollegeRef.load(jdbc, collegeId);
     }
 
     private static Instant instant(Object t) {

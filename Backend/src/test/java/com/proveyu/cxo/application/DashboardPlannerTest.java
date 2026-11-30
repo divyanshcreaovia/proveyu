@@ -54,7 +54,7 @@ class DashboardPlannerTest {
                    {"title": "Hack", "type": "BAR", "metric": "students_total; drop table users", "dimension": "BRANCH"},
                    {"title": "Names", "type": "TABLE", "metric": "offers", "dimension": "STUDENT_NAME"},
                    {"title": "Trend as donut", "type": "DONUT", "metric": "applications", "dimension": "MONTH"},
-                   {"title": "Line by company", "type": "LINE", "metric": "offers", "dimension": "COMPANY", "branchCode": "x' or '1'='1"},
+                   {"title": "Line by company", "type": "LINE", "metric": "offers", "dimension": "COMPANY", "branchCode": "All branches"},
                    {"title": "Bad batch", "type": "KPI", "metric": "placed_students", "dimension": "NONE", "batchYear": 1999, "branchCode": "comp"}
                  ]}""");
         DashboardPlanner.Plan p = planner.plan(college, "placement health", null, ref);
@@ -69,10 +69,12 @@ class DashboardPlannerTest {
         assertThat(w.stream().filter(x -> x.title().equals("Trend as donut")).findFirst().orElseThrow().type()).isEqualTo(WidgetType.LINE);
         WidgetSpec line = w.stream().filter(x -> x.title().equals("Line by company")).findFirst().orElseThrow();
         assertThat(line.type()).isEqualTo(WidgetType.BAR);           // LINE needs MONTH
-        assertThat(line.branchCode()).isNull();                      // not a branch of this college
+        assertThat(line.branchCode()).isNull();                      // "all branches" is no branch
         WidgetSpec bad = w.stream().filter(x -> x.title().equals("Bad batch")).findFirst().orElseThrow();
         assertThat(bad.batchYear()).isNull();                        // unknown batch dropped
-        assertThat(bad.branchCode()).isEqualTo("COMP");              // case-insensitive match to the real code
+        assertThat(bad.branchCode()).isNull();                       // the question names no branch: one the model made up is dropped
+        WidgetSpec saved = new WidgetSpec(null, "Placed", WidgetType.KPI, "placed_students", Dimension.NONE, null, "comp", null, null, null, "sm");
+        assertThat(sanitizer.clean(new DashboardSpec("d", null, List.of(saved)), ref).widgets().get(0).branchCode()).isEqualTo("COMP"); // case-insensitive
     }
 
     @Test
@@ -82,7 +84,9 @@ class DashboardPlannerTest {
         assertThat(p.source()).isEqualTo("RULES");
         assertThat(p.spec().widgets()).isNotEmpty();
         assertThat(p.spec().widgets()).allMatch(x -> Integer.valueOf(2026).equals(x.batchYear()) && "COMP".equals(x.branchCode()));
-        assertThat(p.spec().widgets()).anyMatch(x -> x.metric().equals("offers_by_ctc"));
+        assertThat(p.spec().widgets()).anyMatch(x -> x.metric().equals("avg_ctc") && x.dimension() == Dimension.COMPANY);
+        assertThat(planner.plan(college, "package distribution of batch 2026", null, ref).spec().widgets())
+                .singleElement().matches(x -> x.metric().equals("offers_by_ctc") && x.dimension() == Dimension.CTC_BAND); // the bands, no lone number
     }
 
     @Test
@@ -116,9 +120,15 @@ class DashboardPlannerTest {
         UUID college = UUID.randomUUID();
         catalog.infos().forEach(m -> m.dimensions().forEach(d -> {
             MetricCatalog.Def def = catalog.find(m.key()).orElseThrow();
-            WidgetSpec w = new WidgetSpec("w", "t", d == Dimension.NONE ? WidgetType.KPI : WidgetType.BAR, m.key(), d, 2026, "COMP", null, null, null, "md");
+            boolean perBranch = def.branchCol() != null;
+            WidgetSpec w = new WidgetSpec("w", "t", d == Dimension.NONE ? WidgetType.KPI : WidgetType.BAR, m.key(), d, 2026, perBranch ? "COMP" : null,
+                    null, null, null, "md");
             if (catalog.isFunnel(def)) assertThat(catalog.funnel(w, college)).hasSize(5);
             else assertThat(catalog.build(def, w, college).sql()).startsWith("select ").contains("?");
+            // a number kept for the whole college is never run for one branch (it would be the total under the branch's name)
+            if (!perBranch && !catalog.isFunnel(def)) {
+                org.assertj.core.api.Assertions.assertThatThrownBy(() -> catalog.build(def, w.withBranch("COMP"), college)).isInstanceOf(IllegalStateException.class);
+            }
         }));
     }
 
@@ -147,7 +157,7 @@ class DashboardPlannerTest {
     void modelAnswerIsCachedUnderTheNormalizedQuestion() throws Exception {
         aiReplies("{\"title\": \"T\", \"widgets\": [{\"type\": \"KPI\", \"metric\": \"offers\", \"dimension\": \"NONE\"}]}");
         planner.plan(college, "Placement   OVERVIEW", null, ref);
-        String expected = CxoAiCache.key("plan-v7", CxoAiCache.normalize("placement overview"), "");
+        String expected = CxoAiCache.key("plan-v12", CxoAiCache.normalize("placement overview"), "");
         org.mockito.Mockito.verify(cache).put(org.mockito.ArgumentMatchers.eq(college), org.mockito.ArgumentMatchers.eq(CxoAiCache.Kind.PLAN),
                 org.mockito.ArgumentMatchers.eq(expected), anyString());
     }
@@ -179,8 +189,10 @@ class DashboardPlannerTest {
         assertThat(planner.plan(college, "which companies have we partnered with, MOU status", null, ref).spec().widgets())
                 .anyMatch(x -> x.metric().equals("companies") && x.dimension() == Dimension.STATUS);
         DashboardSpec weather = planner.plan(college, "what is the weather in Mumbai today", null, ref).spec();
-        assertThat(weather.summary()).contains("placement data");
-        assertThat(weather.widgets()).extracting(x -> x.metric() + x.dimension() + x.batchYear() + x.branchCode()).doesNotHaveDuplicates();
+        assertThat(weather.widgets()).isEmpty();                     // a reply, not a dashboard nobody asked for
+        assertThat(weather.summary()).contains("placements");
+        assertThat(planner.plan(college, "hello", null, ref).spec().widgets()).isEmpty();
+        assertThat(planner.plan(college, "placement status of student Aarav", null, ref).spec().widgets()).isEmpty();
     }
 
     @Test
@@ -252,11 +264,55 @@ class DashboardPlannerTest {
         java.util.function.Function<String, List<String>> metrics = q -> planner.plan(college, q, null, ref).spec().widgets().stream()
                 .map(x -> x.metric() + "/" + x.dimension()).toList();
         assertThat(metrics.apply("kis round mein sabse zyada students drop hue")).contains("round_pass_rate/ROUND", "round_pass_rate/NONE");
-        assertThat(metrics.apply("how many offers were accepted or declined")).contains("offer_acceptance_rate/NONE", "offer_acceptance_rate/COMPANY");
-        assertThat(metrics.apply("announcements kitne students ne read kiye")).contains("announcement_read_rate/ANNOUNCEMENT");
-        assertThat(metrics.apply("any cheating in tests? proctoring flags")).contains("proctoring_flags/NONE", "proctoring_flags/TYPE");
-        assertThat(metrics.apply("unplaced students ki list naam ke saath")).contains("unplaced_list/STUDENT");
+        assertThat(metrics.apply("how many offers were accepted or declined")).contains("offer_acceptance_rate/NONE", "offer_decisions/STATUS");
+        assertThat(metrics.apply("announcements kitne students ne read kiye")).contains("announcement_read_rate/NONE");
+        assertThat(metrics.apply("any cheating in tests? proctoring flags")).contains("proctoring_flags/NONE", "flagged_attempts/NONE");
+        assertThat(metrics.apply("proctoring flags by type")).contains("proctoring_flags/TYPE");
+        assertThat(metrics.apply("unplaced students ki list naam ke saath")).contains("unplaced_list/STUDENT").doesNotContain("placed_students/NONE");
+        assertThat(metrics.apply("cgpa above 8 students who are not placed")).contains("unplaced_students/NONE", "unplaced_list/STUDENT")
+                .doesNotContain("avg_cgpa/NONE");
+        assertThat(metrics.apply("kitne students ne kisi drive me apply nahi kiya")).containsExactly("zero_application_students/NONE");
+        assertThat(metrics.apply("proctoring flags in tests last month")).allMatch(x -> x.startsWith("proctoring_flags") || x.startsWith("flagged_attempts"));
         assertThat(metrics.apply("off campus applications by job")).contains("offcampus_applications/JOB");
+    }
+
+    @Test
+    void theModelNeverAnswersLessThanTheQuestionAsks() throws Exception {
+        // the model left out the split by level
+        aiReplies("""
+                {"title": "C", "widgets": [{"title": "Solved", "type": "KPI", "metric": "code_problems_solved", "dimension": "NONE"}]}""");
+        // "hard" is a filter: the number is the hard problems only (never the total of all levels under a "hard" title)
+        assertThat(planner.plan(college, "How many hard coding problems have CSE students solved?", null, ref).spec().widgets())
+                .anyMatch(x -> x.metric().equals("code_problems_solved") && x.dimension() == Dimension.NONE && "COMP".equals(x.branchCode())
+                        && x.filter(Dimension.DIFFICULTY) != null && x.filter(Dimension.DIFFICULTY).values().equals(List.of("Hard")));
+        // a "top 5" nobody asked for would hide the weakest topics
+        aiReplies("""
+                {"title": "T", "widgets": [{"title": "By topic", "type": "BAR", "metric": "code_accept_rate", "dimension": "TOPIC", "limit": 5}]}""");
+        assertThat(planner.plan(college, "Which DSA topics are our students weak in?", null, ref).spec().widgets())
+                .filteredOn(x -> x.dimension() == Dimension.TOPIC).allMatch(x -> x.limit() == null || x.limit() >= 10);
+        // a period in words wins over the dates the model picked
+        aiReplies("""
+                {"title": "D", "widgets": [{"title": "Drives", "type": "KPI", "metric": "drives", "dimension": "NONE", "from": "2020-01-01"}]}""");
+        java.time.LocalDate monday = java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY);
+        assertThat(planner.plan(college, "drives this week", null, ref).spec().widgets())
+                .filteredOn(x -> x.metric().equals("drives")).allMatch(x -> monday.equals(x.from()) && monday.plusDays(6).equals(x.to()));
+        // the list and the CGPA bands for a cut-off the catalog cannot filter by
+        aiReplies("""
+                {"title": "U", "widgets": [{"title": "Unplaced", "type": "KPI", "metric": "unplaced_students", "dimension": "NONE"}]}""");
+        List<WidgetSpec> cgpa = planner.plan(college, "CGPA above 8 students who are not placed", null, ref).spec().widgets();
+        assertThat(cgpa).extracting(x -> x.metric() + "/" + x.dimension()).contains("unplaced_students/NONE", "unplaced_list/STUDENT");
+        assertThat(cgpa).allMatch(x -> x.filter(Dimension.CGPA_BAND) != null && Double.valueOf(8).equals(x.filter(Dimension.CGPA_BAND).min()));
+    }
+
+    @Test
+    void aTitleNeverNamesOneGroupOfATotal() {
+        com.proveyu.cxo.domain.CxoModel.Unit c = com.proveyu.cxo.domain.CxoModel.Unit.COUNT;
+        assertThat(TitleCheck.fits("Hard problems solved by CSE", "code_problems_solved", c, Dimension.NONE)).isFalse();
+        assertThat(TitleCheck.fits("Problems solved by difficulty (easy, medium, hard)", "code_problems_solved", c, Dimension.DIFFICULTY)).isTrue();
+        assertThat(TitleCheck.fits("Female students placed", "placed_students", c, Dimension.NONE)).isFalse();
+        assertThat(TitleCheck.fits("Accepted offers count", "offer_decisions", c, Dimension.NONE)).isFalse();
+        assertThat(TitleCheck.fits("Companies by offer count", "companies_hired", c, Dimension.MONTH)).isFalse();
+        assertThat(TitleCheck.fits("Mentoring sessions and job openings", "offers", c, Dimension.NONE)).isTrue(); // whole words only
     }
 
     @Test
@@ -265,9 +321,21 @@ class DashboardPlannerTest {
         org.mockito.ArgumentCaptor<String> sent = org.mockito.ArgumentCaptor.forClass(String.class);
         when(ai.json(anyString(), sent.capture(), anyDouble())).thenReturn(Optional.empty());
         WidgetSpec list = new WidgetSpec("w1", "Unplaced", WidgetType.TABLE, "unplaced_list", Dimension.STUDENT, null, null, null, null, 25, "lg");
-        writer.write(college, "who is unplaced", new DashboardSpec("D", null, List.of(list)), java.util.Map.of("w1",
-                new com.proveyu.cxo.domain.CxoModel.WidgetData("w1", com.proveyu.cxo.domain.CxoModel.Unit.CGPA, null,
-                        List.of("Asha Rao (21CE01) · COMP · 2026"), List.of(8.4))));
+        var names = new com.proveyu.cxo.domain.CxoModel.WidgetData("w1", com.proveyu.cxo.domain.CxoModel.Unit.CGPA, null,
+                List.of("Asha Rao (21CE01) · COMP · 2026"), List.of(8.4));
+        // a small dashboard gets its facts written without the model
+        com.proveyu.cxo.domain.CxoModel.Insight small = writer.write(college, "who is unplaced", new DashboardSpec("D", null, List.of(list)), java.util.Map.of("w1", names));
+        org.mockito.Mockito.verifyNoInteractions(ai);
+        assertThat(String.join(" ", small.bullets()) + small.headline()).doesNotContain("Asha").contains("The list shows 1 student.");
+        // a bigger one goes to the model, still without names
+        List<WidgetSpec> big = new java.util.ArrayList<>(List.of(list));
+        java.util.Map<String, com.proveyu.cxo.domain.CxoModel.WidgetData> data = new java.util.HashMap<>(java.util.Map.of("w1", names));
+        for (String k : List.of("students_total", "placed_students", "placement_rate")) {
+            String id = "w" + (big.size() + 1);
+            big.add(new WidgetSpec(id, k, WidgetType.KPI, k, Dimension.NONE, null, null, null, null, null, "sm"));
+            data.put(id, new com.proveyu.cxo.domain.CxoModel.WidgetData(id, com.proveyu.cxo.domain.CxoModel.Unit.COUNT, 10.0, List.of(), List.of()));
+        }
+        writer.write(college, "who is unplaced", new DashboardSpec("D", null, big), data);
         assertThat(sent.getValue()).doesNotContain("Asha").doesNotContain("21CE01").contains("names_shown").contains("not a count");
     }
 
@@ -412,8 +480,8 @@ class DashboardPlannerTest {
                 new WidgetSpec("w3", "Hack", WidgetType.BAR, "students_total; drop table users", Dimension.BRANCH, null, null, null, null, null, "md"),
                 new WidgetSpec("w4", "Offers", WidgetType.BAR, "offers", Dimension.COMPANY, null, "x' or '1'='1", null, null, null, "md")));
         List<WidgetSpec> run = sanitizer.forRun(onScreen, ref);
-        assertThat(run).extracting(WidgetSpec::id).containsExactly("w1", "w2", "w4");
+        // a branch the college does not have: the widget has no numbers (never the whole college's under that branch)
+        assertThat(run).extracting(WidgetSpec::id).containsExactly("w1", "w2");
         assertThat(run.get(0).batchYear()).isEqualTo(2030); // a year that is not on record is kept: it has no numbers, not all numbers
-        assertThat(run.get(2).branchCode()).isNull();
     }
 }

@@ -32,7 +32,7 @@ class CxoNoticesTest {
     @Test
     void aSideBySideChartSaysTheMissingYearIsLeftOut() {
         WidgetSpec side = new WidgetSpec("w1", "Placed by batch", WidgetType.COLUMN, "placed_students", Dimension.BATCH, null, null, null, null, null, "md",
-                List.of(2025, 2026));
+                List.of(2025, 2026), null);
         List<String> n = CxoDashboardService.notices("compare 2025 and 2026", new DashboardSpec("D", null, List.of(side)), some, ref, "LTCE");
         assertThat(n.get(1)).contains("no batch 2025").contains("left out of the charts");
     }

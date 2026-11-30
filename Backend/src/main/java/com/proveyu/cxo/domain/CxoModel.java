@@ -19,27 +19,103 @@ public final class CxoModel {
     public enum WidgetType { KPI, BAR, COLUMN, LINE, AREA, DONUT, TABLE }
 
     /** What a widget is grouped by. NONE = a single number. */
-    public enum Dimension { NONE, BRANCH, BATCH, MONTH, COMPANY, STATUS, TYPE, TIER, CTC_BAND, TEST, DIFFICULTY, STAGE, ROUND, STUDENT, ANNOUNCEMENT, JOB, YEAR, LANGUAGE, GENDER, CGPA_BAND }
+    public enum Dimension { NONE, BRANCH, BATCH, MONTH, COMPANY, STATUS, TYPE, TIER, CTC_BAND, TEST, DIFFICULTY, STAGE, ROUND, STUDENT, ANNOUNCEMENT, JOB, YEAR, LANGUAGE, GENDER, CGPA_BAND, TOPIC,
+        /** students with / without active backlogs */ BACKLOG, /** class 10 percentage bands */ TENTH_BAND, /** class 12 percentage bands */ TWELFTH_BAND }
 
     public enum Unit { COUNT, PERCENT, LPA, SCORE, CGPA }
 
     // ------------------------------------------------------------------ dashboard spec (what the AI returns, what is saved)
 
     /**
-     * One widget. Filters are optional; the college is never part of the spec (it always comes from the signed-in account).
-     *
-     * @param size sm (KPI tile), md (half row), lg (full row)
+     * Only some of the rows count: one or more values of a split ("TCS", "Female", "Hard", "Graphs", "INTERNSHIP"), or a range
+     * ({@code min} / {@code max}, both inclusive) of a number: CGPA (CGPA_BAND, out of 10), package (CTC_BAND, in LPA), class 10 or
+     * 12 percentage (TENTH_BAND, TWELFTH_BAND). A widget is only ever drawn with a filter its metric can apply, so a filtered number
+     * is never a total in disguise.
      */
-    public record WidgetSpec(String id, String title, WidgetType type, String metric, Dimension dimension, Integer batchYear,
-                             String branchCode, LocalDate from, LocalDate to, Integer limit, String size, List<Integer> batches) {
-        /** Without a set of years (the usual widget). */
-        public WidgetSpec(String id, String title, WidgetType type, String metric, Dimension dimension, Integer batchYear,
-                          String branchCode, LocalDate from, LocalDate to, Integer limit, String size) {
-            this(id, title, type, metric, dimension, batchYear, branchCode, from, to, limit, size, null);
+    public record Filter(Dimension dimension, List<String> values, Double min, Double max) {
+        public Filter {
+            values = values == null ? List.of() : List.copyOf(values);
         }
 
-        public WidgetSpec withBatches(List<Integer> years) {
-            return new WidgetSpec(id, title, type, metric, dimension, batchYear, branchCode, from, to, limit, size, years);
+        public static Filter of(Dimension dimension, String... values) {
+            return new Filter(dimension, List.of(values), null, null);
+        }
+
+        public static Filter cgpa(Double min, Double max) {
+            return new Filter(Dimension.CGPA_BAND, List.of(), min, max);
+        }
+
+        public static Filter range(Dimension dimension, Double min, Double max) {
+            return new Filter(dimension, List.of(), min, max);
+        }
+
+        /** The splits whose filter can be a range of numbers. */
+        public static final java.util.Set<Dimension> RANGES = java.util.EnumSet.of(Dimension.CGPA_BAND, Dimension.CTC_BAND, Dimension.TENTH_BAND, Dimension.TWELFTH_BAND);
+
+        public boolean isRange() {
+            return min != null || max != null;
+        }
+
+        /** How the filter reads in a title or a note: "TCS", "Female", "Easy or Hard", "CGPA 8 and above", "10 LPA and above", "Internship". */
+        public String describe() {
+            if (isRange()) {
+                String lo = min == null ? null : plain(min), hi = max == null ? null : plain(max);
+                String pre = switch (dimension) { case CTC_BAND -> ""; case TENTH_BAND -> "10th "; case TWELFTH_BAND -> "12th "; default -> "CGPA "; };
+                String unit = switch (dimension) { case CTC_BAND -> " LPA"; case TENTH_BAND, TWELFTH_BAND -> "%"; default -> ""; };
+                return lo != null && hi != null ? pre + lo + " to " + hi + unit : lo != null ? pre + lo + unit + " and above" : pre + "up to " + hi + unit;
+            }
+            if (dimension == Dimension.TYPE) return String.join(" or ", values.stream().map(Filter::typeName).toList());
+            return String.join(" or ", values);
+        }
+
+        /** A drive / offer type as people say it: "INTERNSHIP" -> "Internship", "ON_CAMPUS" -> "On campus", "PPO" stays. */
+        public static String typeName(String v) {
+            if (v == null || v.isBlank() || v.equals("PPO")) return v;
+            String s = v.replace('_', ' ').toLowerCase(java.util.Locale.ROOT);
+            return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        }
+
+        private static String plain(double v) {
+            return java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString();
+        }
+    }
+
+    /**
+     * One widget. Filters are optional; the college is never part of the spec (it always comes from the signed-in account).
+     *
+     * @param size    sm (KPI tile), md (half row), lg (full row)
+     * @param batches several batch years side by side (with dimension BATCH or YEAR)
+     * @param filters only the rows that match every filter count
+     */
+    public record WidgetSpec(String id, String title, WidgetType type, String metric, Dimension dimension, Integer batchYear,
+                             String branchCode, LocalDate from, LocalDate to, Integer limit, String size, List<Integer> batches,
+                             List<Filter> filters) {
+        public WidgetSpec {
+            filters = filters == null ? List.of() : List.copyOf(filters);
+        }
+
+        /** A new widget: no set of years, no filters. */
+        public WidgetSpec(String id, String title, WidgetType type, String metric, Dimension dimension, Integer batchYear,
+                          String branchCode, LocalDate from, LocalDate to, Integer limit, String size) {
+            this(id, title, type, metric, dimension, batchYear, branchCode, from, to, limit, size, null, null);
+        }
+
+        // copies with one thing changed: everything else, filters included, is kept
+        public WidgetSpec withId(String v) { return new WidgetSpec(v, title, type, metric, dimension, batchYear, branchCode, from, to, limit, size, batches, filters); }
+        public WidgetSpec withTitle(String v) { return new WidgetSpec(id, v, type, metric, dimension, batchYear, branchCode, from, to, limit, size, batches, filters); }
+        public WidgetSpec withMetric(String v) { return new WidgetSpec(id, title, type, v, dimension, batchYear, branchCode, from, to, limit, size, batches, filters); }
+        public WidgetSpec withType(WidgetType v) { return new WidgetSpec(id, title, v, metric, dimension, batchYear, branchCode, from, to, limit, size, batches, filters); }
+        public WidgetSpec withBatch(Integer v) { return new WidgetSpec(id, title, type, metric, dimension, v, branchCode, from, to, limit, size, batches, filters); }
+        public WidgetSpec withBranch(String v) { return new WidgetSpec(id, title, type, metric, dimension, batchYear, v, from, to, limit, size, batches, filters); }
+        public WidgetSpec withDates(LocalDate f, LocalDate t) { return new WidgetSpec(id, title, type, metric, dimension, batchYear, branchCode, f, t, limit, size, batches, filters); }
+        public WidgetSpec withLimit(Integer v) { return new WidgetSpec(id, title, type, metric, dimension, batchYear, branchCode, from, to, v, size, batches, filters); }
+        public WidgetSpec withSize(String v) { return new WidgetSpec(id, title, type, metric, dimension, batchYear, branchCode, from, to, limit, v, batches, filters); }
+        public WidgetSpec withBatches(List<Integer> v) { return new WidgetSpec(id, title, type, metric, dimension, batchYear, branchCode, from, to, limit, size, v, filters); }
+        public WidgetSpec withFilters(List<Filter> v) { return new WidgetSpec(id, title, type, metric, dimension, batchYear, branchCode, from, to, limit, size, batches, v); }
+
+        /** The filter on one dimension, or null. */
+        public Filter filter(Dimension d) {
+            return filters.stream().filter(f -> f.dimension() == d).findFirst().orElse(null);
         }
     }
 
@@ -52,10 +128,15 @@ public final class CxoModel {
      * Numbers for one widget. A KPI filtered to a batch or a date range also carries the same number for the previous batch or the
      * same period a year earlier ({@code previous}, described by {@code previousLabel}), so the change can be shown.
      */
+    /** @param groups how many groups the split has in all, when a ranking shows only its top ones ("top 10 of 34"); else null */
     public record WidgetData(String widgetId, Unit unit, Double value, List<String> labels, List<Double> values, Double previous,
-                             String previousLabel) {
+                             String previousLabel, Integer groups) {
         public WidgetData(String widgetId, Unit unit, Double value, List<String> labels, List<Double> values) {
-            this(widgetId, unit, value, labels, values, null, null);
+            this(widgetId, unit, value, labels, values, null, null, null);
+        }
+
+        public WidgetData(String widgetId, Unit unit, Double value, List<String> labels, List<Double> values, Double previous, String previousLabel) {
+            this(widgetId, unit, value, labels, values, previous, previousLabel, null);
         }
     }
 

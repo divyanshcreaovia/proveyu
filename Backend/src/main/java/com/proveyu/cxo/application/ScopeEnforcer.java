@@ -49,14 +49,15 @@ public class ScopeEnforcer {
     private static final Pattern PREVIOUS = Pattern.compile("(?<!the\\s)\\b(last|previous|prior|pichhle|pichle|pichhla|pichla)\\s+(year|batch|saal|sal)\\b", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern THIS = Pattern.compile("\\b(this|current)\\s+(year|batch|season)\\b|\\b(is|ye|chalu)\\s+(saal|sal|batch)\\b", Pattern.CASE_INSENSITIVE);
-    private static final Pattern VERSUS = Pattern.compile("\\b(vs\\.?|versus|compare|compared|comparison|growth|improve\\w*|se compare|badha|ghata|badhi|ghati|difference)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern VERSUS = Pattern.compile("\\b(vs\\.?|versus|compare|compared|comparison|growth|improve\\w*|se compare|badha|ghata|badhi|ghati|difference"
+            + "|better|worse|behtar|kharab)\\b", Pattern.CASE_INSENSITIVE);
 
     private final MetricCatalog catalog;
     private final SpecSanitizer sanitizer;
 
     public static Scope parse(String prompt) {
         TreeSet<Integer> years = new TreeSet<>();
-        String text = prompt == null ? "" : prompt;
+        String text = prompt == null ? "" : DateRanges.strip(prompt); // the year in "1 Jan 2026" is part of a date, not a batch
         Matcher r = RANGE.matcher(text);
         while (r.find()) {
             int a = Integer.parseInt(r.group(1)), b = Integer.parseInt(r.group(2));
@@ -102,53 +103,61 @@ public class ScopeEnforcer {
         Scope scope = parse(prompt);
         if (!scope.any() || spec.widgets() == null || spec.widgets().isEmpty()) return spec;
         List<Integer> years = compared(scope, ref);
-        DashboardSpec out = years.isEmpty() ? single(spec, scope.years().get(0)) : side(spec, years, scope.all());
+        DateRanges.Range asked = DateRanges.find(prompt); // dates named next to the batch ("batch 2027 offers between 1 Jan and 31 Oct 2026") stay
+        DashboardSpec out = years.isEmpty() ? single(spec, scope.years().get(0), asked) : side(spec, years, scope.all(), asked);
         return sanitizer.clean(out, ref);
     }
 
-    private DashboardSpec single(DashboardSpec spec, int year) {
+    private DashboardSpec single(DashboardSpec spec, int year, DateRanges.Range asked) {
         List<WidgetSpec> out = new ArrayList<>();
         for (WidgetSpec w : spec.widgets()) {
             MetricCatalog.Def d = catalog.find(w.metric()).orElse(null);
             if (d == null || w.dimension() == BATCH || w.dimension() == YEAR) continue; // one year: nothing to put side by side
             if (d.batchCol() != null) {
-                out.add(new WidgetSpec(null, w.title(), w.type(), w.metric(), w.dimension(), year, w.branchCode(), null, null, w.limit(), w.size()));
+                boolean dated = asked != null && d.dateCol() != null;
+                out.add(w.withId(null).withBatch(year).withDates(dated ? asked.from() : null, dated ? asked.to() : null).withBatches(null));
             } else if (d.dateCol() != null) {
-                out.add(new WidgetSpec(null, w.title(), w.type(), w.metric(), w.dimension(), null, w.branchCode(), LocalDate.of(year, 1, 1),
-                        LocalDate.of(year, 12, 31), w.limit(), w.size()));
+                out.add(w.withId(null).withBatch(null).withBatches(null)
+                        .withDates(asked == null ? LocalDate.of(year, 1, 1) : asked.from(), asked == null ? LocalDate.of(year, 12, 31) : asked.to()));
             } // a number tied to neither a batch nor a date (the recruiter list) cannot be limited to a year: left out
         }
-        if (out.isEmpty()) out = defaults(year);
+        if (out.isEmpty()) out = defaults(year, asked);
         boolean byBatch = out.stream().anyMatch(w -> w.batchYear() != null);
         return new DashboardSpec(scoped(spec.title(), byBatch ? "batch " + year : String.valueOf(year)), spec.summary(), out);
     }
 
-    private DashboardSpec side(DashboardSpec spec, List<Integer> years, boolean all) {
+    private DashboardSpec side(DashboardSpec spec, List<Integer> years, boolean all, DateRanges.Range asked) {
         List<WidgetSpec> out = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (WidgetSpec w : spec.widgets()) {
             MetricCatalog.Def d = catalog.find(w.metric()).orElse(null);
-            if (d == null || catalog.isFunnel(d) || w.dimension() == STUDENT || "offers_by_ctc".equals(w.metric()) || !seen.add(w.metric())) continue; // (offers by package by batch repeats offers by batch)
+            if (d == null || catalog.isFunnel(d) || w.dimension() == STUDENT || "offers_by_ctc".equals(w.metric()) || !seen.add(w.metric() + w.filters())) continue; // (offers by package by batch repeats offers by batch)
             Dimension dim = d.batchCol() != null && catalog.dimensions(d).contains(BATCH) ? BATCH : d.dateCol() != null ? YEAR : null;
             if (dim == null) continue;
             out.add(new WidgetSpec(null, d.label() + (dim == BATCH ? " by batch" : " by year"), COLUMN, d.key(), dim, null, w.branchCode(), null, null, null,
-                    "md").withBatches(years));
+                    "md").withBatches(years).withFilters(w.filters()) // "TCS offers 2025 vs 2026" stays TCS
+                    .withDates(asked == null || dim != BATCH ? null : asked.from(), asked == null || dim != BATCH ? null : asked.to()));
             if (out.size() >= 8) break;
         }
         if (out.isEmpty()) {
-            for (String key : List.of("placement_rate", "offers", "avg_ctc", "applications")) {
+            for (String key : asked == null ? List.of("placement_rate", "offers", "avg_ctc", "applications") : List.of("new_placements", "offers", "avg_ctc", "applications")) {
                 MetricCatalog.Def d = catalog.find(key).orElseThrow();
-                out.add(new WidgetSpec(null, d.label() + " by batch", COLUMN, key, BATCH, null, null, null, null, null, "md").withBatches(years));
+                out.add(new WidgetSpec(null, d.label() + " by batch", COLUMN, key, BATCH, null, null, asked == null ? null : asked.from(),
+                        asked == null ? null : asked.to(), null, "md").withBatches(years));
             }
         }
         String label = all ? "all batches" : "batches " + String.join(", ", years.stream().map(String::valueOf).toList());
         return new DashboardSpec(scoped(spec.title(), label), spec.summary(), out);
     }
 
-    private List<WidgetSpec> defaults(int year) {
+    private List<WidgetSpec> defaults(int year, DateRanges.Range asked) {
         List<WidgetSpec> w = new ArrayList<>();
-        for (String[] k : new String[][]{{"Students", "students_total"}, {"Placed", "placed_students"}, {"Placement rate", "placement_rate"}, {"Average CTC", "avg_ctc"}}) {
-            w.add(new WidgetSpec(null, k[0], KPI, k[1], NONE, year, null, null, null, null, "sm"));
+        String[][] keys = asked == null
+                ? new String[][]{{"Students", "students_total"}, {"Placed", "placed_students"}, {"Placement rate", "placement_rate"}, {"Average CTC", "avg_ctc"}}
+                : new String[][]{{"Students placed", "new_placements"}, {"Offers", "offers"}, {"Average CTC", "avg_ctc"}, {"Applications", "applications"}};
+        for (String[] k : keys) {
+            WidgetSpec x = new WidgetSpec(null, k[0], KPI, k[1], NONE, year, null, null, null, null, "sm");
+            w.add(asked == null ? x : x.withDates(asked.from(), asked.to())); // (each of these is kept by date)
         }
         return w;
     }

@@ -177,6 +177,14 @@ public class CxoDashboardService {
             if (plan.cached()) send(emitter, "status", new Status("plan", "Found this answer in the cache"));
             spec = plan.spec();
             source = plan.source();
+            if (spec.widgets().isEmpty()) { // not something these numbers answer: a short reply, and the dashboard on screen stays as it is
+                release.run();
+                String reply = spec.summary() == null || spec.summary().isBlank() ? DashboardPlanner.OFF_TOPIC : spec.summary();
+                send(emitter, "done", new Done(spec, source, plan.cached(), System.currentTimeMillis() - t0, List.of(reply)));
+                emitter.complete();
+                log(ctx, prompt, spec, source, "OK", "no dashboard: " + reply, t0);
+                return;
+            }
             send(emitter, "plan", spec);
             pause();
 
@@ -212,6 +220,8 @@ public class CxoDashboardService {
     }
 
     private static final java.util.regex.Pattern YEAR = java.util.regex.Pattern.compile("\\b(20\\d{2})\\b");
+    private static final java.util.regex.Pattern OTHER_COLLEGES = java.util.regex.Pattern.compile(
+            "\\b(all|other|every|another|sab|saare|dusre|doosre)\\s+(the\\s+)?(colleges?|institutes?|universit(y|ies))\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     /**
      * What the person should know before reading the numbers: a year they asked about that is not a batch on record (the filter
@@ -237,15 +247,32 @@ public class CxoDashboardService {
                         + (side ? "It is " + tail : tail));
             }
         }
+        DateRanges.Range period = DateRanges.find(prompt);
+        if (period != null) {
+            out.add("Period: " + DateRanges.label(period.from(), period.to()) + ". Each number is counted by its own date: offers by offer date, placements by "
+                    + "the date of the first accepted offer, applications by the day they were made, drives, tests and interviews by the day they took place.");
+        }
+        List<String> unknown = SpecSanitizer.unknownValues(spec, ref);
+        if (!unknown.isEmpty()) out.add(String.join(", ", unknown) + (unknown.size() == 1 ? " is" : " are") + " not in " + college
+                + "'s records (recruiters, tiers or coding topics), so " + (unknown.size() == 1 ? "its" : "their") + " numbers are 0.");
+        if (OTHER_COLLEGES.matcher(prompt).find()) out.add("Only " + college + "'s own data is shown here; other colleges' data is never available in this portal.");
+        if (spec.summary() != null && spec.summary().equals(DashboardPlanner.NAAC_NOTE)) out.add(DashboardPlanner.NAAC_NOTE);
         boolean nothing = !data.isEmpty() && data.values().stream().allMatch(d -> (d.value() == null || d.value() == 0)
                 && d.values().stream().allMatch(v -> v == null || v == 0));
-        if (nothing) out.add("Nothing has been recorded for this question yet, so the numbers below are empty.");
+        boolean dated = spec.widgets().stream().anyMatch(w -> w.from() != null || w.to() != null);
+        boolean narrowed = spec.widgets().stream().anyMatch(w -> !w.filters().isEmpty());
+        if (nothing && narrowed && unknown.isEmpty()) out.add("Nothing matches what was asked for, so the numbers below are 0.");
+        else if (nothing && !narrowed) out.add(dated ? "Nothing was recorded in the period asked for, so the numbers below are 0."
+                : "Nothing has been recorded for this question yet, so the numbers below are empty.");
         return out;
     }
 
     /** The dashboard title without batch years that are not on record ("2025 Batch Placement Overview" -> "Batch Placement Overview"). */
     static DashboardSpec withoutMissingYears(DashboardSpec spec, CollegeRef ref, String prompt) {
         java.util.Set<Integer> asked = new java.util.HashSet<>(ScopeEnforcer.parse(prompt).years());
+        DateRanges.Range period = DateRanges.find(prompt); // the years of the dates asked for ("1 Jan 2026 – 31 Oct 2026") stay in the title
+        if (period != null && period.from() != null) asked.add(period.from().getYear());
+        if (period != null && period.to() != null) asked.add(period.to().getYear());
         String title = spec.title();
         java.util.regex.Matcher m = YEAR.matcher(title);
         StringBuilder out = new StringBuilder();
@@ -259,7 +286,15 @@ public class CxoDashboardService {
     /** Fresh numbers for a spec (auto-refresh of an open dashboard). */
     public List<WidgetData> run(CxoContext ctx, DashboardSpec spec) {
         List<WidgetData> out = new ArrayList<>();
-        for (WidgetSpec w : sanitizer.forRun(spec, ref(ctx))) out.add(safeRun(w, ctx.collegeId())); // ids as the client sent them
+        java.util.Set<String> done = new java.util.HashSet<>();
+        for (WidgetSpec w : sanitizer.forRun(spec, ref(ctx))) { out.add(safeRun(w, ctx.collegeId())); done.add(w.id()); } // ids as the client sent them
+        // a widget that no longer applies (its branch was removed, its metric is unknown) shows "no data", never stays loading
+        if (spec.widgets() != null) for (WidgetSpec w : spec.widgets()) {
+            if (w.id() != null && !done.contains(w.id())) {
+                out.add(new WidgetData(w.id(), catalog.find(w.metric() == null ? "" : w.metric()).map(MetricCatalog.Def::unit).orElse(com.proveyu.cxo.domain.CxoModel.Unit.COUNT),
+                        null, List.of(), List.of()));
+            }
+        }
         return out;
     }
 
@@ -371,12 +406,7 @@ public class CxoDashboardService {
 
     /** Branch codes and batch years of the signed-in college (used to check filters and shown in the prompt bar). */
     CollegeRef ref(CxoContext ctx) {
-        String c = ctx.collegeId().toString();
-        List<String> branches = jdbc.queryForList("select code from college_branches where college_id = ? order by code", String.class, c);
-        Set<Integer> batches = new TreeSet<>(jdbc.queryForList("select grad_year from college_batches where college_id = ?", Integer.class, c));
-        batches.addAll(jdbc.queryForList("select distinct batch_year from college_students where college_id = ? and deleted_at is null and batch_year is not null",
-                Integer.class, c));
-        return new CollegeRef(branches, new ArrayList<>(batches));
+        return CollegeRef.load(jdbc, ctx.collegeId());
     }
 
     private DashboardSpec cleanOrFail(CxoContext ctx, DashboardSpec spec) {

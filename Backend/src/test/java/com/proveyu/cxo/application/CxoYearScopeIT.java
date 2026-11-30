@@ -110,7 +110,7 @@ class CxoYearScopeIT extends IntegrationTestBase {
     }
 
     WidgetSpec chart(String metric, Dimension dim, Integer batch, List<Integer> batches) {
-        return new WidgetSpec("w", "T", WidgetType.COLUMN, metric, dim, batch, null, null, null, null, "md", batches);
+        return new WidgetSpec("w", "T", WidgetType.COLUMN, metric, dim, batch, null, null, null, null, "md", batches, null);
     }
 
     // ------------------------------------------------------------------ one year
@@ -161,7 +161,9 @@ class CxoYearScopeIT extends IntegrationTestBase {
     @Test
     void aPastBatchTrendCoversItsOwnYears() {
         WidgetData m = engine.run(chart("offers", Dimension.MONTH, 2025, null), college);
-        assertThat(m.labels()).contains("2025-09", "2025-10").first().isEqualTo("2024-01");
+        // the batch's own window (from 2024-01), starting at its first month with an offer rather than a row of empty months
+        assertThat(m.labels()).contains("2025-09", "2025-10").first().isEqualTo("2025-09");
+        assertThat(m.labels()).allMatch(l -> l.compareTo("2024-01") >= 0);
         assertThat(m.values().stream().mapToDouble(Double::doubleValue).sum()).isEqualTo(2.0);
         assertThat(m.labels().get(m.labels().indexOf("2025-09"))).isEqualTo("2025-09");
         assertThat(m.values().get(m.labels().indexOf("2025-09"))).isEqualTo(1.0);
@@ -438,10 +440,11 @@ class CxoYearScopeIT extends IntegrationTestBase {
                 WidgetType type = dim == Dimension.NONE ? WidgetType.KPI : WidgetType.BAR;
                 for (Integer batch : new Integer[]{null, 2025, 2024}) {
                     for (String branch : new String[]{null, "COMP"}) {
+                        if (branch != null && d.branchCol() == null && !catalog.isFunnel(d)) continue; // kept for the whole college only
                         for (List<Integer> years : java.util.Arrays.asList(null, List.of(2024, 2025, 2026))) {
                             WidgetSpec w = new WidgetSpec("w", "T", type, d.key(), dim, years != null ? null : batch, branch,
                                     dim == Dimension.MONTH || years != null ? null : LocalDate.of(2025, 1, 1),
-                                    dim == Dimension.MONTH || years != null ? null : LocalDate.of(2025, 12, 31), null, "md", years);
+                                    dim == Dimension.MONTH || years != null ? null : LocalDate.of(2025, 12, 31), null, "md", years, null);
                             engine.run(w, college);
                             ran++;
                         }
@@ -472,6 +475,10 @@ class CxoYearScopeIT extends IntegrationTestBase {
             String[] part = line.split(" ;; ");
             String q = part[0].trim(), scope = part[1].trim(), metrics = part[2].trim();
             DashboardSpec spec = planner.plan(college, q, null, ref).spec();
+            if (metrics.equals("EMPTY")) { // greetings, off-topic and one-student questions get a reply, not a dashboard
+                if (!spec.widgets().isEmpty() || spec.summary() == null || spec.summary().isBlank()) problems.add(q + ": expected a reply without widgets");
+                continue;
+            }
             if (spec.widgets().isEmpty()) { problems.add(q + ": empty plan"); continue; }
             if (!metrics.equals("-") && spec.widgets().stream().noneMatch(w -> List.of(metrics.split(",")).contains(w.metric()))) {
                 problems.add(q + ": none of " + metrics + " in " + spec.widgets().stream().map(WidgetSpec::metric).distinct().toList());

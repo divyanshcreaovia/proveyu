@@ -81,7 +81,13 @@ public class QueryEngine {
             String only = String.valueOf(w.batchYear());
             for (int i = labels.size() - 1; i >= 0; i--) if (!only.equals(labels.get(i))) { labels.remove(i); values.remove(i); }
         }
-        return new WidgetData(w.id(), d.unit(), null, labels, values);
+        // a ranking cut to its top N says how many there are in all ("top 10 of 34 recruiters"), so a cut list never passes for the whole
+        Integer groups = null;
+        if (w.dimension() != Dimension.BATCH && w.dimension() != Dimension.YEAR && labels.size() >= MetricCatalog.groupLimit(w.dimension(), w.limit())) {
+            Double all = single(catalog.groupCount(d, w, collegeId));
+            if (all != null && all > labels.size()) groups = all.intValue();
+        }
+        return new WidgetData(w.id(), d.unit(), null, labels, values, null, null, groups);
     }
 
     /**
@@ -104,6 +110,14 @@ public class QueryEngine {
             String key = m.toString(); // yyyy-MM, as the query labels months
             l.add(key);
             v.add(byMonth.getOrDefault(key, unit == Unit.COUNT ? 0.0 : null));
+        }
+        // without a period asked for, the trend starts at the first month with something in it (not with a row of empty months);
+        // quiet months after that stay, so a drop is still visible. Nothing at all: no data rather than a flat line of zeros.
+        if (w.from() == null) {
+            int first = 0;
+            while (first < v.size() && (v.get(first) == null || v.get(first) == 0)) first++;
+            l = new ArrayList<>(l.subList(first, l.size()));
+            v = new ArrayList<>(v.subList(first, v.size()));
         }
         return new WidgetData(w.id(), unit, null, l, v);
     }
@@ -142,20 +156,17 @@ public class QueryEngine {
             Integer students = jdbc.queryForObject("select count(*) from college_students where college_id = ? and batch_year = ? and deleted_at is null",
                     Integer.class, collegeId.toString(), prev);
             if (students == null || students == 0) return null;
-            return new Comparison(new WidgetSpec(w.id(), w.title(), w.type(), w.metric(), w.dimension(), prev, w.branchCode(), w.from(), w.to(),
-                    w.limit(), w.size()), "batch " + prev);
+            return new Comparison(w.withBatch(prev), "batch " + prev);
         }
         if (w.from() != null && d.dateCol() != null) {
             if (w.from().getDayOfYear() == 1 && w.to() != null && w.to().getMonthValue() == 12 && w.to().getDayOfMonth() == 31 && w.from().getYear() == w.to().getYear()) {
                 int y = w.from().getYear() - 1; // a whole calendar year is compared with the whole year before
-                return new Comparison(new WidgetSpec(w.id(), w.title(), w.type(), w.metric(), w.dimension(), w.batchYear(), w.branchCode(),
-                        LocalDate.of(y, 1, 1), LocalDate.of(y, 12, 31), w.limit(), w.size()), String.valueOf(y));
+                return new Comparison(w.withDates(LocalDate.of(y, 1, 1), LocalDate.of(y, 12, 31)), String.valueOf(y));
             }
             LocalDate end = w.to() != null ? w.to() : LocalDate.now();
             if (end.isBefore(w.from()) || w.from().plusYears(1).isBefore(end)) return null;
             LocalDate from = w.from().minusYears(1), to = end.minusYears(1);
-            return new Comparison(new WidgetSpec(w.id(), w.title(), w.type(), w.metric(), w.dimension(), w.batchYear(), w.branchCode(), from, to,
-                    w.limit(), w.size()), "same period " + from.getYear());
+            return new Comparison(w.withDates(from, to), "same period " + from.getYear());
         }
         return null;
     }
@@ -183,12 +194,12 @@ public class QueryEngine {
         for (Map.Entry<String, List<Double>> e : groups.entrySet()) rows.add(Map.entry(e.getKey(), median(e.getValue())));
         boolean ordered = w.dimension() == Dimension.MONTH || w.dimension() == Dimension.BATCH || w.dimension() == Dimension.YEAR;
         rows.sort(ordered ? Map.Entry.comparingByKey() : (a, b) -> b.getValue().compareTo(a.getValue()) != 0 ? b.getValue().compareTo(a.getValue()) : a.getKey().compareTo(b.getKey()));
-        int limit = w.dimension() == Dimension.MONTH ? 36 : w.dimension() == Dimension.BATCH || w.dimension() == Dimension.YEAR ? 12 : MetricCatalog.clamp(w.limit(), 3, 20, 10);
+        int limit = MetricCatalog.groupLimit(w.dimension(), w.limit());
         List<String> labels = new ArrayList<>();
         List<Double> values = new ArrayList<>();
         for (Map.Entry<String, Double> e : rows.subList(0, Math.min(limit, rows.size()))) { labels.add(e.getKey()); values.add(e.getValue()); }
         if (w.dimension() == Dimension.MONTH) return monthly(w, unit, labels, values);
-        return new WidgetData(w.id(), unit, null, labels, values);
+        return new WidgetData(w.id(), unit, null, labels, values, null, null, rows.size() > labels.size() ? rows.size() : null);
     }
 
     static Double median(List<Double> values) {

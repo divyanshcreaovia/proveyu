@@ -23,6 +23,10 @@ final class TitleCheck {
 
     private TitleCheck() {}
 
+    private static Pattern whole(String regex) {
+        return Pattern.compile("\\b(" + regex + ")\\b", Pattern.CASE_INSENSITIVE);
+    }
+
     private static Pattern words(String regex) {
         return Pattern.compile("\\b(" + regex + ")", Pattern.CASE_INSENSITIVE);
     }
@@ -37,8 +41,9 @@ final class TitleCheck {
             Map.entry(words("round"), Set.of("round_results", "round_pass_rate")),
             Map.entry(words("announcement|notice|circular"), Set.of("announcements", "announcement_read_rate")),
             Map.entry(words("off[- ]?campus"), Set.of("offcampus_applications")),
-            Map.entry(words("accept|declin"), Set.of("offer_acceptance_rate", "offers")),
+            Map.entry(words("accept|declin"), Set.of("offer_acceptance_rate", "offers", "offer_decisions")),
             Map.entry(words("mou|partner"), Set.of("companies")),
+            Map.entry(words("offers? count|number of offers|offers? made|offers? given"), Set.of("offers", "offer_decisions", "offers_by_ctc")),
             Map.entry(words("ai interview|ai mock|mock interview"), Set.of("ai_interviews", "ai_interview_score")),
             Map.entry(words("highest|maximum|max\\b|peak"), Set.of("highest_ctc", "unplaced_list")),
             Map.entry(words("average|avg\\b|mean"), Set.of("avg_ctc", "avg_drive_ctc", "avg_cgpa", "mock_test_avg_score", "ai_interview_score")),
@@ -49,7 +54,8 @@ final class TitleCheck {
             Map.entry(words("more than one offer|multiple offers?|multi[- ]offer"), Set.of("multi_offer_students")),
             Map.entry(words("never applied|no applications?|not applied|zero applications?"), Set.of("zero_application_students")),
             Map.entry(words("documents?"), Set.of("student_documents")),
-            Map.entry(words("code ground|coding|coders?|submissions?|solved"), Set.of("code_submissions", "code_accept_rate", "code_active_coders", "code_problems_solved")),
+            Map.entry(words("code ground|coding|coders?|submissions?|solved"), Set.of("code_submissions", "code_accept_rate", "code_active_coders", "code_problems_solved", "code_guides_read", "code_guide_readers")),
+            Map.entry(words("guides?"), Set.of("code_guides_read", "code_guide_readers")),
             Map.entry(words("read rate|opened|read by"), Set.of("announcement_read_rate")));
 
     private static final Pattern COMPARISON = words("vs\\.?|versus|compared (to|with)");
@@ -72,6 +78,7 @@ final class TitleCheck {
             Map.entry(TYPE, split("types?|kinds?")),
             Map.entry(YEAR, split("years?|calendar years?")),
             Map.entry(LANGUAGE, split("languages?")),
+            Map.entry(TOPIC, split("topics?")),
             Map.entry(GENDER, split("gender|sex")),
             Map.entry(CGPA_BAND, split("cgpa( bands?| ranges?)?|grades?")),
             Map.entry(ANNOUNCEMENT, split("announcements?|notices?")));
@@ -80,8 +87,26 @@ final class TitleCheck {
         return Pattern.compile("\\b((by|per|across|each|every)\\s+(" + noun + ")\\b|(" + noun + ")[- ]?wise\\b)", Pattern.CASE_INSENSITIVE);
     }
 
+    /**
+     * One group of a split named in a title the widget is not split by: "Hard problems solved" over all problems, "Female placed"
+     * over everyone, "Accepted offers" over every offer. The catalog cannot filter by these, so the number would be the total.
+     */
+    private static final Map<Dimension, Pattern> ONE_GROUP = Map.of(
+            DIFFICULTY, whole("easy|medium|hard"),
+            GENDER, whole("male|female|girls?|boys?|women|men"));
+    private static final Pattern OFFER_STATUS = whole("accepted|declined|joined|open|pending|rejected");
+
     static boolean fits(String title, String metric, Unit unit, Dimension dim) {
+        return fits(title, metric, unit, dim, Set.of());
+    }
+
+    /** As {@link #fits(String, String, Unit, Dimension)}, for a widget filtered on {@code filtered} (it may name those groups). */
+    static boolean fits(String title, String metric, Unit unit, Dimension dim, Set<Dimension> filtered) {
         if (COMPARISON.matcher(title).find()) return false;
+        for (Map.Entry<Dimension, Pattern> e : ONE_GROUP.entrySet()) {
+            if (dim != e.getKey() && !filtered.contains(e.getKey()) && e.getValue().matcher(title).find()) return false;
+        }
+        if ((metric.equals("offers") || metric.equals("offer_decisions")) && dim != STATUS && OFFER_STATUS.matcher(title).find()) return false;
         for (Map.Entry<Pattern, Set<String>> e : OWNED.entrySet()) {
             if (!e.getValue().contains(metric) && e.getKey().matcher(title).find()) return false;
         }

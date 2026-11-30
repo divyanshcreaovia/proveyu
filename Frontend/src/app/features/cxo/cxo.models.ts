@@ -2,13 +2,36 @@
 
 export type WidgetType = 'KPI' | 'BAR' | 'COLUMN' | 'LINE' | 'AREA' | 'DONUT' | 'TABLE';
 export type Dimension = 'NONE' | 'BRANCH' | 'BATCH' | 'MONTH' | 'COMPANY' | 'STATUS' | 'TYPE' | 'TIER' | 'CTC_BAND' | 'TEST' | 'DIFFICULTY' | 'STAGE'
-  | 'ROUND' | 'STUDENT' | 'ANNOUNCEMENT' | 'JOB' | 'YEAR' | 'LANGUAGE' | 'GENDER' | 'CGPA_BAND';
+  | 'ROUND' | 'STUDENT' | 'ANNOUNCEMENT' | 'JOB' | 'YEAR' | 'LANGUAGE' | 'GENDER' | 'CGPA_BAND' | 'TOPIC' | 'BACKLOG' | 'TENTH_BAND' | 'TWELFTH_BAND';
 export type Unit = 'COUNT' | 'PERCENT' | 'LPA' | 'SCORE' | 'CGPA';
 export type WidgetSize = 'sm' | 'md' | 'lg';
+
+/** Only some rows count: values of a split ("TCS", "Female", "Hard") or a CGPA range (dimension CGPA_BAND with min / max, inclusive). */
+export interface WidgetFilter { dimension: Dimension; values: string[]; min?: number | null; max?: number | null; }
 
 export interface WidgetSpec {
   id: string; title: string; type: WidgetType; metric: string; dimension: Dimension;
   batchYear?: number | null; batches?: number[] | null; branchCode?: string | null; from?: string | null; to?: string | null; limit?: number | null; size: WidgetSize;
+  filters?: WidgetFilter[] | null;
+}
+
+/** How a filter reads on a card: "TCS", "Easy or Hard", "CGPA 8 and above" (the same words as the server's titles). */
+export function describeFilter(f: WidgetFilter): string {
+  if (f.min != null || f.max != null) {
+    // CGPA out of 10, package in LPA, 10th / 12th in percent
+    const pre = f.dimension === 'CTC_BAND' ? '' : f.dimension === 'TENTH_BAND' ? '10th ' : f.dimension === 'TWELFTH_BAND' ? '12th ' : 'CGPA ';
+    const unit = f.dimension === 'CTC_BAND' ? ' LPA' : f.dimension === 'TENTH_BAND' || f.dimension === 'TWELFTH_BAND' ? '%' : '';
+    return f.min != null && f.max != null ? `${pre}${f.min} to ${f.max}${unit}` : f.min != null ? `${pre}${f.min}${unit} and above` : `${pre}up to ${f.max}${unit}`;
+  }
+  const values = f.dimension === 'TYPE' ? (f.values ?? []).map(typeName) : (f.values ?? []);
+  return values.join(' or ');
+}
+
+/** A drive / offer type as people say it: INTERNSHIP -> Internship, ON_CAMPUS -> On campus, PPO stays. */
+export function typeName(v: string): string {
+  if (!v || v === 'PPO') return v;
+  const s = v.replace(/_/g, ' ').toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 export interface DashboardSpec { title: string; summary?: string | null; widgets: WidgetSpec[]; }
@@ -17,6 +40,8 @@ export interface WidgetData {
   widgetId: string; unit: Unit; value: number | null; labels: string[]; values: (number | null)[];
   /** KPI only: the same number for the previous batch or the same period last year, and which one it is. */
   previous?: number | null; previousLabel?: string | null;
+  /** A ranking cut to its top N: how many groups there are in all ("top 10 of 34"). */
+  groups?: number | null;
 }
 
 export interface Insight { headline: string; bullets: string[]; }

@@ -2,8 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { HighchartsChartComponent } from 'highcharts-angular';
 import type { Chart, Options } from 'highcharts';
 
-/** Leadership palette: shades of one calm blue, then neutral slate and one warm tone for a rare extra category. */
-export const CXO_COLORS = ['#a67c1e', '#e8c476', '#262a4a', '#f1e3bd', '#64748b', '#b45309', '#cbd5e1'];
+/**
+ * Categories (donut slices): the brand gold first, then hues checked with the data-viz palette validator on the white card
+ * (lightness band, chroma, colour-blind separation of neighbours, normal-vision separation all pass; the pink slot is below 3:1
+ * contrast, so every slice also has its name and number in the legend beside it). Fixed order, never cycled past eight.
+ */
+export const CXO_COLORS = ['#a67c1e', '#257de0', '#e76624', '#00a888', '#6a4ce2', '#ee7fac', '#008a17', '#ec4647'];
 const TEXT = '#64748b';
 const GRID = 'rgba(15,23,42,0.07)';
 

@@ -182,7 +182,9 @@ export class CxoStudio implements OnInit {
       case 'widget': this.data.update(d => ({ ...d, [e.data.widgetId]: e.data })); break;
       case 'insight': this.insight.set(e.data); break;
       case 'done':
-        this.spec.set(e.data.spec); this.source.set(e.data.source); this.cached.set(e.data.cached); this.step.set(null);
+        // a reply without a dashboard ("hello", a question about another subject) keeps the dashboard already on screen
+        if (e.data.spec?.widgets?.length) this.spec.set(e.data.spec);
+        this.source.set(e.data.source); this.cached.set(e.data.cached); this.step.set(null);
         this.statusMessage.set(''); this.lastUpdated.set(Date.now()); this.notices.set(e.data.notices ?? []);
         break;
       case 'error': this.error.set(e.data.message); break;

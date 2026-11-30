@@ -4,7 +4,7 @@ import { CXO_COLORS, CxoChart } from './cxo-chart';
 import { CxoDrill } from './cxo-drill';
 import { CxoService } from '../cxo.service';
 import { period } from '../cxo-coverage';
-import { Dimension, Unit, WidgetData, WidgetSpec } from '../cxo.models';
+import { Dimension, Unit, WidgetData, WidgetSpec, describeFilter } from '../cxo.models';
 
 /** Formats a number with its unit (12.5%, 6.4 LPA, 1,240). */
 export function fmt(v: number | null | undefined, unit: Unit): string {
@@ -75,20 +75,35 @@ const TRACK = '#eef1f5';
           } @else if (spec().type === 'TABLE') {
             <ol class="xw-list">
               @for (r of rows(); track $index) {
-                <li><span>{{ r.label }}@if (r.meta) { <small>{{ r.meta }}</small> }</span><b>{{ r.value }}</b></li>
+                <li><i class="xw-rank" [class.xw-rank-top]="$index < 3">{{ $index + 1 }}</i>
+                  <span>{{ r.label }}@if (r.meta) { <small>{{ r.meta }}</small> }</span>
+                  <span class="xw-mini" aria-hidden="true"><em [style.width.%]="r.share"></em></span><b>{{ r.value }}</b></li>
               }
             </ol>
+          } @else if (spec().dimension === 'STAGE') {
+            <div class="xf" role="list" [attr.aria-label]="spec().title">
+              @for (r of funnel(); track r.label) {
+                <div class="xf-row" role="listitem">
+                  <span class="xf-name">{{ r.label }}</span>
+                  <span class="xf-track"><span class="xf-bar" [style.width.%]="r.width" [style.background]="r.color"></span></span>
+                  <span class="xf-num"><b>{{ r.value }}</b>@if (r.step) { <small>{{ r.step }}</small> }</span>
+                </div>
+              }
+            </div>
           } @else if (spec().type === 'DONUT') {
             <div class="xw-donut">
               @for (k of [chartKey()]; track k) { <pm-cxo-chart [options]="options()" [height]="height() - 20" [label]="spec().title" /> }
               <ul class="xw-legend">
-                @for (r of rows().slice(0, 6); track $index) {
-                  <li><i [style.background]="colors[$index % colors.length]"></i><span>{{ r.label }}</span><b>{{ r.value }}</b></li>
+                @for (r of rows().slice(0, 8); track $index) {
+                  <li><i [style.background]="colors[$index]"></i><span>{{ r.label }}</span><b>{{ r.value }}<small>{{ r.pct }}</small></b></li>
                 }
               </ul>
             </div>
           } @else {
-            @for (k of [chartKey()]; track k) { <pm-cxo-chart [options]="options()" [height]="height()" [label]="spec().title" /> }
+            <!-- many bars (a university's 25 branches) keep a readable height and scroll inside the card -->
+            <div class="xw-scroll" [style.max-height.px]="height()">
+              @for (k of [chartKey()]; track k) { <pm-cxo-chart [options]="options()" [height]="chartHeight()" [label]="spec().title" /> }
+            </div>
           }
         </div>
       </article>
@@ -158,6 +173,7 @@ const TRACK = '#eef1f5';
     .xw-figure { font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; color: var(--x-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .xw-scope { font-size: .72rem; color: var(--x-muted); margin-top: .1rem; }
     .xw-body { flex: 1; min-height: 0; margin-top: .5rem; }
+    .xw-scroll { overflow-y: auto; overflow-x: hidden; }
     .xw-empty { height: 100%; min-height: 160px; display: grid; place-items: center; color: var(--x-dim); font-size: .82rem; }
     .xw-skel { height: 170px; display: flex; align-items: flex-end; gap: 4%; padding: .5rem 2% 0; }
     .xw-skel span { flex: 1; border-radius: 8px 8px 3px 3px; background: #eef0f3; animation: xBar 1.4s ease-in-out infinite; }
@@ -169,7 +185,22 @@ const TRACK = '#eef1f5';
     .xw-list li span { min-width: 0; color: var(--x-text); }
     .xw-list li small { display: block; margin-top: .1rem; font-size: .72rem; color: var(--x-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .xw-list li b { white-space: nowrap; align-self: center; }
-    .xw-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .6rem; border-radius: 10px; font-size: .84rem; color: var(--x-muted); }
+    .xw-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 64px auto; align-items: center; gap: .7rem; padding: .5rem .6rem; border-radius: 10px;
+      font-size: .84rem; color: var(--x-muted); }
+    .xw-rank { font-style: normal; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: .7rem; font-weight: 700;
+      color: var(--x-muted); background: rgba(15, 23, 42, .06); font-variant-numeric: tabular-nums; }
+    .xw-rank-top { color: #fff; background: var(--x-accent, #a67c1e); }
+    .xw-mini { height: 6px; border-radius: 999px; background: rgba(15, 23, 42, .07); overflow: hidden; }
+    .xw-mini em { display: block; height: 100%; border-radius: 999px; background: var(--x-accent, #a67c1e); transition: width .9s var(--x-ease); }
+    /* funnel: each stage centred, its width the share of the first stage; the step from the stage before written beside it */
+    .xf { display: grid; gap: .45rem; padding: .25rem 0; }
+    .xf-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 118px; align-items: center; gap: .75rem; }
+    .xf-name { font-size: .8rem; font-weight: 600; color: var(--x-text); }
+    .xf-track { display: flex; justify-content: center; height: 26px; border-radius: 8px; background: #f6f7f9; }
+    .xf-bar { display: block; height: 100%; min-width: 4px; border-radius: 8px; transition: width .9s var(--x-ease); }
+    .xf-num { display: flex; flex-direction: column; line-height: 1.2; }
+    .xf-num b { font-size: .95rem; color: var(--x-text); font-variant-numeric: tabular-nums; }
+    .xf-num small { font-size: .68rem; color: var(--x-muted); white-space: nowrap; }
     .xw-list li:nth-child(odd) { background: var(--x-panel-2); }
     .xw-list b { color: var(--x-text); font-weight: 600; font-variant-numeric: tabular-nums; }
     .xw-donut { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 1rem; width: 100%; max-width: 560px; margin: 0 auto; }
@@ -177,7 +208,8 @@ const TRACK = '#eef1f5';
     .xw-legend li { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: .55rem; font-size: .78rem; color: var(--x-muted); }
     .xw-legend li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .xw-legend i { width: 8px; height: 8px; border-radius: 3px; }
-    .xw-legend b { color: var(--x-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .xw-legend b { color: var(--x-text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .xw-legend b small { margin-left: .35rem; font-weight: 500; color: var(--x-muted); }
     @keyframes xIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @keyframes xBar { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
   `],
@@ -191,11 +223,13 @@ export class CxoWidget {
    */
   chartKey = computed(() => {
     const s = this.spec();
-    return [s.metric, s.dimension, s.type, s.batchYear, (s.batches ?? []).join(','), s.branchCode, s.from, s.to, s.limit].join('|');
+    return [s.metric, s.dimension, s.type, s.batchYear, (s.batches ?? []).join(','), s.branchCode, s.from, s.to, s.limit, this.filterText()].join('|');
   });
   /** The first KPI of a dashboard is drawn as the mint hero tile. */
   hero = input(false);
   height = input(210);
+  /** Horizontal bars get about 24px each, so every branch or recruiter stays readable; the card scrolls when they do not fit. */
+  chartHeight = computed(() => this.spec().type === 'BAR' ? Math.max(this.height(), (this.data()?.labels.length ?? 0) * 24 + 24) : this.height());
   readonly colors = CXO_COLORS;
 
   shown = signal('–');
@@ -213,10 +247,13 @@ export class CxoWidget {
   info = computed(() => (this.interactive() ? this.cxo.metrics()[this.spec().metric] : undefined));
   /** What the number is: the metric's own definition. */
   aboutText = computed(() => ' ' + (this.info()?.description ?? 'A number from this college\'s ProveYu records.'));
-  /** The data the card shows, as small tags: which batches, branch, period and split. */
+  /** The filters of the widget in words ("Tata Consultancy Services · Female · CGPA 8 and above"). */
+  filterText = computed(() => (this.spec().filters ?? []).map(describeFilter).filter(Boolean).join(' · '));
+  /** The data the card shows, as small tags: which batches, branch, period, filters and split. */
   chips = computed(() => {
     const s = this.spec();
     const out = [s.batches?.length ? `Batches ${s.batches.join(', ')}` : s.batchYear ? `Batch ${s.batchYear}` : 'All batches', s.branchCode ?? 'All branches', period(s.from, s.to)];
+    for (const f of s.filters ?? []) out.push('Only ' + describeFilter(f));
     if (s.dimension !== 'NONE') out.push(`By ${s.dimension.toLowerCase().replace('_', ' ')}`);
     return out.filter(Boolean);
   });
@@ -225,7 +262,7 @@ export class CxoWidget {
   private raf = 0;
 
   scope = computed(() => [this.spec().batches?.length ? `Batches ${this.spec().batches!.join(', ')}` : this.spec().batchYear ? `Batch ${this.spec().batchYear}` : '', this.spec().branchCode ?? '',
-    period(this.spec().from, this.spec().to)].filter(Boolean).join(' · '));
+    period(this.spec().from, this.spec().to), this.filterText() ? 'Only ' + this.filterText() : ''].filter(Boolean).join(' · '));
   empty = computed(() => {
     const d = this.data();
     // a student list is not empty just because CGPAs are missing: the names are the content
@@ -237,12 +274,36 @@ export class CxoWidget {
   rows = computed(() => {
     const d = this.data();
     const dim = this.spec().dimension;
-    return d ? d.labels.map((l, i) => {
+    if (!d) return [];
+    const nums = d.values.map(v => (v === null ? 0 : Number(v)));
+    const max = Math.max(...nums, 0), total = nums.reduce((a, b) => a + b, 0);
+    // the bar beside a row: a CGPA out of 10, a percent out of 100, anything else against the largest value in the list
+    const scale = d.unit === 'CGPA' ? 10 : d.unit === 'PERCENT' ? 100 : max;
+    return d.labels.map((l, i) => {
+      const share = scale > 0 ? Math.max(0, Math.min(100, (nums[i] / scale) * 100)) : 0;
+      const pct = d.unit === 'COUNT' && total > 0 ? `${Math.round((nums[i] / total) * 1000) / 10}%` : '';
       // a student row is "Name (roll) · BRANCH · batch": the name on top, the rest small underneath
       const cut = dim === 'STUDENT' ? l.indexOf(' (') : -1;
-      return cut > 0 ? { label: l.slice(0, cut), meta: l.slice(cut + 1), value: fmt(d.values[i], d.unit) }
-        : { label: label(l, dim), meta: '', value: fmt(d.values[i], d.unit) };
-    }) : [];
+      return cut > 0 ? { label: l.slice(0, cut), meta: l.slice(cut + 1), value: fmt(d.values[i], d.unit), share, pct }
+        : { label: label(l, dim), meta: '', value: fmt(d.values[i], d.unit), share, pct };
+    });
+  });
+  /**
+   * The placement funnel: every stage as a centred bar whose width is its share of the first stage, with the step from the stage
+   * before ("89% of eligible"), in one gold from light to deep so the narrowing reads at a glance.
+   */
+  funnel = computed(() => {
+    const d = this.data();
+    if (!d) return [];
+    const nums = d.values.map(v => (v === null ? 0 : Number(v)));
+    const first = nums[0] || 0;
+    const shades = ['#ecd8a8', '#dcbc72', '#c79f45', '#a67c1e', '#7a5a12'];
+    return d.labels.map((l, i) => ({
+      label: l, value: fmt(nums[i], 'COUNT'),
+      width: first > 0 ? Math.max(2, (nums[i] / first) * 100) : 0,
+      color: shades[Math.min(i, shades.length - 1)],
+      step: i === 0 || !nums[i - 1] ? '' : `${Math.round((nums[i] / nums[i - 1]) * 1000) / 10}% of ${d.labels[i - 1].toLowerCase()}`,
+    }));
   });
   /**
    * Change against the previous batch / same period last year: points for rates, % for the rest (or the plain difference when the
@@ -267,13 +328,16 @@ export class CxoWidget {
     const n = this.data()?.labels.length ?? 0;
     const noun: Record<string, string> = { BRANCH: 'branches', BATCH: 'batches', MONTH: 'months', COMPANY: 'companies', STATUS: 'statuses',
       TYPE: 'types', TIER: 'tiers', CTC_BAND: 'package bands', TEST: 'tests', DIFFICULTY: 'levels', STAGE: 'stages', ROUND: 'rounds',
-      STUDENT: 'students', ANNOUNCEMENT: 'announcements', JOB: 'jobs', YEAR: 'years', LANGUAGE: 'languages', GENDER: 'groups', CGPA_BAND: 'CGPA bands' };
+      STUDENT: 'students', ANNOUNCEMENT: 'announcements', JOB: 'jobs', YEAR: 'years', LANGUAGE: 'languages', GENDER: 'groups', CGPA_BAND: 'CGPA bands', TOPIC: 'topics',
+      BACKLOG: 'groups', TENTH_BAND: '10th bands', TWELFTH_BAND: '12th bands' };
     if (!this.data()) return 'Loading';
-    if (s.dimension === 'MONTH') return n ? `${n} months` : 'Monthly';
+    if (s.dimension === 'MONTH') return n ? `${n} month${n === 1 ? '' : 's'}` : 'Monthly';
     if (s.dimension === 'STAGE') return 'Eligible to placed';
-    if (s.dimension === 'STUDENT') return n ? `${n} students · highest CGPA first` : 'No students';
+    if (s.dimension === 'STUDENT') return n ? `${n} students · ${s.metric === 'unplaced_list' ? 'highest CGPA first' : 'most problems solved first'}` : 'No students';
     const plural = noun[s.dimension] ?? 'items';
     const one: Record<string, string> = { branches: 'branch', batches: 'batch', statuses: 'status', companies: 'company', groups: 'group' };
+    const all = this.data()?.groups;
+    if (n && all && all > n) return `Top ${n} of ${all} ${plural}`; // a ranking cut to its top ones never passes for the whole list
     return n ? `${n} ${n === 1 ? one[plural] ?? plural.replace(/s$/, '') : plural}` : 'No data yet';
   });
   subtitle = computed(() => {
@@ -321,13 +385,14 @@ export class CxoWidget {
       const raw = d.values.map(v => (v === null ? null : Number(v)));
       const last = raw.length - 1;
       return {
-        chart: { type: 'areaspline', animation: { duration: 900 } },
+        chart: { type: 'area', animation: { duration: 900 } },
         tooltip,
-        xAxis: { categories: cats, tickLength: 0, lineWidth: 0 },
-        yAxis: { gridLineDashStyle: 'Dot', labels: { format: '{value}' + suffix } },
-        plotOptions: { areaspline: { lineWidth: 2.5, color: LIME, threshold: null, marker: { enabled: false },
+        xAxis: { categories: cats, tickLength: 0, lineWidth: 0, crosshair: { color: 'rgba(15,23,42,.12)', width: 1, dashStyle: 'Dash' } },
+        yAxis: { gridLineDashStyle: 'Dot', labels: { format: '{value}' + suffix }, ...(d.unit === 'PERCENT' ? { max: 100, min: 0 } : {}) },
+        plotOptions: { area: { lineWidth: 2, color: LIME, threshold: null,
+          marker: { enabled: raw.filter(v => v !== null).length <= 24, radius: 4, symbol: 'circle', fillColor: '#ffffff', lineColor: LIME, lineWidth: 2 },
           fillColor: { linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 }, stops: [[0, 'rgba(166,124,30,.16)'], [1, 'rgba(166,124,30,0)']] } } },
-        series: [{ type: 'areaspline', name: s.title,
+        series: [{ type: 'area', name: s.title,
           connectNulls: true,
           // the latest point is marked; with only a few real points every point is marked so a lone month is still visible
           data: raw.map((y, i) => y !== null && (i === last || raw.filter(v => v !== null).length <= 3)
@@ -341,23 +406,30 @@ export class CxoWidget {
     const grad = horizontal ? { x1: 0, y1: 0, x2: 1, y2: 0 } : { x1: 0, y1: 1, x2: 0, y2: 0 };
     const soft = '#ecd8a8';   // the rest: a light shade of the accent
     const strong = MINT;      // the leading bar
+    // a rate is drawn on its true scale (the track is 100%), so 50% looks half full, never full because it is the highest
+    const full = d.unit === 'PERCENT' ? 100 : max || 1;
+    const fewColumns = !horizontal && values.length <= 8;
     return {
       chart: { type, animation: { duration: 900 } },
       tooltip: { ...tooltip, shared: false },
       xAxis: { categories: cats, tickLength: 0, lineWidth: 0, labels: { style: { color: '#64748b', fontSize: '11px' } } },
-      yAxis: { visible: !horizontal, gridLineDashStyle: 'Dot', labels: { format: '{value}' + suffix }, max: max || 1 },
+      // room above the tallest column for its value label
+      yAxis: { visible: !horizontal, gridLineDashStyle: 'Dot', labels: { format: '{value}' + suffix }, max: fewColumns ? full * 1.15 : full, min: 0, endOnTick: false },
       plotOptions: {
         series: { grouping: false, borderWidth: 0, animation: { duration: 900 }, ...this.pointClick() } as never,
         bar: { borderRadius: 7, pointPadding: 0.18, groupPadding: 0.06, maxPointWidth: 22 },
         column: { borderRadius: 8, pointPadding: 0.14, groupPadding: 0.1, maxPointWidth: 44 },
       },
       series: [
-        { type, name: 'track', data: values.map(() => max || 1), color: TRACK, enableMouseTracking: false, states: { inactive: { opacity: 1 } }, animation: false },
+        { type, name: 'track', data: values.map(() => full), color: TRACK, enableMouseTracking: false, states: { inactive: { opacity: 1 } }, animation: false },
         { type, name: s.title, data: values.map(y => ({ y, color: y === max && max > 0 ? strong : soft,
           // white figure on the dark leading bar, dark figure on the light ones
-          dataLabels: { style: { color: y === max && max > 0 ? '#ffffff' : '#262a4a' } } })),
-          dataLabels: { enabled: horizontal, align: 'right', inside: true, format: '{y}' + suffix,
-            style: { color: '#262a4a', textOutline: 'none', fontWeight: '700', fontSize: '11px' } } },
+          dataLabels: { style: { color: horizontal && y === max && max > 0 ? '#ffffff' : '#262a4a' } } })),
+          dataLabels: horizontal
+            ? { enabled: true, align: 'right', inside: true, format: '{y}' + suffix, style: { color: '#262a4a', textOutline: 'none', fontWeight: '700', fontSize: '11px' } }
+            // a few columns carry their value on top (not every point of a long series)
+            : { enabled: fewColumns, inside: false, crop: false, overflow: 'allow', format: '{y}' + suffix,
+                style: { color: '#262a4a', textOutline: 'none', fontWeight: '700', fontSize: '11px' } } },
       ] as SeriesOptionsType[],
     } as Options;
   });
