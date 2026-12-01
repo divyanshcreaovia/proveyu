@@ -48,9 +48,9 @@ import { StatusBadge } from '../../../shared/ui/status-badge';
         }
       </div>
       <div class="col-xl-4"><section class="pm-tm-card"><h2 class="h6">Role matrix</h2>
-        <table class="table table-sm small mb-0"><thead><tr><th>Permission</th><th class="text-center">TPO</th><th class="text-center">Coord.</th><th class="text-center">Viewer</th></tr></thead>
+        <div class="table-responsive"><table class="table table-sm small mb-0"><thead><tr><th>Permission</th><th class="text-center">TPO</th><th class="text-center">Coord.</th><th class="text-center">Viewer</th></tr></thead>
           <tbody>@for (r of matrix(); track r.permission) { <tr><td>{{ r.permission }}</td>
-            @for (v of [r.admin, r.coordinator, r.viewer]; track $index) { <td class="text-center">@if (v) { <i class="bi bi-check-lg text-success" aria-label="yes"></i> } @else { <i class="bi bi-dash text-body-secondary" aria-label="no"></i> }</td> }</tr> }</tbody></table>
+            @for (v of [r.admin, r.coordinator, r.viewer]; track $index) { <td class="text-center">@if (v) { <i class="bi bi-check-lg text-success" aria-label="yes"></i> } @else { <i class="bi bi-dash text-body-secondary" aria-label="no"></i> }</td> }</tr> }</tbody></table></div>
       </section></div>
     </div>
 

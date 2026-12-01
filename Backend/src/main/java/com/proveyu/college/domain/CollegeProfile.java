@@ -51,6 +51,7 @@ public class CollegeProfile {
     @Column(name = "max_offers") private int maxOffers = 2;
     @Builder.Default
     @Column(name = "upgrade_min_hike_percent") private BigDecimal upgradeMinHikePercent = BigDecimal.ZERO;
+    @Column(name = "same_tier_min_hike_percent") private BigDecimal sameTierMinHikePercent; // null = off
     @Builder.Default
     @Column(name = "block_after_accept") private boolean blockAfterAccept = true;
     @Builder.Default

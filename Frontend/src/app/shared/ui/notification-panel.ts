@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
 import { NotificationService } from '../../core/services/notification.service';
 import { AppNotification } from '../../core/models/college.models';
 
@@ -76,11 +77,16 @@ const ICONS: Record<string, { icon: string; tone: string }> = {
 })
 export class NotificationPanel {
   private notifications = inject(NotificationService);
+  private router = inject(Router);
   items = computed(() => this.notifications.items().slice(0, 20));
   unread = this.notifications.unread;
 
   look(n: AppNotification): { icon: string; tone: string } { return ICONS[n.type] ?? { icon: 'bi-bell', tone: 'slate' }; }
-  open(n: AppNotification): void { if (!n.read) this.notifications.markRead(n.id).subscribe(); }
+  open(n: AppNotification): void {
+    if (!n.read) this.notifications.markRead(n.id).subscribe();
+    // a student's interview message (scheduled, reminder, cancelled) opens their Interviews page
+    if (n.type === 'INTERVIEW' && this.router.url.startsWith('/student')) void this.router.navigateByUrl('/student/interviews');
+  }
   markAll(): void { this.notifications.items().filter(n => !n.read).forEach(n => this.notifications.markRead(n.id).subscribe()); }
 
   ago(iso: string): string {

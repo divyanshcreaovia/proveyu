@@ -6,6 +6,11 @@ import { Conflict, Slot, SlotRequest, SlotStatus } from '../../../core/models/co
 
 const BASE = '/api/v1/college/interviews';
 
+/** A reminder makes sense only for a scheduled interview that has not started yet (the server refuses a past one). */
+export function canRemind(s: Slot, now = Date.now()): boolean {
+  return s.status === 'SCHEDULED' && Date.parse(s.startsAt) > now;
+}
+
 @Injectable({ providedIn: 'root' })
 export class InterviewScheduleService {
   private http = inject(HttpClient);

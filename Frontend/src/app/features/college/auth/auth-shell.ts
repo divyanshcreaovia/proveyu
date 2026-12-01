@@ -103,8 +103,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
   styleUrl: './auth-login-skins.scss',
 })
 export class AuthShell {
-  /** Sign-in, college registration and student sign-up get their own look; password and invite pages stay plain. */
-  readonly signInPage = /^((college|student|company|cxo|admin)\/login|college\/register|student\/signup)$/.test(inject(ActivatedRoute, { optional: true })?.snapshot?.routeConfig?.path ?? '');
+  /** Sign-in, forgot password, college registration and student sign-up get the portal's own look; verify and invite pages stay plain. */
+  readonly signInPage = /^((college|student|company|cxo|admin)\/login|(college|student|company|cxo)\/forgot-password|college\/register|student\/signup)$/.test(inject(ActivatedRoute, { optional: true })?.snapshot?.routeConfig?.path ?? '');
   heading = input('');
   sub = input('');
   wide = input(false);

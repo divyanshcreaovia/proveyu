@@ -63,7 +63,7 @@ export interface CollegeProfile {
 }
 export type OffCampusPolicy = 'ALLOW' | 'BLOCK_PLACED' | 'DISABLED';
 export interface Policy {
-  policyMode: PolicyMode; maxApplications: number | null; maxOffers: number; upgradeMinHikePercent: number; blockAfterAccept: boolean;
+  policyMode: PolicyMode; maxApplications: number | null; maxOffers: number; upgradeMinHikePercent: number; blockAfterAccept: boolean; sameTierMinHikePercent?: number | null;
   offCampusPolicy: OffCampusPolicy;
 }
 export interface Branch { id: string; code: string; name: string; students: number; }

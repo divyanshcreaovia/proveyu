@@ -91,6 +91,9 @@ const NEXT: Record<DriveStatus, { to: DriveStatus; label: string; tone: string }
     }`,
   styles: [`
     .pm-dd-head { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: flex-start; margin: .5rem 0 1rem; }
+    /* long drive titles wrap on a phone instead of running out of the card */
+    .pm-dd-head > .min-w-0 { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    @media (max-width: 575.98px) { .pm-dd-head h2 { white-space: normal !important; } }
     .pm-dd-card { background: var(--pm-card-bg, #fff); border: 1px solid var(--pm-card-border, #e2e8f0); border-radius: 16px; box-shadow: var(--pm-card-shadow, 0 4px 16px rgba(0,0,0,.02)); padding: 1.5rem; height: 100%; }
     .pm-dd-pre { white-space: pre-wrap; } dt { color: var(--bs-secondary-color); font-weight: 500; } dd { margin-bottom: .6rem; }
   `],

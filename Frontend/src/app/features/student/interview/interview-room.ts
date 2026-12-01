@@ -11,10 +11,10 @@ import { WavRecorder } from './wav-recorder';
 type Phase = 'loading' | 'check' | 'asking' | 'countdown' | 'ready' | 'recording' | 'processing' | 'error';
 
 /** Thinking time after each question; recording then starts on its own. */
-const PREP_SECONDS = 10;
+const PREP_SECONDS = 5;
 
 /**
- * Full-screen AI interview: the interviewer speaks each question (Piper, or the browser voice as a fallback), then a 10-second
+ * Full-screen AI interview: the interviewer speaks each question (Piper, or the browser voice as a fallback), then a 5-second
  * countdown runs and recording starts by itself; the student only presses Submit, or Skip (a skipped question scores 0). Answers are recorded as WAV and transcribed on the
  * server, or typed. The camera must stay on for the whole interview ("Monitoring on"); video is shown only to the student and is
  * never recorded or uploaded.
@@ -23,7 +23,7 @@ const PREP_SECONDS = 10;
   selector: 'pm-interview-room',
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../college/layout/college-theme.scss', '../../college/layout/portal-exam.scss', '../layout/student-theme.scss', '../layout/student-dark.scss'],
+  styleUrls: ['../../college/layout/college-theme.scss', '../../college/layout/portal-exam.scss', '../layout/student-theme.scss', '../layout/student-dark.scss', '../layout/student-accent.scss'],
   template: `
     <div class="pm-shell ir" [attr.data-bs-theme]="theme.dark() ? 'dark' : 'light'">
       @if (!view()) {

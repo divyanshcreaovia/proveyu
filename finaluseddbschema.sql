@@ -1,7 +1,7 @@
 -- =====================================================================================================
 -- finaluseddbschema.sql : ProveYu database (MySQL 8, utf8mb4): SCHEMA ONLY (no data)
--- Flyway version 51 (V1..V51 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=51;
--- Flyway then runs only newer migrations (V52, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
+-- Flyway version 52 (V1..V52 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=52;
+-- Flyway then runs only newer migrations (V53, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
 --
 -- The same schema with complete showcase data (20 platform mock tests and the LTCE college with batches 2025, 2026 and 2027)
 -- is in 25nov/finaluseddbschema.sql.
@@ -837,6 +837,7 @@ CREATE TABLE `college_profiles` (
   `max_applications` int DEFAULT NULL,
   `max_offers` int NOT NULL DEFAULT '2',
   `upgrade_min_hike_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `same_tier_min_hike_percent` decimal(5,2) DEFAULT NULL,
   `block_after_accept` tinyint(1) NOT NULL DEFAULT '1',
   `off_campus_policy` enum('ALLOW','BLOCK_PLACED','DISABLED') NOT NULL DEFAULT 'ALLOW',
   `brand_color` varchar(20) DEFAULT NULL,

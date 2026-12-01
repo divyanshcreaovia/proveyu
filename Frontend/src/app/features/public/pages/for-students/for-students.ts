@@ -28,7 +28,7 @@ export class ForStudents {
     { icon: 'bi-folder2-open', title: 'Document locker', text: 'Upload your resume, mark sheets and certificates once; the placement cell verifies them.' },
     { icon: 'bi-person-circle', title: 'Profile', text: 'Your academic record from the college, plus your skills, LinkedIn and GitHub.' },
     { icon: 'bi-journal-check', title: 'Mock & college tests', text: '20 timed tests with MCQ and coding, plus exams and practice tests from your college, with results, history and proctoring.' },
-    { icon: 'bi-code-slash', title: 'Code ground', text: '10 topics and 74 problems in JavaScript, Python, Java and C++, with a problem of the day, streaks, a leaderboard and a free compiler.' },
+    { icon: 'bi-code-slash', title: 'Code ground', text: '16 topics and 374 problems in JavaScript, Python, Java and C++, with a problem of the day, streaks, a leaderboard and a free compiler.' },
     { icon: 'bi-mic', title: 'AI mock interview', text: 'Answer by voice or typing, get a follow-up question and a scored report. One free interview every 15 days.' },
   ];
 

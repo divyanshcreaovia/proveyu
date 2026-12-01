@@ -7,16 +7,18 @@ import { Application, Drive, Offer } from '../../../../core/models/college.model
 import { StatusBadge } from '../../../../shared/ui/status-badge';
 import { EmptyState } from '../../../../shared/ui/states';
 import { OfferForm } from '../../offers/offer-form';
+import { BulkOfferForm } from '../../offers/bulk-offer-form';
 import { OfferActions } from '../../offers/offer-actions';
 
 @Component({
   selector: 'pm-drive-offers-tab',
-  imports: [DatePipe, StatusBadge, EmptyState, OfferForm, OfferActions],
+  imports: [DatePipe, StatusBadge, EmptyState, OfferForm, BulkOfferForm, OfferActions],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (college.canWrite()) {
       <div class="d-flex gap-2 align-items-center mb-3 flex-wrap">
-        <button class="btn btn-sm btn-primary" (click)="formOpen.set(true)"><i class="bi bi-award"></i> Record offer</button>
+        <button class="btn btn-sm btn-primary" (click)="bulkOpen.set(true)"><i class="bi bi-award"></i> Record offers</button>
+        <button class="btn btn-sm btn-outline-secondary" (click)="formOpen.set(true)">Single offer</button>
         <span class="small text-body-secondary">{{ pendingSelected().length }} selected student(s) without an offer</span>
       </div>
     }
@@ -34,7 +36,8 @@ import { OfferActions } from '../../offers/offer-actions';
         </tbody>
       </table>
     </div>
-    <pm-offer-form [open]="formOpen()" [drive]="drive()" [presetStudents]="presets()" (closed)="formOpen.set(false)" (saved)="formOpen.set(false); load(); changed.emit()" />`,
+    <pm-offer-form [open]="formOpen()" [drive]="drive()" [presetStudents]="presets()" (closed)="formOpen.set(false)" (saved)="formOpen.set(false); refresh()" />
+    <pm-bulk-offer-form [open]="bulkOpen()" [drive]="drive()" [applicants]="applicants()" [offers]="offers()" (closed)="bulkOpen.set(false)" (saved)="refresh()" />`,
 })
 export class DriveOffersTab implements OnInit {
   private svc = inject(OfferService);
@@ -45,6 +48,7 @@ export class DriveOffersTab implements OnInit {
   offers = signal<Offer[]>([]);
   applicants = signal<Application[]>([]);
   formOpen = signal(false);
+  bulkOpen = signal(false);
   pendingSelected = computed(() => this.applicants().filter(a => a.status === 'SELECTED' && !this.offers().some(o => o.studentId === a.studentId && o.status !== 'REVOKED')));
   presets = computed(() => {
     const pool = this.pendingSelected().length ? this.pendingSelected() : this.applicants().filter(a => a.status !== 'WITHDRAWN' && a.status !== 'REJECTED');
@@ -53,7 +57,9 @@ export class DriveOffersTab implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    this.apps.list(this.drive().id, null, '', 0, 500).subscribe(p => this.applicants.set(p.content));
+    this.loadApplicants();
   }
+  loadApplicants(): void { this.apps.list(this.drive().id, null, '', 0, 500).subscribe(p => this.applicants.set(p.content)); }
+  refresh(): void { this.load(); this.loadApplicants(); this.changed.emit(); }
   load(): void { this.svc.list({ driveId: this.drive().id }, 0, 200).subscribe(p => this.offers.set(p.content)); }
 }

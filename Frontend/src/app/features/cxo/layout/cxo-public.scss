@@ -158,3 +158,85 @@ $brand-dark: radial-gradient(90% 160% at 85% 0%, #262a4a 0%, #121528 55%, #0a0c1
     .x-app .ch-grid, .x-app .fc-kpis { grid-template-columns: minmax(0, 1fr); }
   }
 }
+
+/* ---------- "What changed" and "NIRF / NAAC": the navy and gold of the rest of the portal. Only these two pages (.ch-*, .bm-*). ---------- */
+:host ::ng-deep .x-app {
+  /* section titles with a short gold bar */
+  .ch-high h2, .bm-card h2 { display: flex; align-items: center; gap: .55rem; }
+  .ch-high h2::before, .bm-card h2::before { content: ''; width: 4px; height: 1.05em; border-radius: 4px; background: linear-gradient(180deg, $gold-2, $gold); }
+
+  /* ---- What changed ---- */
+  .x-card.ch-high { background: linear-gradient(135deg, #fffaf0 0%, #fff 55%); border-color: #eddcae; }
+  .ch-high ul { list-style: none; padding-left: 0; gap: .45rem; }
+  .ch-high li { position: relative; padding-left: 1.15rem; }
+  .ch-high li::before { content: ''; position: absolute; left: .1rem; top: .48em; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: $gold-grad; }
+  .x-card.ch-card { border-top: 3px solid #c9a041; background: linear-gradient(180deg, #fffcf4 0%, #fff 60%);
+    transition: transform .18s ease, box-shadow .18s ease; }
+  .x-card.ch-card:hover { transform: translateY(-3px); box-shadow: 0 26px 40px -28px rgba(138, 100, 20, .55); }
+  .ch-delta { display: inline-block; padding: .16rem .55rem; border-radius: 999px; background: #f1f2f7; font-weight: 600; }
+  .ch-delta.ch-good { background: #e8f6ec; }
+  .ch-delta.ch-bad { background: #fdecec; }
+  .ch-delta:empty { display: none; }
+  /* the first figure is the dark "hero" tile, as on the overview */
+  .ch-grid .x-card.ch-card:first-child { background: $brand-dark; border-color: transparent; border-top-color: $gold-2; }
+  .ch-card:first-child .ch-label { color: #c3c6d8; }
+  .ch-card:first-child .ch-num { color: #ffe3a8; }
+  .ch-card:first-child .ch-delta { background: rgba(255, 255, 255, .1); color: #fff; }
+  .ch-card:first-child .ch-delta.ch-good { color: #86efac; }
+  .ch-card:first-child .ch-delta.ch-bad { color: #fca5a5; }
+
+  /* ---- NIRF / NAAC ---- */
+  .x-card.bm-card { border-top: 3px solid #c9a041; }
+  .bm-card table thead th { background: $navy; color: #ffe3a8; border-bottom: 0; padding-block: .7rem; }
+  .bm-card table thead th:first-child { border-radius: 10px 0 0 10px; padding-left: .8rem; }
+  .bm-card table thead th:last-child { border-radius: 0 10px 10px 0; padding-right: .8rem; }
+  .bm-card table tbody td:first-child { font-weight: 600; padding-left: .8rem; }
+  .bm-card table tbody td:last-child { padding-right: .8rem; }
+  .bm-card table tbody tr:nth-child(even) td { background: #fbfaf6; }
+  .bm-card table tbody tr:hover td { background: #fbf3dc; }
+  .bm-card table tbody tr:last-child td { border-bottom: 0; }
+  /* in the first table the newest batch (just before the note column) is the one being reported */
+  .bm-card:first-of-type table tbody td.r:nth-last-child(2) { font-weight: 700; color: $gold; box-shadow: inset 3px 0 0 rgba(201, 160, 65, .45); }
+  /* "Please note" */
+  .x-card.bm-card:last-of-type { background: linear-gradient(135deg, #fffaf0 0%, #fff 60%); border-color: #eddcae; border-top-color: #c9a041; }
+
+  @media (max-width: 767.98px) {
+    /* the pinned first column must stay solid while the table scrolls under it */
+    .bm-card table thead tr > :first-child { background: $navy; }
+    .bm-card table tbody tr > :first-child { background: #fff; }
+    .bm-card table tbody tr:nth-child(even) > :first-child { background: #fbfaf6; }
+  }
+}
+
+/* ---------- "Saved dashboards" and "Forecast" in the same navy and gold. Only these two pages (.xd-head / .xd-card, .fc-*). ---------- */
+:host ::ng-deep .x-app {
+  /* ---- Saved dashboards ---- */
+  .xd-card { border-color: var(--x-line); border-top: 3px solid #c9a041; background: linear-gradient(180deg, #fffcf4 0%, #fff 60%); }
+  .xd-kicker { align-self: center; padding: .18rem .55rem; border-radius: 999px; background: #fbf3dc; color: $gold; }
+  .xd-pin:hover { color: $gold; border-color: $gold; background: #fbf7ec; }
+  .xd-card .xd-foot { margin-top: auto; border-top: 1px solid #f0e8d4; color: var(--x-muted); }
+  .xd-card:hover h2 { color: $gold; }
+  /* pinned dashboards stand out as the dark "hero" tile */
+  .xd-card.xd-pinned { background: $brand-dark; border-color: transparent; border-top-color: $gold-2; box-shadow: 0 24px 40px -24px rgba(17, 20, 38, .75); }
+  .xd-card.xd-pinned h2, .xd-card.xd-pinned:hover h2 { color: #fff; }
+  .xd-pinned .xd-prompt { color: #c3c6d8; }
+  .xd-card.xd-pinned .xd-foot { color: #b9bdd1; border-top-color: rgba(242, 196, 100, .2); }
+  .xd-card.xd-pinned .xd-kicker { background: rgba(242, 196, 100, .14); color: #ffd77a; }
+  .xd-pinned .xd-pin { color: #ffe3a8; border-color: rgba(242, 196, 100, .35); background: rgba(255, 255, 255, .05); }
+  .xd-pinned .xd-pin:hover { color: #fff; border-color: $gold-2; background: rgba(255, 255, 255, .1); }
+
+  /* ---- Forecast ---- */
+  .x-card.fc-k { border-top: 3px solid #c9a041; background: linear-gradient(180deg, #fffcf4 0%, #fff 60%); transition: transform .18s ease, box-shadow .18s ease; }
+  .x-card.fc-k:hover { transform: translateY(-3px); box-shadow: 0 26px 40px -28px rgba(138, 100, 20, .55); }
+  /* the projection is the figure this page is about */
+  .x-card.fc-k.fc-main { background: $brand-dark; border-color: transparent; border-top-color: $gold-2; box-shadow: 0 24px 40px -22px rgba(17, 20, 38, .75); }
+  .fc-main .fc-l, .fc-main .fc-d, .fc-main .fc-n small { color: #c3c6d8; }
+  .fc-main .fc-n { color: #ffe3a8; }
+  .x-card.fc-chart { border-top: 3px solid #c9a041; }
+  .fc-chart h2, .fc-note h2 { display: flex; align-items: center; gap: .55rem; }
+  .fc-chart h2::before, .fc-note h2::before { content: ''; width: 4px; height: 1.05em; border-radius: 4px; background: linear-gradient(180deg, $gold-2, $gold); }
+  .x-card.fc-note { background: linear-gradient(135deg, #fffaf0 0%, #fff 55%); border-color: #eddcae; }
+  .fc-note ul { list-style: none; padding-left: 0; gap: .45rem; }
+  .fc-note li { position: relative; padding-left: 1.15rem; }
+  .fc-note li::before { content: ''; position: absolute; left: .1rem; top: .48em; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: $gold-grad; }
+}

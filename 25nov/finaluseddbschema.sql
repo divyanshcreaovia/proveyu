@@ -1,8 +1,8 @@
 -- =====================================================================================================
 -- finaluseddbschema.sql : ProveYu database (MySQL 8, utf8mb4): schema + showcase data
--- Flyway version 51 (V1..V51 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=51;
--- Flyway then runs only newer migrations (V52, ...) on start. Tables of V45..V51 (Code ground, password_changed_at, CXO share links) are here, empty:
--- the showcase data below is unchanged. The Code ground questions are not in this file: import them with
+-- Flyway version 52 (V1..V52 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=52;
+-- Flyway then runs only newer migrations (V53, ...) on start. Tables of V45..V51 (Code ground, password_changed_at, CXO share links) are here, empty:
+-- the showcase data below is unchanged. The V52 column (placement policy: same-tier minimum CTC hike) is empty, so the rule is off. The Code ground questions are not in this file: import them with
 -- scripts/codeground-bank/import_sql.sh after loading it.
 --
 -- Data (made through the app by scripts/seed_college.py and scripts/seed_ltce_years.py, with mail switched off):
@@ -851,6 +851,7 @@ CREATE TABLE `college_profiles` (
   `max_applications` int DEFAULT NULL,
   `max_offers` int NOT NULL DEFAULT '2',
   `upgrade_min_hike_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `same_tier_min_hike_percent` decimal(5,2) DEFAULT NULL,
   `block_after_accept` tinyint(1) NOT NULL DEFAULT '1',
   `off_campus_policy` enum('ALLOW','BLOCK_PLACED','DISABLED') NOT NULL DEFAULT 'ALLOW',
   `brand_color` varchar(20) DEFAULT NULL,

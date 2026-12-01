@@ -54,6 +54,16 @@ import { Skeleton } from '../../../shared/ui/states';
                 <input id="po-off" type="number" min="1" max="10" class="form-control" [(ngModel)]="pol.maxOffers" name="mo" /></div>
               <div class="col-md-4"><label class="form-label small fw-semibold" for="po-hike">Min CTC hike for upgrade (%)</label>
                 <input id="po-hike" type="number" min="0" class="form-control" [(ngModel)]="pol.upgradeMinHikePercent" name="h" /></div>
+              @if (pol.policyMode === 'TIER_UPGRADE') {
+                <div class="col-12 d-flex align-items-center gap-2 flex-wrap">
+                  <div class="form-check m-0"><input id="po-same" type="checkbox" class="form-check-input" [(ngModel)]="sameTierOn" name="st" />
+                    <label for="po-same" class="form-check-label small">Also allow a drive of the <strong>same tier</strong> when its CTC is higher by at least</label></div>
+                  <input type="number" min="1" max="500" class="form-control form-control-sm" style="width: 90px" aria-label="Same tier minimum CTC hike (%)"
+                    [(ngModel)]="sameTierPercent" name="stp" [disabled]="!sameTierOn" />
+                  <span class="small">%</span>
+                  <div class="form-text w-100 mt-0">A lower tier is never allowed, and the maximum offers per student still applies.</div>
+                </div>
+              }
               <div class="col-12 form-check ms-2"><input id="po-block" type="checkbox" class="form-check-input" [(ngModel)]="pol.blockAfterAccept" name="b" />
                 <label for="po-block" class="form-check-label small">Block further applications after a student accepts an offer (one-offer mode)</label></div>
               <div class="col-md-8"><label class="form-label small fw-semibold" for="po-offc">Off-campus jobs (posted by ProveYu)</label>
@@ -148,7 +158,7 @@ export class CollegeSettings implements OnInit {
 
   ngOnInit(): void {
     this.svc.profile().subscribe(p => { this.profile.set(p); this.p = { ...p, brandColor: p.brandColor ?? '#2563eb' }; if (p.hasLogo) this.svc.logoUrl().subscribe(u => this.logo.set(u)); });
-    this.svc.policy().subscribe(p => this.policy.set({ ...p }));
+    this.svc.policy().subscribe(p => this.showPolicy(p));
     this.loadBB();
     this.svc.tiers().subscribe(t => this.tiers.set(t.map(x => ({ ...x }))));
     this.svc.templates().subscribe(t => this.templates.set(t.map(x => ({ ...x }))));
@@ -162,9 +172,20 @@ export class CollegeSettings implements OnInit {
       .subscribe(p => { this.profile.set(p); this.toast.success('Profile saved'); this.college.loadMe().subscribe(); });
   }
   uploadLogo(f: File): void { this.svc.uploadLogo(f).subscribe(() => { this.toast.success('Logo updated'); this.svc.logoUrl().subscribe(u => this.logo.set(u)); }); }
+  /** "Same tier" checkbox and its percentage; the server keeps one value, null when off. */
+  sameTierOn = false;
+  sameTierPercent: number | null = 50;
+  private showPolicy(p: Policy): void {
+    this.sameTierOn = p.sameTierMinHikePercent != null;
+    this.sameTierPercent = p.sameTierMinHikePercent ?? 50;
+    this.policy.set({ ...p });
+  }
+
   savePolicy(): void {
     const pol = this.policy()!;
-    this.svc.savePolicy({ ...pol, maxApplications: pol.maxApplications || null }).subscribe(p => { this.policy.set({ ...p }); this.toast.success('Placement policy saved'); });
+    if (this.sameTierOn && !(Number(this.sameTierPercent) >= 1 && Number(this.sameTierPercent) <= 500)) { this.toast.warning('Enter a same-tier hike between 1 and 500%'); return; }
+    this.svc.savePolicy({ ...pol, maxApplications: pol.maxApplications || null, sameTierMinHikePercent: this.sameTierOn ? Number(this.sameTierPercent) : null })
+      .subscribe(p => { this.showPolicy(p); this.toast.success('Placement policy saved'); });
   }
   addBranch(): void { this.svc.addBranch({ code: this.nb.code.trim(), name: this.nb.name.trim() }).subscribe(() => { this.nb = { code: '', name: '' }; this.loadBB(); }); }
   async deleteBranch(b: Branch): Promise<void> {

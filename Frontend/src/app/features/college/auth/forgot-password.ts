@@ -18,7 +18,7 @@ import { AuthShell } from './auth-shell';
         <form [formGroup]="emailForm" (ngSubmit)="send()" novalidate>
           <label for="fp-email" class="form-label small fw-semibold">E-mail</label>
           <input id="fp-email" type="email" class="form-control mb-3" formControlName="email" autocomplete="username" />
-          <button class="btn btn-primary w-100" [disabled]="emailForm.invalid || busy()">Send code</button>
+          <button type="submit" class="btn btn-primary w-100" [disabled]="emailForm.invalid || busy()">Send code</button>
         </form>
       } @else {
         <div class="alert alert-info small">{{ info() }}@if (devOtp()) { <br><strong>Dev mode code:</strong> {{ devOtp() }} }</div>
@@ -28,7 +28,7 @@ import { AuthShell } from './auth-shell';
           <label for="fp-pass" class="form-label small fw-semibold">New password</label>
           <input id="fp-pass" type="password" class="form-control" formControlName="password" autocomplete="new-password" />
           <div class="form-text mb-3">At least 8 characters.</div>
-          <button class="btn btn-primary w-100" [disabled]="resetForm.invalid || busy()">Update password</button>
+          <button type="submit" class="btn btn-primary w-100" [disabled]="resetForm.invalid || busy()">Update password</button>
           <button type="button" class="btn btn-link btn-sm w-100 mt-2" (click)="send()">Resend code</button>
         </form>
       }

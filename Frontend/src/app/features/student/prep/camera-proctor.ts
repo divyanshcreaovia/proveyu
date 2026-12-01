@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { AI_LABELS, AiKind, PrepService, ProctorStatus } from '../services/prep.service';
 
@@ -81,7 +81,7 @@ export const PROCTOR_ENGINES = new InjectionToken<ProctorEngines>('PROCTOR_ENGIN
       };
     },
     async voice(stream, cfg, onSpeech) {
-      const { MicVAD } = await import('@ricky0123/vad-web');
+      const MicVAD = micVadFrom(await import('@ricky0123/vad-web'));
       const vad = await MicVAD.new({
         model: 'v5', baseAssetPath: `${cfg.assetBase}/vad/`, onnxWASMBasePath: `${cfg.assetBase}/ort/`,
         // reuse the microphone already allowed on the check screen; never stop it from here
@@ -94,6 +94,17 @@ export const PROCTOR_ENGINES = new InjectionToken<ProctorEngines>('PROCTOR_ENGIN
     },
   }),
 });
+
+/**
+ * vad-web is a CommonJS package: the dev server gives MicVAD as a named export, but the production build puts everything under
+ * `default`, so both shapes are read.
+ */
+export function micVadFrom(mod: unknown): typeof import('@ricky0123/vad-web').MicVAD {
+  const m = mod as typeof import('@ricky0123/vad-web') & { default?: typeof import('@ricky0123/vad-web') };
+  const vad = m.MicVAD ?? m.default?.MicVAD;
+  if (!vad) throw new Error('vad-web: MicVAD not found in the loaded module');
+  return vad;
+}
 
 /**
  * Head yaw (left/right) and pitch (up/down) in degrees from the face's 4x4 transformation matrix. MediaPipe returns it flattened;
@@ -138,8 +149,15 @@ export class CameraProctor {
   readonly flagged = signal(false);
   /** Last notice for the small warning toast (null = hidden). */
   readonly notice = signal<ProctorNotice | null>(null);
-  /** Face or voice model could not load: the test goes on with the screen share only. */
-  readonly degraded = signal(false);
+  /** Checks whose model could not load; the test goes on without them. */
+  private readonly failed = signal<readonly ('Face' | 'Voice')[]>([]);
+  readonly degraded = computed(() => this.failed().length > 0);
+  /** What the test page tells the student about the checks that are off. */
+  readonly degradedText = computed(() => {
+    const f = this.failed();
+    const what = f.length > 1 ? 'Face and voice checks' : `${f[0]} check`;
+    return f.length ? `${what} could not start on this computer; the test continues.` : '';
+  });
   /** Every event decided in the browser (also the ones the cooldown dropped are not here). */
   readonly events$ = new Subject<{ kind: AiKind; at: Date; metadata: Record<string, unknown> }>();
 
@@ -215,16 +233,16 @@ export class CameraProctor {
 
     try {
       this.face = await this.engines.face(this.cfg);
-    } catch {
-      this.degraded.set(true);
+    } catch (e) {
+      this.fail('Face', e);
     }
     if (!this.running()) { this.face?.close(); this.face = null; return; } // stopped while loading
     try {
       this.voice = await this.engines.voice(stream, this.cfg, ms => {
         if (ms >= this.cfg.voiceMinMs) this.raise('VOICE_DETECTED', Date.now(), { speechMs: ms });
       });
-    } catch {
-      this.degraded.set(true);
+    } catch (e) {
+      this.fail('Voice', e);
     }
     if (!this.running()) { void this.voice?.destroy(); this.voice = null; return; }
     if (this.face) {
@@ -276,6 +294,11 @@ export class CameraProctor {
   }
 
   // ---------------------------------------------------------------- internals
+
+  private fail(part: 'Face' | 'Voice', error: unknown): void {
+    console.error(`AI proctoring: the ${part.toLowerCase()} check could not start`, error);
+    this.failed.update(f => [...f, part]);
+  }
 
   private tick(): void {
     const v = this.video;
@@ -358,7 +381,7 @@ export class CameraProctor {
     this.video = null;
     this.attemptId = null;
     this.running.set(false);
-    this.degraded.set(false);
+    this.failed.set([]);
   }
 
   private release(): void {

@@ -4,11 +4,8 @@
  */
 const TARGET_RATE = 16000;
 
-const WORKLET = `
-class PmRecorder extends AudioWorkletProcessor {
-  process(inputs) { const ch = inputs[0] && inputs[0][0]; if (ch) this.port.postMessage(ch.slice(0)); return true; }
-}
-registerProcessor('pm-recorder', PmRecorder);`;
+/** Served by the app itself (public/audio): the server's Content-Security-Policy does not allow a blob: script. */
+export const RECORDER_WORKLET_URL = '/audio/pm-recorder.worklet.js';
 
 export class WavRecorder {
   private ctx?: AudioContext;
@@ -26,6 +23,16 @@ export class WavRecorder {
   /** Asks for the microphone once and keeps it open for the whole interview (the meter works between answers too). */
   async open(): Promise<void> {
     if (this.stream) return;
+    try {
+      await this.connect();
+    } catch (e) {
+      // half set up is worse than closed: the next try would look ready and record silence
+      this.close();
+      throw e;
+    }
+  }
+
+  private async connect(): Promise<void> {
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     this.ctx = new AudioContext();
     this.source = this.ctx.createMediaStreamSource(this.stream);
@@ -36,8 +43,7 @@ export class WavRecorder {
       if (this.recording) this.chunks.push(data);
     };
     if (this.ctx.audioWorklet) {
-      const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
-      try { await this.ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      await this.ctx.audioWorklet.addModule(RECORDER_WORKLET_URL);
       const node = new AudioWorkletNode(this.ctx, 'pm-recorder');
       node.port.onmessage = e => take(e.data as Float32Array);
       this.node = node;

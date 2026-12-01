@@ -31,7 +31,9 @@ import java.util.stream.Collectors;
  *   <li>OPEN: no restriction besides max offers.</li>
  *   <li>ONE_OFFER: a student holding an active offer (OFFERED / ACCEPTED / JOINED) is not eligible.</li>
  *   <li>TIER_UPGRADE ("dream policy"): a student with an active offer may apply only to a drive of a strictly
- *       higher tier whose CTC is at least highest CTC x (1 + upgradeMinHikePercent/100).</li>
+ *       higher tier whose CTC is at least highest CTC x (1 + upgradeMinHikePercent/100). If the college set
+ *       sameTierMinHikePercent, a drive of the same tier is also allowed when its CTC is at least highest CTC x
+ *       (1 + sameTierMinHikePercent/100). A lower tier is never allowed.</li>
  *   <li>If blockAfterAccept, a student who ACCEPTED or JOINED an offer is blocked under every mode except OPEN.</li>
  * </ul>
  * Manual overrides win: INCLUDE forces eligible, EXCLUDE forces ineligible; both carry an audited reason.
@@ -141,17 +143,31 @@ public final class EligibilityEngine {
         int bestRank = active.stream().map(o -> o.getTierRank() == null ? 0 : o.getTierRank()).max(Integer::compare).orElse(0);
         BigDecimal bestCtc = active.stream().map(CollegeOffer::getCtcLpa).filter(c -> c != null).max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
         Integer driveRank = driveTierRank(drive, tiers);
+        // optional rule of the college: the same tier is fine when the pay is far enough above the best offer
+        BigDecimal sameTierHike = policy.getSameTierMinHikePercent();
+        if (sameTierHike != null && driveRank != null && driveRank == bestRank) {
+            BigDecimal needed = raised(bestCtc, sameTierHike);
+            if (drive.getCtcLpa() == null || drive.getCtcLpa().compareTo(needed) < 0) {
+                reasons.add("Dream policy: drive tier must be higher than current offer tier, or in the same tier the CTC must be at least "
+                        + fmt(needed.setScale(2, RoundingMode.HALF_UP)) + " LPA");
+            }
+            return reasons;
+        }
         if (driveRank == null || driveRank <= bestRank) {
             reasons.add("Dream policy: drive tier must be higher than current offer tier");
         }
         BigDecimal hike = policy.getUpgradeMinHikePercent() == null ? BigDecimal.ZERO : policy.getUpgradeMinHikePercent();
-        BigDecimal minCtc = bestCtc.multiply(BigDecimal.ONE.add(hike.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP)));
+        BigDecimal minCtc = raised(bestCtc, hike);
         boolean ctcTooLow = drive.getCtcLpa() == null || (hike.signum() > 0 && drive.getCtcLpa().compareTo(minCtc) < 0);
         if (ctcTooLow) {
             reasons.add("Dream policy: CTC must be at least " + fmt(minCtc.setScale(2, RoundingMode.HALF_UP)) + " LPA");
         }
         // Under TIER_UPGRADE an accepted offer does not block a genuine upgrade.
         return reasons;
+    }
+
+    private static BigDecimal raised(BigDecimal ctc, BigDecimal percent) {
+        return ctc.multiply(BigDecimal.ONE.add(percent.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP)));
     }
 
     private static String fmt(BigDecimal v) {

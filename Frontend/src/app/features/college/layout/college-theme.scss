@@ -184,6 +184,8 @@
   }
   .table-responsive.border, .bg-body.border { border-color: var(--pm-card-border) !important; border-radius: 16px !important; box-shadow: var(--pm-card-shadow);
     background: var(--pm-card-bg) !important; overflow: hidden; }
+  /* a bordered table wrapper must still scroll sideways: with overflow hidden the last buttons were cut off and unclickable */
+  .table-responsive.border, .bg-body.border.table-responsive { overflow-x: auto; }
 
   /* ---------- misc ---------- */
   .alert { border-radius: 12px; font-size: 0.875rem; }

@@ -80,19 +80,20 @@ public class SettingsService {
     public PolicyDto policy(CollegeContext ctx) {
         CollegeProfile p = directory.profile(ctx.collegeId());
         return new PolicyDto(p.getPolicyMode(), p.getMaxApplications(), p.getMaxOffers(), p.getUpgradeMinHikePercent(), p.isBlockAfterAccept(),
-                p.getOffCampusPolicy());
+                p.getOffCampusPolicy(), p.getSameTierMinHikePercent());
     }
 
     @Transactional
     public PolicyDto updatePolicy(CollegeContext ctx, PolicyDto r) {
         CollegeProfile p = directory.profile(ctx.collegeId());
         String before = p.getPolicyMode() + "/maxApps=" + p.getMaxApplications() + "/maxOffers=" + p.getMaxOffers() + "/hike=" + p.getUpgradeMinHikePercent()
-                + "/offCampus=" + p.getOffCampusPolicy();
+                + "/sameTierHike=" + p.getSameTierMinHikePercent() + "/offCampus=" + p.getOffCampusPolicy();
         if (r.offCampusPolicy() != null) p.setOffCampusPolicy(r.offCampusPolicy());
         p.setPolicyMode(r.policyMode());
         p.setMaxApplications(r.maxApplications());
         p.setMaxOffers(r.maxOffers());
         p.setUpgradeMinHikePercent(r.upgradeMinHikePercent());
+        p.setSameTierMinHikePercent(r.sameTierMinHikePercent());
         p.setBlockAfterAccept(r.blockAfterAccept());
         profileRepository.save(p);
         auditService.log(ctx, "SETTINGS_POLICY", "COLLEGE", ctx.collegeId(), "Updated placement policy to " + r.policyMode(), "before: " + before);

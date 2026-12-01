@@ -34,7 +34,7 @@ public class CollegeMailService {
         DEFAULTS.put("INTERVIEW_SCHEDULED", new Template("Interview scheduled: {{companyName}}",
                 "<p>Hi {{studentName}},</p><p>Your interview for <b>{{companyName}}</b> is scheduled on <b>{{when}}</b>.</p>"
                         + "<p>Venue / link: {{where}}</p>"));
-        DEFAULTS.put("INTERVIEW_REMINDER", new Template("Reminder: {{companyName}} interview tomorrow",
+        DEFAULTS.put("INTERVIEW_REMINDER", new Template("Reminder: {{companyName}} interview on {{when}}",
                 "<p>Hi {{studentName}},</p><p>Reminder: your interview for <b>{{companyName}}</b> is on <b>{{when}}</b>. Venue / link: {{where}}</p>"));
         DEFAULTS.put("OFFER_RELEASED", new Template("Offer from {{companyName}}",
                 "<p>Hi {{studentName}},</p><p>Congratulations! An offer from <b>{{companyName}}</b> for <b>{{roleTitle}}</b> ({{ctc}}) has been recorded.</p>"

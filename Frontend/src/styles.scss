@@ -525,3 +525,31 @@ main {
 }
 .pm-shell .pm-shell-collapse { justify-content: center; align-items: center; }
 .pm-shell .pm-shell-collapse:hover { border-color: #0057ff !important; color: #0057ff !important; }
+
+/* Screen-reader-only controls (file inputs behind a button) are absolutely positioned: keep them inside the table's own
+   scroll box, otherwise they widen the whole page on a phone. */
+.table-responsive { position: relative; }
+
+/* Tab rows swipe sideways on a phone; from tablet width up they wrap, so no tab is left half visible. */
+@media (min-width: 768px) {
+  .nav-tabs.flex-nowrap.overflow-auto { flex-wrap: wrap !important; }
+}
+/* tablets and small laptops: tighter tabs, so a long row still fits on one line */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .pm-shell-content .nav-tabs.flex-nowrap.overflow-auto .nav-link { padding-inline: .55rem !important; margin-inline: 0 !important; }
+  .pm-shell-content .nav-tabs.flex-nowrap.overflow-auto { column-gap: 0 !important; }
+}
+
+/* Lets a flex child shrink so that long text truncates or wraps instead of pushing the row wider than the screen. */
+.min-w-0 { min-width: 0; }
+
+/* The confirm dialog sits outside the portal shell: give its main button the college blue while a college page is open. */
+body:has(pm-college-shell .pm-shell:not([data-bs-theme='dark'])) .pm-confirm .btn.btn-primary {
+  background: #0b2a6b;
+  border-color: transparent;
+}
+body:has(pm-college-shell .pm-shell:not([data-bs-theme='dark'])) .pm-confirm .btn.btn-primary:hover:not(:disabled) { background: #123a8f; }
+
+/* Same for the student portal (and its full-screen test and interview screens): its teal on the confirm dialog's main button. */
+body:has(pm-student-shell, pm-test-player, pm-interview-room) .pm-confirm .btn.btn-primary { background: #0e7490; border-color: transparent; color: #fff; }
+body:has(pm-student-shell, pm-test-player, pm-interview-room) .pm-confirm .btn.btn-primary:hover:not(:disabled) { background: #0b5a70; }

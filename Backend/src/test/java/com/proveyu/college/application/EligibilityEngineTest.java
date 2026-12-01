@@ -109,6 +109,42 @@ class EligibilityEngineTest {
             assertThat(r.reasons()).anyMatch(s -> s.contains("CTC must be at least 11.25"));
         }
 
+        /** drive is 10 LPA, tier "Dream" (rank 2) */
+        @Test
+        void sameTierStaysBlockedUnlessTheCollegeTurnsItOn() {
+            assertThat(eval(List.of(offer("5", 2, OfferStatus.ACCEPTED)), null).eligible()).as("100% more, but the option is off").isFalse();
+        }
+
+        @Test
+        void sameTierIsAllowedFromTheConfiguredHike() {
+            policy.setSameTierMinHikePercent(d("50"));
+            policy.setUpgradeMinHikePercent(d("25"));
+            assertThat(eval(List.of(offer("6", 2, OfferStatus.ACCEPTED)), null).eligible()).as("66% more").isTrue();
+            assertThat(eval(List.of(offer("8", 2, OfferStatus.ACCEPTED)), null).reasons())
+                    .as("25% more only").anyMatch(s -> s.contains("same tier the CTC must be at least 12 LPA"));
+        }
+
+        @Test
+        void sameTierBoundaryIsInclusive() {
+            policy.setSameTierMinHikePercent(d("25"));
+            assertThat(eval(List.of(offer("8", 2, OfferStatus.ACCEPTED)), null).eligible()).as("exactly 25% more").isTrue();
+        }
+
+        @Test
+        void sameTierOptionNeverOpensALowerTierOrBeatsMaxOffers() {
+            policy.setSameTierMinHikePercent(d("1"));
+            assertThat(eval(List.of(offer("5", 3, OfferStatus.ACCEPTED)), null).eligible()).as("drive tier is below").isFalse();
+            var two = eval(List.of(offer("4", 2, OfferStatus.ACCEPTED), offer("5", 2, OfferStatus.OFFERED)), null);
+            assertThat(two.reasons()).anyMatch(s -> s.contains("policy allows at most 2"));
+        }
+
+        @Test
+        void sameTierOptionLeavesTheHigherTierRuleAsItWas() {
+            policy.setUpgradeMinHikePercent(d("50"));
+            policy.setSameTierMinHikePercent(d("10"));
+            assertThat(eval(List.of(offer("7.5", 1, OfferStatus.ACCEPTED)), null).reasons()).anyMatch(s -> s.contains("CTC must be at least 11.25"));
+        }
+
         @Test
         void oneOfferBlocksAnyActiveOffer() {
             policy.setPolicyMode(PolicyMode.ONE_OFFER);

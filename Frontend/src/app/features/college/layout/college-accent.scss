@@ -1,0 +1,34 @@
+/*
+ * College portal only (loaded last by college-shell): the active sidebar item and the user avatar wear the blue of the top of the
+ * college sign-in panel (auth-login-skins.scss). Colours only.
+ */
+
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-link.pm-shell-active.pm-shell-active {
+  background: #0b2a6b;
+  box-shadow: 0 14px 22px -14px rgba(11, 42, 107, .85);
+}
+
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-side .pm-shell-link.pm-shell-active.pm-shell-active {
+  background: #0b2a6b;
+  box-shadow: 0 6px 12px -10px rgba(11, 42, 107, .35);
+}
+
+:host ::ng-deep .pm-shell .pm-shell-user .pm-shell-avatar.pm-shell-avatar,
+:host ::ng-deep .pm-shell .pm-menu-head .pm-shell-avatar.pm-shell-avatar {
+  background: #0b2a6b;
+  color: #fff;
+}
+
+/* Filled main buttons (Add student, New drive, Save, Send, active Month / Week) in the same blue, light theme only: on the dark
+   theme this navy would disappear into the background, so dark mode keeps the bright blue. Outline, red and green buttons are
+   untouched. */
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-content .btn.btn-primary.btn-primary {
+  background: #0b2a6b;
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 14px 22px -14px rgba(11, 42, 107, .85);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) { background: #123a8f; color: #fff; box-shadow: 0 16px 24px -14px rgba(11, 42, 107, .7); }
+  &:disabled { background: #0b2a6b; opacity: .45; box-shadow: none; }
+}

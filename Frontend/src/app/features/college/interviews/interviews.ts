@@ -1,13 +1,29 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { InterviewScheduleService } from '../services/interview-schedule.service';
+import { InterviewScheduleService, canRemind } from '../services/interview-schedule.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Slot } from '../../../core/models/college.models';
 import { StatusBadge } from '../../../shared/ui/status-badge';
 import { Modal } from '../../../shared/ui/modal';
 
-/** Interview calendar (month / week) across all drives. */
+/** One company's interviews on one day: a single entry in the calendar. */
+export interface CompanyDay { name: string; slots: Slot[]; status: Slot['status']; }
+
+/** Groups a day's slots by company, students in time order. Struck through / green only when every slot of the company is so. */
+export function byCompany(slots: Slot[]): CompanyDay[] {
+  const groups = new Map<string, Slot[]>();
+  for (const s of [...slots].sort((a, b) => a.startsAt.localeCompare(b.startsAt))) {
+    const name = s.companyName ?? s.driveTitle ?? 'Interview';
+    groups.set(name, [...(groups.get(name) ?? []), s]);
+  }
+  return [...groups].map(([name, list]) => ({
+    name, slots: list,
+    status: list.find(s => s.status === 'SCHEDULED')?.status ?? list.find(s => s.status === 'COMPLETED')?.status ?? list[0].status,
+  }));
+}
+
+/** Interview calendar (month / week) across all drives: one entry per company per day; click it for its students. */
 @Component({
   selector: 'pm-interviews',
   imports: [DatePipe, RouterLink, StatusBadge, Modal],
@@ -30,26 +46,38 @@ import { Modal } from '../../../shared/ui/modal';
       @for (day of days(); track day.key) {
         <div class="pm-cal-day" [class.pm-cal-out]="!day.inMonth" [class.pm-cal-today]="day.today" role="gridcell" [attr.aria-label]="day.date | date: 'fullDate'">
           <div class="pm-cal-num"><span class="d-md-none">{{ day.date | date: 'EEE' }} </span>{{ day.date | date: 'd' }}</div>
-          @for (s of day.slots; track s.id) {
-            <button type="button" class="pm-cal-ev pm-cal-{{ s.status }}" (click)="sel.set(s)">
-              {{ s.startsAt | date: 'shortTime' }} {{ s.studentName }} · {{ s.companyName }}</button>
+          @for (c of day.companies; track c.name) {
+            <button type="button" class="pm-cal-ev pm-cal-{{ c.status }}" (click)="open(day.key, c.name)" [attr.title]="c.name + ' · ' + c.slots.length + ' student(s)'">
+              <span class="pm-cal-co">{{ c.name }}</span><span class="pm-cal-count">{{ c.slots.length }}</span></button>
           }
         </div>
       }
     </div>
-    <pm-modal [open]="!!sel()" title="Interview" (closed)="sel.set(null)">
-      @if (sel(); as s) {
-        <dl class="small mb-0">
-          <dt>Student</dt><dd>{{ s.studentName }} ({{ s.rollNumber }})</dd>
-          <dt>Drive</dt><dd><a [routerLink]="['/college/drives', s.driveId]" (click)="sel.set(null)">{{ s.companyName }} · {{ s.driveTitle }}</a></dd>
-          <dt>When</dt><dd>{{ s.startsAt | date: 'medium' }} – {{ s.endsAt | date: 'shortTime' }}</dd>
-          <dt>Round / panel</dt><dd>{{ s.roundName ?? '-' }} · {{ s.panelName ?? '-' }} {{ s.panelMembers ? '(' + s.panelMembers + ')' : '' }}</dd>
-          <dt>Where</dt><dd>{{ s.room ?? '' }} @if (s.meetingLink) { <a [href]="s.meetingLink" target="_blank" rel="noopener">{{ s.meetingLink }}</a> }</dd>
-          <dt>Status</dt><dd><pm-status [value]="s.status" /> @if (s.reminderSentAt) { <small class="text-body-secondary">reminder sent {{ s.reminderSentAt | date: 'short' }}</small> }</dd>
-        </dl>
+    <pm-modal [open]="!!group()" size="xl" [title]="group() ? group()!.name + ' · ' + (group()!.date | date: 'fullDate') : ''" (closed)="sel.set(null)">
+      @if (group(); as g) {
+        <p class="small text-body-secondary mb-2">{{ g.slots.length }} student(s)</p>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle small mb-0">
+            <thead><tr><th>Time</th><th>Student</th><th>Drive</th><th>Round / panel</th><th>Where</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              @for (s of g.slots; track s.id) {
+                <tr>
+                  <td class="text-nowrap">{{ s.startsAt | date: 'shortTime' }} – {{ s.endsAt | date: 'shortTime' }}</td>
+                  <td><strong>{{ s.studentName }}</strong><br><span class="text-body-secondary">{{ s.rollNumber }}</span></td>
+                  <td><a [routerLink]="['/college/drives', s.driveId]" (click)="sel.set(null)">{{ s.driveTitle }}</a></td>
+                  <td>{{ s.roundName ?? '-' }}<br><span class="text-body-secondary">{{ s.panelName ?? '-' }} {{ s.panelMembers ? '(' + s.panelMembers + ')' : '' }}</span></td>
+                  <td>{{ s.room ?? (s.meetingLink ? '' : '-') }} @if (s.meetingLink) { <a [href]="s.meetingLink" target="_blank" rel="noopener">Join link</a> }</td>
+                  <td><pm-status [value]="s.status" />
+                    @if (s.reminderSentAt) { <br><small class="text-body-secondary">reminder sent {{ s.reminderSentAt | date: 'short' }}</small> }</td>
+                  <td class="text-end">@if (canRemind(s)) {
+                    <button class="btn btn-sm btn-outline-primary text-nowrap" (click)="remind(s)" [attr.aria-label]="'Send reminder to ' + s.studentName"><i class="bi bi-bell"></i> Remind</button> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       }
-      <div pmFooter>@if (sel()?.status === 'SCHEDULED') { <button class="btn btn-sm btn-outline-primary" (click)="remind()"><i class="bi bi-bell"></i> Send reminder</button> }
-        <a class="btn btn-sm btn-primary" [routerLink]="['/college/drives', sel()?.driveId]">Manage in drive</a></div>
+      <div pmFooter>@if (group(); as g) { <a class="btn btn-sm btn-primary" [routerLink]="['/college/drives', g.slots[0].driveId]">Manage in drive</a> }</div>
     </pm-modal>`,
   styles: [`
     .pm-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--pm-card-border, #e2e8f0); border: 1px solid var(--pm-card-border, #e2e8f0); border-radius: 16px; overflow: hidden; box-shadow: var(--pm-card-shadow); }
@@ -63,6 +91,9 @@ import { Modal } from '../../../shared/ui/modal';
     .pm-cal-ev { all: unset; font-size: .7rem; padding: 1px 4px; border-radius: 4px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       background: rgba(37,99,235,.14); color: #1d4ed8; box-sizing: border-box; }
     .pm-cal-ev:focus-visible { outline: 2px solid #2563eb; }
+    .pm-cal-ev { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: 3px 6px; font-weight: 600; }
+    .pm-cal-co { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .pm-cal-count { flex-shrink: 0; background: rgba(255,255,255,.75); border-radius: 999px; padding: 0 .35rem; font-size: .65rem; }
     .pm-cal-COMPLETED { background: rgba(22,163,74,.15); color: #15803d; } .pm-cal-CANCELLED, .pm-cal-NO_SHOW { background: rgba(225,29,72,.12); color: #be123c; text-decoration: line-through; }
   `],
 })
@@ -72,7 +103,15 @@ export class Interviews implements OnInit {
   view = signal<'month' | 'week'>('month');
   anchor = signal(new Date());
   slots = signal<Slot[]>([]);
-  sel = signal<Slot | null>(null);
+  /** The company opened in the table: which day and which company. */
+  sel = signal<{ day: string; name: string } | null>(null);
+  /** Its students, read from the live slot list so a sent reminder shows at once. */
+  group = computed(() => {
+    const s = this.sel();
+    const day = s && this.days().find(d => d.key === s.day);
+    const company = day && day.companies.find(c => c.name === s!.name);
+    return company ? { ...company, date: day!.date } : null;
+  });
 
   range = computed(() => {
     const a = this.anchor();
@@ -91,12 +130,12 @@ export class Interviews implements OnInit {
     + (this.view() === 'week' ? ' (week)' : ''));
   days = computed(() => {
     const { start, end } = this.range();
-    const out: { key: string; date: Date; inMonth: boolean; today: boolean; slots: Slot[] }[] = [];
+    const out: { key: string; date: Date; inMonth: boolean; today: boolean; companies: CompanyDay[] }[] = [];
     const todayKey = new Date().toDateString();
     for (const d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
       const date = new Date(d);
       out.push({ key: date.toDateString(), date, inMonth: this.view() === 'week' || date.getMonth() === this.anchor().getMonth(), today: date.toDateString() === todayKey,
-        slots: this.slots().filter(s => new Date(s.startsAt).toDateString() === date.toDateString()) });
+        companies: byCompany(this.slots().filter(s => new Date(s.startsAt).toDateString() === date.toDateString())) });
     }
     return out;
   });
@@ -110,5 +149,12 @@ export class Interviews implements OnInit {
   }
   today(): void { this.anchor.set(new Date()); this.load(); }
   setView(v: 'month' | 'week'): void { this.view.set(v); this.load(); }
-  remind(): void { this.svc.remind(this.sel()!.id).subscribe(s => { this.sel.set(s); this.toast.success('Reminder sent'); }); }
+  readonly canRemind = canRemind;
+  open(day: string, name: string): void { this.sel.set({ day, name }); }
+  remind(slot: Slot): void {
+    this.svc.remind(slot.id).subscribe(updated => {
+      this.slots.update(all => all.map(x => x.id === updated.id ? updated : x));
+      this.toast.success('Reminder sent');
+    });
+  }
 }

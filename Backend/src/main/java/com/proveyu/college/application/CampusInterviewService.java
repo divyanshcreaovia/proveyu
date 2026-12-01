@@ -171,6 +171,9 @@ public class CampusInterviewService {
     @Transactional
     public SlotResponse remind(CollegeContext ctx, UUID slotId) {
         InterviewSlot slot = slotRepository.findByIdAndCollegeId(slotId, ctx.collegeId()).orElseThrow(() -> CollegeDirectory.notFound("Interview"));
+        if (!slot.getStartsAt().isAfter(Instant.now())) {
+            throw new DomainException("This interview time has passed, so no reminder was sent", HttpStatus.BAD_REQUEST, "TIME_IN_PAST");
+        }
         notifyStudent(ctx.collegeId(), slot, directory.drive(ctx.collegeId(), slot.getDriveId()), "INTERVIEW_REMINDER");
         slot.setReminderSentAt(Instant.now());
         slotRepository.save(slot);

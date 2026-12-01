@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { InterviewScheduleService } from '../../services/interview-schedule.service';
+import { InterviewScheduleService, canRemind } from '../../services/interview-schedule.service';
 import { ApplicationService } from '../../services/application.service';
 import { RoundService } from '../../services/round.service';
 import { CollegeService } from '../../services/college.service';
@@ -32,7 +32,7 @@ import { SlotForm } from '../../interviews/slot-form';
           @if (college.canWrite() && s.status === 'SCHEDULED') {
             <div class="btn-group btn-group-sm">
               <button class="btn btn-outline-secondary" (click)="openForm(s, false)" aria-label="Reschedule"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-outline-secondary" (click)="remind(s)" aria-label="Send reminder"><i class="bi bi-bell"></i></button>
+              @if (canRemind(s)) { <button class="btn btn-outline-secondary" (click)="remind(s)" aria-label="Send reminder"><i class="bi bi-bell"></i></button> }
               <button class="btn btn-outline-success" (click)="status(s, 'COMPLETED')" aria-label="Mark completed"><i class="bi bi-check2"></i></button>
               <button class="btn btn-outline-warning" (click)="status(s, 'NO_SHOW')" aria-label="No show"><i class="bi bi-person-x"></i></button>
               <button class="btn btn-outline-danger" (click)="status(s, 'CANCELLED')" aria-label="Cancel"><i class="bi bi-x"></i></button>
@@ -72,5 +72,6 @@ export class DriveInterviewsTab implements OnInit {
   load(): void { this.svc.forDrive(this.drive().id).subscribe(s => this.slots.set(s)); }
   openForm(s: Slot | null, bulk: boolean): void { this.editing.set(s); this.bulkMode.set(bulk); this.formOpen.set(true); }
   status(s: Slot, st: SlotStatus): void { this.svc.setStatus(s.id, st).subscribe(() => { this.toast.success('Interview updated'); this.load(); }); }
+  readonly canRemind = canRemind;
   remind(s: Slot): void { this.svc.remind(s.id).subscribe(() => this.toast.success('Reminder sent')); }
 }

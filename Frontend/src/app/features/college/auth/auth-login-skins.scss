@@ -1,5 +1,5 @@
 /* Looks of the sign-in pages (college, student, company, leadership, admin). Only styling: the forms live in each page.
-   Everything is under .pm-login, so sign-up, register and password pages keep the plain layout. No pictures, CSS only. */
+   Everything is under .pm-login, so verify and invite pages keep the plain layout. No pictures, CSS only. */
 
 .pm-login { --acc: #0057ff; --acc2: #00a8ff; --ink: #0a1b3f; min-height: 100vh; background: #fff; }
 .pm-login[data-v='student'] { --acc: #0e7490; --acc2: #22d3ee; }

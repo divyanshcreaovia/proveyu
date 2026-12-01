@@ -55,7 +55,7 @@ const DESKTOP = 992; // below this the menu is a slide-over drawer with labels
   selector: 'pm-student-shell',
   imports: [SupportDialog, RouterOutlet, RouterLink, RouterLinkActive, NotificationPanel, EmptyState],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../college/layout/college-theme.scss', '../../college/layout/portal-refresh.scss', './student-theme.scss', './student-dark.scss'],
+  styleUrls: ['../../college/layout/college-theme.scss', '../../college/layout/portal-refresh.scss', './student-theme.scss', './student-dark.scss', './student-accent.scss'],
   template: `
     <div class="pm-shell" [attr.data-bs-theme]="theme.dark() ? 'dark' : 'light'" [class.pm-shell-collapsed]="collapsed()">
       <nav class="pm-shell-side" [class.pm-shell-side-open]="mobileOpen()" aria-label="Student navigation">
@@ -240,7 +240,7 @@ export class StudentShell implements OnInit {
   initials = computed(() => (this.portal.me()?.name ?? '?').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase());
 
   constructor() {
-    this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => { this.updateTitle(); this.fitMenu(); this.fitTheme(); });
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => { this.bell.set(false); this.updateTitle(); this.fitMenu(); this.fitTheme(); });
   }
 
   ngOnInit(): void {

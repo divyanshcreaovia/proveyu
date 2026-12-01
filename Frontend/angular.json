@@ -70,6 +70,11 @@
                 }
               ],
               "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "fonts": true,
+                "styles": { "minify": true, "inlineCritical": false }
+              },
               "fileReplacements": [
                 {
                   "replace": "src/app/core/environments/environment.ts",

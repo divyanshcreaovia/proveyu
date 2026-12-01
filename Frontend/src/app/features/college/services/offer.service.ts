@@ -7,6 +7,12 @@ import { FileService } from '../../../core/services/file.service';
 
 const BASE = '/api/v1/college/offers';
 
+export interface BulkOfferRequest {
+  driveId: string; studentIds: string[]; roleTitle: string; ctcLpa: number; ctcBreakup?: string | null;
+  offerDate?: string | null; joiningDate?: string | null; remarks?: string | null;
+}
+export interface BulkOfferResult { created: number; errors: string[]; }
+
 export interface OfferFilter { status?: OfferStatus | null; companyId?: string | null; driveId?: string | null; batchYear?: number | null; q?: string; }
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +22,9 @@ export class OfferService {
 
   list(f: OfferFilter, page = 0, size = 20): Observable<Page<Offer>> {
     return this.http.get<ApiResponse<Page<Offer>>>(api(BASE), { params: params({ ...f, page, size }) }).pipe(map(r => r.data));
+  }
+  createBulk(b: BulkOfferRequest): Observable<BulkOfferResult> {
+    return this.http.post<ApiResponse<BulkOfferResult>>(api(`${BASE}/bulk`), b).pipe(map(r => r.data));
   }
   create(b: OfferRequest): Observable<Offer> { return this.http.post<ApiResponse<Offer>>(api(BASE), b).pipe(map(r => r.data)); }
   update(id: string, b: OfferRequest): Observable<Offer> { return this.http.put<ApiResponse<Offer>>(api(`${BASE}/${id}`), b).pipe(map(r => r.data)); }

@@ -19,7 +19,7 @@ import { CameraProctor } from './camera-proctor';
       </div>
     }
     @if (camera.degraded()) {
-      <div class="proctor-toast proctor-toast-info" role="status">Camera check could not start on this computer; the test continues.</div>
+      <div class="proctor-toast proctor-toast-info" role="status">{{ camera.degradedText() }}</div>
     }`,
   styles: [`
     .proctor-ov { position: fixed; right: 14px; bottom: 14px; z-index: 1070; width: 148px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;

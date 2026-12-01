@@ -109,7 +109,7 @@ import { PaymentHistory } from './payment-history';
               <div class="iv-brief-title"><i class="bi bi-info-circle" aria-hidden="true"></i>Before you start</div>
             <ul class="iv-how small st-muted mb-0">
               <li>About {{ minutes() }} minutes, exactly 6 questions: 5 planned and 1 follow-up on one of your answers. You can type instead of speaking.</li>
-              <li>Use Chrome or Edge, sit somewhere quiet and allow the camera and microphone when asked. After each question you get 10 seconds to think, then recording starts by itself.</li>
+              <li>Use Chrome or Edge, sit somewhere quiet and allow the camera and microphone when asked. After each question you get 5 seconds to think, then recording starts by itself.</li>
               <li>You can skip a question, but a skipped or unanswered question scores 0. Scores are based only on what you answer.</li>
             </ul>
             </div>

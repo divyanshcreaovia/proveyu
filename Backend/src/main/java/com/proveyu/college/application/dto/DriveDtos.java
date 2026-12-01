@@ -105,6 +105,13 @@ public final class DriveDtos {
                                @NotNull @DecimalMin("0") BigDecimal ctcLpa, @Size(max = 4000) String ctcBreakup, LocalDate offerDate,
                                LocalDate joiningDate, @Size(max = 500) String remarks, boolean overridePolicy, @Size(max = 500) String overrideReason) {}
 
+    /** The same offer for many students of one drive. No policy override here: that stays a single, reasoned offer. */
+    public record BulkOfferRequest(@NotNull UUID driveId, @NotEmpty @Size(max = 500) List<@NotNull UUID> studentIds,
+                                   @NotBlank @Size(max = 150) String roleTitle, @NotNull @DecimalMin("0") BigDecimal ctcLpa,
+                                   @Size(max = 4000) String ctcBreakup, LocalDate offerDate, LocalDate joiningDate, @Size(max = 500) String remarks) {}
+
+    public record BulkOfferResult(int created, List<String> errors) {}
+
     public record OfferStatusRequest(@NotNull OfferStatus status, @Size(max = 500) String remarks) {}
 
     public record OfferResponse(UUID id, UUID studentId, String rollNumber, String studentName, String branchCode, Integer batchYear,

@@ -1,5 +1,6 @@
 package com.proveyu.college.web;
 
+import com.proveyu.college.application.BulkOfferService;
 import com.proveyu.college.application.CollegeDirectory;
 import com.proveyu.college.application.CollegeFileService;
 import com.proveyu.college.application.OfferService;
@@ -34,6 +35,7 @@ import java.util.UUID;
 public class CollegeOfferController {
 
     private final OfferService offerService;
+    private final BulkOfferService bulkOfferService;
     private final StudentService studentService;
     private final CollegeDirectory directory;
     private final CollegeFileService fileService;
@@ -66,6 +68,13 @@ public class CollegeOfferController {
     @PreAuthorize(CollegeAccess.WRITE)
     public ResponseEntity<ApiResponse<OfferResponse>> create(CollegeContext ctx, @Valid @RequestBody OfferRequest r) {
         return ResponseEntity.status(201).body(ApiResponse.success(offerService.create(ctx, r), "Offer recorded"));
+    }
+
+    @PostMapping("/bulk")
+    @PreAuthorize(CollegeAccess.WRITE)
+    public ApiResponse<BulkOfferResult> createBulk(CollegeContext ctx, @Valid @RequestBody BulkOfferRequest r) {
+        BulkOfferResult result = bulkOfferService.create(ctx, r);
+        return ApiResponse.success(result, result.created() + " offer(s) recorded");
     }
 
     @PutMapping("/{id}")

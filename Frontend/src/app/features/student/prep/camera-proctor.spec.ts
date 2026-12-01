@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { CAMERA_PROCTOR_CONFIG, CameraProctor, DEFAULT_CAMERA_PROCTOR_CONFIG, FaceEngine, PROCTOR_ENGINES, ProctorEngines, headPose } from './camera-proctor';
+import { CAMERA_PROCTOR_CONFIG, CameraProctor, DEFAULT_CAMERA_PROCTOR_CONFIG, FaceEngine, PROCTOR_ENGINES, ProctorEngines, headPose, micVadFrom } from './camera-proctor';
 import { AiKind, PrepService, ProctorStatus } from '../services/prep.service';
 
 /** A media track that can be "ended" like a real one. */
@@ -179,8 +179,16 @@ describe('CameraProctor (AI proctoring)', () => {
     engines.face = async () => { throw new Error('no WebGL'); };
     await cam.begin('att-4', 0, 5);
     expect(cam.degraded()).toBe(true);
+    expect(cam.degradedText()).toBe('Face check could not start on this computer; the test continues.');
     expect(cam.running()).toBe(true);
     onSpeech!(1_000); // voice still works
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
   });
+});
+
+describe('micVadFrom', () => {
+  class FakeVad {}
+  it('reads a named export (dev server)', () => expect(micVadFrom({ MicVAD: FakeVad })).toBe(FakeVad));
+  it('reads it from default (production build of a CommonJS package)', () => expect(micVadFrom({ default: { MicVAD: FakeVad } })).toBe(FakeVad));
+  it('says clearly when it is missing', () => expect(() => micVadFrom({ default: {} })).toThrow('MicVAD not found'));
 });

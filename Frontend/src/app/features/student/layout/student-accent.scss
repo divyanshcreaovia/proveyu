@@ -1,0 +1,45 @@
+/*
+ * Student portal only (loaded last by student-shell): the active sidebar item and the user avatar wear the teal of the student
+ * sign-in page (auth-login-skins.scss). Not in student-theme.scss / student-dark.scss: the college, company and admin portals
+ * reuse those two files.
+ */
+
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-link.pm-shell-active.pm-shell-active {
+  background: linear-gradient(120deg, #0e7490, #1491ac);
+  box-shadow: 0 14px 22px -14px rgba(14, 116, 144, .85);
+}
+
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-side .pm-shell-link.pm-shell-active.pm-shell-active {
+  background: linear-gradient(120deg, #0e7490, #1491ac);
+  box-shadow: 0 6px 12px -10px rgba(14, 116, 144, .35);
+}
+
+:host ::ng-deep .pm-shell .pm-shell-user .pm-shell-avatar.pm-shell-avatar,
+:host ::ng-deep .pm-shell .pm-menu-head .pm-shell-avatar.pm-shell-avatar {
+  background: linear-gradient(135deg, #0e7490, #0891b2);
+  color: #fff;
+}
+
+/* Filled blue buttons in the same teal, light and dark: Apply, Save, Start test, the chosen filter, the chosen field chip and the
+   Code ground main button. Outline, red and green buttons are untouched. Also loaded by the test player and the interview room. */
+:host ::ng-deep .pm-shell[data-bs-theme] .pm-shell-content,
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-content {
+  .btn.btn-primary.btn-primary,
+  .btn-check:checked + .btn.btn,
+  .btn-group > .btn.btn.active,
+  .btn.btn-outline-secondary.active,
+  .oc-pick.oc-pick-on,
+  .cg-btn.cg-btn-primary {
+    background: linear-gradient(120deg, #0e7490, #1491ac);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 14px 22px -14px rgba(14, 116, 144, .85);
+  }
+  .btn.btn-primary.btn-primary:hover:not(:disabled),
+  .btn.btn-primary.btn-primary:focus-visible:not(:disabled),
+  .cg-btn.cg-btn-primary:hover:not(:disabled) { background: #0b5a70; color: #fff; box-shadow: 0 16px 24px -14px rgba(11, 90, 112, .75); }
+  .btn.btn-primary.btn-primary:disabled { background: #0e7490; opacity: .45; box-shadow: none; }
+}
+
+/* The chosen field chip takes its colour from this variable (an !important rule elsewhere), so it is set on the chip itself. */
+:host ::ng-deep .pm-shell .pm-shell-content .oc-pick.oc-pick-on { --pm-accent-grad: linear-gradient(120deg, #0e7490, #1491ac); }

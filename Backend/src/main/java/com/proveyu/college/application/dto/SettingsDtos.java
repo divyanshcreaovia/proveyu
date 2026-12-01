@@ -24,7 +24,8 @@ public final class SettingsDtos {
 
     public record PolicyDto(@NotNull PolicyMode policyMode, @Min(1) @Max(200) Integer maxApplications, @NotNull @Min(1) @Max(10) Integer maxOffers,
                             @NotNull @DecimalMin("0") @DecimalMax("500") BigDecimal upgradeMinHikePercent, boolean blockAfterAccept,
-                            OffCampusModel.Policy offCampusPolicy) {} // offCampusPolicy null = keep the current value
+                            OffCampusModel.Policy offCampusPolicy, // null = keep the current value
+                            @DecimalMin("1") @DecimalMax("500") BigDecimal sameTierMinHikePercent) {} // null = same tier not allowed
 
     public record BranchRequest(@NotBlank @Size(max = 30) @Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "Letters, numbers, - and _ only") String code,
                                 @NotBlank @Size(max = 150) String name) {}
