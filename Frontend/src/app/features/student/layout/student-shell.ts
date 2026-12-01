@@ -59,10 +59,11 @@ const DESKTOP = 992; // below this the menu is a slide-over drawer with labels
   template: `
     <div class="pm-shell" [attr.data-bs-theme]="theme.dark() ? 'dark' : 'light'" [class.pm-shell-collapsed]="collapsed()">
       <nav class="pm-shell-side" [class.pm-shell-side-open]="mobileOpen()" aria-label="Student navigation">
-        <a routerLink="/" class="pm-shell-brand" title="ProveYu Student">
+        <button type="button" class="pm-shell-brand" (click)="toggleRail()" [attr.title]="collapsed() ? 'Expand menu' : 'Collapse menu'"
+                [attr.aria-label]="'ProveYu Student: ' + (collapsed() ? 'expand menu' : 'collapse menu')" [attr.aria-expanded]="!collapsed()">
           <img src="images/proveyu-mark.png" alt="ProveYu" class="pm-shell-brand-mark" />
           @if (!collapsed()) { <span class="pm-shell-wordmark">Prove<span>Yu</span></span><span class="pm-shell-product">Student</span> }
-        </a>
+        </button>
         @for (g of nav; track g.section) {
           @if (!collapsed()) { <div class="pm-shell-section">{{ g.section }}</div> }
           @for (i of g.items; track i.route) {
@@ -238,6 +239,12 @@ export class StudentShell implements OnInit {
   /** The server's reason while the college is suspended; empty otherwise. */
   suspended = signal('');
   initials = computed(() => (this.portal.me()?.name ?? '?').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase());
+
+  /** The logo expands / collapses the side menu; below 992px the menu is a drawer, so there it closes it. */
+  toggleRail(): void {
+    if (window.matchMedia?.('(min-width: 992px)').matches ?? true) this.collapsed.set(!this.collapsed());
+    else this.mobileOpen.set(false);
+  }
 
   constructor() {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => { this.bell.set(false); this.updateTitle(); this.fitMenu(); this.fitTheme(); });

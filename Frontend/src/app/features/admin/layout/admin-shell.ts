@@ -44,10 +44,11 @@ const NAV: { section: string; items: NavItem[] }[] = [
   template: `
     <div class="pm-shell" [attr.data-bs-theme]="theme.dark() ? 'dark' : 'light'" [class.pm-shell-collapsed]="collapsed()">
       <nav class="pm-shell-side" [class.pm-shell-side-open]="mobileOpen()" aria-label="Admin navigation">
-        <a routerLink="/admin/dashboard" class="pm-shell-brand" title="ProveYu Admin">
+        <button type="button" class="pm-shell-brand" (click)="toggleRail()" [attr.title]="collapsed() ? 'Expand menu' : 'Collapse menu'"
+                [attr.aria-label]="'ProveYu Admin: ' + (collapsed() ? 'expand menu' : 'collapse menu')" [attr.aria-expanded]="!collapsed()">
           <img src="images/proveyu-mark.png" alt="ProveYu" class="pm-shell-brand-mark" />
           @if (!collapsed()) { <span class="pm-shell-wordmark">Prove<span>Yu</span></span><span class="pm-shell-product pm-shell-product-admin">Admin</span> }
-        </a>
+        </button>
         @for (g of nav; track g.section) {
           @if (!collapsed()) { <div class="pm-shell-section">{{ g.section }}</div> }
           @for (i of g.items; track i.route) {
@@ -194,6 +195,12 @@ export class AdminShell implements OnInit {
   private enquiries = inject(EnquiryService);
   private counts = signal<{ colleges: number; payments: number }>({ colleges: 0, payments: 0 });
   initials = computed(() => this.name.split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase());
+
+  /** The logo expands / collapses the side menu; below 992px the menu is a drawer, so there it closes it. */
+  toggleRail(): void {
+    if (window.matchMedia?.('(min-width: 992px)').matches ?? true) this.collapsed.set(!this.collapsed());
+    else this.mobileOpen.set(false);
+  }
 
   constructor() {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => this.updateTitle());

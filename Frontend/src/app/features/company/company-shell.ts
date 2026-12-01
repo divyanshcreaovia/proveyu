@@ -16,10 +16,11 @@ import { DriveRoomService, RoomDriveCard } from './services/drive-room.service';
   template: `
     <div class="pm-shell" [attr.data-bs-theme]="theme.dark() ? 'dark' : 'light'" [class.pm-shell-collapsed]="collapsed()">
       <nav class="pm-shell-side" [class.pm-shell-side-open]="mobileOpen()" aria-label="Recruiter navigation">
-        <a routerLink="/company/drives" class="pm-shell-brand" title="ProveYu Recruiter">
+        <button type="button" class="pm-shell-brand" (click)="toggleRail()" [attr.title]="collapsed() ? 'Expand menu' : 'Collapse menu'"
+                [attr.aria-label]="'ProveYu Recruiter: ' + (collapsed() ? 'expand menu' : 'collapse menu')" [attr.aria-expanded]="!collapsed()">
           <img src="images/proveyu-mark.png" alt="ProveYu" class="pm-shell-brand-mark" />
           @if (!collapsed()) { <span class="pm-shell-wordmark">Prove<span>Yu</span></span><span class="pm-shell-product">Recruiter</span> }
-        </a>
+        </button>
         @if (!collapsed()) { <div class="pm-shell-section">Overview</div> }
         <a routerLink="/company/drives" routerLinkActive="pm-shell-active" [routerLinkActiveOptions]="{ exact: true }" class="pm-shell-link" (click)="mobileOpen.set(false)">
           <i class="bi bi-grid" aria-hidden="true"></i>@if (!collapsed()) { <span>My drives</span> }</a>
@@ -127,6 +128,16 @@ import { DriveRoomService, RoomDriveCard } from './services/drive-room.service';
     .pm-bell-badge { position: absolute; top: -3px; right: -3px; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 999px;
       background: #ef4444; color: #fff; font-size: .66rem; font-weight: 800; line-height: 1.2rem; text-align: center;
       box-shadow: 0 0 0 2px var(--pm-card-bg); font-variant-numeric: tabular-nums; }
+    .pm-shell-collapse { margin-top: auto; align-self: flex-end; border: 0; background: transparent; color: var(--bs-secondary-color); padding: .4rem; }
+    /* Collapsed rail: every icon is a centred 44px square under the logo (as in the other portals). */
+    @media (min-width: 992px) {
+      .pm-shell-collapsed .pm-shell-side { align-items: center; padding: .75rem 0; }
+      .pm-shell-collapsed .pm-shell-brand { padding: .35rem 0 .75rem; }
+      .pm-shell-collapsed .pm-shell-link { width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; margin-bottom: .2rem; flex-shrink: 0; }
+      .pm-shell-collapsed .pm-shell-link > i { font-size: 1.05rem; line-height: 1; }
+      .pm-shell-collapsed .pm-shell-collapse { align-self: center; width: 44px; height: 44px; justify-content: center; align-items: center; border-radius: .5rem; }
+      .pm-shell-collapsed .pm-shell-collapse:hover { background: var(--bs-secondary-bg); }
+    }
   `],
 })
 export class CompanyShell implements OnInit {
@@ -144,6 +155,12 @@ export class CompanyShell implements OnInit {
   name = this.storage.get('candidateFullName') ?? 'Recruiter';
   email = this.storage.get('email') ?? '';
   initials = computed(() => this.name.split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase());
+
+  /** The logo expands / collapses the side menu; below 992px the menu is a drawer, so there it closes it. */
+  toggleRail(): void {
+    if (window.matchMedia?.('(min-width: 992px)').matches ?? true) this.collapsed.set(!this.collapsed());
+    else this.mobileOpen.set(false);
+  }
 
   constructor() {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => this.updateTitle());

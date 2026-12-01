@@ -553,3 +553,8 @@ body:has(pm-college-shell .pm-shell:not([data-bs-theme='dark'])) .pm-confirm .bt
 /* Same for the student portal (and its full-screen test and interview screens): its teal on the confirm dialog's main button. */
 body:has(pm-student-shell, pm-test-player, pm-interview-room) .pm-confirm .btn.btn-primary { background: #0e7490; border-color: transparent; color: #fff; }
 body:has(pm-student-shell, pm-test-player, pm-interview-room) .pm-confirm .btn.btn-primary:hover:not(:disabled) { background: #0b5a70; }
+
+/* The sidebar logo is a button (it folds the menu): keep it looking exactly like the link it was. */
+.pm-shell button.pm-shell-brand { border: 0; background: transparent; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
+.pm-shell button.pm-shell-brand:focus-visible { outline: 2px solid var(--pm-focus, #0057ff); outline-offset: -2px; }
+
