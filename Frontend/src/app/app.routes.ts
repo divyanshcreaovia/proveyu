@@ -47,6 +47,7 @@ export const routes: Routes = [
       { path: 'proctoring', title: 'Proctoring', loadComponent: () => import('./features/admin/pages/proctoring').then(m => m.AdminProctoringPage) },
       { path: 'support', title: 'Support', loadComponent: () => import('./features/admin/pages/support').then(m => m.AdminSupportPage) },
       { path: 'enquiries', title: 'Pricing enquiries', loadComponent: () => import('./features/admin/pages/enquiries').then(m => m.AdminEnquiriesPage) },
+      { path: 'bundle-calculator', title: 'Bundle calculator', loadComponent: () => import('./features/admin/pages/bundle-calculator').then(m => m.AdminBundleCalculatorPage) },
       { path: 'broadcast', title: 'Broadcast', loadComponent: () => import('./features/admin/pages/broadcast').then(m => m.AdminBroadcastPage) },
       { path: 'settings', title: 'Settings', loadComponent: () => import('./features/admin/pages/settings').then(m => m.AdminSettingsPage) },
       { path: 'audit', title: 'Audit log', loadComponent: () => import('./features/admin/pages/audit').then(m => m.AdminAuditPage) },

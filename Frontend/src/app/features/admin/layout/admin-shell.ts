@@ -29,6 +29,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
   { section: 'Platform', items: [
     { label: 'Support', icon: 'bi-life-preserver', route: '/admin/support', badge: 'support' },
     { label: 'Pricing enquiries', icon: 'bi-tag', route: '/admin/enquiries', badge: 'enquiries' },
+    { label: 'Bundle calculator', icon: 'bi-calculator', route: '/admin/bundle-calculator' },
     { label: 'Broadcast', icon: 'bi-megaphone', route: '/admin/broadcast' },
     { label: 'Settings', icon: 'bi-gear', route: '/admin/settings' },
     { label: 'Audit log', icon: 'bi-journal-text', route: '/admin/audit' },
