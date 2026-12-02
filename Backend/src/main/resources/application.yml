@@ -20,7 +20,7 @@ spring:
       maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}
       minimum-idle: ${HIKARI_MIN_IDLE:5}
       idle-timeout: 30000
-      connection-timeout: 3000
+      connection-timeout: 10000
       max-lifetime: 1800000
 
   jpa:
@@ -96,7 +96,7 @@ security:
   trusted-proxies: ${TRUSTED_PROXIES:}
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}
-    auth-limit-per-minute: ${AUTH_LIMIT_PER_MINUTE:60}
+    auth-limit-per-minute: ${AUTH_LIMIT_PER_MINUTE:600}
     user-limit-per-minute: ${USER_LIMIT_PER_MINUTE:120}
 
 
