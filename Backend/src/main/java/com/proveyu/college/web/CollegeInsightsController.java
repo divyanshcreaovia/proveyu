@@ -1,5 +1,6 @@
 package com.proveyu.college.web;
 
+import com.proveyu.college.application.TodoService;
 import com.proveyu.college.application.*;
 import com.proveyu.college.application.CommunicationService.*;
 import com.proveyu.college.security.CollegeAccess;
@@ -27,6 +28,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CollegeInsightsController {
 
+    private final com.proveyu.college.application.TodoService todoService;
     private final AnalyticsService analyticsService;
     private final ReportService reportService;
     private final CommunicationService communicationService;
@@ -38,6 +40,20 @@ public class CollegeInsightsController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return ApiResponse.success(analyticsService.dashboard(ctx, batchYear, from, to));
+    }
+
+    @Operation(summary = "What is waiting today and how far the set-up has got")
+    @GetMapping("/analytics/todo")
+    @PreAuthorize(CollegeAccess.READ)
+    public ApiResponse<TodoService.Todo> todo(CollegeContext ctx) {
+        return ApiResponse.success(todoService.todo(ctx));
+    }
+
+    @Operation(summary = "The accreditation reports in one Excel file (a sheet each)")
+    @GetMapping("/reports/pack")
+    @PreAuthorize(CollegeAccess.READ)
+    public ResponseEntity<byte[]> pack(CollegeContext ctx, @RequestParam(required = false) Integer batchYear) {
+        return reportService.pack(ctx, batchYear).toResponse();
     }
 
     @GetMapping("/analytics/skill-gap")

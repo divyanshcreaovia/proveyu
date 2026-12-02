@@ -27,13 +27,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CommunicationService {
 
-    public record AudienceFilter(List<Integer> batchYears, List<UUID> branchIds, List<StudentStatus> statuses, Boolean placed, UUID driveId) {}
+    /**
+     * studentIds set (even empty) = "these students only": the other criteria are ignored, and ids of another college or outside the
+     * sender's branches never match. null = pick by the other criteria.
+     */
+    public record AudienceFilter(List<Integer> batchYears, List<UUID> branchIds, List<StudentStatus> statuses, Boolean placed, UUID driveId,
+                                 @Size(max = 2000, message = "Choose at most 2000 students at a time") List<UUID> studentIds) {}
 
     public record AnnouncementRequest(@NotBlank @Size(max = 200) String title, @NotBlank @Size(max = 10000) String body,
-                                      @Valid AudienceFilter filter, boolean sendEmail) {}
+                                      @Valid AudienceFilter filter, boolean sendEmail,
+                                      Boolean inPortal, Boolean bell) {} // null = yes, as before these choices existed
 
     public record AnnouncementResponse(UUID id, String title, String body, AudienceFilter filter, int recipientCount, boolean sendEmail,
-                                       String createdByName, Instant createdAt, long readCount) {}
+                                       String createdByName, Instant createdAt, long readCount, boolean inPortal, boolean bell) {}
 
     public record SearchHit(UUID id, String type, String title, String subtitle) {}
 
@@ -57,6 +63,12 @@ public class CommunicationService {
 
     @Transactional(readOnly = true)
     public List<CollegeStudent> audience(CollegeContext ctx, AudienceFilter f) {
+        if (f != null && f.studentIds() != null) {
+            Set<UUID> chosen = new HashSet<>(f.studentIds());
+            return studentRepository.findAllByCollegeIdAndDeletedAtIsNull(ctx.collegeId()).stream()
+                    .filter(s -> chosen.contains(s.getId()) && ctx.canAccessBranch(s.getBranchId()))
+                    .toList();
+        }
         Set<UUID> driveApplicants = f == null || f.driveId() == null ? null : applicationRepository.findAllByCollegeIdAndDriveId(ctx.collegeId(), f.driveId())
                 .stream().map(CollegeApplication::getStudentId).collect(Collectors.toSet());
         return studentRepository.findAllByCollegeIdAndDeletedAtIsNull(ctx.collegeId()).stream()
@@ -71,19 +83,28 @@ public class CommunicationService {
 
     @Transactional
     public AnnouncementResponse announce(CollegeContext ctx, AnnouncementRequest r) {
+        boolean inPortal = r.inPortal() == null || r.inPortal();
+        boolean bell = r.bell() == null || r.bell();
+        if (!inPortal && !bell && !r.sendEmail()) {
+            throw new com.proveyu.shared.error.DomainException("Choose at least one way to send it", org.springframework.http.HttpStatus.BAD_REQUEST, "NO_CHANNEL");
+        }
         List<CollegeStudent> audience = audience(ctx, r.filter());
         if (audience.isEmpty()) {
             throw new com.proveyu.shared.error.DomainException("No students match this audience", org.springframework.http.HttpStatus.BAD_REQUEST, "EMPTY_AUDIENCE");
         }
         String bodyHtml = "<h3>" + HtmlUtils.htmlEscape(r.title()) + "</h3><p>" + HtmlUtils.htmlEscape(r.body()).replace("\n", "<br>") + "</p>";
         Announcement a = announcementRepository.save(Announcement.builder().collegeId(ctx.collegeId()).title(r.title()).body(r.body())
-                .filterJson(toJson(r.filter())).recipientCount(audience.size()).sendEmail(r.sendEmail()).createdBy(ctx.userId()).build());
+                .filterJson(toStored(r.filter(), inPortal, bell)).recipientCount(audience.size()).sendEmail(r.sendEmail()).createdBy(ctx.userId()).build());
         // inbox rows let students see the announcement in their portal and the college see read counts
-        recipientRepository.saveAll(audience.stream().map(s -> AnnouncementRecipient.builder().collegeId(ctx.collegeId())
-                .announcementId(a.getId()).studentId(s.getId()).build()).toList());
+        if (inPortal) {
+            recipientRepository.saveAll(audience.stream().map(s -> AnnouncementRecipient.builder().collegeId(ctx.collegeId())
+                    .announcementId(a.getId()).studentId(s.getId()).build()).toList());
+        }
+        // with no Announcements page entry the notification is the only place to read it in the app, so it carries the whole text
+        String note = r.title() + ": " + (inPortal && r.body().length() > 300 ? r.body().substring(0, 297) + "..." : r.body());
         for (CollegeStudent s : audience) {
-            if (s.getUserId() != null) {
-                notificationService.notify(s.getUserId(), "ANNOUNCEMENT", r.title() + ": " + (r.body().length() > 300 ? r.body().substring(0, 297) + "..." : r.body()));
+            if (bell && s.getUserId() != null) {
+                notificationService.notify(s.getUserId(), "ANNOUNCEMENT", note);
             }
             if (r.sendEmail()) {
                 mailService.send(ctx.collegeId(), "ANNOUNCEMENT", s.getEmail(), Map.of("studentName", CollegeDirectory.fullName(s),
@@ -148,13 +169,28 @@ public class CommunicationService {
 
     private AnnouncementResponse toResponse(Announcement a, Map<UUID, String> names, Map<UUID, Long> reads) {
         AudienceFilter f = null;
+        boolean inPortal = true, bell = true; // announcements sent before the choices existed went to both
         try {
-            if (a.getFilterJson() != null) f = objectMapper.readValue(a.getFilterJson(), AudienceFilter.class);
+            if (a.getFilterJson() != null) {
+                var stored = objectMapper.readTree(a.getFilterJson());
+                inPortal = stored.path("inPortal").asBoolean(true);
+                bell = stored.path("bell").asBoolean(true);
+                f = objectMapper.readerFor(AudienceFilter.class)
+                        .without(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).readValue(stored);
+            }
         } catch (Exception ignored) {
             // older rows with unreadable filters are shown without filter details
         }
         return new AnnouncementResponse(a.getId(), a.getTitle(), a.getBody(), f, a.getRecipientCount(), a.isSendEmail(),
-                names.getOrDefault(a.getCreatedBy(), "-"), a.getCreatedAt(), reads.getOrDefault(a.getId(), 0L));
+                names.getOrDefault(a.getCreatedBy(), "-"), a.getCreatedAt(), reads.getOrDefault(a.getId(), 0L), inPortal, bell);
+    }
+
+    /** The audience criteria plus the chosen ways of sending, in the one JSON column the table has. */
+    private String toStored(AudienceFilter filter, boolean inPortal, boolean bell) {
+        var node = filter == null ? objectMapper.createObjectNode() : (com.fasterxml.jackson.databind.node.ObjectNode) objectMapper.valueToTree(filter);
+        node.put("inPortal", inPortal);
+        node.put("bell", bell);
+        return toJson(node);
     }
 
     private String toJson(Object o) {

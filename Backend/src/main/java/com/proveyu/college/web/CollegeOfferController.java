@@ -36,6 +36,17 @@ public class CollegeOfferController {
 
     private final OfferService offerService;
     private final BulkOfferService bulkOfferService;
+    private final com.proveyu.college.application.BulkActionService bulkActions;
+
+    @io.swagger.v3.oas.annotations.Operation(summary = "Move many offers to the same status")
+    @org.springframework.web.bind.annotation.PostMapping("/bulk-status")
+    @org.springframework.security.access.prepost.PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
+    public com.proveyu.shared.response.ApiResponse<com.proveyu.college.application.dto.DriveDtos.BulkResult> bulkStatus(
+            com.proveyu.college.security.CollegeContext ctx,
+            @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody com.proveyu.college.application.dto.DriveDtos.BulkOfferStatusRequest r) {
+        var request = new com.proveyu.college.application.dto.DriveDtos.OfferStatusRequest(r.status(), r.remarks());
+        return com.proveyu.shared.response.ApiResponse.success(bulkActions.offers(ctx, r.offerIds(), request), "Offers updated");
+    }
     private final StudentService studentService;
     private final CollegeDirectory directory;
     private final CollegeFileService fileService;

@@ -48,4 +48,10 @@ public class CollegeCompany extends TenantEntity {
     private String notes;
     @Column(name = "deleted_at")
     private Instant deletedAt;
+
+    @Column(name = "next_follow_up")
+    private java.time.LocalDate nextFollowUp;
+
+    @Column(name = "follow_up_note", length = 500)
+    private String followUpNote;
 }

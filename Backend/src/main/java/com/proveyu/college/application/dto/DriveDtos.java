@@ -32,7 +32,7 @@ public final class DriveDtos {
                                 String bondDetails, String jobDescription, List<String> skills, DriveMode mode, String venue,
                                 Instant registrationDeadline, LocalDate driveDate, UUID tierId, String tierName, Integer tierRank,
                                 DriveStatus status, Eligibility eligibility, Instant publishedAt, boolean deleted, Instant createdAt,
-                                Map<String, Long> applicationCounts, int roundsCount, int offersCount) {}
+                                Map<String, Long> applicationCounts, int roundsCount, int offersCount, boolean canManage) {}
 
     public record TransitionRequest(@NotNull DriveStatus status, @Size(max = 500) String reason) {}
 
@@ -89,9 +89,15 @@ public final class DriveDtos {
     public record BulkSlotRequest(@NotNull UUID driveId, UUID roundId, @NotEmpty List<UUID> applicationIds, @NotNull Instant startAt,
                                   @NotNull @Min(5) @Max(480) Integer durationMinutes, @Min(0) @Max(120) Integer gapMinutes,
                                   @Size(max = 150) String panelName, @Size(max = 500) String panelMembers, @Size(max = 100) String room,
-                                  @Size(max = 500) String meetingLink) {}
+                                  @Size(max = 500) String meetingLink, @Min(1) @Max(20) Integer parallelPanels) {} // null or 1 = one panel, back to back
 
-    public record SlotStatusRequest(@NotNull SlotStatus status) {}
+    public record SlotStatusRequest(@NotNull SlotStatus status, @Size(max = 300) String reason) {}
+
+    public record BulkOverrideRequest(@NotEmpty @Size(max = 2000) List<@NotNull UUID> studentIds, @NotNull OverrideAction action,
+                                      @NotBlank @Size(min = 5, max = 500) String reason) {}
+
+    public record BulkOfferStatusRequest(@NotEmpty @Size(max = 2000) List<@NotNull UUID> offerIds, @NotNull OfferStatus status,
+                                         @Size(max = 500) String remarks) {}
 
     public record SlotResponse(UUID id, UUID driveId, String driveTitle, String companyName, UUID roundId, String roundName, UUID applicationId,
                                UUID studentId, String studentName, String rollNumber, String panelName, String panelMembers, Instant startsAt,

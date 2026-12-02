@@ -1,5 +1,6 @@
 package com.proveyu.college.application;
 
+import com.proveyu.college.security.DriveAccess;
 import com.proveyu.college.application.dto.DriveDtos.*;
 import com.proveyu.college.domain.*;
 import com.proveyu.college.domain.CollegeEnums.*;
@@ -73,26 +74,27 @@ public class DriveService {
         var result = driveRepository.findAll(spec(ctx.collegeId(), q, status, type, companyId, from, to, deleted),
                 PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 200), s));
         Ctx c = context(ctx.collegeId(), result.getContent());
-        return PageResponse.of(result, d -> toResponse(d, c));
+        return PageResponse.of(result, d -> toResponse(ctx, d, c));
     }
 
     @Transactional(readOnly = true)
     public List<DriveResponse> all(CollegeContext ctx, String q, DriveStatus status, DriveType type, UUID companyId, LocalDate from, LocalDate to) {
         var list = driveRepository.findAll(spec(ctx.collegeId(), q, status, type, companyId, from, to, false), Sort.by(Sort.Direction.DESC, "createdAt"));
         Ctx c = context(ctx.collegeId(), list);
-        return list.stream().map(d -> toResponse(d, c)).toList();
+        return list.stream().map(d -> toResponse(ctx, d, c)).toList();
     }
 
     @Transactional(readOnly = true)
     public DriveResponse get(CollegeContext ctx, UUID id) {
         CollegeDrive d = directory.drive(ctx.collegeId(), id);
-        return toResponse(d, context(ctx.collegeId(), List.of(d)));
+        return toResponse(ctx, d, context(ctx.collegeId(), List.of(d)));
     }
 
     @Transactional
     public DriveResponse create(CollegeContext ctx, DriveRequest r) {
         CollegeDrive d = CollegeDrive.builder().collegeId(ctx.collegeId()).createdBy(ctx.userId()).status(DriveStatus.DRAFT).build();
         apply(ctx.collegeId(), d, r);
+        DriveAccess.require(ctx, d);
         d = driveRepository.save(d);
         auditService.log(ctx, "DRIVE_CREATED", "DRIVE", d.getId(), "Created drive " + d.getTitle(), null);
         return get(ctx, d.getId());
@@ -104,7 +106,9 @@ public class DriveService {
         if (d.getStatus() == DriveStatus.COMPLETED || d.getStatus() == DriveStatus.CANCELLED) {
             throw new DomainException("Completed or cancelled drives cannot be edited", HttpStatus.CONFLICT, "DRIVE_LOCKED");
         }
+        DriveAccess.require(ctx, d);
         apply(ctx.collegeId(), d, r);
+        DriveAccess.require(ctx, d); // nor may an edit widen the drive beyond the editor's branches
         driveRepository.save(d);
         auditService.log(ctx, "DRIVE_UPDATED", "DRIVE", id, "Updated drive " + d.getTitle(), null);
         return get(ctx, id);
@@ -113,6 +117,7 @@ public class DriveService {
     @Transactional
     public DriveResponse cloneDrive(CollegeContext ctx, UUID id) {
         CollegeDrive src = directory.drive(ctx.collegeId(), id);
+        DriveAccess.require(ctx, src);
         CollegeDrive copy = CollegeDrive.builder().collegeId(ctx.collegeId()).companyId(src.getCompanyId()).title(src.getTitle() + " (Copy)")
                 .roleTitle(src.getRoleTitle()).driveType(src.getDriveType()).ctcLpa(src.getCtcLpa()).stipendMonthly(src.getStipendMonthly())
                 .ctcBreakup(src.getCtcBreakup()).location(src.getLocation()).bondMonths(src.getBondMonths()).bondDetails(src.getBondDetails())
@@ -132,6 +137,7 @@ public class DriveService {
     @Transactional
     public DriveResponse transition(CollegeContext ctx, UUID id, TransitionRequest r) {
         CollegeDrive d = directory.drive(ctx.collegeId(), id);
+        DriveAccess.require(ctx, d);
         if (d.getDeletedAt() != null) throw new DomainException("Restore the drive first", HttpStatus.CONFLICT, "DRIVE_DELETED");
         DriveStatus from = d.getStatus();
         if (!TRANSITIONS.getOrDefault(from, Set.of()).contains(r.status())) {
@@ -161,6 +167,7 @@ public class DriveService {
     @Transactional
     public void softDelete(CollegeContext ctx, UUID id) {
         CollegeDrive d = directory.drive(ctx.collegeId(), id);
+        DriveAccess.require(ctx, d);
         if (d.getDeletedAt() != null) throw new DomainException("This drive is already in the trash", HttpStatus.CONFLICT, "ALREADY_DELETED");
         if (d.getStatus() == DriveStatus.PUBLISHED && applicationRepository.findAllByCollegeIdAndDriveId(ctx.collegeId(), id).stream()
                 .anyMatch(a -> a.getStatus() != ApplicationStatus.WITHDRAWN)) {
@@ -175,6 +182,7 @@ public class DriveService {
     @Transactional
     public DriveResponse restore(CollegeContext ctx, UUID id) {
         CollegeDrive d = directory.drive(ctx.collegeId(), id);
+        DriveAccess.require(ctx, d);
         if (d.getDeletedAt() == null) throw new DomainException("This drive is not in the trash", HttpStatus.CONFLICT, "NOT_DELETED");
         d.setDeletedAt(null);
         driveRepository.save(d);
@@ -225,7 +233,7 @@ public class DriveService {
                 directory.tiers(collegeId), counts, rounds, offers);
     }
 
-    private DriveResponse toResponse(CollegeDrive d, Ctx c) {
+    private DriveResponse toResponse(CollegeContext ctx, CollegeDrive d, Ctx c) {
         CollegeCompany company = c.companies().get(d.getCompanyId());
         Integer rank = EligibilityEngine.driveTierRank(d, c.tiers());
         String tierName = rank == null ? null : c.tiers().stream().filter(t -> t.getTierRank().equals(rank)).map(CollegeTier::getName).findFirst().orElse(null);
@@ -238,7 +246,8 @@ public class DriveService {
                 d.getJobDescription(), StudentService.splitSkills(d.getSkills()), d.getMode(), d.getVenue(), d.getRegistrationDeadline(),
                 d.getDriveDate(), d.getTierId(), tierName, rank, d.getStatus(), e, d.getPublishedAt(), d.getDeletedAt() != null, d.getCreatedAt(),
                 c.appCounts().getOrDefault(d.getId(), Map.of()), c.rounds().getOrDefault(d.getId(), 0L).intValue(),
-                c.offers().getOrDefault(d.getId(), 0L).intValue());
+                c.offers().getOrDefault(d.getId(), 0L).intValue(),
+                DriveAccess.canManage(ctx, d));
     }
 
     private void apply(UUID collegeId, CollegeDrive d, DriveRequest r) {

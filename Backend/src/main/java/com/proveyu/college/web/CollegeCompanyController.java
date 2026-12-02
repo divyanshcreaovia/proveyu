@@ -76,6 +76,13 @@ public class CollegeCompanyController {
         return ApiResponse.success(companyService.update(ctx, id, r), "Company updated");
     }
 
+    @PutMapping("/{id}/follow-up")
+    @PreAuthorize(CollegeAccess.WRITE)
+    public ApiResponse<Void> followUp(CollegeContext ctx, @PathVariable UUID id, @Valid @RequestBody FollowUpRequest r) {
+        companyService.followUp(ctx, id, r);
+        return ApiResponse.success(null, r.date() == null ? "Follow-up cleared" : "Follow-up saved");
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize(CollegeAccess.WRITE)
     public ApiResponse<Void> delete(CollegeContext ctx, @PathVariable UUID id) {

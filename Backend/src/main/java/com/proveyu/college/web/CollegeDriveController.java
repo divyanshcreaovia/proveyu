@@ -33,6 +33,7 @@ public class CollegeDriveController {
     private final EligibilityService eligibilityService;
     private final ApplicationService applicationService;
     private final RoundService roundService;
+    private final com.proveyu.college.application.BulkActionService bulkActions;
     private final TabularExporter exporter;
 
     // ---------------------------------------------------------------- drives
@@ -128,6 +129,13 @@ public class CollegeDriveController {
     @PreAuthorize(CollegeAccess.WRITE)
     public ApiResponse<OverrideResponse> addOverride(CollegeContext ctx, @PathVariable UUID id, @Valid @RequestBody OverrideRequest r) {
         return ApiResponse.success(eligibilityService.addOverride(ctx, id, r), "Override saved");
+    }
+
+    @Operation(summary = "Include or exclude many students for a drive")
+    @PostMapping("/drives/{id}/overrides/bulk")
+    @PreAuthorize(CollegeAccess.WRITE)
+    public ApiResponse<BulkResult> bulkOverride(CollegeContext ctx, @PathVariable UUID id, @Valid @RequestBody BulkOverrideRequest r) {
+        return ApiResponse.success(bulkActions.overrides(ctx, id, r.studentIds(), new OverrideRequest(null, r.action(), r.reason())), "Overrides saved");
     }
 
     @DeleteMapping("/overrides/{overrideId}")

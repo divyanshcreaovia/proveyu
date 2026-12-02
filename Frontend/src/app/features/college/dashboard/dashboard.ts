@@ -5,14 +5,15 @@ import type { Options } from 'highcharts';
 import { AnalyticsService } from '../services/analytics.service';
 import { CollegeService } from '../services/college.service';
 import { ReportService } from '../services/report.service';
-import { Dashboard } from '../../../core/models/college.models';
+import { Dashboard, SetupStep, TodoItem } from '../../../core/models/college.models';
 import { StatCard } from '../../../shared/ui/stat-card';
 import { Chart } from '../../../shared/ui/chart';
 import { ErrorState, Skeleton, EmptyState } from '../../../shared/ui/states';
+import { TodoCard } from './todo-card';
 
 @Component({
   selector: 'pm-college-dashboard',
-  imports: [FormsModule, RouterLink, StatCard, Chart, Skeleton, ErrorState, EmptyState],
+  imports: [FormsModule, RouterLink, StatCard, Chart, Skeleton, ErrorState, EmptyState, TodoCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pm-dash-filters">
@@ -37,17 +38,27 @@ import { ErrorState, Skeleton, EmptyState } from '../../../shared/ui/states';
     @else if (!data()) { <pm-skeleton [rows]="8" [height]="60" /> }
     @else {
       @let k = data()!.kpis;
-      @if (k.totalStudents === 0) {
-        <div class="pm-dash-card mb-3">
-          <pm-empty-state icon="bi-rocket-takeoff" title="Welcome! Let's set up your placement season"
-                          text="Add branches, import your students and create your first drive.">
-            <div class="d-flex gap-2 justify-content-center flex-wrap">
-              @if (college.isAdmin()) { <a routerLink="/college/settings" class="btn btn-sm btn-outline-primary">1. Add branches</a> }
-              <a routerLink="/college/students/import" class="btn btn-sm btn-outline-primary">2. Import students</a>
-              <a routerLink="/college/drives/new" class="btn btn-sm btn-primary">3. Create a drive</a>
-            </div>
-          </pm-empty-state>
-        </div>
+      @if (setup().length) {
+        <section class="pm-dash-card pm-dash-top mb-3">
+          <h2 class="pm-dash-h"><i class="bi bi-rocket-takeoff"></i> Set up your placement season ({{ setupDone() }} of {{ setup().length }} done)</h2>
+          <div class="d-flex gap-2 flex-wrap">
+            @for (s of setup(); track s.key) {
+              @if (s.done) { <span class="btn btn-sm btn-outline-success disabled"><i class="bi bi-check2"></i> {{ s.label }}</span> }
+              @else if (college.canWrite()) { <a [routerLink]="s.link" class="btn btn-sm btn-outline-primary">{{ s.label }}</a> }
+              @else { <span class="btn btn-sm btn-outline-secondary disabled">{{ s.label }}</span> }
+            }
+          </div>
+        </section>
+      }
+      @if (todo().length) {
+        <section class="pm-dash-card pm-dash-top mb-3">
+          <h2 class="pm-dash-h pm-dash-plain mb-0">Your pending work</h2>
+          <p class="small text-body-secondary mb-2">Things that need action from the placement cell. Press one to go straight to it.</p>
+          <!-- fewer than five tasks share the whole width -->
+          <div class="pm-todo" [style.--todo-cols]="todoColumns()">
+            @for (t of todo(); track t.key) { <pm-todo-card [item]="t" /> }
+          </div>
+        </section>
       }
       <div class="pm-dash-kpis">
         <pm-stat-card label="Total students" [value]="k.totalStudents" icon="bi-people" tone="blue" [hint]="k.eligibleStudents + ' eligible'" />
@@ -81,6 +92,15 @@ import { ErrorState, Skeleton, EmptyState } from '../../../shared/ui/states';
     .pm-dash-filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin-bottom: 1rem; }
     .pm-dash-kpis { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
     .pm-dash-card { background: var(--pm-card-bg, #fff); border: 1px solid var(--pm-card-border, #e2e8f0); border-radius: 16px; box-shadow: var(--pm-card-shadow, 0 4px 16px rgba(0,0,0,.02)); padding: 1.5rem; height: 100%; }
+    .pm-dash-plain::before { display: none !important; } /* no marker square from the theme */
+    .pm-dash-top { height: auto; padding: 1.1rem 1.25rem; }
+    /* at most five to a row, the rest below; fewer on narrower screens. Each item draws its right and bottom line, and the
+       frame clips the outermost ones. */
+    .pm-todo { display: grid; grid-template-columns: repeat(var(--todo-cols, 5), minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--pm-card-border, #e2e8f0); border-radius: 12px; }
+    .pm-todo pm-todo-card { box-shadow: 1px 0 0 var(--pm-card-border, #e2e8f0), 0 1px 0 var(--pm-card-border, #e2e8f0); }
+    @media (max-width: 1199.98px) { .pm-todo { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 991.98px) { .pm-todo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 575.98px) { .pm-todo { grid-template-columns: minmax(0, 1fr); } }
     .pm-dash-h { font-size: .9rem; font-weight: 700; margin-bottom: .5rem; }
   `],
 })
@@ -94,7 +114,20 @@ export class CollegeDashboard implements OnInit {
   from = '';
   to = '';
 
-  ngOnInit(): void { this.load(); }
+  setup = signal<SetupStep[]>([]);
+  setupDone = computed(() => this.setup().filter(s => s.done).length);
+  todo = signal<TodoItem[]>([]);
+  todoColumns = computed(() => Math.min(this.todo().length, 5));
+
+  ngOnInit(): void {
+    this.load();
+    this.analytics.todo().subscribe(t => {
+      this.todo.set(t.items);
+      // the checklist disappears once every step this person can do is done
+      const mine = t.setup.filter(s => !s.adminOnly || this.college.isAdmin());
+      this.setup.set(mine.every(s => s.done) ? [] : mine);
+    });
+  }
 
   load(): void {
     this.error.set(false);

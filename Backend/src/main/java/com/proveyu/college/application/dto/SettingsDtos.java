@@ -42,4 +42,8 @@ public final class SettingsDtos {
     public record TiersRequest(@NotEmpty @Size(max = 6) List<@Valid TierDto> tiers) {}
 
     public record TemplateDto(String key, @NotBlank @Size(max = 255) String subject, @NotBlank @Size(max = 20000) String body, boolean customized) {}
+
+    public record MailSettings(@jakarta.validation.constraints.Size(max = 100)
+                               @jakarta.validation.constraints.Pattern(regexp = "^[^\\r\\n<>\"@]*$", message = "Letters, numbers and spaces only") String fromName,
+                               @jakarta.validation.constraints.Email @jakarta.validation.constraints.Size(max = 190) String replyTo) {}
 }

@@ -56,7 +56,9 @@ public class StudentService {
             if (f.q() != null && !f.q().isBlank()) {
                 String like = "%" + f.q().trim().toLowerCase(Locale.ROOT) + "%";
                 p.add(cb.or(cb.like(cb.lower(root.get("rollNumber")), like), cb.like(cb.lower(root.get("firstName")), like),
-                        cb.like(cb.lower(root.get("lastName")), like), cb.like(cb.lower(root.get("email")), like)));
+                        cb.like(cb.lower(root.get("lastName")), like), cb.like(cb.lower(root.get("email")), like),
+                        // "first last" typed together (a student without a last name still matches on the columns above)
+                        cb.like(cb.lower(cb.concat(cb.concat(root.<String>get("firstName"), " "), root.<String>get("lastName"))), like)));
             }
             if (f.batchYear() != null) p.add(cb.equal(root.get("batchYear"), f.batchYear()));
             if (f.branchId() != null) p.add(cb.equal(root.get("branchId"), f.branchId()));
@@ -66,6 +68,12 @@ public class StudentService {
             if (f.status() != null) p.add(cb.equal(root.get("status"), f.status()));
             if (f.placed() != null) p.add(f.placed() ? cb.equal(root.get("status"), StudentStatus.PLACED) : cb.notEqual(root.get("status"), StudentStatus.PLACED));
             if (f.skill() != null && !f.skill().isBlank()) p.add(cb.like(cb.lower(root.get("skills")), "%" + f.skill().trim().toLowerCase(Locale.ROOT) + "%"));
+            if (f.missingResume()) {
+                var resume = query.subquery(UUID.class);
+                var doc = resume.from(StudentDocument.class);
+                resume.select(doc.get("studentId")).where(cb.equal(doc.get("collegeId"), ctx.collegeId()), cb.equal(doc.get("docType"), DocType.RESUME));
+                p.add(cb.not(root.get("id").in(resume)));
+            }
             return cb.and(p.toArray(new Predicate[0]));
         };
     }

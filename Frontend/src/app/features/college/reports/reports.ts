@@ -22,10 +22,12 @@ import { EmptyState, Skeleton } from '../../../shared/ui/states';
           <label class="form-label small" for="rp-batch">Batch</label>
           <select id="rp-batch" class="form-select form-select-sm mb-3" [(ngModel)]="batch" (change)="preview()">
             <option [ngValue]="null">All batches</option>@for (b of college.batches(); track b.id) { <option [ngValue]="b.gradYear">{{ b.gradYear }}</option> }</select>
+          <button type="button" class="btn btn-sm btn-primary w-100 mb-3" (click)="pack()" title="Placement summary, branch, company, CTC and alumni sheets in one Excel file">
+            <i class="bi bi-file-earmark-excel"></i> Accreditation pack (NIRF / NAAC)</button>
           <div class="list-group">
             @for (t of types(); track t.key) {
               <button type="button" class="list-group-item list-group-item-action small" [class.active]="type() === t.key" (click)="type.set(t.key); preview()">
-                <strong class="d-block">{{ t.key }}</strong>{{ t.description }}</button>
+                <strong class="d-block">{{ title(t.key) }}</strong>{{ t.description }}</button>
             }
           </div>
         </section>
@@ -33,7 +35,7 @@ import { EmptyState, Skeleton } from '../../../shared/ui/states';
           <h2 class="h6">Scheduled e-mail exports</h2>
           @for (s of schedules(); track s.id) {
             <div class="small border-bottom py-2 d-flex justify-content-between gap-2">
-              <span><strong>{{ s.reportType }}</strong> · {{ s.frequency }} · {{ s.format }}<br><span class="text-body-secondary">{{ s.recipients }} · next {{ s.nextRunAt | date: 'medium' }}</span></span>
+              <span><strong>{{ title(s.reportType) }}</strong> · {{ s.frequency.toLowerCase() }} · {{ s.format }}<br><span class="text-body-secondary">{{ s.recipients }} · next {{ s.nextRunAt | date: 'medium' }}</span></span>
               @if (college.canWrite()) {
                 <span class="d-flex flex-column gap-1">
                   <button class="btn btn-sm btn-outline-secondary" (click)="toggle(s)">{{ s.active ? 'Pause' : 'Resume' }}</button>
@@ -48,7 +50,7 @@ import { EmptyState, Skeleton } from '../../../shared/ui/states';
                 <select class="form-select form-select-sm" aria-label="Format" [(ngModel)]="fmt" name="fm"><option>XLSX</option><option>PDF</option><option>CSV</option></select>
               </div>
               <input class="form-control form-control-sm mb-2" placeholder="recipients, comma separated" aria-label="Recipients" [(ngModel)]="recipients" name="r" />
-              <button class="btn btn-sm btn-outline-primary w-100" [disabled]="!recipients.trim()">Schedule "{{ type() }}"</button>
+              <button class="btn btn-sm btn-outline-primary w-100" [disabled]="!recipients.trim()">Schedule "{{ title(type()) }}"</button>
             </form>
           }
         </section>
@@ -56,7 +58,7 @@ import { EmptyState, Skeleton } from '../../../shared/ui/states';
       <div class="col-xl-8">
         <section class="pm-rp-card">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h2 class="h6 m-0">{{ table()?.title ?? type() }}</h2>
+            <h2 class="h6 m-0">{{ table()?.title ?? title(type()) }}</h2>
             <div class="btn-group btn-group-sm">
               <button class="btn btn-outline-primary" (click)="dl('xlsx')"><i class="bi bi-file-earmark-excel"></i> Excel</button>
               <button class="btn btn-outline-primary" (click)="dl('csv')">CSV</button>
@@ -100,6 +102,11 @@ export class Reports implements OnInit {
       tooltip: { shared: true }, series: [{ type: 'bar', name: 'Drives requiring', data: g.map(x => x.demand) },
         { type: 'bar', name: 'Students with skill', data: g.map(x => x.supply) }] };
   });
+
+  private static readonly TITLES: Record<string, string> = { 'placement-summary': 'Placement summary', branch: 'Branch-wise', company: 'Company-wise',
+    ctc: 'CTC report', drive: 'Drive-wise', alumni: 'Alumni history', 'skill-gap': 'Skill gap' };
+  title(key: string): string { return Reports.TITLES[key] ?? key; }
+  pack(): void { this.svc.pack(this.batch).subscribe(); }
 
   ngOnInit(): void {
     this.svc.types().subscribe(t => this.types.set(t));

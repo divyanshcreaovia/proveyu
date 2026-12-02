@@ -8,10 +8,11 @@ import { CollegeService } from '../services/college.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Announcement, AudienceFilter, ChatContact, StudentStatus } from '../../../core/models/college.models';
 import { EmptyState } from '../../../shared/ui/states';
+import { StudentPicker } from './student-picker';
 
 @Component({
   selector: 'pm-communication',
-  imports: [FormsModule, DatePipe, EmptyState],
+  imports: [FormsModule, DatePipe, EmptyState, StudentPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="nav nav-tabs small mb-3" role="tablist" [class.chat-hide]="tab() === 'chat' && !!peer()">
@@ -29,6 +30,14 @@ import { EmptyState } from '../../../shared/ui/states';
               <input id="an-title" class="form-control mb-2" [(ngModel)]="title" name="t" maxlength="200" required />
               <label class="form-label small fw-semibold" for="an-body">Message *</label>
               <textarea id="an-body" class="form-control mb-3" rows="5" [(ngModel)]="body" name="b" required></textarea>
+              <fieldset class="mb-2"><legend class="form-label small fw-semibold">Send to</legend>
+                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" id="an-to-group" name="to" value="group" [checked]="to() === 'group'" (change)="to.set('group')" />
+                  <label class="form-check-label small" for="an-to-group">Batch / branch</label></div>
+                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" id="an-to-chosen" name="to" value="chosen" [checked]="to() === 'chosen'" (change)="to.set('chosen')" />
+                  <label class="form-check-label small" for="an-to-chosen">Selected students</label></div>
+              </fieldset>
+              <!-- hidden, not removed: the ticked boxes keep their state when switching back and forth -->
+              <div [hidden]="to() !== 'group'">
               <fieldset class="mb-2"><legend class="form-label small fw-semibold">Batches</legend>
                 @for (b of college.batches(); track b.id) {
                   <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" [id]="'ab' + b.id" (change)="toggle('batchYears', b.gradYear)" />
@@ -40,11 +49,22 @@ import { EmptyState } from '../../../shared/ui/states';
               <label class="form-label small fw-semibold" for="an-placed">Placement status</label>
               <select id="an-placed" class="form-select form-select-sm mb-2" [(ngModel)]="filter.placed" name="p" (change)="count()">
                 <option [ngValue]="null">Everyone</option><option [ngValue]="false">Unplaced only</option><option [ngValue]="true">Placed only</option></select>
-              <div class="form-check mb-3"><input id="an-mail" type="checkbox" class="form-check-input" [(ngModel)]="sendEmail" name="m" />
-                <label for="an-mail" class="form-check-label small">Also send by e-mail</label></div>
+              </div>
+              @if (to() === 'chosen') {
+                <pm-student-picker class="mb-3" [branches]="college.branches()" [batches]="college.batches()" [(selected)]="chosen" />
+              }
+              <fieldset class="mb-3"><legend class="form-label small fw-semibold">Send as</legend>
+                <div class="form-check"><input id="an-portal" type="checkbox" class="form-check-input" [(ngModel)]="inPortal" name="portal" />
+                  <label for="an-portal" class="form-check-label small">Announcements page of the student portal</label></div>
+                <div class="form-check"><input id="an-bell" type="checkbox" class="form-check-input" [(ngModel)]="bell" name="bell" />
+                  <label for="an-bell" class="form-check-label small">Notification (bell at the top)</label></div>
+                <div class="form-check"><input id="an-mail" type="checkbox" class="form-check-input" [(ngModel)]="sendEmail" name="m" />
+                  <label for="an-mail" class="form-check-label small">E-mail</label></div>
+                @if (!inPortal && !bell && !sendEmail) { <div class="small text-danger">Choose at least one way to send it.</div> }
+              </fieldset>
               <div class="d-flex justify-content-between align-items-center">
-                <span class="small text-body-secondary">Recipients: <strong>{{ audience() ?? '…' }}</strong></span>
-                <button class="btn btn-primary btn-sm" [disabled]="!title.trim() || !body.trim() || busy()">Send</button>
+                <span class="small text-body-secondary">Recipients: <strong>{{ to() === 'chosen' ? chosen().size : (audience() ?? '…') }}</strong></span>
+                <button class="btn btn-primary btn-sm" [disabled]="!title.trim() || !body.trim() || busy() || (!inPortal && !bell && !sendEmail) || (to() === 'chosen' && (!chosen().size || chosen().size > 500))">Send</button>
               </div>
             </form>
           </section></div>
@@ -55,7 +75,7 @@ import { EmptyState } from '../../../shared/ui/states';
             <article class="border-bottom py-2"><div class="d-flex justify-content-between"><strong class="small">{{ a.title }}</strong>
               <small class="text-body-secondary">{{ a.createdAt | date: 'medium' }}</small></div>
               <p class="small mb-1 pm-cm-pre">{{ a.body }}</p>
-              <small class="text-body-secondary">{{ a.recipientCount }} recipients · {{ a.readCount ?? 0 }} read · by {{ a.createdByName }} @if (a.sendEmail) { · e-mailed }</small></article>
+              <small class="text-body-secondary">{{ a.recipientCount }} recipients · {{ a.readCount ?? 0 }} read · by {{ a.createdByName }} · {{ sentAs(a) }}@if (a.filter?.studentIds) { · to selected students }</small></article>
           } @empty { <pm-empty-state icon="bi-megaphone" title="No announcements yet" /> }
         </section></div>
       </div>
@@ -125,7 +145,10 @@ export class Communication implements OnInit, OnDestroy {
   list = signal<Announcement[]>([]);
   audience = signal<number | null>(null);
   busy = signal(false);
-  title = ''; body = ''; sendEmail = false;
+  title = ''; body = ''; sendEmail = false; inPortal = true; bell = true;
+  /** "group": by batch / branch / placement; "chosen": only the ticked students. */
+  to = signal<'group' | 'chosen'>('group');
+  chosen = signal<ReadonlySet<string>>(new Set<string>());
   filter: AudienceFilter & { batchYears: number[]; branchIds: string[] } = { batchYears: [], branchIds: [], statuses: ['ACTIVE', 'PLACED'] as StudentStatus[], placed: null };
   contacts = signal<ChatContact[]>([]);
   peer = signal<ChatContact | null>(null);
@@ -162,10 +185,15 @@ export class Communication implements OnInit, OnDestroy {
   count(): void { if (this.college.canWrite()) this.notifications.audienceCount(this.filter).subscribe(n => this.audience.set(n)); }
   send(): void {
     this.busy.set(true);
-    this.notifications.announce({ title: this.title.trim(), body: this.body.trim(), filter: this.filter, sendEmail: this.sendEmail }).subscribe({
-      next: a => { this.busy.set(false); this.toast.success(`Sent to ${a.recipientCount} student(s)`); this.title = ''; this.body = ''; this.loadList(); },
+    const filter: AudienceFilter = this.to() === 'chosen' ? { studentIds: [...this.chosen()] } : this.filter;
+    this.notifications.announce({ title: this.title.trim(), body: this.body.trim(), filter, sendEmail: this.sendEmail,
+      inPortal: this.inPortal, bell: this.bell }).subscribe({
+      next: a => { this.busy.set(false); this.toast.success(`Sent to ${a.recipientCount} student(s)`); this.title = ''; this.body = ''; this.chosen.set(new Set()); this.loadList(); },
       error: () => this.busy.set(false),
     });
+  }
+  sentAs(a: Announcement): string {
+    return [a.inPortal !== false && 'Announcements page', a.bell !== false && 'notification', a.sendEmail && 'e-mail'].filter(Boolean).join(' + ');
   }
 
   openChat(): void { this.tab.set('chat'); this.chat.connect(); this.loadContacts(); }

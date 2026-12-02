@@ -223,6 +223,7 @@ public final class PrepControllers {
     @RequestMapping("/api/v1/college/prep/tests")
     @RequiredArgsConstructor
     public static class CollegePrepController {
+        private final com.proveyu.student.prep.application.TestSpreadsheet spreadsheet;
         private final PrepService service;
         private final com.proveyu.college.application.AuditService audit;
         private final com.proveyu.student.prep.application.ExamService exams;
@@ -293,6 +294,24 @@ public final class PrepControllers {
             }
             AdminTestSummary t = service.collegeUpload(ctx.collegeId(), ctx.userId(), new String(file.getBytes(), StandardCharsets.UTF_8));
             audit.log(ctx, "MOCK_TEST_UPLOADED", "PREP_TEST", t.id(), "Uploaded mock test \"" + t.title() + "\" (draft)", null);
+            return ApiResponse.success(t, "Test uploaded as a draft");
+        }
+
+        @GetMapping("/excel-template")
+        @PreAuthorize(com.proveyu.college.security.CollegeAccess.READ)
+        public ResponseEntity<byte[]> excelTemplate() {
+            return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"test-template.xlsx\"")
+                    .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")).body(spreadsheet.template());
+        }
+
+        @PostMapping(value = "/excel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
+        public ApiResponse<AdminTestSummary> uploadExcel(com.proveyu.college.security.CollegeContext ctx, @RequestPart("file") MultipartFile file) throws IOException {
+            if (file.isEmpty() || file.getSize() > 2_000_000) {
+                throw new DomainException("Upload an Excel file up to 2 MB", HttpStatus.BAD_REQUEST, "INVALID_TEST");
+            }
+            AdminTestSummary t = service.collegeUpload(ctx.collegeId(), ctx.userId(), spreadsheet.toJson(file.getInputStream()));
+            audit.log(ctx, "MOCK_TEST_UPLOADED", "PREP_TEST", t.id(), "Uploaded mock test \"" + t.title() + "\" from Excel (draft)", null);
             return ApiResponse.success(t, "Test uploaded as a draft");
         }
 

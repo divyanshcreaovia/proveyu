@@ -39,7 +39,7 @@ public class TeamService {
     public static final List<RoleMatrixRow> MATRIX = List.of(
             new RoleMatrixRow("View dashboard, students, drives, reports", true, true, true),
             new RoleMatrixRow("Add / edit / import students", true, true, false),
-            new RoleMatrixRow("Create & manage drives, rounds, interviews", true, true, false),
+            new RoleMatrixRow("Create & manage drives, rounds, interviews (limited coordinators: drives of their branches only)", true, true, false),
             new RoleMatrixRow("Record offers & eligibility overrides", true, true, false),
             new RoleMatrixRow("Send announcements", true, true, false),
             new RoleMatrixRow("Export reports", true, true, true),

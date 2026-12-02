@@ -82,7 +82,7 @@ public class EligibilityService {
         directory.drive(ctx.collegeId(), driveId);
         var list = overrideRepository.findAllByCollegeIdAndDriveId(ctx.collegeId(), driveId);
         var students = directory.students(ctx.collegeId(), list.stream().map(EligibilityOverride::getStudentId).collect(Collectors.toSet()));
-        return list.stream().map(o -> {
+        return list.stream().filter(o -> students.containsKey(o.getStudentId()) && ctx.canAccessBranch(students.get(o.getStudentId()).getBranchId())).map(o -> {
             CollegeStudent s = students.get(o.getStudentId());
             return new OverrideResponse(o.getId(), o.getStudentId(), s == null ? null : s.getRollNumber(), s == null ? null : CollegeDirectory.fullName(s),
                     o.getAction(), o.getReason(), o.getCreatedAt());
@@ -107,6 +107,7 @@ public class EligibilityService {
     @Transactional
     public void removeOverride(CollegeContext ctx, UUID overrideId) {
         EligibilityOverride o = overrideRepository.findByIdAndCollegeId(overrideId, ctx.collegeId()).orElseThrow(() -> CollegeDirectory.notFound("Override"));
+        if (!ctx.canAccessBranch(directory.student(ctx.collegeId(), o.getStudentId()).getBranchId())) throw CollegeDirectory.notFound("Override");
         overrideRepository.delete(o);
         auditService.log(ctx, "ELIGIBILITY_OVERRIDE_REMOVED", "DRIVE", o.getDriveId(), "Removed " + o.getAction() + " override", o.getReason());
     }

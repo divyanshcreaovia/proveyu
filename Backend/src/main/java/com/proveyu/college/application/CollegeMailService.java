@@ -44,6 +44,7 @@ public class CollegeMailService {
 
     private final EmailTemplateRepository templateRepository;
     private final EmailService emailService;
+    private final com.proveyu.college.infrastructure.CollegeProfileRepository profileRepository;
 
     public Template resolve(UUID collegeId, String key) {
         return templateRepository.findByCollegeIdAndTemplateKey(collegeId, key)
@@ -66,10 +67,16 @@ public class CollegeMailService {
         if (to == null || to.isBlank()) return;
         Template t = resolve(collegeId, key);
         if (t == null) return;
-        String subject = render(t.subject(), vars).replaceAll("<[^>]*>", "");
+        // a subject is plain text: "L&T" must not arrive as "L&amp;T"
+        String subject = HtmlUtils.htmlUnescape(render(t.subject(), vars).replaceAll("<[^>]*>", "")).replaceAll("[\\r\\n]+", " ");
         String body = "<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#1e293b\">" + render(t.body(), vars)
                 + "<hr style=\"border:none;border-top:1px solid #e2e8f0\"/><p style=\"font-size:12px;color:#64748b\">Sent via ProveYu</p></div>";
-        emailService.sendHtml(to, subject, body);
+        var profile = profileRepository.findById(collegeId).orElse(null);
+        if (profile != null && (profile.getMailFromName() != null || profile.getMailReplyTo() != null)) {
+            emailService.sendHtmlAs(profile.getMailFromName(), profile.getMailReplyTo(), to, subject, body);
+        } else {
+            emailService.sendHtml(to, subject, body);
+        }
     }
 
     public EmailTemplate upsert(UUID collegeId, String key, String subject, String body) {

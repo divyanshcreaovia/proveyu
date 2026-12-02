@@ -87,10 +87,12 @@ public class CampusInterviewService {
 
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public SlotResponse schedule(CollegeContext ctx, SlotRequest r) {
+        r = wholeSeconds(r);
         profileRows.lockRow(ctx.collegeId().toString()); // the conflict check below sees every booking made before this one
         requireFuture(r.startsAt());
         CollegeDrive drive = directory.drive(ctx.collegeId(), r.driveId());
         CollegeApplication app = directory.application(ctx.collegeId(), r.applicationId());
+        requireOwnStudent(ctx, app);
         if (!app.getDriveId().equals(drive.getId())) throw new DomainException("Application does not belong to this drive", HttpStatus.BAD_REQUEST, "APP_MISMATCH");
         if (r.roundId() != null && !directory.round(ctx.collegeId(), r.roundId()).getDriveId().equals(drive.getId())) {
             throw new DomainException("Round does not belong to this drive", HttpStatus.BAD_REQUEST, "ROUND_MISMATCH");
@@ -109,20 +111,34 @@ public class CampusInterviewService {
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public Map<String, Object> bulkSchedule(CollegeContext ctx, BulkSlotRequest r) {
         profileRows.lockRow(ctx.collegeId().toString());
-        requireFuture(r.startAt());
+        Instant firstStart = r.startAt().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        requireFuture(firstStart);
         CollegeDrive drive = directory.drive(ctx.collegeId(), r.driveId());
-        Instant cursor = r.startAt();
         Duration dur = Duration.ofMinutes(r.durationMinutes());
         Duration gap = Duration.ofMinutes(r.gapMinutes() == null ? 0 : r.gapMinutes());
+        int lanes = r.parallelPanels() == null ? 1 : r.parallelPanels();
+        List<String> rooms = r.room() == null || r.room().isBlank() ? List.of()
+                : Arrays.stream(r.room().split(",")).map(String::trim).filter(x -> !x.isEmpty()).toList();
+        if (lanes > 1 && !rooms.isEmpty() && rooms.size() != lanes) {
+            throw new DomainException("Give one room for each of the " + lanes + " panels (comma separated), or leave the room empty",
+                    HttpStatus.BAD_REQUEST, "ROOMS_PER_PANEL");
+        }
+        Instant[] next = new Instant[lanes];
+        Arrays.fill(next, firstStart);
         List<SlotResponse> created = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
         for (UUID appId : r.applicationIds()) {
+            int lane = 0; // the panel that is free first
+            for (int i = 1; i < lanes; i++) if (next[i].isBefore(next[lane])) lane = i;
+            String panel = lanes == 1 ? r.panelName()
+                    : (r.panelName() == null || r.panelName().isBlank() ? "Panel" : r.panelName().trim()) + " " + (lane + 1);
+            String room = lanes == 1 ? r.room() : rooms.isEmpty() ? null : rooms.get(lane);
             try {
-                created.add(schedule(ctx, new SlotRequest(drive.getId(), r.roundId(), appId, r.panelName(), r.panelMembers(), cursor, cursor.plus(dur),
-                        r.room(), r.meetingLink())));
-                cursor = cursor.plus(dur).plus(gap);
+                created.add(schedule(ctx, new SlotRequest(drive.getId(), r.roundId(), appId, panel, r.panelMembers(), next[lane], next[lane].plus(dur),
+                        room, r.meetingLink())));
+                next[lane] = next[lane].plus(dur).plus(gap);
             } catch (DomainException e) {
-                skipped.add(appId + ": " + e.getMessage());
+                skipped.add(applicantLabel(ctx.collegeId(), appId) + ": " + e.getMessage());
             }
         }
         return Map.of("created", created, "skipped", skipped);
@@ -130,8 +146,10 @@ public class CampusInterviewService {
 
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public SlotResponse reschedule(CollegeContext ctx, UUID slotId, SlotRequest r) {
+        r = wholeSeconds(r);
         profileRows.lockRow(ctx.collegeId().toString());
         InterviewSlot slot = slotRepository.findByIdAndCollegeId(slotId, ctx.collegeId()).orElseThrow(() -> CollegeDirectory.notFound("Interview"));
+        requireOwnStudent(ctx, directory.application(ctx.collegeId(), slot.getApplicationId()));
         if (slot.getStatus() != SlotStatus.SCHEDULED) throw new DomainException("Only scheduled interviews can be changed", HttpStatus.CONFLICT, "SLOT_CLOSED");
         if (!slot.getStartsAt().equals(r.startsAt())) requireFuture(r.startsAt());
         var conflicts = conflicts(ctx.collegeId(), slotId, slot.getApplicationId(), r.panelName(), r.room(), r.startsAt(), r.endsAt());
@@ -155,22 +173,24 @@ public class CampusInterviewService {
     }
 
     @Transactional
-    public SlotResponse setStatus(CollegeContext ctx, UUID slotId, SlotStatus status) {
+    public SlotResponse setStatus(CollegeContext ctx, UUID slotId, SlotStatus status, String reason) {
         InterviewSlot slot = slotRepository.findByIdAndCollegeId(slotId, ctx.collegeId()).orElseThrow(() -> CollegeDirectory.notFound("Interview"));
+        requireOwnStudent(ctx, directory.application(ctx.collegeId(), slot.getApplicationId()));
         slot.setStatus(status);
         slotRepository.save(slot);
         if (status == SlotStatus.CANCELLED) {
             CollegeApplication app = directory.application(ctx.collegeId(), slot.getApplicationId());
             CollegeStudent s = directory.student(ctx.collegeId(), app.getStudentId());
-            notificationService.notify(s.getUserId(), "INTERVIEW", "Your interview on " + WHEN.format(slot.getStartsAt()) + " has been cancelled.");
+            notificationService.notify(s.getUserId(), "INTERVIEW", "Your interview on " + WHEN.format(slot.getStartsAt()) + " has been cancelled." + (reason == null || reason.isBlank() ? "" : " Reason: " + reason.trim()));
         }
-        auditService.log(ctx, "INTERVIEW_" + status, "DRIVE", slot.getDriveId(), "Interview marked " + status, null);
+        auditService.log(ctx, "INTERVIEW_" + status, "DRIVE", slot.getDriveId(), "Interview marked " + status, reason);
         return map(ctx, List.of(slot)).get(0);
     }
 
     @Transactional
     public SlotResponse remind(CollegeContext ctx, UUID slotId) {
         InterviewSlot slot = slotRepository.findByIdAndCollegeId(slotId, ctx.collegeId()).orElseThrow(() -> CollegeDirectory.notFound("Interview"));
+        requireOwnStudent(ctx, directory.application(ctx.collegeId(), slot.getApplicationId()));
         if (!slot.getStartsAt().isAfter(Instant.now())) {
             throw new DomainException("This interview time has passed, so no reminder was sent", HttpStatus.BAD_REQUEST, "TIME_IN_PAST");
         }
@@ -196,6 +216,39 @@ public class CampusInterviewService {
             }
         }
         if (!due.isEmpty()) log.info("[INTERVIEW REMINDER] sent {} reminder(s)", due.size());
+    }
+
+    void requireScheduled(UUID collegeId, UUID slotId) {
+        InterviewSlot slot = slotRepository.findByIdAndCollegeId(slotId, collegeId).orElseThrow(() -> CollegeDirectory.notFound("Interview"));
+        if (slot.getStatus() != SlotStatus.SCHEDULED) {
+            throw new DomainException("Already marked " + slot.getStatus().name().toLowerCase(Locale.ROOT).replace('_', ' '), HttpStatus.CONFLICT, "SLOT_CLOSED");
+        }
+    }
+
+    String studentLabel(UUID collegeId, UUID slotId) {
+        return slotRepository.findByIdAndCollegeId(slotId, collegeId).map(s -> applicantLabel(collegeId, s.getApplicationId())).orElse("Interview");
+    }
+
+    private String applicantLabel(UUID collegeId, UUID applicationId) {
+        try {
+            return directory.student(collegeId, directory.application(collegeId, applicationId).getStudentId()).getRollNumber();
+        } catch (DomainException e) {
+            return "Applicant";
+        }
+    }
+
+    /**
+     * The database keeps whole seconds. A time sent with fractions of a second would be rounded when saved, and the slot after
+     * it, which starts at the exact end of this one, would then look 1 second too early and clash with it.
+     */
+    private static SlotRequest wholeSeconds(SlotRequest r) {
+        var unit = java.time.temporal.ChronoUnit.SECONDS;
+        return new SlotRequest(r.driveId(), r.roundId(), r.applicationId(), r.panelName(), r.panelMembers(), r.startsAt().truncatedTo(unit),
+                r.endsAt().truncatedTo(unit), r.room(), r.meetingLink());
+    }
+
+    private void requireOwnStudent(CollegeContext ctx, CollegeApplication app) {
+        if (!ctx.canAccessBranch(directory.student(ctx.collegeId(), app.getStudentId()).getBranchId())) throw CollegeDirectory.notFound("Student");
     }
 
     private static void requireFuture(Instant startsAt) {

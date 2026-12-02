@@ -1,3 +1,5 @@
+import { announceResult, runEach } from '../bulk/bulk';
+import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, input, output, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -201,6 +203,14 @@ export class ExamSettingsDialog {
           <option value="">All students</option><option value="IN_PROGRESS">Writing now</option><option value="NOT_STARTED">Not started</option>
           <option value="SUBMITTED">Submitted</option><option value="FLAGGED">Flagged</option><option value="PENDING">Marking pending</option>
         </select>
+        @if (college.canWrite() && writing().length > 1) {
+          <div class="ms-auto d-flex gap-2 align-items-center">
+            <select class="form-select form-select-sm w-auto" aria-label="Extra minutes for everyone writing" [(ngModel)]="extendAllBy">
+              @for (n of [5, 10, 15, 30]; track n) { <option [ngValue]="n">{{ n }} min</option> }</select>
+            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="!!bulkBusy()" (click)="extendAll()">
+              {{ bulkBusy() || 'Extra time for all ' + writing().length + ' writing' }}</button>
+          </div>
+        }
       </div>
       <div class="table-responsive bg-body border rounded-3">
         <table class="table table-sm align-middle small mb-0">
@@ -339,6 +349,22 @@ export class ExamMonitorView implements OnInit {
       && (!st || (st === 'FLAGGED' ? (r.tabSwitches > 0 || r.aiWarnings > 0) : st === 'PENDING' ? r.reviewStatus === 'PENDING'
         : st === 'IN_PROGRESS' ? (r.status === 'IN_PROGRESS' || r.status === 'TIME_UP') : r.status === st)));
   });
+  /** Students (of those the filter shows) whose paper is still open or has just run out. */
+  writing = computed(() => this.shown().filter(r => (r.status === 'IN_PROGRESS' || r.status === 'TIME_UP') && r.attemptId));
+  bulkBusy = signal('');
+  extendAllBy = 10;
+  private confirm2 = inject(ConfirmService);
+  async extendAll(): Promise<void> {
+    const rows = this.writing(), minutes = this.extendAllBy;
+    const ok = await this.confirm2.ask({ title: `Give ${minutes} extra minutes to ${rows.length} student(s)?`, message: 'For everyone shown who is still writing (for example after a power cut).' });
+    if (!ok.ok) return;
+    runEach(rows, r => this.prep.examExtend(this.test().id, r.attemptId!, minutes), r => r.rollNumber ?? r.studentName,
+      (done, total) => this.bulkBusy.set(`${done} of ${total}…`)).subscribe(res => {
+        this.bulkBusy.set('');
+        announceResult(this.toast, res, 'student(s) given extra time');
+        this.load();
+      });
+  }
   page = signal(0);
   size = signal(25);
   pageRows = computed(() => pageOf(this.shown(), this.page(), this.size()));

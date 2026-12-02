@@ -60,5 +60,5 @@ public final class StudentDtos {
                                 List<StudentOfferSummary> offers, Passport passport) {}
 
     public record StudentFilter(String q, Integer batchYear, UUID branchId, BigDecimal minCgpa, BigDecimal maxCgpa, Integer maxBacklogs,
-                                StudentStatus status, Boolean placed, String skill, boolean deleted) {}
+                                StudentStatus status, Boolean placed, String skill, boolean deleted, boolean missingResume) {}
 }

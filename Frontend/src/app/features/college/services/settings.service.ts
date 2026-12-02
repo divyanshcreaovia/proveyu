@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { api, ApiResponse } from '../../../core/api';
-import { Batch, Branch, CollegeProfile, EmailTemplate, Policy, Tier } from '../../../core/models/college.models';
+import { Batch, Branch, CollegeProfile, EmailTemplate, MailSettings, Policy, Tier } from '../../../core/models/college.models';
 import { FileService } from '../../../core/services/file.service';
 
 const BASE = '/api/v1/college/settings';
@@ -36,6 +36,8 @@ export class SettingsService {
   deleteBatch(id: string): Observable<unknown> { return this.http.delete(api(`${BASE}/batches/${id}`)); }
   tiers(): Observable<Tier[]> { return this.http.get<ApiResponse<Tier[]>>(api(`${BASE}/tiers`)).pipe(map(r => r.data)); }
   saveTiers(tiers: Tier[]): Observable<Tier[]> { return this.http.put<ApiResponse<Tier[]>>(api(`${BASE}/tiers`), { tiers }).pipe(map(r => r.data)); }
+  mail(): Observable<MailSettings> { return this.http.get<ApiResponse<MailSettings>>(api(`${BASE}/mail`)).pipe(map(r => r.data)); }
+  saveMail(b: MailSettings): Observable<MailSettings> { return this.http.put<ApiResponse<MailSettings>>(api(`${BASE}/mail`), b).pipe(map(r => r.data)); }
   templates(): Observable<EmailTemplate[]> { return this.http.get<ApiResponse<EmailTemplate[]>>(api(`${BASE}/email-templates`)).pipe(map(r => r.data)); }
   saveTemplate(t: EmailTemplate): Observable<EmailTemplate> {
     return this.http.put<ApiResponse<EmailTemplate>>(api(`${BASE}/email-templates/${t.key}`), t).pipe(map(r => r.data));

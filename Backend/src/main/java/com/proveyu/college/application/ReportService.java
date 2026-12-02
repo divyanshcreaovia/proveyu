@@ -1,5 +1,6 @@
 package com.proveyu.college.application;
 
+import com.proveyu.college.security.CollegeContextResolver;
 import com.proveyu.college.application.TabularExporter.Table;
 import com.proveyu.college.domain.*;
 import com.proveyu.college.domain.CollegeEnums.*;
@@ -35,7 +36,7 @@ public class ReportService {
         TYPES.put("placement-summary", "Placement summary by batch & branch (NIRF / NAAC format)");
         TYPES.put("branch", "Branch-wise placement report");
         TYPES.put("company", "Company-wise recruitment report");
-        TYPES.put("ctc", "CTC report (every placed student)");
+        TYPES.put("ctc", "CTC report (every offer with its status)");
         TYPES.put("drive", "Drive-wise report (all drives, or round-wise for one drive)");
         TYPES.put("alumni", "Alumni placement history (past batches)");
         TYPES.put("skill-gap", "Skill-gap analysis (drive demand vs student supply)");
@@ -57,6 +58,7 @@ public class ReportService {
     private final DriveRoundRepository roundRepository;
     private final RoundResultRepository resultRepository;
     private final ScheduledReportRepository scheduleRepository;
+    private final CollegeMemberRepository memberRepository;
     private final CollegeDirectory directory;
     private final AnalyticsService analyticsService;
     private final TabularExporter exporter;
@@ -97,8 +99,10 @@ public class ReportService {
             return active(studentId).stream().anyMatch(o -> o.getStatus() == OfferStatus.ACCEPTED || o.getStatus() == OfferStatus.JOINED);
         }
 
+        /** Best CTC among accepted / joined offers (an unanswered offer is not a placement). */
         BigDecimal best(UUID studentId) {
-            return active(studentId).stream().map(CollegeOffer::getCtcLpa).max(BigDecimal::compareTo).orElse(null);
+            return active(studentId).stream().filter(o -> o.getStatus() == OfferStatus.ACCEPTED || o.getStatus() == OfferStatus.JOINED)
+                    .map(CollegeOffer::getCtcLpa).max(BigDecimal::compareTo).orElse(null);
         }
     }
 
@@ -269,9 +273,21 @@ public class ReportService {
 
     // ---------------------------------------------------------------- schedules
 
+    /** Placement summary, branch, company, CTC and alumni reports as the sheets of one workbook (NIRF / NAAC filing). */
+    @Transactional(readOnly = true)
+    public TabularExporter.Export pack(CollegeContext ctx, Integer batchYear) {
+        Map<String, Table> sheets = new LinkedHashMap<>();
+        for (String[] t : new String[][]{{"placement-summary", "Placement summary"}, {"branch", "Branch wise"}, {"company", "Company wise"},
+                {"ctc", "CTC of offers"}, {"alumni", "Alumni history"}}) {
+            sheets.put(t[1], build(ctx, t[0], batchYear, null));
+        }
+        return exporter.workbook(sheets, "accreditation-pack");
+    }
+
     @Transactional(readOnly = true)
     public List<ScheduleResponse> schedules(CollegeContext ctx) {
-        return scheduleRepository.findAllByCollegeIdOrderByCreatedAtDesc(ctx.collegeId()).stream().map(this::toSchedule).toList();
+        return scheduleRepository.findAllByCollegeIdOrderByCreatedAtDesc(ctx.collegeId()).stream()
+                .filter(s -> maySee(ctx, s)).map(this::toSchedule).toList();
     }
 
     @Transactional
@@ -286,7 +302,7 @@ public class ReportService {
 
     @Transactional
     public ScheduleResponse toggleSchedule(CollegeContext ctx, UUID id, boolean active) {
-        ScheduledReport s = scheduleRepository.findByIdAndCollegeId(id, ctx.collegeId()).orElseThrow(() -> CollegeDirectory.notFound("Schedule"));
+        ScheduledReport s = ownSchedule(ctx, id);
         s.setActive(active);
         if (active && s.getNextRunAt().isBefore(Instant.now())) s.setNextRunAt(next(Instant.now(), s.getFrequency()));
         return toSchedule(scheduleRepository.save(s));
@@ -294,9 +310,18 @@ public class ReportService {
 
     @Transactional
     public void deleteSchedule(CollegeContext ctx, UUID id) {
-        ScheduledReport s = scheduleRepository.findByIdAndCollegeId(id, ctx.collegeId()).orElseThrow(() -> CollegeDirectory.notFound("Schedule"));
+        ScheduledReport s = ownSchedule(ctx, id);
         scheduleRepository.delete(s);
         auditService.log(ctx, "REPORT_SCHEDULE_DELETED", "REPORT", id, "Deleted scheduled " + s.getReportType() + " report", null);
+    }
+
+    private static boolean maySee(CollegeContext ctx, ScheduledReport s) {
+        return ctx.branchScope().isEmpty() || ctx.userId().equals(s.getCreatedBy());
+    }
+
+    private ScheduledReport ownSchedule(CollegeContext ctx, UUID id) {
+        return scheduleRepository.findByIdAndCollegeId(id, ctx.collegeId()).filter(s -> maySee(ctx, s))
+                .orElseThrow(() -> CollegeDirectory.notFound("Schedule"));
     }
 
     /** Runs due schedules (every 10 minutes) and e-mails the report as an attachment. */
@@ -306,7 +331,18 @@ public class ReportService {
         Instant now = Instant.now();
         for (ScheduledReport s : scheduleRepository.findAllByActiveTrueAndNextRunAtBefore(now)) {
             try {
-                CollegeContext system = new CollegeContext(s.getCollegeId(), null, null, MemberRole.COLLEGE_ADMIN, Set.of(), "Scheduler");
+                // the report carries what its creator may see today; a creator who lost access sends nothing any more
+                var creator = memberRepository.findByUserId(s.getCreatedBy())
+                        .filter(m -> m.getCollegeId().equals(s.getCollegeId()) && m.getStatus() == MemberStatus.ACTIVE
+                                && m.getRole() != MemberRole.COLLEGE_VIEWER).orElse(null);
+                if (creator == null) {
+                    s.setActive(false);
+                    scheduleRepository.save(s);
+                    log.info("[SCHEDULED REPORT] {} switched off: its creator no longer has access", s.getId());
+                    continue;
+                }
+                CollegeContext system = new CollegeContext(s.getCollegeId(), null, null, creator.getRole(),
+                        CollegeContextResolver.parseScope(creator.getBranchScope()), "Scheduler");
                 var export = export(system, s.getReportType(), s.getFormat().name().toLowerCase(Locale.ROOT), null, null);
                 String college = directory.profile(s.getCollegeId()).getCollegeName();
                 for (String to : s.getRecipients().split(",")) {

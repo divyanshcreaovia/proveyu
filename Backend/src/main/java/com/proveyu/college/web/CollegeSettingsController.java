@@ -57,6 +57,18 @@ public class CollegeSettingsController {
         return Downloads.inline(fileService.load(f), f);
     }
 
+    @GetMapping("/mail")
+    @PreAuthorize(CollegeAccess.READ)
+    public ApiResponse<MailSettings> mail(CollegeContext ctx) {
+        return ApiResponse.success(settingsService.mail(ctx));
+    }
+
+    @PutMapping("/mail")
+    @PreAuthorize(CollegeAccess.ADMIN)
+    public ApiResponse<MailSettings> updateMail(CollegeContext ctx, @Valid @RequestBody MailSettings r) {
+        return ApiResponse.success(settingsService.updateMail(ctx, r), "E-mail settings saved");
+    }
+
     @GetMapping("/policy")
     @PreAuthorize(CollegeAccess.READ)
     public ApiResponse<PolicyDto> policy(CollegeContext ctx) {

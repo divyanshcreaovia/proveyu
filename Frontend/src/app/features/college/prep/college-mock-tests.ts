@@ -69,7 +69,8 @@ const EXAMPLE = `{
         until you release them. Students see them under <em>College tests</em>; <strong>Monitor</strong> shows who is writing, gives extra time, marks written
         answers and downloads the marks register.</p>
       <ol class="mt-steps">
-        <li><span>1</span> <a href="samples/mock-test-template.json" download="mock-test-template.json">Download the template</a></li>
+        <li><span>1</span> <button type="button" class="btn btn-sm btn-link p-0 align-baseline" (click)="excelTemplate()">Download the Excel template</button>
+          <small class="text-body-secondary">(or <a href="samples/mock-test-template.json" download="mock-test-template.json">JSON</a> for coding questions)</small></li>
         <li><span>2</span> Edit it (format below)</li>
         <li><span>3</span> Upload: it is saved as a draft</li>
         <li><span>4</span> Check it, then Publish</li>
@@ -81,15 +82,15 @@ const EXAMPLE = `{
         <div class="col-lg-5">
           <div class="bg-body border rounded-3 p-3 h-100">
             <h3 class="h6 fw-bold">Upload a test</h3>
-            <p class="small text-body-secondary">One JSON file per test, up to 2 MB. If the file has mistakes, you will see exactly which question to fix.</p>
-            <pm-file-upload accept=".json" [maxMb]="2" [disabled]="busy()" label="Choose a test JSON file or drag it here" (fileSelected)="upload($event)" />
+            <p class="small text-body-secondary">One test per file: Excel (.xlsx, multiple-choice and written questions) or JSON (also coding questions), up to 2 MB. If the file has mistakes, you will see exactly what to fix.</p>
+            <pm-file-upload accept=".xlsx,.json" [maxMb]="2" [disabled]="busy()" label="Choose an Excel or JSON test file, or drag it here" (fileSelected)="upload($event)" />
             @if (error()) { <div class="alert alert-danger small mt-2 mb-0" role="alert"><strong>Could not upload.</strong> {{ error() }}</div> }
           </div>
         </div>
       }
       <div [class]="college.canWrite() ? 'col-lg-7' : 'col-12'">
         <div class="bg-body border rounded-3 p-3 h-100 small">
-          <h3 class="h6 fw-bold">File format</h3>
+          <h3 class="h6 fw-bold">JSON format <span class="text-body-secondary fw-normal">(the Excel template explains itself)</span></h3>
           <table class="table table-sm mb-2 mt-fmt">
             <tbody>
               <tr><th><code>title</code></th><td>Required. Name students see.</td></tr>
@@ -210,10 +211,12 @@ export class CollegeMockTests implements OnInit {
   ngOnInit(): void { this.load(); }
   load(): void { this.prep.collegeList().subscribe(r => this.rows.set(r)); }
 
+  excelTemplate(): void { this.prep.collegeExcelTemplate().subscribe(); }
+
   upload(f: File): void {
     this.busy.set(true);
     this.error.set('');
-    this.prep.collegeUpload(f).subscribe({
+    (f.name.toLowerCase().endsWith('.xlsx') ? this.prep.collegeUploadExcel(f) : this.prep.collegeUpload(f)).subscribe({
       next: t => { this.busy.set(false); this.toast.success(`"${t.title}" uploaded as a draft. Check it, then press Publish.`); this.load(); },
       error: (e: AppError) => { this.busy.set(false); this.error.set(e.message); },
     });

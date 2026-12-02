@@ -4,13 +4,14 @@ import { SettingsService } from '../services/settings.service';
 import { CollegeService } from '../services/college.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
-import { Batch, Branch, CollegeProfile, EmailTemplate, Policy, Tier } from '../../../core/models/college.models';
+import { Batch, Branch, CollegeProfile, EmailTemplate, Policy, Tier, MailSettings } from '../../../core/models/college.models';
 import { FileUpload } from '../../../shared/ui/file-upload';
 import { Skeleton } from '../../../shared/ui/states';
+import { EmailPreview } from './email-preview';
 
 @Component({
   selector: 'pm-college-settings',
-  imports: [FormsModule, FileUpload, Skeleton],
+  imports: [FormsModule, FileUpload, Skeleton, EmailPreview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="nav nav-tabs small mb-3 flex-nowrap overflow-auto" role="tablist">
@@ -86,8 +87,8 @@ import { Skeleton } from '../../../shared/ui/states';
                   <button class="btn btn-sm btn-link text-danger" [disabled]="b.students > 0" (click)="deleteBranch(b)" aria-label="Delete branch"><i class="bi bi-trash"></i></button></div>
               }
               <form class="d-flex gap-2 mt-2" (ngSubmit)="addBranch()">
-                <input class="form-control form-control-sm" style="max-width:110px" placeholder="Code" aria-label="Branch code" [(ngModel)]="nb.code" name="bc" />
-                <input class="form-control form-control-sm" placeholder="Branch name" aria-label="Branch name" [(ngModel)]="nb.name" name="bn" />
+                <input class="form-control form-control-sm" style="max-width:110px" placeholder="e.g. IT" aria-label="Branch code" [(ngModel)]="nb.code" name="bc" />
+                <input class="form-control form-control-sm" placeholder="e.g. Information Technology" aria-label="Branch name" [(ngModel)]="nb.name" name="bn" />
                 <button class="btn btn-sm btn-outline-primary" [disabled]="!nb.code || !nb.name">Add</button></form>
             </div>
             <div class="col-lg-6"><h3 class="h6">Batches</h3>
@@ -98,8 +99,8 @@ import { Skeleton } from '../../../shared/ui/states';
                   <button class="btn btn-sm btn-link text-danger" (click)="deleteBatch(b)" aria-label="Delete batch"><i class="bi bi-trash"></i></button></div>
               }
               <form class="d-flex gap-2 mt-2" (ngSubmit)="addBatch()">
-                <input type="number" class="form-control form-control-sm" style="max-width:110px" placeholder="Year" aria-label="Graduation year" [(ngModel)]="nbt.gradYear" name="by" />
-                <input class="form-control form-control-sm" placeholder="Label" aria-label="Batch label" [(ngModel)]="nbt.label" name="bl" />
+                <input type="number" class="form-control form-control-sm" style="max-width:110px" placeholder="e.g. 2026" aria-label="Graduation year" [(ngModel)]="nbt.gradYear" name="by" />
+                <input class="form-control form-control-sm" placeholder="e.g. Batch 2026" aria-label="Batch label" [(ngModel)]="nbt.label" name="bl" />
                 <button class="btn btn-sm btn-outline-primary" [disabled]="!nbt.gradYear">Add</button></form>
             </div>
           </div>
@@ -118,14 +119,33 @@ import { Skeleton } from '../../../shared/ui/states';
             <button class="btn btn-sm btn-primary" (click)="saveTiers()">Save tiers</button></div>
         }
         @case ('E-mail templates') {
+          <form class="row g-2 align-items-end mb-2" (ngSubmit)="saveMail()">
+            <div class="col-md-5"><label class="form-label small fw-semibold" for="st-from">Sender name</label>
+              <input id="st-from" class="form-control form-control-sm" maxlength="100" placeholder="e.g. LTCE Placement Cell" [(ngModel)]="mail.fromName" name="fn" /></div>
+            <div class="col-md-5"><label class="form-label small fw-semibold" for="st-reply">Replies go to</label>
+              <input id="st-reply" type="email" class="form-control form-control-sm" maxlength="190" placeholder="tpo@yourcollege.edu.in" [(ngModel)]="mail.replyTo" name="rt" /></div>
+            <div class="col-md-2 text-end"><button class="btn btn-sm btn-primary w-100">Save</button></div>
+          </form>
+          <p class="small text-body-secondary border-bottom pb-3">Students see this name on your e-mails and their reply reaches this address. The sending address stays ProveYu's, so delivery is not affected.</p>
           <p class="small text-body-secondary">Placeholders: <code>{{ '{{studentName}}' }}</code>, <code>{{ '{{companyName}}' }}</code>, <code>{{ '{{roleTitle}}' }}</code>, <code>{{ '{{ctc}}' }}</code>,
             <code>{{ '{{deadline}}' }}</code>, <code>{{ '{{when}}' }}</code>, <code>{{ '{{where}}' }}</code>, <code>{{ '{{roundName}}' }}</code>, <code>{{ '{{collegeName}}' }}</code>.</p>
           @for (t of templates(); track t.key) {
-            <details class="border rounded-3 p-2 mb-2"><summary class="small fw-semibold">{{ t.key }} @if (t.customized) { <span class="badge text-bg-info">custom</span> }</summary>
-              <label class="form-label small mt-2" [for]="'tsub' + t.key">Subject</label><input [id]="'tsub' + t.key" class="form-control form-control-sm mb-2" [(ngModel)]="t.subject" />
-              <label class="form-label small" [for]="'tbody' + t.key">Body (HTML)</label><textarea [id]="'tbody' + t.key" class="form-control form-control-sm font-monospace mb-2" rows="5" [(ngModel)]="t.body"></textarea>
-              <div class="d-flex gap-2 justify-content-end">@if (t.customized) { <button class="btn btn-sm btn-outline-secondary" (click)="resetTemplate(t)">Reset to default</button> }
-                <button class="btn btn-sm btn-primary" (click)="saveTemplate(t)">Save</button></div></details>
+            <details class="border rounded-3 p-2 mb-2" (toggle)="setOpen(t.key, $any($event.target).open)"><summary class="small fw-semibold">{{ t.key }} @if (t.customized) { <span class="badge text-bg-info">custom</span> }</summary>
+              <div class="row g-3 mt-0">
+                <div class="col-xl-6">
+                  <label class="form-label small" [for]="'tsub' + t.key">Subject</label><input [id]="'tsub' + t.key" class="form-control form-control-sm mb-2" [(ngModel)]="t.subject" />
+                  <label class="form-label small" [for]="'tbody' + t.key">Body (HTML)</label><textarea [id]="'tbody' + t.key" class="form-control form-control-sm font-monospace mb-2" rows="9" [(ngModel)]="t.body"></textarea>
+                  <div class="d-flex gap-2 justify-content-end">@if (t.customized) { <button class="btn btn-sm btn-outline-secondary" (click)="resetTemplate(t)">Reset to default</button> }
+                    <button class="btn btn-sm btn-primary" (click)="saveTemplate(t)">Save</button></div>
+                </div>
+                <div class="col-xl-6">
+                  <div class="form-label small mb-1">Preview <span class="text-body-secondary">(sample data, updates as you type)</span></div>
+                  @if (openTemplates().has(t.key)) {
+                    <pm-email-preview [templateKey]="t.key" [subject]="t.subject" [body]="t.body" [collegeName]="profile()?.collegeName ?? ''"
+                      [fromName]="mail.fromName" [replyTo]="mail.replyTo" />
+                  }
+                </div>
+              </div></details>
           }
         }
       }
@@ -148,8 +168,12 @@ export class CollegeSettings implements OnInit {
   tiers = signal<Tier[]>([]);
   templates = signal<EmailTemplate[]>([]);
   p: Partial<CollegeProfile> = {};
+  mail: MailSettings = { fromName: '', replyTo: '' };
+  saveMail(): void {
+    this.svc.saveMail(this.mail).subscribe(m => { this.mail = { fromName: m.fromName ?? '', replyTo: m.replyTo ?? '' }; this.toast.success('E-mail settings saved'); });
+  }
   nb = { code: '', name: '' };
-  nbt = { gradYear: new Date().getFullYear() + 2 as number | null, label: '' };
+  nbt = { gradYear: null as number | null, label: '' };
   policyModes = [
     { v: 'OPEN', l: 'Open', d: 'Placed students can keep applying (only max offers applies).' },
     { v: 'ONE_OFFER', l: 'One student, one offer', d: 'Students with an offer cannot apply further.' },
@@ -161,6 +185,7 @@ export class CollegeSettings implements OnInit {
     this.svc.policy().subscribe(p => this.showPolicy(p));
     this.loadBB();
     this.svc.tiers().subscribe(t => this.tiers.set(t.map(x => ({ ...x }))));
+    this.svc.mail().subscribe(m => this.mail = { fromName: m.fromName ?? '', replyTo: m.replyTo ?? '' });
     this.svc.templates().subscribe(t => this.templates.set(t.map(x => ({ ...x }))));
   }
   loadBB(): void { this.svc.branches().subscribe(b => this.branches.set(b)); this.svc.batches().subscribe(b => this.batches.set(b)); this.college.loadReference(); }
@@ -202,6 +227,10 @@ export class CollegeSettings implements OnInit {
   saveTiers(): void {
     this.svc.saveTiers(this.tiers().map(t => ({ ...t, tierRank: Number(t.tierRank), minCtcLpa: Number(t.minCtcLpa) })))
       .subscribe(t => { this.tiers.set(t.map(x => ({ ...x }))); this.toast.success('Tiers saved'); this.college.loadReference(); });
+  }
+  openTemplates = signal<ReadonlySet<string>>(new Set());
+  setOpen(key: string, open: boolean): void {
+    this.openTemplates.update(keys => { const next = new Set(keys); if (open) next.add(key); else next.delete(key); return next; });
   }
   saveTemplate(t: EmailTemplate): void { this.svc.saveTemplate(t).subscribe(() => { t.customized = true; this.toast.success('Template saved'); }); }
   resetTemplate(t: EmailTemplate): void { this.svc.resetTemplate(t.key).subscribe(() => this.svc.templates().subscribe(x => this.templates.set(x.map(y => ({ ...y }))))); }

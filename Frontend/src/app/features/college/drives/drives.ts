@@ -21,7 +21,7 @@ import { StatusBadge } from '../../../shared/ui/status-badge';
       <select class="form-select form-select-sm w-auto" aria-label="Status" [(ngModel)]="f.status" (change)="reload(0)">
         <option [ngValue]="null">All statuses</option>@for (s of statuses; track s) { <option [ngValue]="s">{{ s }}</option> }</select>
       <select class="form-select form-select-sm w-auto" aria-label="Type" [(ngModel)]="f.type" (change)="reload(0)">
-        <option [ngValue]="null">All types</option>@for (t of types; track t) { <option [ngValue]="t">{{ t.replace('_', ' ') }}</option> }</select>
+        <option [ngValue]="null">All types</option>@for (t of types; track t) { <option [ngValue]="t">{{ nice(t) }}</option> }</select>
       <div class="form-check form-switch"><input id="dr-trash" class="form-check-input" type="checkbox" [(ngModel)]="f.deleted" (change)="reload(0)" />
         <label for="dr-trash" class="form-check-label small">Trash</label></div>
       <div class="ms-auto d-flex gap-2">
@@ -43,7 +43,7 @@ import { StatusBadge } from '../../../shared/ui/status-badge';
         @case ('title') { <div class="fw-semibold">{{ row.title }}</div><div class="small text-body-secondary">{{ row.companyName }} · {{ row.roleTitle }}</div> }
         @case ('ctcLpa') { {{ row.ctcLpa ? row.ctcLpa + ' LPA' : (row.stipendMonthly ? '₹' + row.stipendMonthly + '/mo' : '-') }}
           @if (row.tierName) { <span class="badge text-bg-light border ms-1">{{ row.tierName }}</span> } }
-        @case ('driveType') { <span class="small">{{ row.driveType.replace('_', ' ') }}</span> }
+        @case ('driveType') { <span class="small">{{ nice(row.driveType) }}</span> }
         @case ('driveDate') { {{ row.driveDate ? (row.driveDate | date: 'mediumDate') : 'TBD' }} }
         @case ('applicants') { {{ applicants(row) }} }
         @case ('status') { <pm-status [value]="row.status" /> }
@@ -70,6 +70,7 @@ export class Drives implements OnInit {
   rows = signal<Drive[]>([]); total = signal(0); page = signal(0); size = signal(20); sort = signal('createdAt'); dir = signal<'asc' | 'desc'>('desc');
   loading = signal(false);
   search$ = new Subject<void>();
+  nice(v: string): string { return v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, ' '); }
 
   constructor() { this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => this.reload(0)); }
   ngOnInit(): void { this.reload(0); }

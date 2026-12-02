@@ -42,6 +42,7 @@ public class OfferService {
     private final AuditService auditService;
     private final NotificationService notificationService;
     private final CollegeMailService mailService;
+    private final com.proveyu.college.infrastructure.CollegeMemberRepository memberRepository;
 
     @Transactional(readOnly = true)
     public PageResponse<OfferResponse> page(CollegeContext ctx, OfferStatus status, UUID companyId, UUID driveId, Integer batchYear, String q, int page, int size) {
@@ -162,7 +163,23 @@ public class OfferService {
         studentService.recomputePlacement(collegeId, s);
         auditService.log(collegeId, actorId, actorName, "OFFER_" + to, "OFFER", o.getId(), "Offer for " + s.getRollNumber() + ": " + from + " -> " + to, remarks);
         if (!actorId.equals(s.getUserId())) notificationService.notify(s.getUserId(), "OFFER", "Your offer status changed to " + to + ".");
+        else if (to == OfferStatus.ACCEPTED || to == OfferStatus.DECLINED) tellPlacementTeam(collegeId, s, o, to);
         return one(collegeId, o);
+    }
+
+    /** The student answered their offer: the TPO, and the coordinators whose branches include the student, hear about it. */
+    private void tellPlacementTeam(UUID collegeId, CollegeStudent s, CollegeOffer o, OfferStatus answer) {
+        String company = directory.company(collegeId, o.getCompanyId()).getName();
+        String ctc = o.getCtcLpa() == null ? "" : ", " + o.getCtcLpa().stripTrailingZeros().toPlainString() + " LPA";
+        String message = CollegeDirectory.fullName(s) + " (" + s.getRollNumber() + ") " + (answer == OfferStatus.ACCEPTED ? "accepted" : "declined")
+                + " the offer from " + company + " (" + o.getRoleTitle() + ctc + ").";
+        for (var m : memberRepository.findAllByCollegeIdOrderByCreatedAtAsc(collegeId)) {
+            boolean staff = m.getRole() == MemberRole.COLLEGE_ADMIN || m.getRole() == MemberRole.COLLEGE_COORDINATOR;
+            var scope = com.proveyu.college.security.CollegeContextResolver.parseScope(m.getBranchScope());
+            if (m.getStatus() == MemberStatus.ACTIVE && staff && (scope.isEmpty() || (s.getBranchId() != null && scope.contains(s.getBranchId())))) {
+                notificationService.notify(m.getUserId(), "OFFER", message);
+            }
+        }
     }
 
     @Transactional

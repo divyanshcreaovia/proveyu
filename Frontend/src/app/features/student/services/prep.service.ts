@@ -157,6 +157,8 @@ export class PrepService {
   // ---------------------------------------------------------------- college placement team: tests for its own students
   collegeList(): Observable<AdminTest[]> { return this.http.get<ApiResponse<AdminTest[]>>(api(C)).pipe(map(r => r.data)); }
   collegeUpload(file: File): Observable<AdminTest> { return this.http.post<ApiResponse<AdminTest>>(api(C), FileService.form(file)).pipe(map(r => r.data)); }
+  collegeUploadExcel(file: File): Observable<AdminTest> { return this.http.post<ApiResponse<AdminTest>>(api(`${C}/excel`), FileService.form(file)).pipe(map(r => r.data)); }
+  collegeExcelTemplate(): Observable<void> { return this.files.download(`${C}/excel-template`, {}, 'test-template.xlsx'); }
   collegePublish(id: string, published: boolean): Observable<AdminTest> {
     return this.http.patch<ApiResponse<AdminTest>>(api(`${C}/${id}/publish`), { published }).pipe(map(r => r.data));
   }

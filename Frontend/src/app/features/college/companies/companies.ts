@@ -42,7 +42,8 @@ import { Skeleton } from '../../../shared/ui/states';
       emptyText="Add recruiters that visit your campus to start creating drives." />
     <ng-template #cellTpl let-row let-col="col">
       @switch (col.key) {
-        @case ('name') { <div class="fw-semibold">{{ row.name }}</div><div class="small text-body-secondary">{{ row.industry ?? '' }}</div> }
+        @case ('name') { <div class="fw-semibold">{{ row.name }}</div><div class="small text-body-secondary">{{ row.industry ?? '' }}</div>
+          @if (row.nextFollowUp) { <div class="small" [class.text-danger]="due(row.nextFollowUp)"><i class="bi bi-alarm"></i> Follow up {{ row.nextFollowUp | date: 'd MMM' }}</div> } }
         @case ('mouStatus') { <pm-status [value]="row.mouStatus" /> }
         @case ('avgRating') { @if (row.avgRating) { <span class="text-warning"><i class="bi bi-star-fill"></i></span> {{ row.avgRating }} } @else { - } }
         @case ('contact') { <span class="small">{{ row.primaryContactName ?? '-' }}</span> }
@@ -101,6 +102,15 @@ import { Skeleton } from '../../../shared/ui/states';
             <button class="btn btn-sm btn-outline-primary" (click)="invite(d)"><i class="bi bi-envelope"></i> Invite to PROVEYU</button>
           </div>
         }
+        <h3 class="h6 mt-2">Next follow-up</h3>
+        @if (college.canWrite()) {
+          <div class="row g-2 mb-3">
+            <div class="col-sm-4"><input type="date" class="form-control form-control-sm" aria-label="Follow-up date" [(ngModel)]="followDate" /></div>
+            <div class="col-sm-8"><input class="form-control form-control-sm" aria-label="Follow-up note" maxlength="500" placeholder="e.g. Ask HR for this year's drive dates" [(ngModel)]="followNote" /></div>
+            <div class="col-12 text-end">@if (d.company.nextFollowUp) { <button type="button" class="btn btn-sm btn-link" (click)="saveFollowUp(null)">Done / clear</button> }
+              <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="!followDate" (click)="saveFollowUp(followDate)">Save reminder</button></div>
+          </div>
+        } @else { <p class="small text-body-secondary">{{ d.company.nextFollowUp ? (d.company.nextFollowUp | date: 'mediumDate') + ' · ' + (d.company.followUpNote ?? '') : 'None set.' }}</p> }
         <h3 class="h6 mt-2">Contact persons</h3>
         @for (c of d.contacts; track c.id) {
           <div class="d-flex justify-content-between small border-bottom py-2">
@@ -164,6 +174,15 @@ export class Companies implements OnInit {
   recruiters = signal<RecruiterOption[]>([]); linkedName = signal('');
   contact = { name: '', designation: '', email: '', phone: '', primaryContact: false };
   rating = 0; comment = '';
+  followDate = ''; followNote = '';
+  due(date: string): boolean { return date <= new Date().toLocaleDateString('en-CA'); }
+  saveFollowUp(date: string | null): void {
+    const id = this.detailId()!;
+    this.svc.followUp(id, date, date ? this.followNote.trim() || null : null).subscribe(() => {
+      this.toast.success(date ? 'Follow-up saved. It shows on the dashboard when due.' : 'Follow-up cleared');
+      this.show(id); this.reload();
+    });
+  }
   search$ = new Subject<void>();
   rec$ = new Subject<string>();
   form = inject(FormBuilder).group({
@@ -186,7 +205,10 @@ export class Companies implements OnInit {
       error: () => this.loading.set(false),
     });
   }
-  show(id: string): void { this.detailId.set(id); this.detail.set(null); this.svc.get(id).subscribe(d => this.detail.set(d)); }
+  show(id: string): void {
+    this.detailId.set(id); this.detail.set(null);
+    this.svc.get(id).subscribe(d => { this.followDate = d.company.nextFollowUp ?? ''; this.followNote = d.company.followUpNote ?? ''; this.detail.set(d); });
+  }
   openForm(c: Company | null): void {
     this.editing.set(c);
     this.recruiters.set([]);

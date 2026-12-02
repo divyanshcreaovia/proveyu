@@ -76,9 +76,10 @@ public class AnalyticsService {
                 .filter(a -> sc.studentIds().contains(a.getStudentId())).toList();
         Set<UUID> registered = apps.stream().filter(a -> a.getStatus() != ApplicationStatus.WITHDRAWN).map(CollegeApplication::getStudentId).collect(Collectors.toSet());
 
-        // per-student best CTC among active offers
+        // per-student best CTC among accepted / joined offers: an offer the student has not answered yet is not a placement
         Map<UUID, BigDecimal> best = new HashMap<>();
-        active.forEach(o -> best.merge(o.getStudentId(), o.getCtcLpa(), BigDecimal::max));
+        active.stream().filter(o -> o.getStatus() == OfferStatus.ACCEPTED || o.getStatus() == OfferStatus.JOINED)
+                .forEach(o -> best.merge(o.getStudentId(), o.getCtcLpa(), BigDecimal::max));
         List<BigDecimal> ctcs = best.values().stream().sorted().toList();
         BigDecimal avg = ctcs.isEmpty() ? null : ctcs.stream().reduce(BigDecimal.ZERO, BigDecimal::add).divide(BigDecimal.valueOf(ctcs.size()), 2, RoundingMode.HALF_UP);
         BigDecimal median = median(ctcs);

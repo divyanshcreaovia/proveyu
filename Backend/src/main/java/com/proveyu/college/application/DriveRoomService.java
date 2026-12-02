@@ -1,5 +1,6 @@
 package com.proveyu.college.application;
 
+import com.proveyu.college.security.DriveAccess;
 import com.proveyu.auth.application.AuthService;
 import com.proveyu.auth.domain.Role;
 import com.proveyu.auth.domain.User;
@@ -83,6 +84,7 @@ public class DriveRoomService {
     @Transactional
     public RecruiterAccessResponse invite(CollegeContext ctx, UUID driveId, RecruiterInviteRequest r) {
         CollegeDrive drive = directory.drive(ctx.collegeId(), driveId);
+        DriveAccess.require(ctx, drive);
         if (drive.getDeletedAt() != null) throw CollegeDirectory.notFound("Drive");
         String email = AuthService.normalizeEmail(r.email());
         userRepository.findByEmail(email).filter(u -> u.getRole() != Role.RECRUITER).ifPresent(u -> {
@@ -111,6 +113,7 @@ public class DriveRoomService {
 
     @Transactional
     public RecruiterAccessResponse resend(CollegeContext ctx, UUID driveId, UUID accessId) {
+        DriveAccess.require(ctx, directory.drive(ctx.collegeId(), driveId));
         DriveRecruiter a = access(ctx, driveId, accessId);
         if (a.getStatus() != DriveRecruiter.Status.INVITED) throw new DomainException("Invitation is no longer pending", HttpStatus.CONFLICT, "INVITE_CLOSED");
         String raw = issueToken(a);
@@ -121,6 +124,7 @@ public class DriveRoomService {
 
     @Transactional
     public RecruiterAccessResponse update(CollegeContext ctx, UUID driveId, UUID accessId, RecruiterAccessUpdate r) {
+        DriveAccess.require(ctx, directory.drive(ctx.collegeId(), driveId));
         DriveRecruiter a = access(ctx, driveId, accessId);
         a.setShareDetails(r.shareDetails());
         accessRepository.save(a);
@@ -130,6 +134,7 @@ public class DriveRoomService {
 
     @Transactional
     public RecruiterAccessResponse revoke(CollegeContext ctx, UUID driveId, UUID accessId) {
+        DriveAccess.require(ctx, directory.drive(ctx.collegeId(), driveId));
         DriveRecruiter a = access(ctx, driveId, accessId);
         a.setStatus(DriveRecruiter.Status.REVOKED);
         a.setTokenHash(null);
@@ -142,8 +147,15 @@ public class DriveRoomService {
     @Transactional(readOnly = true)
     public List<ScorecardResponse> scorecardsForCollege(CollegeContext ctx, UUID roundId) {
         directory.round(ctx.collegeId(), roundId);
-        return scorecardRepository.findAllByCollegeIdAndRoundIdOrderByUpdatedAtDesc(ctx.collegeId(), roundId).stream()
-                .map(s -> toScorecard(s, null)).toList();
+        var cards = scorecardRepository.findAllByCollegeIdAndRoundIdOrderByUpdatedAtDesc(ctx.collegeId(), roundId);
+        if (!ctx.branchScope().isEmpty() && !cards.isEmpty()) {
+            var apps = applicationRepository.findAllByIdInAndCollegeId(cards.stream().map(RoundScorecard::getApplicationId).toList(), ctx.collegeId());
+            var students = directory.students(ctx.collegeId(), apps.stream().map(CollegeApplication::getStudentId).collect(Collectors.toSet()));
+            Set<UUID> mine = apps.stream().filter(a -> students.containsKey(a.getStudentId()) && ctx.canAccessBranch(students.get(a.getStudentId()).getBranchId()))
+                    .map(CollegeApplication::getId).collect(Collectors.toSet());
+            cards = cards.stream().filter(c -> mine.contains(c.getApplicationId())).toList();
+        }
+        return cards.stream().map(s -> toScorecard(s, null)).toList();
     }
 
     // ================================================================== invitation (public)

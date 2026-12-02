@@ -1,5 +1,6 @@
 package com.proveyu.college.web;
 
+import com.proveyu.college.application.BulkActionService;
 import com.proveyu.college.application.CollegeFileService;
 import com.proveyu.college.application.StudentImportService;
 import com.proveyu.college.application.StudentService;
@@ -38,10 +39,28 @@ public class CollegeStudentController {
     private final StudentImportService importService;
     private final TabularExporter exporter;
     private final CollegeFileService fileService;
+    private final BulkActionService bulkActions;
+
+    public record BulkStudentRequest(@jakarta.validation.constraints.NotEmpty @jakarta.validation.constraints.Size(max = 2000) java.util.List<java.util.UUID> studentIds,
+                                     @jakarta.validation.constraints.NotNull BulkActionService.StudentAction action,
+                                     com.proveyu.college.domain.CollegeEnums.StudentStatus status,
+                                     @jakarta.validation.constraints.Size(max = 500) String reason) {}
+
+    @io.swagger.v3.oas.annotations.Operation(summary = "Change status, move to trash or restore many students")
+    @org.springframework.web.bind.annotation.PostMapping("/bulk")
+    @org.springframework.security.access.prepost.PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
+    public com.proveyu.shared.response.ApiResponse<com.proveyu.college.application.dto.DriveDtos.BulkResult> bulk(
+            com.proveyu.college.security.CollegeContext ctx, @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody BulkStudentRequest r) {
+        StatusChangeRequest change = null;
+        if (r.action() == BulkActionService.StudentAction.STATUS && r.status() != null && r.reason() != null && !r.reason().isBlank()) {
+            change = new StatusChangeRequest(r.status(), r.reason().trim());
+        }
+        return com.proveyu.shared.response.ApiResponse.success(bulkActions.students(ctx, r.studentIds(), r.action(), change), "Students updated");
+    }
 
     private static StudentFilter filter(String q, Integer batchYear, UUID branchId, BigDecimal minCgpa, BigDecimal maxCgpa, Integer maxBacklogs,
-                                        StudentStatus status, Boolean placed, String skill, boolean deleted) {
-        return new StudentFilter(q, batchYear, branchId, minCgpa, maxCgpa, maxBacklogs, status, placed, skill, deleted);
+                                        StudentStatus status, Boolean placed, String skill, boolean deleted, boolean missingResume) {
+        return new StudentFilter(q, batchYear, branchId, minCgpa, maxCgpa, maxBacklogs, status, placed, skill, deleted, missingResume);
     }
 
     @Operation(summary = "Search students (server-side pagination, sorting and filters)")
@@ -53,9 +72,10 @@ public class CollegeStudentController {
             @RequestParam(required = false) BigDecimal maxCgpa, @RequestParam(required = false) Integer maxBacklogs,
             @RequestParam(required = false) StudentStatus status, @RequestParam(required = false) Boolean placed,
             @RequestParam(required = false) String skill, @RequestParam(defaultValue = "false") boolean deleted,
+            @RequestParam(defaultValue = "false") boolean missingResume,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "rollNumber") String sort, @RequestParam(defaultValue = "asc") String dir) {
-        return ApiResponse.success(studentService.page(ctx, filter(q, batchYear, branchId, minCgpa, maxCgpa, maxBacklogs, status, placed, skill, deleted),
+        return ApiResponse.success(studentService.page(ctx, filter(q, batchYear, branchId, minCgpa, maxCgpa, maxBacklogs, status, placed, skill, deleted, missingResume),
                 page, size, sort, dir));
     }
 
@@ -67,8 +87,8 @@ public class CollegeStudentController {
             @RequestParam(required = false) UUID branchId, @RequestParam(required = false) BigDecimal minCgpa,
             @RequestParam(required = false) BigDecimal maxCgpa, @RequestParam(required = false) Integer maxBacklogs,
             @RequestParam(required = false) StudentStatus status, @RequestParam(required = false) Boolean placed,
-            @RequestParam(required = false) String skill) {
-        var rows = studentService.all(ctx, filter(q, batchYear, branchId, minCgpa, maxCgpa, maxBacklogs, status, placed, skill, false));
+            @RequestParam(required = false) String skill, @RequestParam(defaultValue = "false") boolean missingResume) {
+        var rows = studentService.all(ctx, filter(q, batchYear, branchId, minCgpa, maxCgpa, maxBacklogs, status, placed, skill, false, missingResume));
         List<List<Object>> data = new ArrayList<>();
         rows.forEach(s -> data.add(List.of(s.rollNumber(), s.fullName(), s.email(), nz(s.phone()), nz(s.branchCode()), s.batchYear(),
                 s.cgpa() == null ? "" : s.cgpa(), s.activeBacklogs(), s.status().name(), s.highestCtcLpa() == null ? "" : s.highestCtcLpa(),

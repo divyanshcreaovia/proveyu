@@ -17,6 +17,9 @@ export class ReportService {
   download(type: string, format: 'xlsx' | 'csv' | 'pdf', batchYear?: number | null, driveId?: string | null): Observable<void> {
     return this.files.download(`/api/v1/college/reports/${type}`, { format, batchYear, driveId }, `${type}.${format}`);
   }
+  pack(batchYear?: number | null): Observable<void> {
+    return this.files.download('/api/v1/college/reports/pack', { batchYear }, 'accreditation-pack.xlsx');
+  }
   schedules(): Observable<ReportSchedule[]> { return this.http.get<ApiResponse<ReportSchedule[]>>(api('/api/v1/college/report-schedules')).pipe(map(r => r.data)); }
   schedule(b: { reportType: string; format: ReportFormat; frequency: ReportFrequency; recipients: string }): Observable<ReportSchedule> {
     return this.http.post<ApiResponse<ReportSchedule>>(api('/api/v1/college/report-schedules'), b).pipe(map(r => r.data));

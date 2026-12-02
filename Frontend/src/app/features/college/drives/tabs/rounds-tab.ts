@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RoundService } from '../../services/round.service';
@@ -10,11 +10,13 @@ import { Drive, Round, RoundResultRow, RoundResultValue, RoundType } from '../..
 import { StatusBadge } from '../../../../shared/ui/status-badge';
 import { EmptyState } from '../../../../shared/ui/states';
 import { FileUpload } from '../../../../shared/ui/file-upload';
+import { BulkBar } from '../../bulk/bulk-bar';
+import { matchRolls } from '../../bulk/bulk';
 
 /** Configure rounds, start them, record results (inline or upload) and complete with auto-advance. */
 @Component({
   selector: 'pm-rounds-tab',
-  imports: [FormsModule, DatePipe, StatusBadge, EmptyState, FileUpload],
+  imports: [FormsModule, DatePipe, StatusBadge, EmptyState, FileUpload, BulkBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="row g-3">
@@ -31,7 +33,7 @@ import { FileUpload } from '../../../../shared/ui/file-upload';
                   <small class="d-block">@for (c of entries(r); track c[0]) { <span class="me-2">{{ c[0] }} {{ c[1] }}</span> }</small></span>
                 <pm-status [value]="r.status" />
               </button>
-              @if (college.canWrite() && r.status === 'PENDING') {
+              @if (manages() && r.status === 'PENDING') {
                 <div class="btn-group btn-group-sm mt-1">
                   <button class="btn btn-outline-secondary" [disabled]="i === 0 || !allPending()" (click)="move(i, -1)" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
                   <button class="btn btn-outline-secondary" [disabled]="i === rounds().length - 1 || !allPending()" (click)="move(i, 1)" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
@@ -41,7 +43,7 @@ import { FileUpload } from '../../../../shared/ui/file-upload';
               }
             </div>
           } @empty { <pm-empty-state icon="bi-diagram-3" title="No rounds configured" /> }
-          @if (college.canWrite() && drive().status !== 'COMPLETED' && drive().status !== 'CANCELLED') {
+          @if (manages() && drive().status !== 'COMPLETED' && drive().status !== 'CANCELLED') {
             <form class="border-top pt-3 mt-2" (ngSubmit)="add()">
               <label class="form-label small fw-semibold" for="rt-name">Add round</label>
               <input id="rt-name" class="form-control form-control-sm mb-2" placeholder="Round name" [(ngModel)]="newName" name="n" required />
@@ -65,16 +67,30 @@ import { FileUpload } from '../../../../shared/ui/file-upload';
                 <div class="d-flex gap-2 flex-wrap">
                   <button class="btn btn-sm btn-outline-success" (click)="setAll('PASS')">All pass</button>
                   <button class="btn btn-sm btn-outline-primary" [disabled]="!dirty()" (click)="save()">Save results</button>
-                  <button class="btn btn-sm btn-success" (click)="complete(r)">Complete & advance</button>
+                  @if (manages()) { <button class="btn btn-sm btn-success" (click)="complete(r)">Complete & advance</button> }
                 </div>
               }
             </div>
             @if (r.status === 'PENDING') { <div class="alert alert-light border small">Start this round to load participants (round 1 takes all SHORTLISTED applicants; later rounds take those who passed the previous round).</div> }
             @if (results().length) {
+              <input type="search" class="form-control form-control-sm mb-2" style="max-width: 280px" placeholder="Search name or roll no"
+                aria-label="Search participants" [ngModel]="find()" (ngModelChange)="find.set($event)" />
+              @if (editable()) {
+                <pm-bulk-bar [count]="ticked().size" [total]="shown().length" [skipped]="missing()" (selectAll)="tickShown()" (cleared)="untick()" (rolls)="tickRolls($event)">
+                  <span class="small text-body-secondary align-self-center">Mark selected:</span>
+                  <button class="btn btn-sm btn-outline-success" [disabled]="!ticked().size" (click)="setTicked('PASS')">Pass</button>
+                  <button class="btn btn-sm btn-outline-danger" [disabled]="!ticked().size" (click)="setTicked('FAIL')">Fail</button>
+                  <button class="btn btn-sm btn-outline-secondary" [disabled]="!ticked().size" (click)="setTicked('ABSENT')">Absent</button>
+                  <button class="btn btn-sm btn-outline-warning" [disabled]="!ticked().size" (click)="setTicked('HOLD')">Hold</button>
+                  <button class="btn btn-sm btn-link" [disabled]="!pendingCount()" (click)="failPending()">Fail all still pending ({{ pendingCount() }})</button>
+                </pm-bulk-bar>
+              }
               <div class="table-responsive"><table class="table table-sm align-middle small">
-                <thead><tr><th>Student</th><th>Result</th><th class="d-none d-md-table-cell">Score</th><th class="d-none d-md-table-cell">Remarks</th></tr></thead>
-                <tbody>@for (x of results(); track x.applicationId) {
-                  <tr><td><strong>{{ x.studentName }}</strong><br><span class="text-body-secondary">{{ x.rollNumber }} · {{ x.branchCode }}</span></td>
+                <thead><tr>@if (editable()) { <th style="width: 2rem"><span class="visually-hidden">Select</span></th> }<th>Student</th><th>Result</th><th class="d-none d-md-table-cell">Score</th><th class="d-none d-md-table-cell">Remarks</th></tr></thead>
+                <tbody>@for (x of shown(); track x.applicationId) {
+                  <tr>@if (editable()) { <td><input type="checkbox" class="form-check-input" [attr.aria-label]="'Select ' + x.studentName"
+                        [checked]="ticked().has(x.applicationId)" (change)="tick(x.applicationId)" /></td> }
+                    <td><strong>{{ x.studentName }}</strong><br><span class="text-body-secondary">{{ x.rollNumber }} · {{ x.branchCode }}</span></td>
                     <td>@if (editable()) {
                         <select class="form-select form-select-sm" [attr.aria-label]="'Result for ' + x.studentName" [(ngModel)]="x.result" (change)="dirty.set(true)">
                           @for (v of values; track v) { <option [value]="v">{{ v }}</option> }</select>
@@ -115,6 +131,14 @@ export class RoundsTab implements OnInit {
   results = signal<RoundResultRow[]>([]);
   dirty = signal(false);
   newName = ''; newType: RoundType = 'TECHNICAL'; newAt = '';
+  find = signal('');
+  ticked = signal<ReadonlySet<string>>(new Set());
+  missing = signal<string[]>([]);
+  shown = computed(() => {
+    const q = this.find().trim().toLowerCase();
+    return q ? this.results().filter(r => r.studentName.toLowerCase().includes(q) || r.rollNumber.toLowerCase().includes(q)) : this.results();
+  });
+  pendingCount = computed(() => this.results().filter(r => r.result === 'PENDING').length);
 
   ngOnInit(): void { this.loadRounds(); }
   entries(r: Round): [string, number][] { return Object.entries(r.resultCounts); }
@@ -131,6 +155,7 @@ export class RoundsTab implements OnInit {
   select(r: Round): void {
     this.sel.set(r);
     this.dirty.set(false);
+    this.untick(); this.find.set('');
     this.svc.results(r.id).subscribe(x => this.results.set(x));
   }
   add(): void {
@@ -149,6 +174,28 @@ export class RoundsTab implements OnInit {
   async start(r: Round): Promise<void> {
     const ok = await this.confirm.ask({ title: `Start ${r.name}?`, message: 'Participants are notified that they are shortlisted for this round.' });
     if (ok.ok) this.svc.start(r.id).subscribe(x => { this.toast.success('Round started'); this.loadRounds(x.id); this.changed.emit(); });
+  }
+  /** Starting, completing and editing rounds act on the whole drive. */
+  manages(): boolean { return this.college.canWrite() && this.drive().canManage !== false; }
+  tick(id: string): void { this.ticked.update(s => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; }); }
+  tickShown(): void { this.ticked.set(new Set(this.shown().map(r => r.applicationId))); }
+  untick(): void { this.ticked.set(new Set()); this.missing.set([]); }
+  tickRolls(rolls: string[]): void {
+    const { found, missing } = matchRolls(this.results(), rolls, r => r.rollNumber);
+    this.ticked.set(new Set(found.map(r => r.applicationId)));
+    this.missing.set(missing.map(r => `${r}: not in this round`));
+    this.toast.info(`${found.length} of ${rolls.length} selected`);
+  }
+  setTicked(v: RoundResultValue): void {
+    const ids = this.ticked();
+    this.results.update(rows => rows.map(r => ids.has(r.applicationId) ? { ...r, result: v } : r));
+    this.dirty.set(true);
+    this.untick();
+    this.toast.info(`Marked ${ids.size} as ${v.toLowerCase()}. Press Save results to keep it.`);
+  }
+  failPending(): void {
+    this.results.update(rows => rows.map(r => r.result === 'PENDING' ? { ...r, result: 'FAIL' as RoundResultValue } : r));
+    this.dirty.set(true);
   }
   setAll(v: RoundResultValue): void { this.results.update(rows => rows.map(r => ({ ...r, result: v }))); this.dirty.set(true); }
   save(): void {

@@ -1,5 +1,6 @@
 package com.proveyu.college.application;
 
+import com.proveyu.college.security.DriveAccess;
 import com.proveyu.auth.domain.User;
 import com.proveyu.auth.infrastructure.UserRepository;
 import com.proveyu.college.application.dto.CompanyDtos.*;
@@ -109,7 +110,18 @@ public class CompanyService {
     }
 
     @Transactional
+    public void followUp(CollegeContext ctx, UUID id, FollowUpRequest r) {
+        CollegeCompany c = directory.company(ctx.collegeId(), id);
+        c.setNextFollowUp(r.date());
+        c.setFollowUpNote(r.date() == null || r.note() == null || r.note().isBlank() ? null : r.note().trim());
+        companyRepository.save(c);
+        auditService.log(ctx, "COMPANY_FOLLOW_UP", "COMPANY", id,
+                r.date() == null ? "Cleared follow-up for " + c.getName() : "Follow up with " + c.getName() + " on " + r.date(), c.getFollowUpNote());
+    }
+
+    @Transactional
     public void softDelete(CollegeContext ctx, UUID id) {
+        DriveAccess.requireAllBranches(ctx, "Removing a company");
         CollegeCompany c = directory.company(ctx.collegeId(), id);
         if (c.getDeletedAt() != null) throw new DomainException("This company is already in the trash", HttpStatus.CONFLICT, "ALREADY_DELETED");
         if (driveRepository.findAll().stream().anyMatch(d -> ctx.collegeId().equals(d.getCollegeId()) && id.equals(d.getCompanyId()) && d.getDeletedAt() == null
@@ -123,6 +135,7 @@ public class CompanyService {
 
     @Transactional
     public CompanyResponse restore(CollegeContext ctx, UUID id) {
+        DriveAccess.requireAllBranches(ctx, "Restoring a company");
         CollegeCompany c = directory.company(ctx.collegeId(), id);
         if (c.getDeletedAt() == null) throw new DomainException("This company is not in the trash", HttpStatus.CONFLICT, "NOT_DELETED");
         c.setDeletedAt(null);
@@ -248,7 +261,7 @@ public class CompanyService {
                 c.getLinkedRecruiterId(), c.getLinkedRecruiterId() == null ? null : s.recruiterNames().get(c.getLinkedRecruiterId()), c.getNotes(),
                 s.drives().getOrDefault(c.getId(), 0L).intValue(), s.offers().getOrDefault(c.getId(), 0L).intValue(),
                 avg == null ? null : Math.round(avg * 10) / 10.0, pc == null ? null : pc.getName(), pc == null ? null : pc.getEmail(),
-                c.getDeletedAt() != null, c.getCreatedAt());
+                c.getDeletedAt() != null, c.getCreatedAt(), c.getNextFollowUp(), c.getFollowUpNote());
     }
 
     private void apply(CollegeCompany c, CompanyRequest r) {

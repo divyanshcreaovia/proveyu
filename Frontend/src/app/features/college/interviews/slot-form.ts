@@ -33,6 +33,10 @@ const local = (iso?: string) => { if (!iso) return ''; const d = new Date(iso); 
             <input id="sl-dur" type="number" min="5" class="form-control" [(ngModel)]="m.duration" name="dur" /></div>
           <div class="col-md-3"><label class="form-label small fw-semibold" for="sl-gap">Gap (min)</label>
             <input id="sl-gap" type="number" min="0" class="form-control" [(ngModel)]="m.gap" name="gap" /></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold" for="sl-lanes">Panels interviewing at the same time</label>
+            <input id="sl-lanes" type="number" min="1" max="20" class="form-control" [(ngModel)]="m.panels" name="panels" />
+            @if (m.panels > 1) { <div class="form-text">Panels are named {{ m.panelName || 'Panel' }} 1 to {{ m.panels }}. Rooms: one per panel, comma separated, or empty.</div> }
+            <div class="form-text">{{ finishText() }}</div></div>
         } @else {
           <div class="col-md-6"><label class="form-label small fw-semibold" for="sl-end">Ends *</label>
             <input id="sl-end" type="datetime-local" class="form-control" [(ngModel)]="m.end" name="end" required (change)="check()" /></div>
@@ -69,7 +73,7 @@ export class SlotForm {
   conflicts = signal<Conflict[]>([]);
   skipped = signal<string[]>([]);
   busy = signal(false);
-  m = { applicationId: '', roundId: '', start: '', end: '', duration: 30, gap: 5, panelName: '', panelMembers: '', room: '', meetingLink: '' };
+  m = { applicationId: '', roundId: '', start: '', end: '', duration: 30, gap: 5, panels: 1, panelName: '', panelMembers: '', room: '', meetingLink: '' };
 
   constructor() {
     effect(() => {
@@ -77,10 +81,18 @@ export class SlotForm {
       const s = this.slot();
       this.conflicts.set([]); this.skipped.set([]);
       const ongoing = this.rounds().find(r => r.status === 'ONGOING');
-      this.m = s ? { applicationId: s.applicationId, roundId: s.roundId ?? '', start: local(s.startsAt), end: local(s.endsAt), duration: 30, gap: 5,
+      this.m = s ? { applicationId: s.applicationId, roundId: s.roundId ?? '', start: local(s.startsAt), end: local(s.endsAt), duration: 30, gap: 5, panels: 1,
           panelName: s.panelName ?? '', panelMembers: s.panelMembers ?? '', room: s.room ?? '', meetingLink: s.meetingLink ?? '' }
-        : { applicationId: '', roundId: ongoing?.id ?? '', start: '', end: '', duration: 30, gap: 5, panelName: '', panelMembers: '', room: '', meetingLink: '' };
+        : { applicationId: '', roundId: ongoing?.id ?? '', start: '', end: '', duration: 30, gap: 5, panels: 1, panelName: '', panelMembers: '', room: '', meetingLink: '' };
     });
+  }
+
+  /** When the last of the bulk interviews would end. */
+  finishText(): string {
+    if (!this.m.start || !this.applicants().length || !(this.m.duration > 0)) return '';
+    const rounds = Math.ceil(this.applicants().length / Math.max(1, this.m.panels || 1));
+    const end = new Date(new Date(this.m.start).getTime() + (rounds * this.m.duration + (rounds - 1) * (this.m.gap || 0)) * 60000);
+    return `Last interview ends ${end.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`;
   }
 
   autoEnd(): void {
@@ -107,7 +119,7 @@ export class SlotForm {
     if (this.bulk()) {
       this.svc.bulk({ driveId: this.driveId(), roundId: this.m.roundId || null, applicationIds: this.applicants().map(a => a.id), startAt: new Date(this.m.start).toISOString(),
         durationMinutes: this.m.duration, gapMinutes: this.m.gap, panelName: this.m.panelName || null, panelMembers: this.m.panelMembers || null,
-        room: this.m.room || null, meetingLink: this.m.meetingLink || null }).subscribe({
+        room: this.m.room || null, meetingLink: this.m.meetingLink || null, parallelPanels: this.m.panels || 1 }).subscribe({
         next: r => { this.busy.set(false); this.toast.success(`${r.created.length} scheduled`); if (r.skipped.length) { this.skipped.set(r.skipped); } else this.saved.emit(); },
         error: fail,
       });

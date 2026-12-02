@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { InterviewScheduleService, canRemind } from '../services/interview-schedule.service';
+import { PlacementDriveService } from '../services/placement-drive.service';
+import { Drive } from '../../../core/models/college.models';
+import { CollegeService } from '../services/college.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Slot } from '../../../core/models/college.models';
 import { StatusBadge } from '../../../shared/ui/status-badge';
@@ -46,6 +49,9 @@ export function byCompany(slots: Slot[]): CompanyDay[] {
       @for (day of days(); track day.key) {
         <div class="pm-cal-day" [class.pm-cal-out]="!day.inMonth" [class.pm-cal-today]="day.today" role="gridcell" [attr.aria-label]="day.date | date: 'fullDate'">
           <div class="pm-cal-num"><span class="d-md-none">{{ day.date | date: 'EEE' }} </span>{{ day.date | date: 'd' }}</div>
+          @for (dr of drivesOn(day.date); track dr.id) {
+            <a class="pm-cal-drive" [routerLink]="['/college/drives', dr.id]" [attr.title]="'Drive date: ' + dr.title"><i class="bi bi-briefcase"></i> {{ dr.companyName ?? dr.title }}</a>
+          }
           @for (c of day.companies; track c.name) {
             <button type="button" class="pm-cal-ev pm-cal-{{ c.status }}" (click)="open(day.key, c.name)" [attr.title]="c.name + ' · ' + c.slots.length + ' student(s)'">
               <span class="pm-cal-co">{{ c.name }}</span><span class="pm-cal-count">{{ c.slots.length }}</span></button>
@@ -55,7 +61,13 @@ export function byCompany(slots: Slot[]): CompanyDay[] {
     </div>
     <pm-modal [open]="!!group()" size="xl" [title]="group() ? group()!.name + ' · ' + (group()!.date | date: 'fullDate') : ''" (closed)="sel.set(null)">
       @if (group(); as g) {
-        <p class="small text-body-secondary mb-2">{{ g.slots.length }} student(s)</p>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <span class="small text-body-secondary">{{ g.slots.length }} student(s)</span>
+          @if (college.canWrite() && remindable(g.slots).length > 1) {
+            <button type="button" class="btn btn-sm btn-primary" [disabled]="busy()" (click)="remindAll(g.slots)">
+              <i class="bi bi-bell"></i> Remind all {{ remindable(g.slots).length }}</button>
+          }
+        </div>
         <div class="table-responsive">
           <table class="table table-sm align-middle small mb-0">
             <thead><tr><th>Time</th><th>Student</th><th>Drive</th><th>Round / panel</th><th>Where</th><th>Status</th><th></th></tr></thead>
@@ -88,6 +100,8 @@ export function byCompany(slots: Slot[]): CompanyDay[] {
     .pm-cal-out { background: var(--bs-tertiary-bg); opacity: .6; }
     .pm-cal-today .pm-cal-num { background: #2563eb; color: #fff; border-radius: 999px; padding: 0 .4rem; align-self: flex-start; }
     .pm-cal-num { font-size: .75rem; font-weight: 600; }
+    .pm-cal-drive { display: block; font-size: .68rem; padding: 2px 6px; border-radius: 4px; border: 1px dashed var(--bs-border-color); color: inherit; text-decoration: none;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pm-cal-ev { all: unset; font-size: .7rem; padding: 1px 4px; border-radius: 4px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       background: rgba(37,99,235,.14); color: #1d4ed8; box-sizing: border-box; }
     .pm-cal-ev:focus-visible { outline: 2px solid #2563eb; }
@@ -100,6 +114,16 @@ export function byCompany(slots: Slot[]): CompanyDay[] {
 export class Interviews implements OnInit {
   private svc = inject(InterviewScheduleService);
   private toast = inject(ToastService);
+  college = inject(CollegeService);
+  busy = signal(false);
+  remindable(slots: Slot[]): Slot[] { return slots.filter(s => canRemind(s)); }
+  remindAll(slots: Slot[]): void {
+    this.busy.set(true);
+    this.svc.bulkAction(this.remindable(slots).map(s => s.id), 'REMIND').subscribe({
+      next: r => { this.busy.set(false); this.toast.success(`${r.updated} reminder(s) sent${r.skipped.length ? `, ${r.skipped.length} skipped` : ''}`); this.load(); },
+      error: () => this.busy.set(false),
+    });
+  }
   view = signal<'month' | 'week'>('month');
   anchor = signal(new Date());
   slots = signal<Slot[]>([]);
@@ -141,7 +165,15 @@ export class Interviews implements OnInit {
   });
 
   ngOnInit(): void { this.load(); }
-  load(): void { const { start, end } = this.range(); this.svc.calendar(start, end).subscribe(s => this.slots.set(s)); }
+  private drivesSvc = inject(PlacementDriveService);
+  driveDates = signal<Drive[]>([]);
+  drivesOn(date: Date): Drive[] { const day = date.toLocaleDateString('en-CA'); return this.driveDates().filter(d => d.driveDate === day); }
+  load(): void {
+    const { start, end } = this.range();
+    this.svc.calendar(start, end).subscribe(s => this.slots.set(s));
+    this.drivesSvc.list({ from: start.toLocaleDateString('en-CA'), to: end.toLocaleDateString('en-CA') }, 0, 200)
+      .subscribe(p => this.driveDates.set(p.content.filter(d => d.status !== 'CANCELLED')));
+  }
   shift(n: number): void {
     const a = new Date(this.anchor());
     if (this.view() === 'month') a.setMonth(a.getMonth() + n); else a.setDate(a.getDate() + 7 * n);

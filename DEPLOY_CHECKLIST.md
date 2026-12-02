@@ -24,9 +24,9 @@ Only ports 80 and 443 are open to the internet. MySQL, 8080 and Judge0 are never
 | What | File / value | Notes |
 |---|---|---|
 | Code | the latest commit on the branch you were given | build from a clean checkout |
-| Database, schema only | [finaluseddbschema.sql](finaluseddbschema.sql) | Flyway version **52**, 68 tables, no data (the platform admin is made by `ADMIN_BOOTSTRAP_*` on the first start) |
-| Database, schema + showcase data | [25nov/finaluseddbschema.sql](25nov/finaluseddbschema.sql) | the same 68 tables (Flyway version **52**) with the 20 mock tests and one complete college (LTCE); use it only to show the product |
-| Flyway baseline | `SPRING_FLYWAY_BASELINE_VERSION=52` | must equal the "Flyway version" written at the top of the file you loaded |
+| Database, schema only | [finaluseddbschema.sql](finaluseddbschema.sql) | Flyway version **54**, 68 tables, no data (the platform admin is made by `ADMIN_BOOTSTRAP_*` on the first start) |
+| Database, schema + showcase data | [25nov/finaluseddbschema.sql](25nov/finaluseddbschema.sql) | the same 68 tables (Flyway version **54**) with the 20 mock tests and one complete college (LTCE); use it only to show the product |
+| Flyway baseline | `SPRING_FLYWAY_BASELINE_VERSION=54` | must equal the "Flyway version" written at the top of the file you loaded |
 | Backend settings | [deploy/backend.env.production.example](deploy/backend.env.production.example) → `/etc/proveyu/backend.env` | fill in every empty value |
 | Backend service | [deploy/proveyu-backend.service](deploy/proveyu-backend.service) → `/etc/systemd/system/` | runs the jar as user `proveyu` |
 | Web server | [deploy/nginx-proveyu.conf](deploy/nginx-proveyu.conf) → `/etc/nginx/sites-available/proveyu` | replace `proveyu.example.com` with the real domain |
@@ -67,9 +67,9 @@ Create these yourself on the server (new values, never the development ones):
 - [ ] `CREATE DATABASE proveyufinaldb CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;`
 - [ ] App user `proveyu_app@127.0.0.1` with rights **on `proveyufinaldb` only**. Never use root.
 - [ ] Load the schema **into the empty database**, once: `mysql proveyufinaldb < finaluseddbschema.sql` (or `25nov/finaluseddbschema.sql` for the showcase data)
-- [ ] `SPRING_FLYWAY_BASELINE_VERSION=52` is in `/etc/proveyu/backend.env`.
+- [ ] `SPRING_FLYWAY_BASELINE_VERSION=54` is in `/etc/proveyu/backend.env`.
 
-How Flyway works here: the dump has no Flyway history, so on the first start Flyway records the database as version 52 and runs
+How Flyway works here: the dump has no Flyway history, so on the first start Flyway records the database as version 54 and runs
 nothing old. On every later start it runs only new files (`V53__...` and later) from `Backend/src/main/resources/db/migration`.
 The baseline matters only that first time; once `flyway_schema_history` exists it is ignored.
 

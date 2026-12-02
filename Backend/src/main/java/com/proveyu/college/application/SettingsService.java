@@ -235,4 +235,20 @@ public class SettingsService {
     public void resetTemplate(CollegeContext ctx, String key) {
         templateRepository.findByCollegeIdAndTemplateKey(ctx.collegeId(), key).ifPresent(templateRepository::delete);
     }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public MailSettings mail(CollegeContext ctx) {
+        var p = directory.profile(ctx.collegeId());
+        return new MailSettings(p.getMailFromName(), p.getMailReplyTo());
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public MailSettings updateMail(CollegeContext ctx, MailSettings r) {
+        var p = directory.profile(ctx.collegeId());
+        p.setMailFromName(r.fromName() == null || r.fromName().isBlank() ? null : r.fromName().trim());
+        p.setMailReplyTo(r.replyTo() == null || r.replyTo().isBlank() ? null : r.replyTo().trim());
+        profileRepository.save(p);
+        auditService.log(ctx, "MAIL_SETTINGS", "COLLEGE", ctx.collegeId(), "Changed the e-mail sender name / reply address", null);
+        return mail(ctx);
+    }
 }

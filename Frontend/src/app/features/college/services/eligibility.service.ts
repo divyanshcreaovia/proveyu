@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { api, ApiResponse, params } from '../../../core/api';
-import { EligibilityPreview, Override, OverrideAction } from '../../../core/models/college.models';
+import { BulkResult, EligibilityPreview, Override, OverrideAction } from '../../../core/models/college.models';
 
 @Injectable({ providedIn: 'root' })
 export class EligibilityService {
@@ -17,6 +17,9 @@ export class EligibilityService {
   }
   addOverride(driveId: string, studentId: string, action: OverrideAction, reason: string): Observable<Override> {
     return this.http.post<ApiResponse<Override>>(api(`/api/v1/college/drives/${driveId}/overrides`), { studentId, action, reason }).pipe(map(r => r.data));
+  }
+  bulkOverride(driveId: string, studentIds: string[], action: OverrideAction, reason: string): Observable<BulkResult> {
+    return this.http.post<ApiResponse<BulkResult>>(api(`/api/v1/college/drives/${driveId}/overrides/bulk`), { studentIds, action, reason }).pipe(map(r => r.data));
   }
   removeOverride(id: string): Observable<unknown> { return this.http.delete(api(`/api/v1/college/overrides/${id}`)); }
 }

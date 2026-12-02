@@ -109,7 +109,10 @@ def main():
     drive = data(call("POST", "/api/v1/college/drives", drive_req, tpo))["id"]
     check("draft drive hidden from students", not any(d["id"] == drive for d in data(call("GET", "/api/v1/college/student/drives", token=t1))))
     check("apply to draft rejected (409)", call("POST", f"/api/v1/college/student/drives/{drive}/apply", token=t1)[0] == 409)
-    check("coordinator can publish (WRITE)", call("POST", f"/api/v1/college/drives/{drive}/status", {"status": "PUBLISHED"}, coord)[0] == 200)
+    # the CSE-only coordinator may not publish a drive that is also open to ECE; the TPO does
+    check("branch-limited coordinator cannot publish a drive open to other branches (403)",
+          call("POST", f"/api/v1/college/drives/{drive}/status", {"status": "PUBLISHED"}, coord)[0] == 403)
+    check("TPO publishes", call("POST", f"/api/v1/college/drives/{drive}/status", {"status": "PUBLISHED"}, tpo)[0] == 200)
     sd = {n: next(d for d in data(call("GET", "/api/v1/college/student/drives", token=t)) if d["id"] == drive) for n, t in [("s1", t1), ("s2", t2), ("s3", t3)]}
     check("S1 (CSE 8.5) eligible + canApply", sd["s1"]["eligible"] and sd["s1"]["canApply"], sd["s1"])
     check("S2 (ECE 8.0) eligible", sd["s2"]["eligible"], sd["s2"])

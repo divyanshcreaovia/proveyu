@@ -7,6 +7,9 @@ import { Modal } from '../../../shared/ui/modal';
 import { StatusBadge } from '../../../shared/ui/status-badge';
 import { ToastService } from '../../../core/services/toast.service';
 import { CollegeService } from '../services/college.service';
+import { BulkBar } from '../bulk/bulk-bar';
+import { announceResult, runEach } from '../bulk/bulk';
+import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import {
   APP_STATUSES, AppStatus, CollegeNoc, CollegeView, NocStatus, OffCampusService, appStatusLabel, jobTypeLabel,
 } from '../../offcampus/off-campus.service';
@@ -19,7 +22,7 @@ type Tab = 'applications' | 'nocs';
  */
 @Component({
   selector: 'pm-college-off-campus',
-  imports: [DatePipe, FormsModule, RouterLink, EmptyState, Skeleton, Modal, StatusBadge],
+  imports: [DatePipe, FormsModule, RouterLink, EmptyState, Skeleton, Modal, StatusBadge, BulkBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (data(); as d) {
@@ -85,10 +88,17 @@ type Tab = 'applications' | 'nocs';
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <ul class="nav nav-pills small">
           @for (f of nocFilters; track f.label) {
-            <li class="nav-item"><button class="nav-link py-1 px-3" [class.active]="nocStatus() === f.key" (click)="nocStatus.set(f.key); loadNocs()">{{ f.label }}</button></li>
+            <li class="nav-item"><button class="nav-link py-1 px-3" [class.active]="nocStatus() === f.key" (click)="nocStatus.set(f.key); untick(); loadNocs()">{{ f.label }}</button></li>
           }
         </ul>
       </div>
+      @if (canWrite() && pendingNocs().length) {
+        <pm-bulk-bar [count]="ticked().size" [total]="pendingNocs().length" [busy]="bulkBusy()" [skipped]="skipped()" [rollPaste]="false"
+          (selectAll)="tickAll()" (cleared)="untick()">
+          <button class="btn btn-sm btn-success" [disabled]="!ticked().size" (click)="decideMany('APPROVED')">Approve selected</button>
+          <button class="btn btn-sm btn-outline-danger" [disabled]="!ticked().size" (click)="decideMany('REJECTED')">Reject selected</button>
+        </pm-bulk-bar>
+      }
       @if (!nocs()) { <pm-skeleton [rows]="5" /> } @else {
         <div class="table-responsive bg-body border rounded-3">
           <table class="table align-middle small mb-0">
@@ -96,7 +106,9 @@ type Tab = 'applications' | 'nocs';
             <tbody>
               @for (n of nocs()!; track n.id) {
                 <tr>
-                  <td><strong>{{ n.studentName }}</strong><br><span class="text-body-secondary">{{ n.rollNumber }} · {{ n.branch ?? '-' }} · {{ n.batchYear }}</span></td>
+                  <td>@if (canWrite() && n.status === 'PENDING') {
+                      <input type="checkbox" class="form-check-input me-2" [attr.aria-label]="'Select ' + n.studentName" [checked]="ticked().has(n.id)" (change)="tick(n.id)" /> }
+                    <strong>{{ n.studentName }}</strong><br><span class="text-body-secondary">{{ n.rollNumber }} · {{ n.branch ?? '-' }} · {{ n.batchYear }}</span></td>
                   <td>{{ n.companyName }}<br><span class="text-body-secondary">{{ n.roleTitle }} · {{ type(n.jobType) }}{{ n.offerCtcLpa ? ' · ' + n.offerCtcLpa + ' LPA' : '' }}</span>
                     @if (n.studentNote) { <br><span class="text-body-secondary fst-italic">"{{ n.studentNote }}"</span> }</td>
                   <td><button class="btn btn-link btn-sm p-0" (click)="svc.openCollegeNocFile(n.id, 'offer')"><i class="bi bi-file-earmark-text me-1"></i>View</button></td>
@@ -193,6 +205,40 @@ export class CollegeOffCampus implements OnInit {
   ctc = signal<number | null>(null);
   busy = signal(false);
   private timer?: ReturnType<typeof setTimeout>;
+  private confirm = inject(ConfirmService);
+  ticked = signal<ReadonlySet<string>>(new Set());
+  bulkBusy = signal('');
+  skipped = signal<string[]>([]);
+  pendingNocs(): CollegeNoc[] { return (this.nocs() ?? []).filter(n => n.status === 'PENDING'); }
+  tick(id: string): void { this.ticked.update(s => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; }); }
+  tickAll(): void { this.ticked.set(new Set(this.pendingNocs().map(n => n.id))); }
+  untick(): void { this.ticked.set(new Set()); this.skipped.set([]); }
+
+  /** Approving in bulk uses the generated NOC and the CTC the student's letter states; the odd one is opened singly. */
+  async decideMany(decision: 'APPROVED' | 'REJECTED'): Promise<void> {
+    const chosen = this.pendingNocs().filter(n => this.ticked().has(n.id));
+    const approve = decision === 'APPROVED';
+    const noCtc = approve ? chosen.filter(n => n.jobType !== 'INTERNSHIP' && !(n.offerCtcLpa! > 0)) : [];
+    const ready = chosen.filter(n => !noCtc.includes(n));
+    const left = noCtc.map(n => `${n.rollNumber}: no CTC on the request, open it and enter the CTC from the letter`);
+    if (!ready.length) { this.skipped.set(left); this.toast.warning('These need to be approved one by one'); return; }
+    const r = await this.confirm.ask({
+      title: `${approve ? 'Approve' : 'Reject'} ${ready.length} NOC request(s)?`, confirmText: approve ? 'Approve' : 'Reject', tone: approve ? 'primary' : 'danger',
+      message: approve ? 'A NOC on your letterhead is created for each. For job offers the CTC shown on the request is recorded and the student becomes Placed. Check the offer letters first.'
+        : 'Each student sees the reason.',
+      inputLabel: approve ? 'Remarks (optional, printed on the NOC)' : 'Reason', inputRequired: !approve });
+    if (!r.ok) return;
+    runEach(ready, n => this.svc.decideNoc(n.id, decision, r.value, null, approve && n.jobType !== 'INTERNSHIP' ? n.offerCtcLpa! : null),
+      n => n.rollNumber ?? n.studentName, (done, total) => this.bulkBusy.set(`${done} of ${total}…`)).subscribe(res => {
+        this.bulkBusy.set('');
+        const result = { updated: res.updated, skipped: [...left, ...res.skipped] };
+        announceResult(this.toast, result, approve ? 'NOC(s) issued' : 'request(s) rejected');
+        this.ticked.set(new Set());
+        this.skipped.set(result.skipped);
+        this.loadNocs();
+        this.load();
+      });
+  }
 
   ngOnInit(): void {
     this.load();

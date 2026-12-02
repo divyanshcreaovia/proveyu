@@ -1,5 +1,7 @@
 package com.proveyu.college.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import com.proveyu.college.application.BulkActionService;
 import com.proveyu.college.application.CampusInterviewService;
 import com.proveyu.college.application.dto.DriveDtos.*;
 import com.proveyu.college.security.CollegeAccess;
@@ -24,6 +26,11 @@ import java.util.UUID;
 public class CollegeInterviewController {
 
     private final CampusInterviewService campusInterviewService;
+    private final BulkActionService bulkActions;
+
+    public record BulkSlotActionRequest(@jakarta.validation.constraints.NotEmpty @jakarta.validation.constraints.Size(max = 2000) java.util.List<java.util.UUID> slotIds,
+                                        @jakarta.validation.constraints.NotNull BulkActionService.SlotAction action,
+                                        @jakarta.validation.constraints.Size(max = 300) String reason) {}
 
     @GetMapping
     @PreAuthorize(CollegeAccess.READ)
@@ -66,7 +73,14 @@ public class CollegeInterviewController {
     @PatchMapping("/{id}/status")
     @PreAuthorize(CollegeAccess.WRITE)
     public ApiResponse<SlotResponse> status(CollegeContext ctx, @PathVariable UUID id, @Valid @RequestBody SlotStatusRequest r) {
-        return ApiResponse.success(campusInterviewService.setStatus(ctx, id, r.status()), "Interview updated");
+        return ApiResponse.success(campusInterviewService.setStatus(ctx, id, r.status(), r.reason()), "Interview updated");
+    }
+
+    @Operation(summary = "Remind, complete, mark no-show or cancel many scheduled interviews")
+    @PostMapping("/bulk-action")
+    @PreAuthorize(CollegeAccess.WRITE)
+    public ApiResponse<BulkResult> bulkAction(CollegeContext ctx, @Valid @RequestBody BulkSlotActionRequest r) {
+        return ApiResponse.success(bulkActions.interviews(ctx, r.slotIds(), r.action(), r.reason()), "Interviews updated");
     }
 
     @PostMapping("/{id}/remind")

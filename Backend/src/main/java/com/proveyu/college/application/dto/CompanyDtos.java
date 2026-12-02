@@ -19,7 +19,10 @@ public final class CompanyDtos {
     public record CompanyResponse(UUID id, String name, String industry, String website, String hqLocation, MouStatus mouStatus,
                                   LocalDate mouExpiry, UUID linkedRecruiterId, String linkedRecruiterName, String notes,
                                   int drivesCount, int offersCount, Double avgRating, String primaryContactName, String primaryContactEmail,
-                                  boolean deleted, Instant createdAt) {}
+                                  boolean deleted, Instant createdAt, LocalDate nextFollowUp, String followUpNote) {}
+
+    /** An empty date clears the reminder. */
+    public record FollowUpRequest(LocalDate date, @Size(max = 500) String note) {}
 
     public record ContactRequest(@NotBlank @Size(max = 150) String name, @Size(max = 150) String designation,
                                  @Email @Size(max = 190) String email, @Pattern(regexp = "^[0-9+\\- ]{7,20}$", message = "Invalid phone") String phone,

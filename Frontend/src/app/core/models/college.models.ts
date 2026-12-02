@@ -55,6 +55,12 @@ export interface Me {
   collegeId: string; collegeName: string; approvalStatus: ApprovalStatus; approvalNote?: string; hasLogo: boolean; brandColor?: string;
 }
 
+export interface TodoPlace { name: string; count: number; link: string; }
+export interface TodoItem { key: string; label: string; count: number; link: string; places: TodoPlace[]; morePlaces: number; }
+export interface SetupStep { key: string; label: string; done: boolean; link: string; adminOnly: boolean; }
+export interface Todo { items: TodoItem[]; setup: SetupStep[]; }
+export interface MailSettings { fromName?: string | null; replyTo?: string | null; }
+
 // ---------------------------------------------------------------- settings
 export interface CollegeProfile {
   collegeId: string; collegeName: string; aicteCode: string; university?: string; city?: string; state?: string; emailDomain?: string;
@@ -86,7 +92,7 @@ export interface StudentRequest {
 }
 export interface StudentFilter {
   q?: string; batchYear?: number | null; branchId?: string | null; minCgpa?: number | null; maxCgpa?: number | null; maxBacklogs?: number | null;
-  status?: StudentStatus | null; placed?: boolean | null; skill?: string; deleted?: boolean;
+  status?: StudentStatus | null; placed?: boolean | null; skill?: string; deleted?: boolean; missingResume?: boolean;
 }
 export interface StudentDocument {
   id: string; docType: DocType; label?: string; fileId: string; fileName: string; contentType: string; sizeBytes: number;
@@ -118,6 +124,7 @@ export interface Company {
   id: string; name: string; industry?: string; website?: string; hqLocation?: string; mouStatus: MouStatus; mouExpiry?: string;
   linkedRecruiterId?: string; linkedRecruiterName?: string; notes?: string; drivesCount: number; offersCount: number; avgRating?: number;
   primaryContactName?: string; primaryContactEmail?: string; deleted: boolean; createdAt: string;
+  nextFollowUp?: string; followUpNote?: string;
 }
 export interface CompanyRequest {
   name: string; industry?: string | null; website?: string | null; hqLocation?: string | null; mouStatus?: MouStatus | null; mouExpiry?: string | null;
@@ -146,6 +153,8 @@ export interface Drive extends Omit<DriveRequest, 'eligibility'> {
   id: string; companyName?: string; tierName?: string; tierRank?: number; status: DriveStatus; eligibility: Eligibility; publishedAt?: string;
   deleted: boolean; createdAt: string; applicationCounts: Record<string, number>; roundsCount: number; offersCount: number; bondMonths: number;
   skills: string[];
+  /** False for a coordinator limited to branches when the drive is open to others. */
+  canManage?: boolean;
 }
 export interface EligibilityRow {
   studentId: string; rollNumber: string; name: string; branchCode?: string; batchYear: number; cgpa?: number; activeBacklogs: number;
@@ -219,10 +228,10 @@ export interface ReportSchedule {
 }
 
 // ---------------------------------------------------------------- communication / audit / search
-export interface AudienceFilter { batchYears?: number[]; branchIds?: string[]; statuses?: StudentStatus[]; placed?: boolean | null; driveId?: string | null; }
+export interface AudienceFilter { batchYears?: number[]; branchIds?: string[]; statuses?: StudentStatus[]; placed?: boolean | null; driveId?: string | null; studentIds?: string[] | null; }
 export interface Announcement {
   id: string; title: string; body: string; filter?: AudienceFilter; recipientCount: number; sendEmail: boolean; createdByName: string; createdAt: string;
-  readCount?: number;
+  readCount?: number; inPortal?: boolean; bell?: boolean;
 }
 export interface ChatContact { userId: string; name: string; type: 'TEAM' | 'RECRUITER' | 'STUDENT'; subtitle?: string; }
 export interface AuditEntry {

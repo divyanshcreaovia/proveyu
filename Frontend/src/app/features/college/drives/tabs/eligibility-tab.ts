@@ -12,11 +12,14 @@ import { Drive, EligibilityPreview, EligibilityRow, Override, OverrideAction } f
 import { Column, DataTable } from '../../../../shared/ui/data-table';
 import { StatusBadge } from '../../../../shared/ui/status-badge';
 import { StatCard } from '../../../../shared/ui/stat-card';
+import { BulkBar } from '../../bulk/bulk-bar';
+import { MessageStudents } from '../../bulk/message-students';
+import { BULK_LIMIT, announceResult, fetchAll, matchRolls } from '../../bulk/bulk';
 
 /** Preview eligible / ineligible students with reasons, manage audited overrides and register students. */
 @Component({
   selector: 'pm-eligibility-tab',
-  imports: [FormsModule, DatePipe, DataTable, StatusBadge, StatCard],
+  imports: [FormsModule, DatePipe, DataTable, StatusBadge, StatCard, BulkBar, MessageStudents],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (p(); as pv) {
@@ -33,13 +36,22 @@ import { StatCard } from '../../../../shared/ui/stat-card';
         <button class="btn" [class.btn-primary]="filter() === true" [class.btn-outline-primary]="filter() !== true" (click)="setFilter(true)">Eligible</button>
         <button class="btn" [class.btn-primary]="filter() === false" [class.btn-outline-primary]="filter() !== false" (click)="setFilter(false)">Not eligible</button>
       </div>
-      <input type="search" class="form-control form-control-sm w-auto" placeholder="Search…" aria-label="Search students" [(ngModel)]="q" (ngModelChange)="q$.next()" />
-      @if (college.canWrite() && drive().status !== 'COMPLETED' && drive().status !== 'CANCELLED') {
-        <button class="btn btn-sm btn-primary ms-auto" [disabled]="!selected().length" (click)="register()"><i class="bi bi-person-plus"></i> Register selected ({{ selected().length }})</button>
+      <input type="search" class="form-control form-control-sm w-auto" placeholder="Search name or roll no" aria-label="Search students" [(ngModel)]="q" (ngModelChange)="q$.next()" />
+      @if (college.canWrite() && open()) {
+        <button class="btn btn-sm btn-outline-primary ms-auto" (click)="remindNotApplied()"><i class="bi bi-bell"></i> Remind eligible who have not applied</button>
       }
     </div>
+    @if (college.canWrite() && open()) {
+      <pm-bulk-bar [count]="selected().length" [total]="p()?.totalElements ?? 0" [busy]="busy()" [skipped]="skipped()"
+        (selectAll)="selectAll()" (cleared)="clear()" (rolls)="selectRolls($event)">
+        <button class="btn btn-sm btn-primary" [disabled]="!selected().length" (click)="register()"><i class="bi bi-person-plus"></i> Register selected ({{ selected().length }})</button>
+        <button class="btn btn-sm btn-outline-success" [disabled]="!selected().length" (click)="overrideMany('INCLUDE')">Include</button>
+        <button class="btn btn-sm btn-outline-danger" [disabled]="!selected().length" (click)="overrideMany('EXCLUDE')">Exclude</button>
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="!selected().length" (click)="messaging.set(selected())"><i class="bi bi-send"></i> Message</button>
+      </pm-bulk-bar>
+    }
     <pm-data-table [columns]="cols" [rows]="p()?.content ?? []" [total]="p()?.totalElements ?? 0" [page]="page()" [size]="size()" [loading]="loading()"
-      [selectable]="college.canWrite()" [(selected)]="selected" [rowId]="rowId" [cell]="cellTpl" (pageChange)="load($event)" (sizeChange)="size.set($event); load(0)"
+      [selectable]="college.canWrite() && open()" [(selected)]="selected" [rowId]="rowId" [cell]="cellTpl" (pageChange)="load($event)" (sizeChange)="size.set($event); load(0)"
       emptyTitle="No students match" emptyIcon="bi-filter-circle" />
     <ng-template #cellTpl let-row let-col="col">
       @switch (col.key) {
@@ -70,7 +82,9 @@ import { StatCard } from '../../../../shared/ui/stat-card';
           </div>
         }
       </section>
-    }`,
+    }
+    <pm-message-students [open]="messaging().length > 0" [studentIds]="messaging()" [draftTitle]="draftTitle()" [draftBody]="draftBody()"
+      (closed)="closeMessage()" (sent)="closeMessage()" />`,
   styles: [`.pm-el-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .75rem; }
     .pm-el-card { background: var(--pm-card-bg, #fff); border: 1px solid var(--pm-card-border, #e2e8f0); border-radius: 16px; box-shadow: var(--pm-card-shadow, 0 4px 16px rgba(0,0,0,.02)); padding: 1.5rem; }`],
 })
@@ -88,6 +102,11 @@ export class EligibilityTab implements OnInit {
   filter = signal<boolean | null>(null);
   page = signal(0); size = signal(50); loading = signal(false);
   selected = signal<string[]>([]);
+  busy = signal('');
+  skipped = signal<string[]>([]);
+  messaging = signal<string[]>([]);
+  draftTitle = signal('');
+  draftBody = signal('');
   q = '';
   q$ = new Subject<void>();
   rowId = (r: EligibilityRow) => r.studentId;
@@ -95,7 +114,49 @@ export class EligibilityTab implements OnInit {
   constructor() { this.q$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => this.load(0)); }
   ngOnInit(): void { this.load(0); this.loadOverrides(); }
 
-  setFilter(f: boolean | null): void { this.filter.set(f); this.load(0); }
+  setFilter(f: boolean | null): void { this.filter.set(f); this.clear(); this.load(0); }
+  open(): boolean { return this.drive().status !== 'COMPLETED' && this.drive().status !== 'CANCELLED'; }
+  private everyRow(eligible: boolean | null, q: string) {
+    return fetchAll(p => this.svc.preview(this.drive().id, eligible, q, p, 500));
+  }
+  selectAll(): void { this.everyRow(this.filter(), this.q).subscribe(all => this.selected.set(all.map(r => r.studentId))); }
+  selectRolls(rolls: string[]): void {
+    this.everyRow(null, '').subscribe(all => {
+      const { found, missing } = matchRolls(all, rolls, r => r.rollNumber);
+      this.selected.set(found.map(r => r.studentId));
+      this.skipped.set(missing.map(r => `${r}: no such student in your branches`));
+      this.toast.info(`${found.length} of ${rolls.length} selected`);
+    });
+  }
+  clear(): void { this.selected.set([]); this.skipped.set([]); }
+  closeMessage(): void { this.messaging.set([]); this.draftTitle.set(''); this.draftBody.set(''); }
+
+  /** One click for the usual nudge: everyone who may apply and has not. The text can be changed before sending. */
+  remindNotApplied(): void {
+    this.everyRow(true, '').subscribe(all => {
+      const ids = all.filter(r => !r.applicationStatus).map(r => r.studentId);
+      if (!ids.length) { this.toast.info('Every eligible student has already applied'); return; }
+      if (ids.length > BULK_LIMIT) { this.toast.warning(`${ids.length} students: use Communication to message a whole batch or branch`); return; }
+      const d = this.drive();
+      const by = d.registrationDeadline ? ` before ${new Date(d.registrationDeadline).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : '';
+      this.draftTitle.set(`Apply now: ${d.companyName ?? d.title}`);
+      this.draftBody.set(`You are eligible for ${d.title} (${d.roleTitle}) but have not applied yet. Apply from Campus Drives in your portal${by}.`);
+      this.messaging.set(ids);
+    });
+  }
+
+  async overrideMany(action: OverrideAction): Promise<void> {
+    const ids = this.selected();
+    const r = await this.confirm.ask({ title: `${action === 'INCLUDE' ? 'Include' : 'Exclude'} ${ids.length} student(s)?`,
+      message: 'Overrides bypass the eligibility rules and are recorded in the audit log.', inputLabel: 'Reason (min 5 characters)', inputRequired: true, inputMinLength: 5,
+      tone: action === 'EXCLUDE' ? 'danger' : 'primary' });
+    if (!r.ok) return;
+    this.busy.set('Saving overrides…');
+    this.svc.bulkOverride(this.drive().id, ids, action, r.value).subscribe({
+      next: res => { this.busy.set(''); announceResult(this.toast, res, 'overridden'); this.skipped.set(res.skipped); this.selected.set([]); this.load(); this.loadOverrides(); },
+      error: () => this.busy.set(''),
+    });
+  }
   load(page = this.page()): void {
     this.loading.set(true);
     this.svc.preview(this.drive().id, this.filter(), this.q, page, this.size()).subscribe({
@@ -114,19 +175,28 @@ export class EligibilityTab implements OnInit {
   removeOverride(o: Override): void { this.svc.removeOverride(o.id).subscribe(() => { this.load(); this.loadOverrides(); }); }
 
   async register(): Promise<void> {
-    const rows = (this.p()?.content ?? []).filter(r => this.selected().includes(r.studentId));
-    const ineligible = rows.filter(r => !r.eligible).length;
-    let reason: string | undefined;
-    if (ineligible) {
-      const r = await this.confirm.ask({ title: `${ineligible} selected student(s) are not eligible`, message: 'Registering them creates an audited INCLUDE override.',
-        inputLabel: 'Override reason (min 5 characters)', inputRequired: true, inputMinLength: 5 });
-      if (!r.ok) return;
-      reason = r.value;
-    }
-    this.apps.add(this.drive().id, this.selected(), reason).subscribe(res => {
-      this.toast.success(`${res.updated} registered${res.skipped.length ? `, ${res.skipped.length} skipped` : ''}`);
-      if (res.skipped.length) this.toast.info(res.skipped.slice(0, 3).join(' | '));
-      this.selected.set([]); this.load(); this.loadOverrides();
+    const ids = this.selected();
+    // the selection may span pages, so eligibility is checked on every row, not only the ones on screen
+    this.everyRow(null, '').subscribe(async all => {
+      const chosen = new Set(ids);
+      const ineligible = all.filter(r => chosen.has(r.studentId) && !r.eligible).length;
+      let reason: string | undefined;
+      if (ineligible) {
+        const r = await this.confirm.ask({ title: `${ineligible} selected student(s) are not eligible`, message: 'Registering them creates an audited INCLUDE override.',
+          inputLabel: 'Override reason (min 5 characters)', inputRequired: true, inputMinLength: 5 });
+        if (!r.ok) return;
+        reason = r.value;
+      }
+      this.busy.set(`Registering ${ids.length}…`);
+      this.apps.add(this.drive().id, ids, reason).subscribe({
+        next: res => {
+          this.busy.set('');
+          announceResult(this.toast, res, 'registered');
+          this.skipped.set(res.skipped);
+          this.selected.set([]); this.load(); this.loadOverrides();
+        },
+        error: () => this.busy.set(''),
+      });
     });
   }
 }

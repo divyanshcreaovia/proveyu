@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { api, ApiResponse, Page, params } from '../../../core/api';
-import { Offer, OfferRequest, OfferStatus } from '../../../core/models/college.models';
+import { BulkResult, Offer, OfferRequest, OfferStatus } from '../../../core/models/college.models';
 import { FileService } from '../../../core/services/file.service';
 
 const BASE = '/api/v1/college/offers';
@@ -30,6 +30,9 @@ export class OfferService {
   update(id: string, b: OfferRequest): Observable<Offer> { return this.http.put<ApiResponse<Offer>>(api(`${BASE}/${id}`), b).pipe(map(r => r.data)); }
   changeStatus(id: string, status: OfferStatus, remarks?: string): Observable<Offer> {
     return this.http.patch<ApiResponse<Offer>>(api(`${BASE}/${id}/status`), { status, remarks }).pipe(map(r => r.data));
+  }
+  bulkStatus(offerIds: string[], status: OfferStatus, remarks?: string): Observable<BulkResult> {
+    return this.http.post<ApiResponse<BulkResult>>(api(`${BASE}/bulk-status`), { offerIds, status, remarks }).pipe(map(r => r.data));
   }
   uploadLetter(id: string, file: File): Observable<Offer> {
     return this.http.post<ApiResponse<Offer>>(api(`${BASE}/${id}/letter`), FileService.form(file)).pipe(map(r => r.data));

@@ -32,6 +32,27 @@ public class EmailService {
         this.contactEmail = contactEmail;
     }
 
+    /**
+     * An e-mail on behalf of a college: its name next to ProveYu's address, and replies going to its own mailbox.
+     * The sending address itself never changes, so SPF / DKIM keep passing.
+     */
+    @Async
+    public void sendHtmlAs(String fromName, String replyTo, String toEmail, String subject, String htmlBody) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(FROM_EMAIL, fromName == null || fromName.isBlank() ? SENDER_NAME : fromName);
+            if (replyTo != null && !replyTo.isBlank()) helper.setReplyTo(replyTo);
+            helper.setTo(toEmail);
+            helper.setSubject(subject);
+            helper.setText(htmlBody, true);
+            mailSender.send(message);
+            log.info("[HTML EMAIL SENT] subject=[{}] to=[{}]", subject, toEmail);
+        } catch (Exception e) {
+            log.error("[HTML EMAIL ERROR] subject=[{}] to=[{}]: {}", subject, toEmail, e.getMessage());
+        }
+    }
+
     /** Generic HTML e-mail with optional attachment (attachment may be null). */
     @Async
     public void sendHtml(String toEmail, String subject, String htmlBody, String attachmentName, byte[] attachment, String attachmentType) {

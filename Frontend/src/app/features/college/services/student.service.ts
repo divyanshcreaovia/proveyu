@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { api, ApiResponse, Page, params } from '../../../core/api';
 import {
-  DocType, Student, StudentDetail, StudentDocument, StudentFilter, StudentRequest, StudentStatus, VerificationStatus,
+  BulkResult, DocType, Student, StudentDetail, StudentDocument, StudentFilter, StudentRequest, StudentStatus, VerificationStatus,
 } from '../../../core/models/college.models';
 import { FileService } from '../../../core/services/file.service';
 
@@ -29,6 +29,9 @@ export class StudentService {
   remove(id: string): Observable<unknown> { return this.http.delete(api(`${BASE}/${id}`)); }
   restore(id: string): Observable<Student> {
     return this.http.post<ApiResponse<Student>>(api(`${BASE}/${id}/restore`), {}).pipe(map(r => r.data));
+  }
+  bulk(studentIds: string[], action: 'STATUS' | 'DELETE' | 'RESTORE', status?: StudentStatus, reason?: string): Observable<BulkResult> {
+    return this.http.post<ApiResponse<BulkResult>>(api(`${BASE}/bulk`), { studentIds, action, status, reason }).pipe(map(r => r.data));
   }
   changeStatus(id: string, status: StudentStatus, reason: string): Observable<Student> {
     return this.http.patch<ApiResponse<Student>>(api(`${BASE}/${id}/status`), { status, reason }).pipe(map(r => r.data));

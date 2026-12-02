@@ -64,7 +64,26 @@ public class TabularExporter {
 
     public byte[] xlsx(Table t) throws IOException {
         try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Sheet sheet = wb.createSheet(t.title().length() > 30 ? t.title().substring(0, 30) : t.title());
+            sheet(wb, t.title(), t);
+            wb.write(out);
+            return out.toByteArray();
+        }
+    }
+
+    /** One workbook with a sheet per entry (sheet name to table). */
+    public Export workbook(java.util.Map<String, Table> sheets, String baseName) {
+        try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            sheets.forEach((name, t) -> sheet(wb, name, t));
+            wb.write(out);
+            return new Export(out.toByteArray(), baseName + "-" + LocalDate.now().format(DateTimeFormatter.ISO_DATE) + ".xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        } catch (IOException e) {
+            throw new DomainException("Export failed", HttpStatus.INTERNAL_SERVER_ERROR, "EXPORT_FAILED");
+        }
+    }
+
+    private static void sheet(Workbook wb, String name, Table t) {
+            Sheet sheet = wb.createSheet(name.length() > 30 ? name.substring(0, 30) : name);
             CellStyle head = wb.createCellStyle();
             Font bold = wb.createFont();
             bold.setBold(true);
@@ -89,9 +108,6 @@ public class TabularExporter {
             }
             for (int i = 0; i < t.headers().size(); i++) sheet.autoSizeColumn(i);
             sheet.createFreezePane(0, 1);
-            wb.write(out);
-            return out.toByteArray();
-        }
     }
 
     public byte[] csv(Table t) throws IOException {

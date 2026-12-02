@@ -22,6 +22,7 @@ export class CompanyService {
   update(id: string, b: CompanyRequest): Observable<Company> { return this.http.put<ApiResponse<Company>>(api(`${BASE}/${id}`), b).pipe(map(r => r.data)); }
   remove(id: string): Observable<unknown> { return this.http.delete(api(`${BASE}/${id}`)); }
   restore(id: string): Observable<Company> { return this.http.post<ApiResponse<Company>>(api(`${BASE}/${id}/restore`), {}).pipe(map(r => r.data)); }
+  followUp(id: string, date: string | null, note: string | null): Observable<unknown> { return this.http.put(api(`${BASE}/${id}/follow-up`), { date, note }); }
   addContact(id: string, c: Omit<Contact, 'id'>): Observable<Contact> {
     return this.http.post<ApiResponse<Contact>>(api(`${BASE}/${id}/contacts`), c).pipe(map(r => r.data));
   }

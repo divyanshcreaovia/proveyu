@@ -28,7 +28,13 @@ const csv = (s: string | null | undefined) => (s ?? '').split(',').map(x => x.tr
                 <div class="col-md-6"><label class="form-label small fw-semibold" for="df-co">Company *</label>
                   <select id="df-co" class="form-select" formControlName="companyId" [class.is-invalid]="bad('companyId')">
                     <option value="">Select company</option>@for (c of companies(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }</select>
-                  @if (!companies().length) { <div class="form-text"><a routerLink="/college/companies">Add a company first</a></div> }</div>
+                  @if (adding()) {
+                    <div class="input-group input-group-sm mt-2">
+                      <input class="form-control" placeholder="New company name" aria-label="New company name" maxlength="200" #nc (keydown.enter)="$event.preventDefault(); addCompany(nc.value)" />
+                      <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="addCompany(nc.value)">Add</button>
+                      <button type="button" class="btn btn-outline-secondary" (click)="adding.set(false)">Cancel</button>
+                    </div>
+                  } @else { <button type="button" class="btn btn-sm btn-link p-0 mt-1" (click)="adding.set(true)"><i class="bi bi-plus"></i> New company</button> }</div>
                 <div class="col-md-6"><label class="form-label small fw-semibold" for="df-type">Drive type *</label>
                   <select id="df-type" class="form-select" formControlName="driveType">@for (t of types; track t) { <option [value]="t">{{ t.replace('_', ' ') }}</option> }</select></div>
                 <div class="col-md-6"><label class="form-label small fw-semibold" for="df-title">Drive title *</label>
@@ -66,8 +72,9 @@ const csv = (s: string | null | undefined) => (s ?? '').split(',').map(x => x.tr
                 <div class="col-6 col-md-4"><label class="form-label small fw-semibold" for="df-bl">Max active backlogs</label><input id="df-bl" type="number" min="0" class="form-control" formControlName="maxActiveBacklogs" /></div>
                 <div class="col-6 col-md-4"><label class="form-label small fw-semibold" for="df-gap">Max gap years</label><input id="df-gap" type="number" min="0" class="form-control" formControlName="maxGapYears" /></div>
                 <div class="col-md-4"><label class="form-label small fw-semibold" for="df-req">Required skills</label><input id="df-req" class="form-control" formControlName="requiredSkills" placeholder="comma separated" /></div>
-                <fieldset class="col-md-6"><legend class="form-label small fw-semibold">Eligible branches <span class="text-body-secondary fw-normal">(none = all)</span></legend>
-                  @for (b of college.branches(); track b.id) {
+                <fieldset class="col-md-6"><legend class="form-label small fw-semibold">Eligible branches
+                    <span class="text-body-secondary fw-normal">{{ scope().length ? '(your branches)' : '(none = all)' }}</span></legend>
+                  @for (b of myBranches(); track b.id) {
                     <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" [id]="'br' + b.id" [checked]="branchIds().includes(b.id)" (change)="toggle(branchIds, b.id)" />
                       <label class="form-check-label small" [for]="'br' + b.id">{{ b.code }}</label></div>
                   }</fieldset>
@@ -86,7 +93,9 @@ const csv = (s: string | null | undefined) => (s ?? '').split(',').map(x => x.tr
                 <div class="col-md-8"><label class="form-label small fw-semibold" for="df-venue">Venue / meeting link</label><input id="df-venue" class="form-control" formControlName="venue" /></div>
                 <div class="col-md-6"><label class="form-label small fw-semibold" for="df-dl">Registration deadline</label>
                   <input id="df-dl" type="datetime-local" class="form-control" formControlName="registrationDeadline" /></div>
-                <div class="col-md-6"><label class="form-label small fw-semibold" for="df-date">Drive date</label><input id="df-date" type="date" class="form-control" formControlName="driveDate" /></div>
+                <div class="col-md-6"><label class="form-label small fw-semibold" for="df-date">Drive date</label><input id="df-date" type="date" class="form-control" formControlName="driveDate" />
+                  @if (clashes().length) { <div class="form-text text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i>
+                    {{ clashes().length }} other drive(s) on this date: {{ clashes().join(', ') }}</div> }</div>
               </div>
             }
           }
@@ -122,6 +131,25 @@ export class DriveForm implements OnInit {
   branchIds = signal<string[]>([]);
   batches = signal<number[]>([]);
   private ctc = signal<number | null>(null);
+  adding = signal(false);
+  clashes = signal<string[]>([]);
+  /** A coordinator limited to branches may open a drive to those branches only. */
+  scope = computed(() => this.college.me()?.branchScope ?? []);
+  myBranches = computed(() => { const mine = this.scope(); return mine.length ? this.college.branches().filter(b => mine.includes(b.id)) : this.college.branches(); });
+
+  addCompany(name: string): void {
+    if (!name.trim()) return;
+    this.busy.set(true);
+    this.companiesSvc.create({ name: name.trim(), mouStatus: 'NONE' }).subscribe({
+      next: c => { this.busy.set(false); this.companies.update(list => [...list, c]); this.form.patchValue({ companyId: c.id }); this.adding.set(false); },
+      error: () => this.busy.set(false),
+    });
+  }
+  checkClash(date: string | null): void {
+    if (!date) { this.clashes.set([]); return; }
+    this.drives.list({ from: date, to: date }, 0, 20).subscribe(p =>
+      this.clashes.set(p.content.filter(d => d.id !== this.id() && d.status !== 'CANCELLED').map(d => d.title)));
+  }
   autoTier = computed(() => {
     const c = this.ctc();
     if (c === null) return null;
@@ -144,6 +172,8 @@ export class DriveForm implements OnInit {
     this.companiesSvc.all().subscribe(c => this.companies.set(c));
     this.form.controls.ctcLpa.valueChanges.subscribe(v => this.ctc.set(v === null || v === undefined || (v as unknown) === '' ? null : Number(v)));
     if (this.companyId()) this.form.patchValue({ companyId: this.companyId()! });
+    this.form.controls.driveDate.valueChanges.subscribe(v => this.checkClash(v));
+    if (!this.id()) this.branchIds.set([...this.scope()]);
     if (this.id()) {
       this.loadingDrive.set(true);
       this.drives.get(this.id()!).subscribe(d => {

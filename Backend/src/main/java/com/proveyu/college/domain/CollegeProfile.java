@@ -61,4 +61,10 @@ public class CollegeProfile {
     @Column(name = "brand_color") private String brandColor;
     @CreationTimestamp @Column(name = "created_at", updatable = false) private Instant createdAt;
     @UpdateTimestamp @Column(name = "updated_at") private Instant updatedAt;
+
+    @Column(name = "mail_from_name", length = 100)
+    private String mailFromName;
+
+    @Column(name = "mail_reply_to", length = 190)
+    private String mailReplyTo;
 }

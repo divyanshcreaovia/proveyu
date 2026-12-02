@@ -5,6 +5,11 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { Offer, OfferStatus } from '../../../core/models/college.models';
 
+/** Buttons say what they do; the status column says what is. */
+export const OFFER_ACTION: Record<OfferStatus, string> = {
+  OFFERED: 'Mark offered', ACCEPTED: 'Mark accepted', JOINED: 'Mark joined', DECLINED: 'Mark declined', REVOKED: 'Revoke offer',
+};
+
 const NEXT: Record<OfferStatus, OfferStatus[]> = {
   OFFERED: ['ACCEPTED', 'DECLINED', 'REVOKED'], ACCEPTED: ['JOINED', 'DECLINED', 'REVOKED'], JOINED: ['REVOKED'], DECLINED: [], REVOKED: [],
 };
@@ -21,7 +26,7 @@ const NEXT: Record<OfferStatus, OfferStatus[]> = {
           <i class="bi bi-upload"></i><input type="file" accept=".pdf" class="visually-hidden" (change)="upload($event)" /></label>
         @for (s of next(); track s) {
           <button class="btn btn-sm" [class.btn-outline-success]="s === 'ACCEPTED' || s === 'JOINED'" [class.btn-outline-danger]="s === 'REVOKED'"
-                  [class.btn-outline-secondary]="s === 'DECLINED'" (click)="change(s)">{{ s.charAt(0) + s.slice(1).toLowerCase() }}</button>
+                  [class.btn-outline-secondary]="s === 'DECLINED'" (click)="change(s)">{{ labels[s] }}</button>
         }
       }
     </div>`,
@@ -34,9 +39,10 @@ export class OfferActions {
   offer = input.required<Offer>();
   changed = output<void>();
   next = computed(() => NEXT[this.offer().status]);
+  readonly labels = OFFER_ACTION;
 
   async change(s: OfferStatus): Promise<void> {
-    const r = await this.confirm.ask({ title: `Mark offer as ${s.toLowerCase()}?`, message: 'Student placement status is recalculated automatically.',
+    const r = await this.confirm.ask({ title: `${OFFER_ACTION[s]}?`, confirmText: OFFER_ACTION[s], message: 'Student placement status is recalculated automatically.',
       inputLabel: 'Remarks', inputRequired: s === 'REVOKED', tone: s === 'REVOKED' ? 'danger' : 'primary' });
     if (r.ok) this.svc.changeStatus(this.offer().id, s, r.value || undefined).subscribe(() => { this.toast.success('Offer updated'); this.changed.emit(); });
   }

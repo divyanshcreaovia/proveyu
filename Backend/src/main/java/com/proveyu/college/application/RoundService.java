@@ -1,5 +1,6 @@
 package com.proveyu.college.application;
 
+import com.proveyu.college.security.DriveAccess;
 import com.proveyu.college.application.dto.DriveDtos.*;
 import com.proveyu.college.domain.*;
 import com.proveyu.college.domain.CollegeEnums.*;
@@ -54,6 +55,7 @@ public class RoundService {
     @Transactional
     public RoundResponse add(CollegeContext ctx, UUID driveId, RoundRequest req) {
         CollegeDrive d = directory.drive(ctx.collegeId(), driveId);
+        DriveAccess.require(ctx, d);
         if (d.getStatus() == DriveStatus.COMPLETED || d.getStatus() == DriveStatus.CANCELLED) {
             throw new DomainException("Drive is closed", HttpStatus.CONFLICT, "DRIVE_CLOSED");
         }
@@ -67,6 +69,7 @@ public class RoundService {
     @Transactional
     public RoundResponse update(CollegeContext ctx, UUID roundId, RoundRequest req) {
         DriveRound r = directory.round(ctx.collegeId(), roundId);
+        requireManage(ctx, r.getDriveId());
         r.setName(req.name().trim());
         r.setRoundType(req.roundType());
         r.setScheduledAt(req.scheduledAt());
@@ -76,6 +79,7 @@ public class RoundService {
     @Transactional
     public void delete(CollegeContext ctx, UUID roundId) {
         DriveRound r = directory.round(ctx.collegeId(), roundId);
+        requireManage(ctx, r.getDriveId());
         if (r.getStatus() != RoundStatus.PENDING || !resultRepository.findAllByCollegeIdAndRoundId(ctx.collegeId(), roundId).isEmpty()) {
             throw new DomainException("Only rounds that have not started can be deleted", HttpStatus.CONFLICT, "ROUND_STARTED");
         }
@@ -85,6 +89,7 @@ public class RoundService {
 
     @Transactional
     public List<RoundResponse> reorder(CollegeContext ctx, UUID driveId, ReorderRequest req) {
+        requireManage(ctx, driveId);
         var rounds = roundRepository.findAllByCollegeIdAndDriveIdOrderBySeqAsc(ctx.collegeId(), driveId);
         Map<UUID, DriveRound> byId = rounds.stream().collect(Collectors.toMap(DriveRound::getId, Function.identity()));
         if (req.roundIds().size() != rounds.size() || !byId.keySet().containsAll(req.roundIds())) {
@@ -106,6 +111,7 @@ public class RoundService {
     public RoundResponse start(CollegeContext ctx, UUID roundId) {
         DriveRound round = directory.round(ctx.collegeId(), roundId);
         CollegeDrive drive = directory.drive(ctx.collegeId(), round.getDriveId());
+        DriveAccess.require(ctx, drive);
         if (round.getStatus() != RoundStatus.PENDING) throw new DomainException("Round already started", HttpStatus.CONFLICT, "ROUND_STARTED");
         if (drive.getStatus() != DriveStatus.PUBLISHED && drive.getStatus() != DriveStatus.ONGOING) {
             throw new DomainException("Publish the drive before starting rounds", HttpStatus.CONFLICT, "DRIVE_NOT_ACTIVE");
@@ -172,6 +178,7 @@ public class RoundService {
     @Transactional
     public List<RoundResultRow> saveResults(CollegeContext ctx, UUID roundId, ResultsRequest req) {
         DriveRound round = requireOngoing(ctx, roundId);
+        requireOwnStudents(ctx, req.results().stream().map(ResultEntry::applicationId).toList());
         for (ResultEntry e : req.results()) {
             RoundResult r = resultRepository.findByRoundIdAndApplicationId(roundId, e.applicationId())
                     .filter(x -> x.getCollegeId().equals(ctx.collegeId()))
@@ -220,6 +227,7 @@ public class RoundService {
     @Transactional
     public RoundResponse complete(CollegeContext ctx, UUID roundId) {
         DriveRound round = requireOngoing(ctx, roundId);
+        requireManage(ctx, round.getDriveId());
         var results = resultRepository.findAllByCollegeIdAndRoundId(ctx.collegeId(), roundId);
         long open = results.stream().filter(r -> r.getResult() == RoundResultValue.PENDING || r.getResult() == RoundResultValue.HOLD).count();
         if (open > 0) {
@@ -231,6 +239,9 @@ public class RoundService {
         var apps = applicationRepository.findAllByIdInAndCollegeId(results.stream().map(RoundResult::getApplicationId).toList(), ctx.collegeId())
                 .stream().collect(Collectors.toMap(CollegeApplication::getId, Function.identity()));
         var students = directory.students(ctx.collegeId(), apps.values().stream().map(CollegeApplication::getStudentId).collect(Collectors.toSet()));
+        if (students.values().stream().anyMatch(s -> !ctx.canAccessBranch(s.getBranchId()))) {
+            throw new DomainException("This round has students of branches outside your access. Ask the TPO to complete it.", HttpStatus.FORBIDDEN, "BRANCH_SCOPE");
+        }
         int advanced = 0, selected = 0, rejected = 0;
         for (RoundResult r : results) {
             CollegeApplication a = apps.get(r.getApplicationId());
@@ -266,6 +277,18 @@ public class RoundService {
             throw new DomainException("Round is not in progress (status " + round.getStatus() + ")", HttpStatus.CONFLICT, "ROUND_NOT_ONGOING");
         }
         return round;
+    }
+
+    private void requireManage(CollegeContext ctx, UUID driveId) {
+        DriveAccess.require(ctx, directory.drive(ctx.collegeId(), driveId));
+    }
+
+    /** A coordinator limited to some branches records results of those students only. */
+    private void requireOwnStudents(CollegeContext ctx, List<UUID> applicationIds) {
+        if (ctx.branchScope().isEmpty()) return;
+        var apps = applicationRepository.findAllByIdInAndCollegeId(applicationIds, ctx.collegeId());
+        var students = directory.students(ctx.collegeId(), apps.stream().map(CollegeApplication::getStudentId).collect(Collectors.toSet()));
+        if (students.values().stream().anyMatch(s -> !ctx.canAccessBranch(s.getBranchId()))) throw CollegeDirectory.notFound("Student");
     }
 
     private static int indexOf(List<DriveRound> rounds, DriveRound round) {

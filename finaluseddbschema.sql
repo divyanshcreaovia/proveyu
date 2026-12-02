@@ -1,6 +1,6 @@
 -- =====================================================================================================
 -- finaluseddbschema.sql : ProveYu database (MySQL 8, utf8mb4): SCHEMA ONLY (no data)
--- Flyway version 52 (V1..V52 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=52;
+-- Flyway version 54 (V1..V54 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=54;
 -- Flyway then runs only newer migrations (V53, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
 --
 -- The same schema with complete showcase data (20 platform mock tests and the LTCE college with batches 2025, 2026 and 2027)
@@ -212,8 +212,8 @@ CREATE TABLE `chat_messages` (
   `file_size` bigint DEFAULT NULL,
   `file_content_type` varchar(100) DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'SENT',
-  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   `read_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_chat_sender_id` (`sender_id`),
@@ -473,6 +473,8 @@ CREATE TABLE `college_companies` (
   `deleted_at` datetime DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `next_follow_up` date DEFAULT NULL,
+  `follow_up_note` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_cc_name` (`college_id`,`name`),
   KEY `idx_cc_college` (`college_id`),
@@ -843,6 +845,8 @@ CREATE TABLE `college_profiles` (
   `brand_color` varchar(20) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `mail_from_name` varchar(100) DEFAULT NULL,
+  `mail_reply_to` varchar(190) DEFAULT NULL,
   PRIMARY KEY (`college_id`),
   UNIQUE KEY `uq_college_aicte` (`aicte_code`),
   KEY `idx_college_approval` (`approval_status`),
