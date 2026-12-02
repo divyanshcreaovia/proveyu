@@ -25,9 +25,12 @@ import java.util.*;
 public class TestNotifier {
 
     static final String TYPE = "COLLEGE_TEST";
+    /** "Results are out" notices: the student portal counts the unread ones on the Placement tests menu and shows them on top of that page. */
+    static final String RESULT_TYPE = "COLLEGE_RESULT";
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("d MMM, h:mm a").withZone(ZoneId.of("Asia/Kolkata"));
 
     private final JdbcTemplate jdbc;
+    private final com.proveyu.notification.application.NotificationPush push;
     private final PrepTestRepository tests;
 
     /** Every published exam whose window has started gets one "live now" notice to the eligible students who have not taken it. */
@@ -38,7 +41,7 @@ public class TestNotifier {
         for (PrepTest t : tests.findAllByModeAndPublishedTrueAndLiveNotifiedAtIsNullAndStartsAtLessThanEqualAndEndsAtGreaterThan("EXAM", now, now)) {
             Set<String> users = new LinkedHashSet<>(eligibleUsers(t));
             users.removeAll(jdbc.queryForList("select user_id from prep_attempts where test_id = ?", String.class, t.getId().toString()));
-            send(users, "Exam \"" + t.getTitle() + "\" is live now. Start it in College tests before " + WHEN.format(t.getEndsAt()) + " (one attempt).");
+            send(users, "Exam \"" + t.getTitle() + "\" is live now. Start it in Placement tests before " + WHEN.format(t.getEndsAt()) + " (one attempt).");
             t.setLiveNotifiedAt(now);
             tests.save(t);
             log.info("[EXAM] \"{}\" is live: {} students notified", t.getTitle(), users.size());
@@ -48,12 +51,12 @@ public class TestNotifier {
     public void published(PrepTest t) {
         boolean liveNow = t.isExam() && t.getStartsAt() != null && !Instant.now().isBefore(t.getStartsAt());
         send(eligibleUsers(t), liveNow
-                ? "New exam from your college: \"" + t.getTitle() + "\" is live now. Start it in College tests before " + WHEN.format(t.getEndsAt())
+                ? "New exam from your college: \"" + t.getTitle() + "\" is live now. Start it in Placement tests before " + WHEN.format(t.getEndsAt())
                         + " (" + t.getDurationMinutes() + " min, one attempt)."
                 : t.isExam()
                 ? "New exam from your college: \"" + t.getTitle() + "\", " + WHEN.format(t.getStartsAt()) + " – " + WHEN.format(t.getEndsAt())
-                        + " (" + t.getDurationMinutes() + " min, one attempt). It opens by itself at the start time in College tests."
-                : "New practice test from your college: \"" + t.getTitle() + "\" (" + t.getDurationMinutes() + " min). Open College tests to take it.");
+                        + " (" + t.getDurationMinutes() + " min, one attempt). It opens by itself at the start time in Placement tests."
+                : "New practice test from your college: \"" + t.getTitle() + "\" (" + t.getDurationMinutes() + " min). Open Placement tests to take it.");
     }
 
     public void withdrawn(PrepTest t) {
@@ -65,7 +68,28 @@ public class TestNotifier {
     }
 
     public void resultsReleased(PrepTest t) {
-        send(attemptUsers(t), "Results of \"" + t.getTitle() + "\" are out. Open College tests to see your score.");
+        resultsReleased(List.of(t));
+    }
+
+    /**
+     * Results of one or several tests released together. A student who took one of them hears about that one by name; one who took
+     * several gets a single notice for all of them (not one per test). Only tests the student submitted count.
+     */
+    public void resultsReleased(List<PrepTest> released) {
+        Map<String, List<String>> titlesByUser = new LinkedHashMap<>(); // user -> titles, in the order of the tests
+        for (PrepTest t : released) {
+            for (String u : attemptUsers(t)) titlesByUser.computeIfAbsent(u, k -> new ArrayList<>()).add(t.getTitle());
+        }
+        Map<String, List<String>> usersByMessage = new LinkedHashMap<>(); // same message -> one batch insert
+        titlesByUser.forEach((u, titles) -> usersByMessage.computeIfAbsent(resultsMessage(titles), k -> new ArrayList<>()).add(u));
+        usersByMessage.forEach((message, users) -> send(users, message, RESULT_TYPE));
+    }
+
+    static String resultsMessage(List<String> titles) {
+        if (titles.size() == 1) return "Results of \"" + titles.get(0) + "\" are out. Open Placement tests to see your score.";
+        String shown = titles.stream().limit(3).map(x -> "\"" + x + "\"").collect(java.util.stream.Collectors.joining(", "));
+        return "Results of " + titles.size() + " tests are out: " + shown + (titles.size() > 3 ? " and " + (titles.size() - 3) + " more" : "")
+                + ". Open Placement tests to see your scores.";
     }
 
     public void extraTime(PrepTest t, UUID userId, int minutes) {
@@ -84,11 +108,11 @@ public class TestNotifier {
         StringBuilder sql = new StringBuilder("select user_id from college_students where college_id = ? and deleted_at is null and user_id is not null"
                 + " and status in ('ACTIVE', 'PLACED')");
         List<Object> args = new ArrayList<>(List.of(t.getCollegeId().toString()));
-        if (t.isExam() && !branches.isEmpty()) {
+        if (!branches.isEmpty()) {
             sql.append(" and branch_id in (").append(String.join(",", Collections.nCopies(branches.size(), "?"))).append(")");
             args.addAll(branches);
         }
-        if (t.isExam() && !years.isEmpty()) {
+        if (!years.isEmpty()) {
             sql.append(" and batch_year in (").append(String.join(",", Collections.nCopies(years.size(), "?"))).append(")");
             years.forEach(y -> args.add(Integer.valueOf(y)));
         }
@@ -100,8 +124,13 @@ public class TestNotifier {
     }
 
     private void send(Collection<String> userIds, String message) {
+        send(userIds, message, TYPE);
+    }
+
+    private void send(Collection<String> userIds, String message, String type) {
         if (userIds.isEmpty()) return;
-        jdbc.batchUpdate("insert into notifications (id, user_id, type, message, is_read) values (?, ?, '" + TYPE + "', ?, 0)",
-                userIds.stream().distinct().map(u -> new Object[]{UUID.randomUUID().toString(), u, message}).toList());
+        jdbc.batchUpdate("insert into notifications (id, user_id, type, message, is_read) values (?, ?, ?, ?, 0)",
+                userIds.stream().distinct().map(u -> new Object[]{UUID.randomUUID().toString(), u, type, message}).toList());
+        push.toUserIds(userIds); // an online student's bell, menu badge and page update by themselves
     }
 }

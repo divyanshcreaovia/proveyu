@@ -19,6 +19,7 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
+    private final NotificationPush push;
 
     @Transactional(readOnly = true)
     public List<NotificationDto> getUserNotifications(UUID userId) {
@@ -52,6 +53,7 @@ public class NotificationService {
             n.setType(type.length() > 50 ? type.substring(0, 50) : type);
             n.setMessage(message);
             notificationRepository.save(n);
+            push.toUsers(List.of(userId)); // an online user's bell updates by itself
         });
     }
 

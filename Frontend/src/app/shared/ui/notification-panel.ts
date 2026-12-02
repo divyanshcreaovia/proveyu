@@ -8,6 +8,7 @@ const ICONS: Record<string, { icon: string; tone: string }> = {
   CAMPUS_DRIVE: { icon: 'bi-briefcase', tone: 'blue' },
   OFF_CAMPUS: { icon: 'bi-globe2', tone: 'violet' },
   COLLEGE_TEST: { icon: 'bi-pencil-square', tone: 'blue' },
+  COLLEGE_RESULT: { icon: 'bi-clipboard-data', tone: 'green' },
   DRIVE: { icon: 'bi-briefcase', tone: 'blue' },
   ANNOUNCEMENT: { icon: 'bi-megaphone', tone: 'violet' },
   INTERVIEW: { icon: 'bi-calendar-event', tone: 'amber' },
@@ -86,6 +87,8 @@ export class NotificationPanel {
     if (!n.read) this.notifications.markRead(n.id).subscribe();
     // a student's interview message (scheduled, reminder, cancelled) opens their Interviews page
     if (n.type === 'INTERVIEW' && this.router.url.startsWith('/student')) void this.router.navigateByUrl('/student/interviews');
+    // "Results are out" opens the Results view of the Placement tests page
+    if (n.type === 'COLLEGE_RESULT' && this.router.url.startsWith('/student')) void this.router.navigateByUrl('/student/placement-tests?view=results');
   }
   markAll(): void { this.notifications.items().filter(n => !n.read).forEach(n => this.notifications.markRead(n.id).subscribe()); }
 

@@ -1,7 +1,7 @@
 import { SupportDialog } from '../../support/support-dialog';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet, ActivatedRoute } from '@angular/router';
-import { filter } from 'rxjs';
+import { debounceTime, filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/services/auth.service';
 import { CollegeService } from '../services/college.service';
@@ -241,6 +241,8 @@ export class CollegeShell implements OnInit {
     this.notifications.load().subscribe();
     // live chat socket for the whole portal session, so unread badges update on every page
     this.chat.connect();
+    // a new notification is pushed over the same socket: load the list once (bursts collapse into one load), no polling
+    this.chat.notificationPing.pipe(debounceTime(400), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.notifications.load().subscribe({ error: () => undefined }));
     const poll = setInterval(() => this.chat.refreshUnread(), 60_000); // fallback if the socket is down
     this.destroyRef.onDestroy(() => { clearInterval(poll); this.chat.disconnect(); });
   }

@@ -12,9 +12,10 @@ import { CAMERA_PROBLEM_TEXT, CameraProblem, CameraProctor } from './camera-proc
   template: `
     <div class="proctor-pc" role="dialog" aria-modal="true" aria-labelledby="proctor-pc-title">
       <div class="proctor-pc-card">
-        <h2 id="proctor-pc-title" class="h5 mb-1">Camera and microphone check</h2>
-        <p class="small text-body-secondary mb-3">This mock test is proctored. Your camera and microphone stay on during the test.</p>
+        <h2 id="proctor-pc-title" class="h5 mb-1">{{ title() }}</h2>
+        <p class="small text-body-secondary mb-3">This mock test is proctored. {{ stayOn() }}</p>
 
+        @if (camera.wantsCamera) {
         <div class="proctor-pc-cam mb-2">
           <video #preview autoplay muted playsinline aria-label="Your camera"></video>
           @if (!ok()) {
@@ -24,12 +25,15 @@ import { CAMERA_PROBLEM_TEXT, CameraProblem, CameraProctor } from './camera-proc
             </div>
           }
         </div>
+        }
+        @if (camera.wantsVoice) {
         <div class="d-flex align-items-center gap-2 small mb-3">
           <i class="bi bi-mic" aria-hidden="true"></i>
           <div class="proctor-pc-meter flex-grow-1" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100"
             [attr.aria-valuenow]="level()"><span [style.width.%]="level()"></span></div>
           <span class="text-body-secondary">{{ ok() ? 'Say something' : '' }}</span>
         </div>
+        }
 
         @if (problem(); as p) {
           <div class="alert alert-danger small py-2" role="alert">{{ text[p] }}</div>
@@ -37,9 +41,9 @@ import { CAMERA_PROBLEM_TEXT, CameraProblem, CameraProctor } from './camera-proc
         }
 
         <ul class="small proctor-pc-rules mb-2">
-          <li>Keep your face in the camera, alone, looking at the screen.</li>
-          <li>Do not talk to anyone during the test.</li>
-          <li>When something looks wrong, a small camera photo is saved with the time. No video or audio is recorded.</li>
+          @if (camera.wantsCamera) { <li>Keep your face in the camera, alone, looking at the screen.</li> }
+          @if (camera.wantsVoice) { <li>Do not talk to anyone during the test.</li> }
+          <li>When something looks wrong, {{ camera.wantsCamera ? 'a small camera photo is saved with the time' : 'the time is saved' }}. No video or audio is recorded.</li>
           <li>These checks never submit your test. Too many of them mark the attempt for review by your placement cell.</li>
         </ul>
         <p class="small proctor-pc-note mb-3"><i class="bi bi-info-circle me-1"></i>The detection is not 100% accurate; the final decision is
@@ -47,8 +51,8 @@ import { CAMERA_PROBLEM_TEXT, CameraProblem, CameraProctor } from './camera-proc
 
         <div class="form-check mb-3">
           <input class="form-check-input" type="checkbox" id="proctor-pc-consent" [checked]="agreed()" (change)="agreed.set($any($event.target).checked)" />
-          <label class="form-check-label small" for="proctor-pc-consent">I agree that my camera and microphone are monitored during this test,
-            and that photos of flagged moments are kept for my placement cell.</label>
+          <label class="form-check-label small" for="proctor-pc-consent">I agree that my {{ what() }} monitored during this test{{ camera.wantsCamera ? ',
+            and that photos of flagged moments are kept for my placement cell' : '' }}.</label>
         </div>
 
         <button class="btn btn-primary w-100 mb-2" [disabled]="!ok() || !agreed() || starting()" (click)="confirm()">
@@ -71,6 +75,10 @@ import { CAMERA_PROBLEM_TEXT, CameraProblem, CameraProctor } from './camera-proc
 export class ProctorPrecheck implements OnInit, OnDestroy {
   readonly camera = inject(CameraProctor);
   readonly text = CAMERA_PROBLEM_TEXT;
+  title = () => this.camera.wantsCamera && this.camera.wantsVoice ? 'Camera and microphone check' : this.camera.wantsCamera ? 'Camera check' : 'Microphone check';
+  stayOn = () => this.camera.wantsCamera && this.camera.wantsVoice ? 'Your camera and microphone stay on during the test.'
+    : this.camera.wantsCamera ? 'Your camera stays on during the test.' : 'Your microphone stays on during the test.';
+  what = () => this.camera.wantsCamera && this.camera.wantsVoice ? 'camera and microphone are' : this.camera.wantsCamera ? 'camera is' : 'microphone is';
   /** The student already consented for this attempt (test page after a reload): the box starts ticked. */
   consented = input(false);
   starting = input(false);

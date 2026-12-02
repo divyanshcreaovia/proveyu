@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AppError } from '../../../core/api';
-import { AttemptView, LANGUAGE_LABELS, PrepAnswer, PrepLanguage, PrepService, ProctorStatus, QuestionView, RunResponse, SWITCH_LABELS, SwitchKind } from '../services/prep.service';
+import { AttemptView, FULL_PROCTORING, LANGUAGE_LABELS, PrepAnswer, PrepLanguage, PrepService, ProctorStatus, QuestionView, RunResponse, SWITCH_LABELS, SwitchKind } from '../services/prep.service';
 import { ScreenProctor, SHARE_PROBLEM_TEXT, ShareProblem } from './screen-proctor';
 import { CameraProctor } from './camera-proctor';
 import { ProctorPrecheck } from './proctor-precheck';
@@ -38,7 +38,7 @@ import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen } fr
             <div class="tp-sub">{{ answeredCount() }} of {{ qs().length }} answered · <span [class.text-danger]="saveState() === 'error'">{{ saveLabel() }}</span></div></div>
           <div class="tp-timer" [class.warn]="remaining() <= 300" [class.crit]="remaining() <= 60" role="timer" [attr.aria-label]="'Time left ' + clock()">
             <i class="bi bi-stopwatch"></i> {{ clock() }}</div>
-          @if (switches()) {
+          @if (switches() && cfg().tabSwitch) {
             <button class="tp-warn-chip" (click)="showLog.set(true)" [class.last]="switches() >= maxWarnings()"
               [attr.aria-label]="switches() + ' of ' + maxWarnings() + ' warnings used. Show details'" title="Times you left the test">
               <i class="bi bi-exclamation-triangle-fill"></i> {{ switches() }}/{{ maxWarnings() }}</button>
@@ -202,7 +202,7 @@ import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen } fr
               <h2 id="tp-w-title" class="h5 st-h mb-1">You left the test</h2>
               <div class="tp-w-meta">Warning {{ w.seq }} of {{ maxWarnings() }} · {{ w.at | date: 'h:mm:ss a' }} · {{ labels[w.kind] }}</div>
               @if (w.img) { <img [src]="w.img" class="tp-shot" alt="Your screen when you left the test" /> }
-              @else { <div class="tp-noshot"><i class="bi bi-image me-1"></i> No screenshot: screen sharing had stopped</div> }
+              @else { <div class="tp-noshot"><i class="bi bi-image me-1"></i> {{ cfg().screen ? 'No screenshot: screen sharing had stopped' : 'No screenshot: screen sharing is off for this test' }}</div> }
               <p id="tp-w-text" class="small mb-3">
                 @if (w.left) { This screenshot is saved for your placement cell. You have <strong>{{ w.left }} warning{{ w.left === 1 ? '' : 's' }}</strong> left; after that, leaving the test submits it. }
                 @else { <span class="text-danger fw-semibold">This was your last warning.</span> If you leave the test once more, it is submitted automatically. }</p>
@@ -366,7 +366,10 @@ export class TestPlayer implements OnInit {
   isFull = signal(isFullscreen());
   exits = signal(0);
   private leaving = signal(false);
-  locked = computed(() => this.fsSupported && !this.isFull() && !!this.view() && !this.submitting() && !this.leaving() && this.screen.sharing());
+  /** What the college turned on for this test (everything when the server did not say). */
+  cfg = computed(() => this.view()?.proctoring ?? FULL_PROCTORING);
+  locked = computed(() => this.cfg().fullscreen && this.fsSupported && !this.isFull() && !!this.view() && !this.submitting() && !this.leaving()
+    && (this.screen.sharing() || !this.cfg().screen));
 
   // ---- proctoring
   private screen = inject(ScreenProctor);
@@ -374,7 +377,7 @@ export class TestPlayer implements OnInit {
   readonly shareText = SHARE_PROBLEM_TEXT;
   readonly labels = SWITCH_LABELS;
   /** Blocks the test until the entire screen is shared (after a reload, or when the student stopped sharing). */
-  shareGate = computed(() => !!this.view() && !this.cameraGate() && !this.screen.sharing() && !this.submitting() && !this.leaving());
+  shareGate = computed(() => !!this.view() && this.cfg().screen && !this.cameraGate() && !this.screen.sharing() && !this.submitting() && !this.leaving());
   /** AI proctoring: camera + microphone must be on (after a reload they are off) before the screen share and the test. */
   readonly camera = inject(CameraProctor);
   cameraGate = computed(() => !!this.view()?.aiProctoring && !this.camera.active() && !this.submitting() && !this.leaving());
@@ -430,6 +433,7 @@ export class TestPlayer implements OnInit {
         this.clockOffset = new Date(v.serverNow).getTime() - Date.now();
         this.answers.set(v.answers ?? {});
         for (const [qid, a] of Object.entries(v.answers ?? {})) if (a.language && a.code !== undefined) this.drafts[qid] = { [a.language]: a.code };
+        this.camera.use(v.proctoring?.camera ?? true, v.proctoring?.voice ?? true);
         this.view.set(v);
         if (v.aiProctoring && this.camera.active()) this.cameraReady();
         this.switches.set(v.tabSwitches ?? 0);
@@ -517,7 +521,7 @@ export class TestPlayer implements OnInit {
     this.sharingNow.set(true);
     try {
       await this.screen.start();
-      void enterFullscreen();
+      if (this.cfg().fullscreen) void enterFullscreen();
     } catch (p) {
       this.shareMsg.set(SHARE_PROBLEM_TEXT[p as ShareProblem] ?? SHARE_PROBLEM_TEXT.DENIED);
     } finally {
@@ -527,13 +531,13 @@ export class TestPlayer implements OnInit {
 
   /** The student left the test: wait a moment so the shared screen shows where they went, capture it and report it. */
   private async left(kind: SwitchKind): Promise<void> {
-    if (!this.view() || this.submitting() || this.leaving()) return;
-    if (kind !== 'SHARE_STOPPED' && !this.screen.sharing()) return; // not proctored yet (share dialog open, or share gate shown)
+    if (!this.view() || this.submitting() || this.leaving() || !this.cfg().tabSwitch) return;
+    if (kind !== 'SHARE_STOPPED' && this.cfg().screen && !this.screen.sharing()) return; // not proctored yet (share dialog open, or share gate shown)
     const now = Date.now();
     if (now - this.lastSwitchAt < 3000) return; // blur + hidden of the same switch
     this.lastSwitchAt = now;
     const at = new Date(now);
-    if (kind !== 'SHARE_STOPPED') await new Promise(r => setTimeout(r, 700));
+    if (kind !== 'SHARE_STOPPED' && this.cfg().screen) await new Promise(r => setTimeout(r, 700));
     const shot = await this.screen.capture();
     const img = shot ? this.track(URL.createObjectURL(shot)) : null;
     this.prep.reportSwitch(this.id(), kind, at, shot).subscribe({
@@ -565,7 +569,7 @@ export class TestPlayer implements OnInit {
 
   dismissWarning(): void {
     this.warning.set(null);
-    if (this.fsSupported && !isFullscreen()) void enterFullscreen();
+    if (this.cfg().fullscreen && this.fsSupported && !isFullscreen()) void enterFullscreen();
   }
 
   /** Switches saved before a reload, with their screenshots. */

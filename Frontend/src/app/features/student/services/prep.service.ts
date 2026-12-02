@@ -19,7 +19,15 @@ export interface TestCard {
   aiProctoring?: boolean;
   /** College tests: PRACTICE or EXAM; an exam has a window (status UPCOMING / LIVE / CLOSED), one attempt and maybe hidden results. */
   mode?: TestMode; startsAt?: string | null; endsAt?: string | null; examStatus?: ExamStatus | null; resultsReleased?: boolean; collegeTest?: boolean;
+  /** What is proctored in this test (the college chooses for its exams). */
+  proctoring?: ProctorConfig;
 }
+/** Camera = face checks, voice = microphone, tabSwitch = leaving the test (warnings), screen = screen share + screenshots, fullscreen = full-screen lock. */
+export interface ProctorConfig {
+  camera: boolean; voice: boolean; tabSwitch: boolean; screen: boolean; fullscreen: boolean; maxTabWarnings: number; maxAiWarnings: number;
+}
+/** What the browser does when the server did not say (an older server): everything, like before. */
+export const FULL_PROCTORING: ProctorConfig = { camera: true, voice: true, tabSwitch: true, screen: true, fullscreen: true, maxTabWarnings: 2, maxAiWarnings: 5 };
 export type TestMode = 'PRACTICE' | 'EXAM';
 export type ExamStatus = 'UPCOMING' | 'LIVE' | 'CLOSED';
 export interface QuestionView {
@@ -34,6 +42,7 @@ export interface AttemptView {
   tabSwitches: number; maxWarnings: number;
   /** AI proctoring: when the student consented (null = not yet), whether it is on, events so far and the limit before review. */
   consentAt?: string | null; aiProctoring?: boolean; aiWarnings?: number; maxAiWarnings?: number; mode?: TestMode;
+  proctoring?: ProctorConfig;
 }
 
 // ---------------------------------------------------------------- proctoring (leaving a running test)
@@ -104,7 +113,12 @@ export const LANGUAGE_LABELS: Record<PrepLanguage, string> = { python: 'Python 3
 export interface ExamSettings {
   mode: TestMode; startsAt?: string | null; endsAt?: string | null; branchIds: string[]; batchYears: number[];
   shuffleQuestions: boolean; shuffleOptions: boolean; showAnswers: boolean; resultsReleased: boolean;
+  /** Proctoring choices for an exam; the warning limits are null/absent for the platform default. */
+  proctorCamera?: boolean; proctorVoice?: boolean; proctorTabSwitch?: boolean; proctorScreen?: boolean; proctorFullscreen?: boolean;
+  maxTabWarnings?: number | null; maxAiWarnings?: number | null;
 }
+/** One test in the answer of a bulk results release: changed = its state changed now; pendingReview = submitted attempts with written answers not marked. */
+export interface ResultsOutcome { testId: string; title: string; released: boolean; changed: boolean; students: number; pendingReview: number; }
 export type MonitorStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'TIME_UP' | 'SUBMITTED';
 export interface MonitorRow {
   studentId: string; studentName: string; rollNumber?: string; branchName?: string; batchYear?: number; status: MonitorStatus;
@@ -165,6 +179,10 @@ export class PrepService {
   collegeDelete(id: string): Observable<unknown> { return this.http.delete(api(`${C}/${id}`)); }
   examSettings(id: string, body: ExamSettings): Observable<AdminTest> {
     return this.http.put<ApiResponse<AdminTest>>(api(`${C}/${id}/settings`), body).pipe(map(r => r.data));
+  }
+  /** Release (or hide again) the results of one or several company tests; students are notified once. Refused (RESULTS_NOT_MARKED) while written answers are unmarked, unless force. */
+  examResults(testIds: string[], release: boolean, force = false): Observable<ResultsOutcome[]> {
+    return this.http.post<ApiResponse<ResultsOutcome[]>>(api(`${C}/results`), { testIds, release, force }).pipe(map(r => r.data));
   }
   examMonitor(id: string): Observable<ExamMonitor> { return this.http.get<ApiResponse<ExamMonitor>>(api(`${C}/${id}/monitor`)).pipe(map(r => r.data)); }
   examExtend(id: string, attemptId: string, minutes: number): Observable<MonitorRow> {

@@ -57,7 +57,8 @@ public final class PrepModel {
                            int codingCount, int totalMarks, List<String> sections, int attempts, BigDecimal bestScore,
                            UUID inProgressAttemptId, UUID lastAttemptId, String level, Integer order, Integer bestPercent, boolean locked,
                            String unlockAfter, int unlockPercent, boolean passed, boolean aiProctoring,
-                           String mode, Instant startsAt, Instant endsAt, String examStatus, boolean resultsReleased, boolean collegeTest) {}
+                           String mode, Instant startsAt, Instant endsAt, String examStatus, boolean resultsReleased, boolean collegeTest,
+                           ProctorConfig proctoring) {}
 
     /** A question as the student sees it during the test: no answer, no hidden tests. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -68,7 +69,7 @@ public final class PrepModel {
     public record AttemptView(UUID attemptId, UUID testId, String title, String companyTag, int durationMinutes, Instant startedAt,
                               Instant deadlineAt, Instant serverNow, List<String> languages, List<QuestionView> questions,
                               Map<String, Answer> answers, int tabSwitches, int maxWarnings,
-                              Instant consentAt, boolean aiProctoring, int aiWarnings, int maxAiWarnings, String mode) {}
+                              Instant consentAt, boolean aiProctoring, int aiWarnings, int maxAiWarnings, String mode, ProctorConfig proctoring) {}
 
     // ---------------------------------------------------------------- proctoring (leaving the test)
     /** One time the student left the test. seq 1..maxWarnings were warnings; seq maxWarnings + 1 submitted the test. */
@@ -133,7 +134,19 @@ public final class PrepModel {
 
     /** What a college sets on one of its tests to run it as an exam (mode PRACTICE ignores the rest). */
     public record ExamSettings(String mode, Instant startsAt, Instant endsAt, List<UUID> branchIds, List<Integer> batchYears,
-                               boolean shuffleQuestions, boolean shuffleOptions, boolean showAnswers, boolean resultsReleased) {}
+                               boolean shuffleQuestions, boolean shuffleOptions, boolean showAnswers, boolean resultsReleased,
+                               Boolean proctorCamera, Boolean proctorVoice, Boolean proctorTabSwitch, Boolean proctorScreen,
+                               Boolean proctorFullscreen, Integer maxTabWarnings, Integer maxAiWarnings) {}
+
+    /**
+     * What the browser must do for one test: camera (face checks), microphone (voice), leaving-the-test detection with warnings,
+     * screen share (screenshots), full screen. The maximums are the warnings allowed before submit (tab switches) or review flag (AI).
+     */
+    public record ProctorConfig(boolean camera, boolean voice, boolean tabSwitch, boolean screen, boolean fullscreen,
+                                int maxTabWarnings, int maxAiWarnings) {
+        /** Camera and microphone are asked for only when at least one of the two checks is on. */
+        public boolean ai() { return camera || voice; }
+    }
 
     /** One eligible student in the live monitor: NOT_STARTED, IN_PROGRESS, TIME_UP (not yet graded) or SUBMITTED. */
     public record MonitorRow(UUID studentId, String studentName, String rollNumber, String branchName, Integer batchYear, String status,

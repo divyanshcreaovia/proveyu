@@ -33,11 +33,11 @@ const toIso = (local: string): string | null => (local ? new Date(local).toISOSt
         <button type="button" class="btn" [class.btn-primary]="mode() === 'PRACTICE'" [class.btn-outline-primary]="mode() !== 'PRACTICE'"
           role="radio" [attr.aria-checked]="mode() === 'PRACTICE'" (click)="mode.set('PRACTICE')"><i class="bi bi-journal-code me-1"></i>Practice test</button>
         <button type="button" class="btn" [class.btn-primary]="mode() === 'EXAM'" [class.btn-outline-primary]="mode() !== 'EXAM'"
-          role="radio" [attr.aria-checked]="mode() === 'EXAM'" (click)="mode.set('EXAM')"><i class="bi bi-pencil-square me-1"></i>Exam (sessional)</button>
+          role="radio" [attr.aria-checked]="mode() === 'EXAM'" (click)="mode.set('EXAM')"><i class="bi bi-pencil-square me-1"></i>Company test</button>
       </div>
       <p class="small text-body-secondary">
         @if (mode() === 'EXAM') { One attempt per student, only inside the time window, only for the branches and batches you choose. }
-        @else { Open to all your students any time; they can retake it. }
+        @else { Open any time to the batches and branches you choose (all students if none); they can retake it. }
       </p>
 
       @if (mode() === 'EXAM') {
@@ -48,25 +48,26 @@ const toIso = (local: string): string | null => (local ? new Date(local).toISOSt
             <input id="ex-end" type="datetime-local" class="form-control form-control-sm" [ngModel]="end()" (ngModelChange)="end.set($event)" /></div>
           @if (windowNote()) { <div class="col-12 small text-warning-emphasis">{{ windowNote() }}</div> }
         </div>
-        <fieldset class="mb-3">
-          <legend class="form-label small fw-semibold mb-1">Branches <span class="fw-normal text-body-secondary">(none ticked = all)</span></legend>
-          <div class="ex-checks">
-            @for (b of college.branches(); track b.id) {
-              <label class="form-check small"><input class="form-check-input" type="checkbox" [checked]="branches().has(b.id)" (change)="toggle(branches, b.id)" />
-                {{ b.code }} · {{ b.name }}</label>
-            }
-          </div>
-        </fieldset>
-        <fieldset class="mb-3">
-          <legend class="form-label small fw-semibold mb-1">Batch (passing year) <span class="fw-normal text-body-secondary">(none ticked = all)</span></legend>
-          <div class="ex-checks">
-            @for (y of years(); track y) {
-              <label class="form-check small"><input class="form-check-input" type="checkbox" [checked]="batches().has(y)" (change)="toggle(batches, y)" /> {{ y }}</label>
-            }
-          </div>
-        </fieldset>
       }
 
+      <p class="small text-body-secondary mb-1">Who is this for? Tick nothing to give it to all your students.</p>
+      <fieldset class="mb-3">
+        <legend class="form-label small fw-semibold mb-1">Branches <span class="fw-normal text-body-secondary">(none ticked = all)</span></legend>
+        <div class="ex-checks">
+          @for (b of college.branches(); track b.id) {
+            <label class="form-check small"><input class="form-check-input" type="checkbox" [checked]="branches().has(b.id)" (change)="toggle(branches, b.id)" />
+              {{ b.code }} · {{ b.name }}</label>
+          }
+        </div>
+      </fieldset>
+      <fieldset class="mb-3">
+        <legend class="form-label small fw-semibold mb-1">Batch (passing year) <span class="fw-normal text-body-secondary">(none ticked = all)</span></legend>
+        <div class="ex-checks">
+          @for (y of years(); track y) {
+            <label class="form-check small"><input class="form-check-input" type="checkbox" [checked]="batches().has(y)" (change)="toggle(batches, y)" /> {{ y }}</label>
+          }
+        </div>
+      </fieldset>
       <fieldset class="mb-2">
         <legend class="form-label small fw-semibold mb-1">Questions</legend>
         <label class="form-check form-switch small"><input class="form-check-input" type="checkbox" [(ngModel)]="shuffleQuestions" />
@@ -85,6 +86,36 @@ const toIso = (local: string): string | null => (local ? new Date(local).toISOSt
             Release results (score) to students</label>
           <p class="small text-body-secondary mb-0">Keep this off during the exam and switch it on after marking.</p>
         }
+      </fieldset>
+      <fieldset class="mt-2">
+        <legend class="form-label small fw-semibold mb-1">Proctoring</legend>
+        <div class="d-flex flex-wrap gap-1 mb-1">
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0" (click)="preset('full')">Strict (all on)</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0" (click)="preset('standard')">Standard (no camera or microphone)</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0" (click)="preset('light')">Light (leaving the test only)</button>
+        </div>
+        <label class="form-check form-switch small"><input class="form-check-input" type="checkbox" [(ngModel)]="proctorCamera" />
+          Camera: warns when no face, more than one face, or looking away</label>
+        <label class="form-check form-switch small"><input class="form-check-input" type="checkbox" [(ngModel)]="proctorVoice" />
+          Microphone: warns when someone is speaking</label>
+        <label class="form-check form-switch small"><input class="form-check-input" type="checkbox" [(ngModel)]="proctorTabSwitch" />
+          Tab and app switching: each time a student leaves the test is a warning</label>
+        <label class="form-check form-switch small"><input class="form-check-input" type="checkbox" [(ngModel)]="proctorScreen" />
+          Screen share: the whole screen is shared and a screenshot is saved when a student leaves</label>
+        <label class="form-check form-switch small"><input class="form-check-input" type="checkbox" [(ngModel)]="proctorFullscreen" />
+          Full screen: the test stays in full screen</label>
+        <div class="row g-2 mt-1">
+          <div class="col-6">
+            <label class="form-label small mb-0" for="ex-mtw">Leave-the-test warnings before auto-submit</label>
+            <input id="ex-mtw" type="number" min="0" max="10" class="form-control form-control-sm" placeholder="Platform default" [(ngModel)]="maxTabWarnings" [disabled]="!proctorTabSwitch" />
+          </div>
+          <div class="col-6">
+            <label class="form-label small mb-0" for="ex-maw">Camera / microphone events before review flag</label>
+            <input id="ex-maw" type="number" min="1" max="50" class="form-control form-control-sm" placeholder="Platform default" [(ngModel)]="maxAiWarnings" [disabled]="!proctorCamera && !proctorVoice" />
+          </div>
+        </div>
+        <p class="small text-body-secondary mb-0 mt-1">Camera and microphone events never submit the test: they are flagged for you to review.
+          Students are told what is monitored before they start.</p>
       </fieldset>
       @if (error()) { <div class="alert alert-danger small mt-3 mb-0" role="alert">{{ error() }}</div> }
       <div pmFooter class="d-flex w-100 gap-2 justify-content-end">
@@ -112,6 +143,13 @@ export class ExamSettingsDialog {
   shuffleOptions = false;
   showAnswers = true;
   resultsReleased = false;
+  proctorCamera = true;
+  proctorVoice = true;
+  proctorTabSwitch = true;
+  proctorScreen = true;
+  proctorFullscreen = true;
+  maxTabWarnings: number | null = null;
+  maxAiWarnings: number | null = null;
   busy = signal(false);
   error = signal('');
 
@@ -143,8 +181,22 @@ export class ExamSettingsDialog {
       this.shuffleOptions = e?.shuffleOptions ?? false;
       this.showAnswers = e?.showAnswers ?? true;
       this.resultsReleased = e?.mode === 'EXAM' ? !!e.resultsReleased : false;
+      this.proctorCamera = e?.proctorCamera ?? true;
+      this.proctorVoice = e?.proctorVoice ?? true;
+      this.proctorTabSwitch = e?.proctorTabSwitch ?? true;
+      this.proctorScreen = e?.proctorScreen ?? true;
+      this.proctorFullscreen = e?.proctorFullscreen ?? true;
+      this.maxTabWarnings = e?.maxTabWarnings ?? null;
+      this.maxAiWarnings = e?.maxAiWarnings ?? null;
       this.error.set('');
     });
+  }
+
+  preset(p: 'full' | 'standard' | 'light'): void {
+    this.proctorCamera = this.proctorVoice = p === 'full';
+    this.proctorTabSwitch = true;
+    this.proctorScreen = p !== 'light';
+    this.proctorFullscreen = true;
   }
 
   toggle<T>(set: ReturnType<typeof signal<Set<T>>>, v: T): void {
@@ -155,12 +207,16 @@ export class ExamSettingsDialog {
     const t = this.test();
     if (!t) return;
     const exam = this.mode() === 'EXAM';
-    if (exam && (!this.start() || !this.end())) { this.error.set('Choose when the exam starts and ends.'); return; }
+    if (exam && (!this.start() || !this.end())) { this.error.set('Choose when the company test starts and ends.'); return; }
     const body: ExamSettings = {
       mode: this.mode(), startsAt: exam ? toIso(this.start()) : null, endsAt: exam ? toIso(this.end()) : null,
-      branchIds: exam ? [...this.branches()] : [], batchYears: exam ? [...this.batches()] : [],
+      branchIds: [...this.branches()], batchYears: [...this.batches()],
       shuffleQuestions: this.shuffleQuestions, shuffleOptions: this.shuffleOptions, showAnswers: this.showAnswers,
       resultsReleased: exam ? this.resultsReleased : true,
+      proctorCamera: this.proctorCamera, proctorVoice: this.proctorVoice, proctorTabSwitch: this.proctorTabSwitch,
+      proctorScreen: this.proctorScreen, proctorFullscreen: this.proctorFullscreen,
+      maxTabWarnings: this.proctorTabSwitch && this.maxTabWarnings !== null && `${this.maxTabWarnings}` !== '' ? Number(this.maxTabWarnings) : null,
+      maxAiWarnings: (this.proctorCamera || this.proctorVoice) && this.maxAiWarnings !== null && `${this.maxAiWarnings}` !== '' ? Number(this.maxAiWarnings) : null,
     };
     this.busy.set(true);
     this.error.set('');

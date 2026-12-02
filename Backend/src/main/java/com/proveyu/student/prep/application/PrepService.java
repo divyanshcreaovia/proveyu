@@ -67,6 +67,24 @@ public class PrepService {
         return settings.number(com.proveyu.shared.settings.PlatformSettings.PREP_MAX_WARNINGS);
     }
 
+    /** What is proctored for this test: the college's choices (all on when never set), the camera and microphone only if the platform allows them. */
+    PrepModel.ProctorConfig proctoring(PrepTest t) {
+        return proctoring(t.isProctorCamera(), t.isProctorVoice(), t.isProctorTabSwitch(), t.isProctorScreen(), t.isProctorFullscreen(),
+                t.getMaxTabWarnings(), t.getMaxAiWarnings());
+    }
+
+    /** The same for an attempt's test, reading only the proctoring columns (this runs on every proctoring event). */
+    PrepModel.ProctorConfig proctoringOf(PrepAttempt a) {
+        var o = testRepository.proctorOptions(a.getTestId()).orElseThrow(() -> notFound("Test"));
+        return proctoring(o.getCamera(), o.getVoice(), o.getTabSwitch(), o.getScreen(), o.getFullscreen(), o.getMaxTabWarnings(), o.getMaxAiWarnings());
+    }
+
+    private PrepModel.ProctorConfig proctoring(boolean camera, boolean voice, boolean tabSwitch, boolean screen, boolean fullscreen,
+                                               Integer maxTab, Integer maxAi) {
+        return new PrepModel.ProctorConfig(camera && aiProctoringEnabled, voice && aiProctoringEnabled, tabSwitch, screen, fullscreen,
+                maxTab != null ? maxTab : maxTabSwitchWarnings(), maxAi != null ? maxAi : maxAiWarnings);
+    }
+
     // ================================================================== admin
 
     @Transactional
@@ -176,8 +194,8 @@ public class PrepService {
             return new TestCard(t.getId(), t.getTitle(), t.getDescription(), t.getCompanyTag(), t.getDurationMinutes(), t.getQuestionCount(),
                     t.getCodingCount(), t.getTotalMarks(), sections, (int) a.stream().filter(x -> x.getSubmittedAt() != null).count(), best, open, last,
                     t.getLevel(), t.getLevelOrder(), hidden ? null : bestPercent(a), lockedBy.containsKey(t.getId()) && open == null, lockedBy.get(t.getId()),
-                    unlockPercent(), !hidden && passed(a), aiProctoringEnabled, t.getMode(), t.getStartsAt(), t.getEndsAt(), examStatus(t),
-                    !t.isExam() || t.isResultsReleased(), t.getCollegeId() != null);
+                    unlockPercent(), !hidden && passed(a), proctoring(t).ai(), t.getMode(), t.getStartsAt(), t.getEndsAt(), examStatus(t),
+                    !t.isExam() || t.isResultsReleased(), t.getCollegeId() != null, proctoring(t));
         }).toList();
     }
 
@@ -203,11 +221,11 @@ public class PrepService {
         return students.findFirstByUserIdAndDeletedAtIsNull(userId).orElse(null);
     }
 
-    /** Platform tests are for everyone; a college's own tests only for its students; an exam only for its branches / batch years. */
+    /** Platform tests are for everyone; a college's own tests only for its students, and only for the branches / batch years it chose (none = all). */
     static boolean visibleTo(PrepTest t, com.proveyu.college.domain.CollegeStudent s) {
         if (t.getCollegeId() == null) return true;
         if (s == null || !t.getCollegeId().equals(s.getCollegeId())) return false;
-        return !t.isExam() || eligible(t, s);
+        return eligible(t, s);
     }
 
     /** The student is in one of the exam's branches and batch years (empty list = all). */
@@ -522,9 +540,10 @@ public class PrepService {
         }
         if (layout == null) qs.addAll(byId.values());
         else layout.questions().stream().map(byId::get).filter(Objects::nonNull).forEach(qs::add);
+        PrepModel.ProctorConfig cfg = proctoring(t);
         return new AttemptView(a.getId(), t.getId(), t.getTitle(), t.getCompanyTag(), t.getDurationMinutes(), a.getStartedAt(), a.getDeadlineAt(),
-                Instant.now(), PrepModel.LANGUAGES, qs, answers(a), switchCounts(List.of(a.getId())).getOrDefault(a.getId(), 0), maxTabSwitchWarnings(),
-                a.getConsentAt(), aiProctoringEnabled, a.getAiWarningCount(), maxAiWarnings, t.getMode());
+                Instant.now(), PrepModel.LANGUAGES, qs, answers(a), switchCounts(List.of(a.getId())).getOrDefault(a.getId(), 0), cfg.maxTabWarnings(),
+                a.getConsentAt(), cfg.ai(), a.getAiWarningCount(), cfg.maxAiWarnings(), t.getMode(), cfg);
     }
 
     // ================================================================== question pool + shuffling (per attempt)
@@ -706,7 +725,8 @@ public class PrepService {
     static ExamSettings examSettings(PrepTest t) {
         return new ExamSettings(t.getMode(), t.getStartsAt(), t.getEndsAt(), csv(t.getBranchIds()).stream().map(UUID::fromString).toList(),
                 csv(t.getBatchYears()).stream().map(Integer::valueOf).toList(), t.isShuffleQuestions(), t.isShuffleOptions(), t.isShowAnswers(),
-                t.isResultsReleased());
+                t.isResultsReleased(), t.isProctorCamera(), t.isProctorVoice(), t.isProctorTabSwitch(), t.isProctorScreen(), t.isProctorFullscreen(),
+                t.getMaxTabWarnings(), t.getMaxAiWarnings());
     }
 
     private String write(Object o) {

@@ -10,6 +10,7 @@ import com.proveyu.student.prep.domain.PrepAttempt;
 import com.proveyu.student.prep.domain.PrepModel.AdminAttemptRow;
 import com.proveyu.student.prep.domain.PrepModel.CollegeAttemptRow;
 import com.proveyu.student.prep.domain.PrepModel.ConsentView;
+import com.proveyu.student.prep.domain.PrepModel;
 import com.proveyu.student.prep.domain.PrepModel.ProctorEventView;
 import com.proveyu.student.prep.domain.PrepModel.ProctorLog;
 import com.proveyu.student.prep.domain.PrepModel.ProctorStatus;
@@ -73,6 +74,8 @@ public class ProctorService {
         if (!a.getUserId().equals(userId)) throw notFound("Attempt");
         if (kind == null) throw new DomainException("Say what happened (kind)", HttpStatus.BAD_REQUEST, "KIND_REQUIRED");
         if (kind.isAi()) throw new DomainException("Camera and microphone events go to /proctor/ai", HttpStatus.BAD_REQUEST, "INVALID_KIND");
+        PrepModel.ProctorConfig cfg = prep.proctoringOf(a);
+        if (!cfg.tabSwitch()) return status(a, 0, false, null, false); // the college did not turn on leave-the-test detection
         // only tab switches count here: AI proctoring events share the table but never submit the test
         List<PrepProctorEvent> past = events.findAllByAttemptIdOrderBySeqAsc(attemptId).stream()
                 .filter(x -> !x.getKind().isAi()).toList();
@@ -91,7 +94,7 @@ public class ProctorService {
                 .seq(events.maxSeq(attemptId) + 1).occurredAt(now).clientAt(trusted(clientAt, now)).build();
         if (screenshot != null && screenshot.length > 0) e.setScreenshotPath(screenshots.save(attemptId, e.getId(), screenshot));
         events.save(e);
-        boolean submitted = switches > prep.maxTabSwitchWarnings();
+        boolean submitted = switches > cfg.maxTabWarnings();
         if (submitted) prep.autoSubmit(a, TAB_SWITCH);
         return status(a, switches, submitted, e, true);
     }
@@ -126,6 +129,13 @@ public class ProctorService {
         if (a.getConsentAt() == null) {
             throw new DomainException("Agree to camera and microphone monitoring first", HttpStatus.FORBIDDEN, "CONSENT_REQUIRED");
         }
+        PrepModel.ProctorConfig cfg = prep.proctoringOf(a);
+        boolean wanted = switch (kind) {
+            case VOICE_DETECTED -> cfg.voice();
+            case NO_FACE, MULTIPLE_FACES, LOOKING_AWAY -> cfg.camera();
+            default -> cfg.ai();
+        };
+        if (!wanted) return status(a, switchCount(attemptId), false, null, false); // that check is switched off for this test
         if (snapshot != null && snapshot.length > 0) checkSnapshot(snapshot, contentType);
         if (metadata != null && metadata.length() > MAX_METADATA) throw new DomainException("metadata is too long", HttpStatus.BAD_REQUEST, "METADATA_TOO_LONG");
 
@@ -257,9 +267,10 @@ public class ProctorService {
     public record Screenshot(byte[] bytes, String contentType) {}
 
     private ProctorLog log(PrepAttempt a) {
-        return new ProctorLog(a.getId(), a.getAutoSubmitReason(), prep.maxTabSwitchWarnings(),
+        PrepModel.ProctorConfig cfg = prep.proctoringOf(a);
+        return new ProctorLog(a.getId(), a.getAutoSubmitReason(), cfg.maxTabWarnings(),
                 events.findAllByAttemptIdOrderBySeqAsc(a.getId()).stream().map(ProctorService::view).toList(),
-                a.getAiWarningCount(), prep.maxAiWarnings(), a.getAiWarningCount() > prep.maxAiWarnings());
+                a.getAiWarningCount(), cfg.maxAiWarnings(), a.getAiWarningCount() > cfg.maxAiWarnings());
     }
 
     /** Same answer (404) for another college's attempt as for a missing one, so ids cannot be probed. */
@@ -274,8 +285,9 @@ public class ProctorService {
     }
 
     private ProctorStatus status(PrepAttempt a, int switches, boolean submitted, PrepProctorEvent e, boolean recorded) {
-        int max = prep.maxTabSwitchWarnings();
-        int maxAi = prep.maxAiWarnings();
+        PrepModel.ProctorConfig cfg = prep.proctoringOf(a);
+        int max = cfg.maxTabWarnings();
+        int maxAi = cfg.maxAiWarnings();
         return new ProctorStatus(switches, max, Math.max(0, max - switches), submitted, e == null ? null : view(e),
                 a.getAiWarningCount(), maxAi, a.getAiWarningCount() > maxAi, recorded);
     }

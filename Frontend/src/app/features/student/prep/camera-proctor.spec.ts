@@ -184,6 +184,43 @@ describe('CameraProctor (AI proctoring)', () => {
     onSpeech!(1_000); // voice still works
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
   });
+
+  it('starts only the checks the college turned on', async () => {
+    const engines = TestBed.inject(PROCTOR_ENGINES);
+    const faceSpy = vi.spyOn(engines, 'face');
+    const voiceSpy = vi.spyOn(engines, 'voice');
+
+    cam.use(false, true); // microphone only
+    await cam.begin('att-5', 0, 5);
+    expect(faceSpy).not.toHaveBeenCalled();
+    expect(voiceSpy).toHaveBeenCalledTimes(1);
+    expect(cam.wantsCamera).toBe(false);
+    onSpeech!(1_000);
+    await vi.waitFor(() => expect(send).toHaveBeenCalled());
+    cam.stop();
+
+    cam.stream = new FakeStream([new FakeTrack('video'), new FakeTrack('audio')]) as unknown as MediaStream;
+    cam.active.set(true);
+    cam.use(true, false); // camera only
+    await cam.begin('att-6', 0, 5);
+    expect(faceSpy).toHaveBeenCalledTimes(1);
+    expect(voiceSpy).toHaveBeenCalledTimes(1); // not started again
+  });
+
+  it('asks the browser only for the camera or microphone the college wants', async () => {
+    const getUserMedia = vi.fn(async () => stream as unknown as MediaStream);
+    (globalThis.navigator as unknown as { mediaDevices: unknown }).mediaDevices = { getUserMedia };
+    cam.stop(); // forget the stream of the setup
+
+    cam.use(false, true);
+    await cam.acquire();
+    expect(getUserMedia).toHaveBeenLastCalledWith(expect.objectContaining({ video: false, audio: expect.anything() }));
+    cam.stop();
+
+    cam.use(true, false);
+    await cam.acquire();
+    expect(getUserMedia).toHaveBeenLastCalledWith(expect.objectContaining({ video: expect.anything(), audio: false }));
+  });
 });
 
 describe('micVadFrom', () => {

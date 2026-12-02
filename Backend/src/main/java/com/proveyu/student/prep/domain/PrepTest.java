@@ -73,6 +73,29 @@ public class PrepTest {
     @Column(name = "results_released")
     private boolean resultsReleased = true;
 
+    /** What the college turned on for the proctoring of this test (all on by default). */
+    @Builder.Default
+    @Column(name = "proctor_camera")
+    private boolean proctorCamera = true;
+    @Builder.Default
+    @Column(name = "proctor_voice")
+    private boolean proctorVoice = true;
+    @Builder.Default
+    @Column(name = "proctor_tab_switch")
+    private boolean proctorTabSwitch = true;
+    @Builder.Default
+    @Column(name = "proctor_screen")
+    private boolean proctorScreen = true;
+    @Builder.Default
+    @Column(name = "proctor_fullscreen")
+    private boolean proctorFullscreen = true;
+    /** Tab-switch warnings before the test is submitted; null = the platform default. */
+    @Column(name = "max_tab_warnings")
+    private Integer maxTabWarnings;
+    /** Camera / microphone events before the attempt is flagged; null = the platform default. */
+    @Column(name = "max_ai_warnings")
+    private Integer maxAiWarnings;
+
     /** When eligible students were told the exam is live (null = not yet; cleared when the window changes). */
     @Column(name = "live_notified_at")
     private Instant liveNotifiedAt;

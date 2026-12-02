@@ -251,7 +251,7 @@ class ExamsIT extends IntegrationTestBase {
     }
 
     private List<String> notes(String userId, String about) {
-        return jdbc.queryForList("select message from notifications where user_id = ? and type = 'COLLEGE_TEST' and message like ?", String.class,
+        return jdbc.queryForList("select message from notifications where user_id = ? and type in ('COLLEGE_TEST', 'COLLEGE_RESULT') and message like ?", String.class,
                 userId, "%" + about + "%");
     }
 

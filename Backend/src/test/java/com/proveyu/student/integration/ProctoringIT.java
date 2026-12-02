@@ -219,6 +219,116 @@ class ProctoringIT extends IntegrationTestBase {
         assertThat(post(base + "/consent", student, null).status()).isEqualTo(409);
     }
 
+    // ================================================================== the college chooses what is proctored
+
+    @Test
+    void collegeChoosesWhatIsProctored() throws Exception {
+        String tpo = registerCollege("opt");
+        String branch = addBranch(tpo, "CSE");
+        String s1 = activate(addStudent(tpo, branch, "O" + uid(), 8.0, 0).get("email").asText());
+        String s2 = activate(addStudent(tpo, branch, "P" + uid(), 8.0, 0).get("email").asText());
+
+        // Exam 1: no camera, microphone on, the first time a student leaves the test submits it (0 warnings), 3 microphone events allowed.
+        String exam1 = publishedExam(tpo, Map.of("proctorCamera", false, "proctorVoice", true, "maxTabWarnings", 0, "maxAiWarnings", 3));
+
+        // limits are validated, a refused save changes nothing
+        assertThat(saveExam(tpo, exam1, Map.of("maxTabWarnings", 11)).body().path("errorCode").asText()).isEqualTo("INVALID_WARNINGS");
+        assertThat(saveExam(tpo, exam1, Map.of("maxAiWarnings", 0)).body().path("errorCode").asText()).isEqualTo("INVALID_WARNINGS");
+        JsonNode stored = collegeTest(tpo, exam1).get("exam");
+        assertThat(stored.get("proctorCamera").asBoolean()).isFalse();
+        assertThat(stored.get("proctorVoice").asBoolean()).isTrue();
+        assertThat(stored.get("maxTabWarnings").asInt()).isZero();
+
+        // the student's card and attempt carry the choices
+        JsonNode card = studentCard(s1, exam1);
+        assertThat(card.get("aiProctoring").asBoolean()).as("microphone only is still AI proctoring").isTrue();
+        assertThat(card.get("proctoring").get("camera").asBoolean()).isFalse();
+        assertThat(card.get("proctoring").get("voice").asBoolean()).isTrue();
+        JsonNode view = post("/api/v1/college/student/prep/tests/" + exam1 + "/start", s1, null).data();
+        String base = "/api/v1/college/student/prep/attempts/" + view.get("attemptId").asText();
+        assertThat(view.get("maxWarnings").asInt()).isZero();
+        assertThat(view.get("maxAiWarnings").asInt()).isEqualTo(3);
+        assertThat(view.get("proctoring").get("screen").asBoolean()).isTrue();
+        assertThat(view.get("proctoring").get("fullscreen").asBoolean()).isTrue();
+
+        // a check that is switched off is ignored (200, nothing saved); the one that is on is recorded
+        post(base + "/consent", s1, null);
+        JsonNode face = ai(base, s1, "NO_FACE", JPEG, "image/jpeg").data();
+        assertThat(face.get("recorded").asBoolean()).isFalse();
+        assertThat(face.get("aiWarnings").asInt()).isZero();
+        assertThat(ai(base, s1, "VOICE_DETECTED", null, null).data().get("recorded").asBoolean()).isTrue();
+        // 0 warnings: the first time the student leaves the test it is submitted
+        JsonNode leave = report(base, s1, "TAB_HIDDEN", JPEG).data();
+        assertThat(leave.get("tabSwitches").asInt()).isEqualTo(1);
+        assertThat(leave.get("autoSubmitted").asBoolean()).isTrue();
+
+        // Exam 2: leaving the test is not watched and nothing from the camera or microphone either
+        String exam2 = publishedExam(tpo, Map.of("proctorTabSwitch", false, "proctorCamera", false, "proctorVoice", false, "proctorScreen", false));
+        JsonNode card2 = studentCard(s2, exam2);
+        assertThat(card2.get("aiProctoring").asBoolean()).isFalse();
+        assertThat(card2.get("proctoring").get("tabSwitch").asBoolean()).isFalse();
+        assertThat(card2.get("proctoring").get("screen").asBoolean()).isFalse();
+        String base2 = "/api/v1/college/student/prep/attempts/" + post("/api/v1/college/student/prep/tests/" + exam2 + "/start", s2, null).data().get("attemptId").asText();
+        JsonNode ignored = report(base2, s2, "TAB_HIDDEN", JPEG).data();
+        assertThat(ignored.get("recorded").asBoolean()).isFalse();
+        assertThat(ignored.get("tabSwitches").asInt()).isZero();
+        assertThat(ignored.get("autoSubmitted").asBoolean()).isFalse();
+        assertThat(get_(base2, s2).status()).as("the test is still running").isEqualTo(200);
+
+        // a save that does not mention proctoring keeps the choices, also when the test becomes a practice test
+        saveExam(tpo, exam2, Map.of());
+        assertThat(collegeTest(tpo, exam2).get("exam").get("proctorTabSwitch").asBoolean()).isFalse();
+        Map<String, Object> practice = new java.util.HashMap<>(examBody(Map.of()));
+        practice.put("mode", "PRACTICE");
+        practice.put("startsAt", null);
+        practice.put("endsAt", null);
+        assertThat(put("/api/v1/college/prep/tests/" + exam1 + "/settings", tpo, practice).status()).as("exam 1 has attempts").isEqualTo(409);
+        String exam3 = publishedExam(tpo, Map.of("proctorTabSwitch", false, "maxTabWarnings", 4));
+        assertThat(put("/api/v1/college/prep/tests/" + exam3 + "/settings", tpo, practice).status()).isEqualTo(200);
+        JsonNode kept = collegeTest(tpo, exam3).get("exam");
+        assertThat(kept.get("mode").asText()).isEqualTo("PRACTICE");
+        assertThat(kept.get("proctorTabSwitch").asBoolean()).as("a practice test keeps the college's proctoring choice").isFalse();
+    }
+
+    /** Uploads and publishes a test, then makes it an exam open right now with the given proctoring choices. */
+    private String publishedExam(String tpo, Map<String, Object> proctoring) throws Exception {
+        Resp up = call(multipart("/api/v1/college/prep/tests")
+                .file(new MockMultipartFile("file", "t.json", "application/json", TEST_JSON.getBytes(StandardCharsets.UTF_8))), tpo, null);
+        String id = up.data().get("id").asText();
+        assertThat(saveExam(tpo, id, proctoring).status()).isEqualTo(200);
+        patch("/api/v1/college/prep/tests/" + id + "/publish", tpo, Map.of("published", true));
+        return id;
+    }
+
+    private Map<String, Object> examBody(Map<String, Object> proctoring) {
+        Map<String, Object> m = new java.util.HashMap<>();
+        m.put("mode", "EXAM");
+        m.put("startsAt", java.time.Instant.now().minusSeconds(60).toString());
+        m.put("endsAt", java.time.Instant.now().plusSeconds(1800).toString());
+        m.put("branchIds", java.util.List.of());
+        m.put("batchYears", java.util.List.of());
+        m.put("shuffleQuestions", false);
+        m.put("shuffleOptions", false);
+        m.put("showAnswers", true);
+        m.put("resultsReleased", false);
+        m.putAll(proctoring);
+        return m;
+    }
+
+    private Resp saveExam(String tpo, String id, Map<String, Object> proctoring) throws Exception {
+        return put("/api/v1/college/prep/tests/" + id + "/settings", tpo, examBody(proctoring));
+    }
+
+    private JsonNode collegeTest(String tpo, String id) throws Exception {
+        for (JsonNode t : get_("/api/v1/college/prep/tests", tpo).data()) if (id.equals(t.get("id").asText())) return t;
+        throw new AssertionError("test not in the college list: " + id);
+    }
+
+    private JsonNode studentCard(String student, String id) throws Exception {
+        for (JsonNode t : get_("/api/v1/college/student/prep/tests", student).data()) if (id.equals(t.get("id").asText())) return t;
+        throw new AssertionError("test not in the student's list: " + id);
+    }
+
     private String startAttempt(String tpo, String student) throws Exception {
         Resp up = call(multipart("/api/v1/college/prep/tests")
                 .file(new MockMultipartFile("file", "t.json", "application/json", TEST_JSON.getBytes(StandardCharsets.UTF_8))), tpo, null);

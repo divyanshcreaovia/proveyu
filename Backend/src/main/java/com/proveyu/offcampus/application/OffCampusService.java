@@ -73,6 +73,7 @@ public class OffCampusService {
 
     private final JdbcTemplate jdbc;
     private final NotificationService notifications;
+    private final com.proveyu.notification.application.NotificationPush push;
     private final AdminAuditService audit;
 
     /** A student row with what the rules need. */
@@ -231,6 +232,7 @@ public class OffCampusService {
         String message = "New off-campus job for you: " + j.roleTitle() + " at " + j.companyName() + ". Open Off-campus jobs to apply.";
         jdbc.batchUpdate("insert into notifications (id, user_id, type, message, is_read) values (?, ?, 'OFF_CAMPUS', ?, 0)",
                 userIds.stream().map(u -> new Object[]{UUID.randomUUID().toString(), u, message}).toList());
+        push.toUserIds(userIds);
         log.info("[OFF CAMPUS] {} · {} published, {} students notified", j.companyName(), j.roleTitle(), userIds.size());
         return userIds.size();
     }

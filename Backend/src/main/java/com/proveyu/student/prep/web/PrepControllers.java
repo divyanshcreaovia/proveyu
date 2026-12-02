@@ -271,6 +271,22 @@ public final class PrepControllers {
             return ApiResponse.success(v, "Marks saved");
         }
 
+        /** Release (or hide again) the results of one or several company tests at once; students are notified once, whichever number of tests. */
+        public record ResultsRequest(List<UUID> testIds, boolean release, boolean force) {}
+
+        @PostMapping("/results")
+        @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
+        public ApiResponse<List<com.proveyu.student.prep.application.ExamService.ResultsOutcome>> results(com.proveyu.college.security.CollegeContext ctx,
+                                                                                                           @RequestBody ResultsRequest body) {
+            List<com.proveyu.student.prep.application.ExamService.ResultsOutcome> out = exams.setResults(ctx, body.testIds(), body.release(), body.force());
+            for (var o : out) {
+                if (o.changed()) audit.log(ctx, body.release() ? "EXAM_RESULTS_RELEASED" : "EXAM_RESULTS_HIDDEN", "PREP_TEST", o.testId(),
+                        (body.release() ? "Released the results of \"" : "Hid the results of \"") + o.title() + "\"" + (out.size() > 1 ? " (together with " + (out.size() - 1) + " more)" : ""), null);
+            }
+            long changed = out.stream().filter(com.proveyu.student.prep.application.ExamService.ResultsOutcome::changed).count();
+            return ApiResponse.success(out, changed == 0 ? "Nothing changed" : body.release() ? "Results released for " + changed + " test" + (changed > 1 ? "s" : "") : "Results hidden for " + changed + " test" + (changed > 1 ? "s" : ""));
+        }
+
         /** Marks register (CSV, opens in Excel): one row per eligible student, absent ones included. */
         @GetMapping("/{id}/export")
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.READ)

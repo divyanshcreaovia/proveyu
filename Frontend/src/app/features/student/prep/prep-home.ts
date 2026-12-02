@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { AttemptHistory, PrepService, TestCard } from '../services/prep.service';
+import { AttemptHistory, FULL_PROCTORING, PrepService, TestCard } from '../services/prep.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { EmptyState, Skeleton } from '../../../shared/ui/states';
 import { enterFullscreen, exitFullscreen } from '../../../shared/fullscreen';
 import { ScreenProctor, SHARE_PROBLEM_TEXT, ShareProblem } from './screen-proctor';
 import { ToastService } from '../../../core/services/toast.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { CameraProctor } from './camera-proctor';
 import { ProctorPrecheck } from './proctor-precheck';
 
@@ -21,12 +23,23 @@ import { ProctorPrecheck } from './proctor-precheck';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../student-pages.scss',
   template: `
+    @if (newResults().length && view() === 'tests') {
+      <div class="prep-notice mb-3" role="status">
+        <span class="prep-notice-icon" aria-hidden="true"><i class="bi bi-clipboard-data"></i></span>
+        <div class="flex-grow-1 min-w-0">
+          <strong class="st-h d-block">{{ newResults().length === 1 ? 'Your results are out' : newResults().length + ' new result notices' }}</strong>
+          <span class="small st-muted">{{ newResults()[0].message }}</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-success" (click)="openResults()"><i class="bi bi-clipboard-data me-1"></i>View results</button>
+        <button type="button" class="btn btn-sm btn-link text-body-secondary px-1" (click)="dismissNew()" aria-label="Dismiss"><i class="bi bi-x-lg"></i></button>
+      </div>
+    }
     <section class="prep-hero st-card mb-3">
       <div class="prep-hero-main min-w-0">
-        <span class="prep-eyebrow"><i class="bi" [class.bi-building-check]="tab() === 'college'" [class.bi-journal-code]="tab() !== 'college'" aria-hidden="true"></i>{{ tab() === 'college' ? 'College tests' : 'Mock tests' }}</span>
+        <span class="prep-eyebrow"><i class="bi" [class.bi-building-check]="tab() === 'college'" [class.bi-journal-code]="tab() !== 'college'" aria-hidden="true"></i>{{ tab() === 'college' ? 'Placement tests' : 'Mock tests' }}</span>
         @if (tab() === 'college') {
-          <h2 class="h5 st-h mb-1">Tests and exams from your college</h2>
-          <p class="small st-muted mb-0">Sessional exams run in a fixed time window and can be taken once; practice tests from your placement cell are open any time.</p>
+          <h2 class="h5 st-h mb-1">Tests from your placement cell</h2>
+          <p class="small st-muted mb-0">Company tests run in a fixed time window and can be taken once; practice tests from your placement cell are open any time.</p>
         } @else {
           <h2 class="h5 st-h mb-1">Practise like the real test</h2>
           <p class="small st-muted mb-0">Timed mock tests with aptitude, reasoning, verbal, technical MCQs and real coding questions. Take one a day or two before your drive.</p>
@@ -34,6 +47,15 @@ import { ProctorPrecheck } from './proctor-precheck';
         @if (desktop) {
           <p class="prep-proctor"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Tests are proctored: you share your entire screen, and every time you leave the
             test a screenshot is saved with the time. Two warnings, then the test is submitted automatically.</span></p>
+        }
+        @if (tab() === 'college') {
+          <div class="prep-switch" role="tablist" aria-label="Placement tests view">
+            <button type="button" role="tab" class="btn btn-sm" [class.btn-primary]="view() === 'tests'" [class.btn-outline-primary]="view() !== 'tests'"
+              [attr.aria-selected]="view() === 'tests'" (click)="openTests()"><i class="bi bi-journal-code me-1"></i>Tests</button>
+            <button type="button" role="tab" class="btn btn-sm position-relative" [class.btn-primary]="view() === 'results'" [class.btn-outline-primary]="view() !== 'results'"
+              [attr.aria-selected]="view() === 'results'" (click)="openResults()"><i class="bi bi-clipboard-data me-1"></i>Results
+              @if (newResults().length) { <span class="prep-newbadge" [attr.aria-label]="newResults().length + ' new results'">{{ newResults().length }}</span> }</button>
+          </div>
         }
       </div>
       <div class="prep-hero-stats">
@@ -49,7 +71,31 @@ import { ProctorPrecheck } from './proctor-precheck';
       </div>
     }
 
-    @if (loading()) { <pm-skeleton [rows]="6" /> } @else {
+    @if (loading()) { <pm-skeleton [rows]="6" /> } @else if (tab() === 'college' && view() === 'results') {
+      <section class="st-card prep-results" aria-label="Your results">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <div class="me-auto">
+            <h3 class="h6 st-h mb-0">Your results</h3>
+            <p class="small st-muted mb-0">Company test results, published by your placement cell.</p>
+          </div>
+          <span class="st-chip">{{ published().length }} published</span>
+          @if (results().length - published().length) { <span class="st-chip">{{ results().length - published().length }} awaiting</span> }
+        </div>
+        @for (h of results(); track h.attemptId) {
+          <a class="st-row text-decoration-none prep-hist" [routerLink]="['/student/prep/result', h.attemptId]">
+            <span class="flex-grow-1 small"><strong class="st-h">{{ h.title }}</strong><br><span class="st-muted">Taken {{ h.submittedAt | date: 'medium' }}</span></span>
+            @if (h.released === false) { <span class="small st-muted">Result pending</span> }
+            @else {
+              <span class="prep-score" [class.good]="pct(h) >= 70" [class.mid]="pct(h) >= 40 && pct(h) < 70">{{ pct(h) }}%</span>
+              <span class="small st-muted">{{ h.score | number: '1.0-1' }}/{{ h.maxScore }}</span>
+            }
+            <i class="bi bi-chevron-right st-muted"></i>
+          </a>
+        } @empty {
+          <pm-empty-state icon="bi-clipboard-data" title="No results yet" text="After you take a company test, its result appears here once your placement cell publishes it." />
+        }
+      </section>
+    } @else {
       <!-- My attempts: collapsed until the student opens it (native <details>, no extra state) -->
       @if (myHistory().length) {
         <details class="prep-attempts mb-3">
@@ -138,8 +184,8 @@ import { ProctorPrecheck } from './proctor-precheck';
         }
       }
       @if (tab() === 'college' && others().length) {
-        <h2 class="h6 st-h mb-0">From your college</h2>
-        <p class="small st-muted mb-2">Exams run at a fixed time and can be taken once; practice tests are open any time.</p>
+        <h2 class="h6 st-h mb-0">From your placement cell</h2>
+        <p class="small st-muted mb-2">Company tests run at a fixed time and can be taken once; practice tests are open any time.</p>
       }
       <div class="row g-3">
         @for (t of others(); track t.id) {
@@ -185,7 +231,7 @@ import { ProctorPrecheck } from './proctor-precheck';
           </article></div>
         } @empty {
           @if (tab() === 'college') {
-            <div class="col-12"><pm-empty-state icon="bi-building" title="No college tests yet" text="Exams and practice tests from your college appear here as soon as they are scheduled." /></div>
+            <div class="col-12"><pm-empty-state icon="bi-building" title="No placement tests yet" text="Company tests and practice tests from your placement cell appear here as soon as they are scheduled." /></div>
           } @else if (!ladder().length) {
             <div class="col-12"><pm-empty-state icon="bi-journal-code" title="No mock tests yet" text="New practice tests will appear here as soon as they are published." /></div>
           }
@@ -193,7 +239,7 @@ import { ProctorPrecheck } from './proctor-precheck';
       </div>
     }
     @if (precheck()) {
-      <pm-proctor-precheck startLabel="Share screen and start" (confirmed)="precheckDone(true)" (cancelled)="precheckDone(false)" />
+      <pm-proctor-precheck [startLabel]="precheckLabel()" (confirmed)="precheckDone(true)" (cancelled)="precheckDone(false)" />
     }`,
   styles: [`
     :host { display: block; }
@@ -293,6 +339,14 @@ import { ProctorPrecheck } from './proctor-precheck';
     .prep-sections span { font-size: .7rem; padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--pm-divider); background: var(--pm-surface-2, #fafbfd); color: var(--pm-muted); }
     .prep-card .mt-auto.pt-3 { border-top: 1px dashed var(--pm-divider); margin-top: 1rem !important; }
 
+    /* ---------- results notice, Tests / Results switch ---------- */
+    .prep-notice { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: 14px; border: 1px solid rgba(22,163,74,.4);
+      background: rgba(22,163,74,.09); }
+    .prep-notice-icon { width: 2.2rem; height: 2.2rem; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; background: rgba(22,163,74,.16); color: #15803d; }
+    .prep-switch { display: flex; gap: .5rem; margin-top: .85rem; }
+    .prep-newbadge { position: absolute; top: -.5rem; right: -.45rem; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 999px;
+      background: #dc2626; color: #fff; font-size: .7rem; font-weight: 700; line-height: 1.2rem; text-align: center; }
+    .prep-results .st-row + .st-row { margin-top: .5rem; }
     /* ---------- attempt rows ---------- */
     .prep-hist { background: var(--pm-card-bg); }
     .prep-hist:hover { border-color: var(--pm-accent, var(--pm-link)) !important; }
@@ -311,8 +365,16 @@ export class PrepHome implements OnInit {
   private toast = inject(ToastService);
   private camera = inject(CameraProctor);
   private destroyRef = inject(DestroyRef);
+  private notifications = inject(NotificationService);
+  private route = inject(ActivatedRoute);
+  /** Placement tests page: the tests, or the student's results (also reached from the "results are out" notice, ?view=results). */
+  view = signal<'tests' | 'results'>('tests');
+  /** "Results are out" notices the student has not opened yet. */
+  newResults = computed(() => this.tab() === 'college' ? this.notifications.items().filter(n => n.type === 'COLLEGE_RESULT' && !n.read) : []);
+  private releasedSeen = -1;
   /** Camera + microphone check shown before a proctored test starts (resolves true when the student continues). */
   precheck = signal(false);
+  precheckLabel = signal('Share screen and start');
   private precheckAnswer: ((ok: boolean) => void) | null = null;
   /** Screen sharing (and so a mock test) needs a laptop or desktop browser. */
   readonly desktop = ScreenProctor.supported();
@@ -321,7 +383,7 @@ export class PrepHome implements OnInit {
   history = signal<AttemptHistory[]>([]);
   readonly levelLabel: Record<string, string> = { EASY: 'Easy · mass hiring', MEDIUM: 'Medium', HARD: 'Hard · product companies' };
   ladder = computed(() => this.tests().filter(t => t.order != null));
-  /** Mock tests (platform) or College tests (the college's exams and practice tests), from the route. */
+  /** Mock tests (platform) or Placement tests (the college's company tests and practice tests), from the route. */
   tab = signal<'mock' | 'college'>((inject(ActivatedRoute).snapshot.data['tab'] as 'college' | undefined) ?? 'mock');
   others = computed(() => this.tests().filter(t => t.order == null && !!t.collegeTest === (this.tab() === 'college')));
   tabTests = computed(() => this.tests().filter(t => !!t.collegeTest === (this.tab() === 'college')));
@@ -345,6 +407,13 @@ export class PrepHome implements OnInit {
     }
     return out;
   });
+  /** The student's company test results: published ones first, then the ones still waiting for the placement cell. */
+  results = computed(() => {
+    const company = new Set(this.tests().filter(t => t.collegeTest && t.mode === 'EXAM').map(t => t.id));
+    return this.history().filter(h => company.has(h.testId))
+      .sort((a, b) => Number(b.released !== false) - Number(a.released !== false) || new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  });
+  published = computed(() => this.results().filter(h => h.released !== false));
   avg = computed(() => {
     const h = this.myHistory().filter(x => x.released !== false);
     return h.length ? Math.round(h.reduce((s, x) => s + this.pct(x), 0) / h.length) : null;
@@ -352,6 +421,10 @@ export class PrepHome implements OnInit {
 
   ngOnInit(): void {
     this.reload();
+    if (this.tab() === 'college') {
+      this.notifications.load().subscribe({ error: () => undefined }); // the notices that came since the menu was loaded
+      this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(m => this.show(m.get('view') === 'results' ? 'results' : 'tests'));
+    }
     let lastSync = Date.now();
     const timer = setInterval(() => {
       this.now.set(Date.now());
@@ -362,9 +435,25 @@ export class PrepHome implements OnInit {
     this.destroyRef.onDestroy(() => clearInterval(timer));
   }
 
+  /** Switches the view; opening the results clears their "new" notices (menu badge, notice on top, bell). */
+  private show(v: 'tests' | 'results'): void {
+    this.view.set(v);
+    if (v === 'results') this.dismissNew();
+  }
+
+  openResults(): void { void this.router.navigate([], { queryParams: { view: 'results' }, replaceUrl: true }); }
+  openTests(): void { void this.router.navigate([], { queryParams: { view: null }, replaceUrl: true }); }
+  dismissNew(): void { this.newResults().forEach(n => this.notifications.markRead(n.id).subscribe({ error: () => undefined })); }
+
   private reload(): void {
     forkJoin({ t: this.prep.tests(), h: this.prep.history() }).subscribe({
-      next: r => { this.tests.set(r.t); this.history.set(r.h); this.loading.set(false); },
+      next: r => {
+        this.tests.set(r.t); this.history.set(r.h); this.loading.set(false);
+        // a result published while the page is open: fetch the notice that goes with it (once, not on a timer)
+        const released = r.h.filter(h => h.released !== false).length;
+        if (this.tab() === 'college' && this.releasedSeen >= 0 && released > this.releasedSeen) this.notifications.load().subscribe({ error: () => undefined });
+        this.releasedSeen = released;
+      },
       error: () => this.loading.set(false),
     });
   }
@@ -390,30 +479,41 @@ export class PrepHome implements OnInit {
   pct(h: AttemptHistory): number { return h.maxScore && h.score !== null && h.score !== undefined ? Math.round(h.score * 100 / h.maxScore) : 0; }
 
   async open(t: TestCard, resume: boolean): Promise<void> {
-    if (!this.desktop) { this.toast.error(SHARE_PROBLEM_TEXT.UNSUPPORTED); return; }
+    const cfg = t.proctoring ?? FULL_PROCTORING;
+    if (cfg.screen && !this.desktop) { this.toast.error(SHARE_PROBLEM_TEXT.UNSUPPORTED); return; }
     if (!resume) {
+      const rules: string[] = [];
+      if (cfg.screen) rules.push('you share your ENTIRE screen');
+      if (t.aiProctoring) rules.push(`your ${cfg.camera && cfg.voice ? 'camera and microphone stay' : cfg.camera ? 'camera stays' : 'microphone stays'} on (you turn ${cfg.camera && cfg.voice ? 'them' : 'it'} on and agree on the next screen)`);
+      const leave = !cfg.tabSwitch ? ''
+        : ` Do not leave the test: each time you switch tab or app ${cfg.screen ? 'a screenshot is saved with the time' : 'it is recorded with the time'}. `
+          + (cfg.maxTabWarnings > 0 ? `${cfg.maxTabWarnings} warning${cfg.maxTabWarnings > 1 ? 's' : ''}, and the next time` : 'The first time')
+          + ' the test is submitted automatically.';
       const r = await this.confirm.ask({
         title: `Start "${t.title}"?`,
-        message: `You will share your ENTIRE screen, then the test opens in full screen and the ${t.durationMinutes}-minute timer starts. `
-          + `Do not leave the test: each time you switch tab or app a screenshot is saved with the time. Two warnings, and the third time `
-          + `the test is submitted automatically. Answers save automatically, and the test submits itself when time is up.`
-          + (t.aiProctoring ? ` Your camera and microphone also stay on: you turn them on and agree on the next screen.` : '')
+        message: `${cfg.screen ? 'You will share your ENTIRE screen, then the' : 'The'} test opens${cfg.fullscreen ? ' in full screen' : ''} and the ${t.durationMinutes}-minute timer starts.`
+          + (rules.length ? ` This test is proctored: ${rules.join('; ')}.` : '')
+          + leave + ' Answers save automatically, and the test submits itself when time is up.'
           + (t.mode === 'EXAM' ? ` This is an exam: you can take it only once, and it closes at ${new Date(t.endsAt!).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` : ''),
-        confirmText: t.aiProctoring ? 'Continue' : 'Share screen and start',
+        confirmText: t.aiProctoring ? 'Continue' : cfg.screen ? 'Share screen and start' : 'Start',
       });
       if (!r.ok) return;
     }
     // Camera + microphone before the screen share and the timer: their permission dialogs must not appear during the test.
+    this.camera.use(cfg.camera, cfg.voice);
+    this.precheckLabel.set(cfg.screen ? 'Share screen and start' : 'Start');
     if (t.aiProctoring && !(await this.askCamera())) { this.camera.stop(); return; }
     // Share before the attempt starts, so a refused share does not start the timer. Must run inside the click.
-    try {
-      await this.screen.start();
-    } catch (p) {
-      this.camera.stop();
-      this.toast.error(SHARE_PROBLEM_TEXT[p as ShareProblem] ?? SHARE_PROBLEM_TEXT.DENIED);
-      return;
+    if (cfg.screen) {
+      try {
+        await this.screen.start();
+      } catch (p) {
+        this.camera.stop();
+        this.toast.error(SHARE_PROBLEM_TEXT[p as ShareProblem] ?? SHARE_PROBLEM_TEXT.DENIED);
+        return;
+      }
     }
-    void enterFullscreen();
+    if (cfg.fullscreen) void enterFullscreen();
     this.prep.start(t.id).subscribe({
       next: a => {
         if (!t.aiProctoring) { this.router.navigate(['/student/test', a.attemptId]); return; }

@@ -67,29 +67,38 @@ public class ExamService {
         if (hasAttempts && (r.shuffleQuestions() != t.isShuffleQuestions() || r.shuffleOptions() != t.isShuffleOptions())) {
             throw new DomainException("Shuffling cannot change after students have started", HttpStatus.CONFLICT, "TEST_HAS_ATTEMPTS");
         }
+        // who the test is for, practice or company test: branches and batch years (none = all of the college's students)
+        Map<UUID, CollegeBranch> branches = directory.branches(ctx.collegeId());
+        List<UUID> chosen = r.branchIds() == null ? List.of() : r.branchIds();
+        for (UUID b : chosen) {
+            if (!branches.containsKey(b)) throw bad("Unknown branch " + b, "INVALID_BRANCH");
+            if (!ctx.canAccessBranch(b)) throw new DomainException("You can only target your own branches", HttpStatus.FORBIDDEN, "BRANCH_SCOPE");
+        }
+        List<Integer> years = r.batchYears() == null ? List.of() : r.batchYears();
+        for (Integer y : years) if (y == null || y < 2000 || y > 2100) throw bad("Batch year must be 2000-2100", "INVALID_BATCH");
+        t.setBranchIds(chosen.isEmpty() ? null : chosen.stream().map(UUID::toString).distinct().collect(Collectors.joining(",")));
+        t.setBatchYears(years.isEmpty() ? null : years.stream().distinct().sorted().map(String::valueOf).collect(Collectors.joining(",")));
+        // what is proctored: null = the caller did not send the choice, keep what is stored (a new test has everything on)
+        if (r.proctorCamera() != null) t.setProctorCamera(r.proctorCamera());
+        if (r.proctorVoice() != null) t.setProctorVoice(r.proctorVoice());
+        if (r.proctorTabSwitch() != null) t.setProctorTabSwitch(r.proctorTabSwitch());
+        if (r.proctorScreen() != null) t.setProctorScreen(r.proctorScreen());
+        if (r.proctorFullscreen() != null) t.setProctorFullscreen(r.proctorFullscreen());
+        if (r.maxTabWarnings() != null && (r.maxTabWarnings() < 0 || r.maxTabWarnings() > 10)) throw bad("Tab-switch warnings must be 0-10", "INVALID_WARNINGS");
+        if (r.maxAiWarnings() != null && (r.maxAiWarnings() < 1 || r.maxAiWarnings() > 50)) throw bad("Camera/microphone warnings must be 1-50", "INVALID_WARNINGS");
+        t.setMaxTabWarnings(r.maxTabWarnings());
+        t.setMaxAiWarnings(r.maxAiWarnings());
         if (mode.equals("EXAM")) {
-            if (r.startsAt() == null || r.endsAt() == null) throw bad("An exam needs a start and an end time", "EXAM_WINDOW_REQUIRED");
-            if (!r.endsAt().isAfter(r.startsAt().plus(Duration.ofMinutes(5)))) throw bad("The exam must end at least 5 minutes after it starts", "EXAM_WINDOW_INVALID");
-            if (Duration.between(r.startsAt(), r.endsAt()).toDays() > 30) throw bad("The exam window can be at most 30 days", "EXAM_WINDOW_INVALID");
-            Map<UUID, CollegeBranch> branches = directory.branches(ctx.collegeId());
-            List<UUID> chosen = r.branchIds() == null ? List.of() : r.branchIds();
-            for (UUID b : chosen) {
-                if (!branches.containsKey(b)) throw bad("Unknown branch " + b, "INVALID_BRANCH");
-                if (!ctx.canAccessBranch(b)) throw new DomainException("You can only target your own branches", HttpStatus.FORBIDDEN, "BRANCH_SCOPE");
-            }
-            if (chosen.isEmpty() && !ctx.canAccessBranch(null)) throw new DomainException("Choose your branches for this exam", HttpStatus.FORBIDDEN, "BRANCH_SCOPE");
-            List<Integer> years = r.batchYears() == null ? List.of() : r.batchYears();
-            for (Integer y : years) if (y == null || y < 2000 || y > 2100) throw bad("Batch year must be 2000-2100", "INVALID_BATCH");
+            if (r.startsAt() == null || r.endsAt() == null) throw bad("A company test needs a start and an end time", "EXAM_WINDOW_REQUIRED");
+            if (!r.endsAt().isAfter(r.startsAt().plus(Duration.ofMinutes(5)))) throw bad("The test must end at least 5 minutes after it starts", "EXAM_WINDOW_INVALID");
+            if (Duration.between(r.startsAt(), r.endsAt()).toDays() > 30) throw bad("The test window can be at most 30 days", "EXAM_WINDOW_INVALID");
+            if (chosen.isEmpty() && !ctx.canAccessBranch(null)) throw new DomainException("Choose your branches for this test", HttpStatus.FORBIDDEN, "BRANCH_SCOPE");
             t.setStartsAt(r.startsAt());
             t.setEndsAt(r.endsAt());
-            t.setBranchIds(chosen.isEmpty() ? null : chosen.stream().map(UUID::toString).distinct().collect(Collectors.joining(",")));
-            t.setBatchYears(years.isEmpty() ? null : years.stream().distinct().sorted().map(String::valueOf).collect(Collectors.joining(",")));
             t.setResultsReleased(r.resultsReleased());
         } else {
             t.setStartsAt(null);
             t.setEndsAt(null);
-            t.setBranchIds(null);
-            t.setBatchYears(null);
             t.setResultsReleased(true);
         }
         t.setMode(mode);
@@ -101,11 +110,65 @@ public class ExamService {
         tests.save(t);
         if (t.isPublished()) { // tell the students what changed
             boolean audienceChanged = !Objects.equals(wasBranches, t.getBranchIds()) || !Objects.equals(wasYears, t.getBatchYears());
-            if (!mode.equals(wasMode) || (t.isExam() && audienceChanged)) notifier.published(t);
+            if (!mode.equals(wasMode) || audienceChanged) notifier.published(t);
             else if (t.isExam() && windowChanged) notifier.rescheduled(t);
             if (t.isExam() && t.isResultsReleased() && !wasReleased) notifier.resultsReleased(t);
         }
         return prep.collegeList(ctx.collegeId()).stream().filter(x -> x.id().equals(testId)).findFirst().orElseThrow();
+    }
+
+    // ================================================================== results
+
+    /** One test in the answer of {@link #setResults}: changed = its state was changed now; pendingReview = submitted attempts with written answers not marked yet. */
+    public record ResultsOutcome(UUID testId, String title, boolean released, boolean changed, int students, int pendingReview) {}
+
+    /**
+     * Releases (or hides again) the results of one or several company tests of the college in one go. Students who took a test that is
+     * released now are notified once: by name for one test, a single summary for several. Refuses (409 RESULTS_NOT_MARKED) while written
+     * answers are unmarked, unless {@code force}; nothing is changed then, for any of the tests.
+     */
+    @Transactional
+    public List<ResultsOutcome> setResults(CollegeContext ctx, List<UUID> testIds, boolean release, boolean force) {
+        if (testIds == null || testIds.isEmpty()) throw bad("Choose at least one test", "NO_TESTS");
+        if (testIds.size() > 50) throw bad("At most 50 tests at a time", "TOO_MANY_TESTS");
+        List<PrepTest> chosen = new ArrayList<>();
+        for (UUID id : new LinkedHashSet<>(testIds)) {
+            PrepTest t = prep.collegeTest(ctx.collegeId(), id);
+            if (!t.isExam()) throw bad("\"" + t.getTitle() + "\" is a practice test: its results are always visible", "NOT_A_COMPANY_TEST");
+            chosen.add(t);
+        }
+        Map<UUID, int[]> counts = new HashMap<>(); // test -> {students who submitted, submitted with marking pending}
+        for (PrepTest t : chosen) {
+            Set<UUID> seen = new HashSet<>();
+            int pending = 0;
+            for (PrepAttempt a : attempts.findAllByTestIdOrderByStartedAtDesc(t.getId())) {
+                if (a.getSubmittedAt() == null || !seen.add(a.getUserId())) continue; // the latest submitted attempt of each student
+                if ("PENDING".equals(a.getReviewStatus())) pending++;
+            }
+            counts.put(t.getId(), new int[]{seen.size(), pending});
+        }
+        if (release && !force) {
+            List<String> unmarked = chosen.stream().filter(t -> !t.isResultsReleased() && counts.get(t.getId())[1] > 0)
+                    .map(t -> "\"" + t.getTitle() + "\" (" + counts.get(t.getId())[1] + ")").toList();
+            if (!unmarked.isEmpty()) {
+                throw new DomainException("Written answers are not marked yet in: " + String.join(", ", unmarked)
+                        + ". Mark them first, or release anyway.", HttpStatus.CONFLICT, "RESULTS_NOT_MARKED");
+            }
+        }
+        List<PrepTest> newlyReleased = new ArrayList<>();
+        List<ResultsOutcome> out = new ArrayList<>();
+        for (PrepTest t : chosen) {
+            boolean changed = t.isResultsReleased() != release;
+            if (changed) {
+                t.setResultsReleased(release);
+                tests.save(t);
+                if (release && t.isPublished()) newlyReleased.add(t);
+            }
+            int[] c = counts.get(t.getId());
+            out.add(new ResultsOutcome(t.getId(), t.getTitle(), release, changed, c[0], c[1]));
+        }
+        if (!newlyReleased.isEmpty()) notifier.resultsReleased(newlyReleased);
+        return out;
     }
 
     // ================================================================== live monitor
@@ -116,7 +179,7 @@ public class ExamService {
         Map<UUID, CollegeBranch> branches = directory.branches(ctx.collegeId());
         List<CollegeStudent> eligible = students.findAllByCollegeIdAndDeletedAtIsNull(ctx.collegeId()).stream()
                 .filter(s -> s.getUserId() != null && ctx.canAccessBranch(s.getBranchId()))
-                .filter(s -> !t.isExam() || PrepService.eligible(t, s))
+                .filter(s -> PrepService.eligible(t, s))
                 .sorted(Comparator.comparing((CollegeStudent s) -> s.getRollNumber() == null ? "" : s.getRollNumber()))
                 .toList();
         Map<UUID, PrepAttempt> latest = new HashMap<>();

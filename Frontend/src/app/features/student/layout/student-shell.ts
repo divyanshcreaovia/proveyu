@@ -1,7 +1,7 @@
 import { SupportDialog } from '../../support/support-dialog';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet, ActivatedRoute } from '@angular/router';
-import { filter } from 'rxjs';
+import { debounceTime, filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -12,7 +12,7 @@ import { StudentPortalService } from '../services/student-portal.service';
 import { AppError } from '../../../core/api';
 import { EmptyState } from '../../../shared/ui/states';
 
-interface NavItem { label: string; icon: string; route: string; badge?: 'announcements' | 'chat'; }
+interface NavItem { label: string; icon: string; route: string; badge?: 'announcements' | 'chat' | 'results'; }
 
 const NAV: { section: string; items: NavItem[] }[] = [
   { section: 'Overview', items: [{ label: 'Dashboard', icon: 'bi-speedometer2', route: '/student/dashboard' }] },
@@ -28,7 +28,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
   {
     section: 'Preparation', items: [
       { label: 'Mock tests', icon: 'bi-journal-code', route: '/student/prep' },
-      { label: 'College tests', icon: 'bi-building-check', route: '/student/college-tests' },
+      { label: 'Placement tests', icon: 'bi-building-check', route: '/student/placement-tests', badge: 'results' },
       { label: 'Code ground', icon: 'bi-terminal', route: '/student/code-ground' },
       { label: 'AI interview', icon: 'bi-mic', route: '/student/ai-interview' },
     ]
@@ -71,7 +71,7 @@ const DESKTOP = 992; // below this the menu is a slide-over drawer with labels
               <i class="bi {{ i.icon }}" aria-hidden="true"></i>@if (!collapsed()) { <span class="flex-grow-1">{{ i.label }}</span> }
               @if (badgeCount(i); as n) {
                 <span class="pm-nav-badge" [class.pm-nav-badge-chat]="i.badge === 'chat'" [class.pm-nav-badge-dot]="collapsed()"
-                  [attr.aria-label]="n + (i.badge === 'chat' ? ' unread messages' : ' unread')">{{ collapsed() ? '' : (n > 99 ? '99+' : n) }}</span> }
+                  [attr.aria-label]="n + (i.badge === 'chat' ? ' unread messages' : i.badge === 'results' ? ' new results' : ' unread')">{{ collapsed() ? '' : (n > 99 ? '99+' : n) }}</span> }
             </a>
           }
         }
@@ -262,6 +262,8 @@ export class StudentShell implements OnInit {
     this.notifications.load().subscribe();
     // live chat socket for the whole portal session, so unread badges update on every page
     this.chat.connect();
+    // a new notification is pushed over the same socket: load the list once (bursts collapse into one load), no polling
+    this.chat.notificationPing.pipe(debounceTime(400), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.notifications.load().subscribe({ error: () => undefined }));
     const poll = setInterval(() => this.chat.refreshUnread(), 60_000); // fallback if the socket is down
     this.destroyRef.onDestroy(() => { clearInterval(poll); this.chat.disconnect(); });
   }
@@ -295,7 +297,8 @@ export class StudentShell implements OnInit {
   }
 
   badgeCount(i: NavItem): number {
-    return i.badge === 'announcements' ? this.portal.unreadAnnouncements() : i.badge === 'chat' ? this.chat.totalUnread() : 0;
+    return i.badge === 'announcements' ? this.portal.unreadAnnouncements() : i.badge === 'chat' ? this.chat.totalUnread()
+      : i.badge === 'results' ? this.notifications.items().filter(n => n.type === 'COLLEGE_RESULT' && !n.read).length : 0;
   }
 
   toggleBell(): void {

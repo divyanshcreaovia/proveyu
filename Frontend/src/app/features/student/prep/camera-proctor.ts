@@ -174,19 +174,26 @@ export class CameraProctor {
   private since: Partial<Record<'noFace' | 'away' | 'multi', number>> = {};
   private lastSent: Partial<Record<AiKind, number>> = {};
 
+  /** What the college turned on for this test: face checks (camera) and voice checks (microphone). Set before acquire() and begin(). */
+  private want = { camera: true, voice: true };
+  use(camera: boolean, voice: boolean): void { this.want = { camera, voice }; }
+  get wantsCamera(): boolean { return this.want.camera; }
+  get wantsVoice(): boolean { return this.want.voice; }
+
   static supported(): boolean {
     return typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
   }
 
   /** Turns the camera and microphone on (call it on the check screen, from a click). Rejects with a {@link CameraProblem}. */
   async acquire(): Promise<MediaStream> {
-    if (this.stream && this.stream.getTracks().every(t => t.readyState === 'live')) return this.stream;
+    if (this.stream && this.stream.getTracks().every(t => t.readyState === 'live')
+        && this.stream.getVideoTracks().length > 0 === this.want.camera && this.stream.getAudioTracks().length > 0 === this.want.voice) return this.stream;
     this.release();
     if (!CameraProctor.supported()) throw 'UNSUPPORTED' satisfies CameraProblem;
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-        audio: { echoCancellation: true, noiseSuppression: true },
+        video: this.want.camera ? { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' } : false,
+        audio: this.want.voice ? { echoCancellation: true, noiseSuppression: true } : false,
       });
     } catch (e) {
       const name = (e as DOMException)?.name;
@@ -224,25 +231,29 @@ export class CameraProctor {
     stream.getVideoTracks().forEach(t => t.addEventListener('ended', this.trackEnded));
     stream.getAudioTracks().forEach(t => t.addEventListener('ended', this.trackEnded));
 
-    const v = document.createElement('video');
-    v.muted = true;
-    v.playsInline = true;
-    v.srcObject = new MediaStream(stream.getVideoTracks());
-    this.video = v;
-    try { await v.play(); } catch { /* autoplay refused: frames still arrive for the checks */ }
+    if (this.want.camera) {
+      const v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.srcObject = new MediaStream(stream.getVideoTracks());
+      this.video = v;
+      try { await v.play(); } catch { /* autoplay refused: frames still arrive for the checks */ }
 
-    try {
-      this.face = await this.engines.face(this.cfg);
-    } catch (e) {
-      this.fail('Face', e);
+      try {
+        this.face = await this.engines.face(this.cfg);
+      } catch (e) {
+        this.fail('Face', e);
+      }
     }
     if (!this.running()) { this.face?.close(); this.face = null; return; } // stopped while loading
-    try {
-      this.voice = await this.engines.voice(stream, this.cfg, ms => {
-        if (ms >= this.cfg.voiceMinMs) this.raise('VOICE_DETECTED', Date.now(), { speechMs: ms });
-      });
-    } catch (e) {
-      this.fail('Voice', e);
+    if (this.want.voice) {
+      try {
+        this.voice = await this.engines.voice(stream, this.cfg, ms => {
+          if (ms >= this.cfg.voiceMinMs) this.raise('VOICE_DETECTED', Date.now(), { speechMs: ms });
+        });
+      } catch (e) {
+        this.fail('Voice', e);
+      }
     }
     if (!this.running()) { void this.voice?.destroy(); this.voice = null; return; }
     if (this.face) {

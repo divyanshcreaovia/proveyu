@@ -88,7 +88,8 @@ export const routes: Routes = [
       { path: 'documents', title: 'Document locker', loadComponent: () => import('./features/student/portal/documents').then(m => m.StudentDocuments) },
       { path: 'profile', title: 'My profile', loadComponent: () => import('./features/student/portal/profile').then(m => m.StudentProfile) },
       { path: 'prep', title: 'Preparation', loadComponent: () => import('./features/student/prep/prep-home').then(m => m.PrepHome) },
-      { path: 'college-tests', title: 'College tests', data: { tab: 'college' }, loadComponent: () => import('./features/student/prep/prep-home').then(m => m.PrepHome) },
+      { path: 'college-tests', redirectTo: 'placement-tests', pathMatch: 'full' }, // the old address of this page
+      { path: 'placement-tests', title: 'Placement tests', data: { tab: 'college' }, loadComponent: () => import('./features/student/prep/prep-home').then(m => m.PrepHome) },
       { path: 'prep/result/:id', title: 'Test result', loadComponent: () => import('./features/student/prep/prep-result').then(m => m.PrepResult) },
       { path: 'code-ground', title: 'Code ground', loadComponent: () => import('./features/student/code-ground/code-ground').then(m => m.CodeGround) },
       { path: 'ai-interview', title: 'AI interview', loadComponent: () => import('./features/student/interview/interview-home').then(m => m.InterviewHome) },

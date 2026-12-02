@@ -194,8 +194,10 @@ def main():
         {"title": "b", "type": "BAR", "metric": "students_total; drop table users", "dimension": "BRANCH", "size": "md"},
         {"title": "c", "type": "LINE", "metric": "offers", "dimension": "COMPANY", "size": "md"}]}
     s, r = call("POST", "/api/v1/cxo/dashboards/run", {"spec": evil}, tok)
-    check("injected branch ignored, unknown metric dropped, chart type fixed",
-          s == 200 and len(r["data"]) == 2 and r["data"][0]["value"] == db_students, r)
+    # a branch the college does not have drops that widget (no numbers, never the whole college's), the unknown metric is dropped,
+    # and the line chart over companies becomes a bar chart: one widget is left (offers by company)
+    check("injected branch and unknown metric dropped, chart type fixed",
+          s == 200 and len(r["data"]) == 1 and r["data"][0]["widgetId"] == "w3" and r["data"][0]["labels"], r)
     s, r = call("POST", "/api/v1/cxo/dashboards/run", {"spec": {"title": "x", "widgets": [
         {"title": "c", "type": "BAR", "metric": "offers", "dimension": "STUDENT_NAME", "size": "md"}]}}, tok)
     check("unknown dimension (e.g. student names) rejected", s == 400, r)

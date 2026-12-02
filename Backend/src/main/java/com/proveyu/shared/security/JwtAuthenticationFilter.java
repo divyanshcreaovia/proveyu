@@ -53,10 +53,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);
         }
-        String tokenParam = request.getParameter("token");
-        if (StringUtils.hasText(tokenParam)) {
-            return tokenParam;
-        }
+        // Only the Authorization header. A token in the URL would end up in logs, history and Referer headers; the chat WebSocket
+        // (/ws/chat?token=) reads its own token in WebSocketAuthInterceptor and does not go through here.
         return null;
     }
 }

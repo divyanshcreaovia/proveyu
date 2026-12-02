@@ -22,6 +22,9 @@ export class ChatService implements OnDestroy {
   private retry?: ReturnType<typeof setTimeout>;
   readonly connected = signal(false);
   readonly incoming = new Subject<ChatMessage>();
+  /** The server says a new in-app notification exists (also after a reconnect: the ones missed meanwhile). The shells react by loading them once. */
+  readonly notificationPing = new Subject<void>();
+  private everConnected = false;
   /** Unread message count per sender (WhatsApp-style badges); kept live from the socket. */
   readonly unread = signal<Record<string, number>>({});
   readonly totalUnread = computed(() => Object.values(this.unread()).reduce((a, b) => a + b, 0));
@@ -32,7 +35,12 @@ export class ChatService implements OnDestroy {
     const token = this.storage.token;
     if (!token || this.socket?.readyState === WebSocket.OPEN || this.socket?.readyState === WebSocket.CONNECTING) return;
     this.socket = new WebSocket(`${environment.wsBaseUrl}/ws/chat?token=${encodeURIComponent(token)}`);
-    this.socket.onopen = () => { this.connected.set(true); this.refreshUnread(); };
+    this.socket.onopen = () => {
+      this.connected.set(true);
+      this.refreshUnread();
+      if (this.everConnected) this.notificationPing.next(); // back after a drop: pick up what came meanwhile
+      this.everConnected = true;
+    };
     this.socket.onclose = () => {
       this.connected.set(false);
       if (this.storage.token) this.retry = setTimeout(() => this.connect(), 5000);
@@ -40,6 +48,7 @@ export class ChatService implements OnDestroy {
     this.socket.onmessage = ev => {
       try {
         const data = JSON.parse(ev.data);
+        if (data.event === 'notification.new') { this.notificationPing.next(); return; } // not a chat message
         if (data.event && data.event !== 'message.new') return; // e.g. message.read receipts are not new messages
         const msg = data.payload ?? data.data ?? data;
         if (!msg || typeof msg !== 'object' || !(msg.senderId || msg.receiverId)) return;
@@ -73,6 +82,7 @@ export class ChatService implements OnDestroy {
 
   disconnect(): void {
     clearTimeout(this.retry);
+    this.everConnected = false;
     this.unread.set({});
     this.activePeer.set(null);
     if (this.socket) this.socket.onclose = null; // a deliberate close must not trigger the auto-reconnect
