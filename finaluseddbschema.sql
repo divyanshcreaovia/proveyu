@@ -1,6 +1,6 @@
 -- =====================================================================================================
 -- finaluseddbschema.sql : ProveYu database (MySQL 8, utf8mb4): SCHEMA ONLY (no data)
--- Flyway version 54 (V1..V54 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=54;
+-- Flyway version 55 (V1..V55 applied). 68 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=55;
 -- Flyway then runs only newer migrations (V53, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
 --
 -- The same schema with complete showcase data (20 platform mock tests and the LTCE college with batches 2025, 2026 and 2027)
@@ -1413,6 +1413,13 @@ CREATE TABLE `prep_tests` (
   `shuffle_options` tinyint(1) NOT NULL DEFAULT '0',
   `show_answers` tinyint(1) NOT NULL DEFAULT '1',
   `results_released` tinyint(1) NOT NULL DEFAULT '1',
+  `proctor_camera` tinyint(1) NOT NULL DEFAULT '1',
+  `proctor_voice` tinyint(1) NOT NULL DEFAULT '1',
+  `proctor_tab_switch` tinyint(1) NOT NULL DEFAULT '1',
+  `proctor_screen` tinyint(1) NOT NULL DEFAULT '1',
+  `proctor_fullscreen` tinyint(1) NOT NULL DEFAULT '1',
+  `max_tab_warnings` int DEFAULT NULL,
+  `max_ai_warnings` int DEFAULT NULL,
   `live_notified_at` datetime DEFAULT NULL,
   `created_by` char(36) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
