@@ -20,11 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
-/** Help & support for students and college staff: write to the ProveYu team and read the answers. */
+/** Help & support for students, college staff, examination staff, leaders and recruiters: write to the ProveYu team and read the answers. */
 @Tag(name = "Support")
 @RestController
 @RequestMapping("/api/v1/support/tickets")
-@PreAuthorize("hasAnyRole('CANDIDATE','COLLEGE_ADMIN','COLLEGE_COORDINATOR','COLLEGE_VIEWER')")
+@PreAuthorize("hasAnyRole('CANDIDATE','COLLEGE_ADMIN','COLLEGE_COORDINATOR','COLLEGE_VIEWER','EXAM_STAFF','CXO','RECRUITER')")
 @RequiredArgsConstructor
 public class SupportController {
 

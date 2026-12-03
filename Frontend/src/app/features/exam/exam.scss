@@ -1,0 +1,10 @@
+/* Shared look of the examination pages (cards use the placement portal's colours). */
+.pm-card {
+  background: var(--pm-card-bg, var(--bs-body-bg));
+  border: 1px solid var(--pm-card-border, var(--bs-border-color));
+  border-radius: 14px;
+  box-shadow: var(--pm-card-shadow, 0 4px 16px rgba(15, 23, 42, .03));
+}
+.pm-card.table-responsive { padding: 0; }
+.border-dashed { border-style: dashed !important; }
+.min-w-0 { min-width: 0; }

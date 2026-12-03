@@ -48,6 +48,8 @@ public class ExamService {
     private final CollegeDirectory directory;
     private final ObjectMapper json;
     private final TestNotifier notifier;
+    /** An exam paper of the Examination portal is for the students it was published to, not for a branch and batch. */
+    private final com.proveyu.exam.application.ExamPaperLinks examLinks;
 
     // ================================================================== settings
 
@@ -114,7 +116,7 @@ public class ExamService {
             else if (t.isExam() && windowChanged) notifier.rescheduled(t);
             if (t.isExam() && t.isResultsReleased() && !wasReleased) notifier.resultsReleased(t);
         }
-        return prep.collegeList(ctx.collegeId()).stream().filter(x -> x.id().equals(testId)).findFirst().orElseThrow();
+        return prep.collegeSummary(ctx.collegeId(), testId);
     }
 
     // ================================================================== results
@@ -177,9 +179,10 @@ public class ExamService {
     public ExamMonitor monitor(CollegeContext ctx, UUID testId) {
         PrepTest t = prep.collegeTest(ctx.collegeId(), testId);
         Map<UUID, CollegeBranch> branches = directory.branches(ctx.collegeId());
+        Set<UUID> paperStudents = examLinks.snapshotStudents(testId);
         List<CollegeStudent> eligible = students.findAllByCollegeIdAndDeletedAtIsNull(ctx.collegeId()).stream()
                 .filter(s -> s.getUserId() != null && ctx.canAccessBranch(s.getBranchId()))
-                .filter(s -> PrepService.eligible(t, s))
+                .filter(s -> paperStudents != null ? paperStudents.contains(s.getId()) : PrepService.eligible(t, s))
                 .sorted(Comparator.comparing((CollegeStudent s) -> s.getRollNumber() == null ? "" : s.getRollNumber()))
                 .toList();
         Map<UUID, PrepAttempt> latest = new HashMap<>();

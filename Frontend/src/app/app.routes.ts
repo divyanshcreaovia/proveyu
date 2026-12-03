@@ -38,6 +38,7 @@ export const routes: Routes = [
       { path: 'colleges', title: 'Colleges', loadComponent: () => import('./features/admin/pages/colleges').then(m => m.AdminCollegesPage) },
       { path: 'users', title: 'Users', loadComponent: () => import('./features/admin/pages/users').then(m => m.AdminUsersPage) },
       { path: 'admins', title: 'Admins', loadComponent: () => import('./features/admin/pages/admins').then(m => m.AdminAdminsPage) },
+      { path: 'exam-users', title: 'Examination accounts', loadComponent: () => import('./features/admin/pages/exam-users').then(m => m.AdminExamUsersPage) },
       { path: 'cxo-users', title: 'CXO accounts', loadComponent: () => import('./features/admin/pages/cxo-users').then(m => m.AdminCxoUsersPage) },
       { path: 'payments', title: 'Interview payments', loadComponent: () => import('./features/admin/pages/payments').then(m => m.AdminPaymentsPage) },
       { path: 'mock-tests', title: 'Mock tests', loadComponent: () => import('./features/admin/pages/mock-tests').then(m => m.AdminMockTestsPage) },
@@ -90,6 +91,7 @@ export const routes: Routes = [
       { path: 'prep', title: 'Preparation', loadComponent: () => import('./features/student/prep/prep-home').then(m => m.PrepHome) },
       { path: 'college-tests', redirectTo: 'placement-tests', pathMatch: 'full' }, // the old address of this page
       { path: 'placement-tests', title: 'Placement tests', data: { tab: 'college' }, loadComponent: () => import('./features/student/prep/prep-home').then(m => m.PrepHome) },
+      { path: 'examinations', title: 'Examinations', loadComponent: () => import('./features/student/prep/student-exams').then(m => m.StudentExams) },
       { path: 'prep/result/:id', title: 'Test result', loadComponent: () => import('./features/student/prep/prep-result').then(m => m.PrepResult) },
       { path: 'code-ground', title: 'Code ground', loadComponent: () => import('./features/student/code-ground/code-ground').then(m => m.CodeGround) },
       { path: 'ai-interview', title: 'AI interview', loadComponent: () => import('./features/student/interview/interview-home').then(m => m.InterviewHome) },
@@ -117,6 +119,34 @@ export const routes: Routes = [
       { path: 'changes', title: 'What changed', loadComponent: () => import('./features/cxo/insights/cxo-changes').then(m => m.CxoChanges) },
       { path: 'forecast', title: 'Forecast', loadComponent: () => import('./features/cxo/insights/cxo-forecast').then(m => m.CxoForecast) },
       { path: 'benchmark', title: 'NIRF / NAAC figures', loadComponent: () => import('./features/cxo/insights/cxo-benchmark').then(m => m.CxoBenchmark) },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Campus Examination portal (accounts are created by a platform admin and the examination head)
+  { path: 'exam/login', title: 'Examination sign in', canActivate: [guestGuard], loadComponent: () => import('./features/exam/auth/exam-login').then(m => m.ExamLogin) },
+  {
+    path: 'exam/forgot-password', data: { loginUrl: '/exam/login', variant: 'exam' },
+    loadComponent: () => import('./features/college/auth/forgot-password').then(m => m.ForgotPassword),
+  },
+  {
+    path: 'exam',
+    canActivate: [authGuard, roleGuard], data: { roles: ['EXAM_STAFF'] },
+    loadComponent: () => import('./features/exam/layout/exam-shell').then(m => m.ExamShell),
+    children: [
+      { path: '', redirectTo: 'home', pathMatch: 'full' },
+      { path: 'home', title: 'Examination home', loadComponent: () => import('./features/exam/pages/exam-home').then(m => m.ExamHome) },
+      { path: 'cycles', title: 'Exam rounds', loadComponent: () => import('./features/exam/pages/exam-cycles').then(m => m.ExamCycles) },
+      { path: 'notices', title: 'Notices', loadComponent: () => import('./features/exam/pages/exam-notices').then(m => m.ExamNotices) },
+      { path: 'labs', title: 'Labs', loadComponent: () => import('./features/exam/pages/exam-labs').then(m => m.ExamLabs) },
+      { path: 'papers/:id/seating', title: 'Seating', loadComponent: () => import('./features/exam/pages/exam-seating').then(m => m.ExamSeating) },
+      { path: 'papers/:id', title: 'Exam paper', loadComponent: () => import('./features/exam/pages/exam-paper').then(m => m.ExamPaper) },
+      { path: 'cycles/:id', title: 'Exam round', loadComponent: () => import('./features/exam/pages/exam-cycle').then(m => m.ExamCycle) },
+      { path: 'students', title: 'Students', loadComponent: () => import('./features/exam/pages/exam-students').then(m => m.ExamStudents) },
+      { path: 'classes', title: 'Classes', loadComponent: () => import('./features/exam/pages/exam-classes').then(m => m.ExamClasses) },
+      { path: 'classes/:sectionId', title: 'Class electives', loadComponent: () => import('./features/exam/pages/exam-class').then(m => m.ExamClass) },
+      { path: 'sections', title: 'Sections', loadComponent: () => import('./features/exam/pages/exam-sections').then(m => m.ExamSections) },
+      { path: 'subjects', title: 'Subjects', loadComponent: () => import('./features/exam/pages/exam-subjects').then(m => m.ExamSubjects) },
+      { path: 'staff', title: 'Staff & roles', loadComponent: () => import('./features/exam/pages/exam-staff').then(m => m.ExamStaff) },
     ],
   },
 

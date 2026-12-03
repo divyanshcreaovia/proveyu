@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Help & support. A student or college staff member writes to the ProveYu team from the portal; every admin is notified in the bell
+ * Help & support. A student, college staff, examination staff, leader or recruiter writes to the ProveYu team from the portal; every admin is notified in the bell
  * (and the team inbox gets an e-mail when support.inbox-email is set). The admin's answer is shown in the user's portal and sent as a
  * notification, and by e-mail if the admin ticks it.
  */
@@ -64,7 +64,10 @@ public class SupportService {
         String portal = switch (role) {
             case "CANDIDATE" -> "STUDENT";
             case "COLLEGE_ADMIN", "COLLEGE_COORDINATOR", "COLLEGE_VIEWER" -> "COLLEGE";
-            default -> throw new DomainException("Help & support is for the college and student portals", HttpStatus.FORBIDDEN, "SUPPORT_NOT_AVAILABLE");
+            case "EXAM_STAFF" -> "EXAM";
+            case "CXO" -> "CXO";
+            case "RECRUITER" -> "COMPANY";
+            default -> throw new DomainException("Help & support is not available for this account", HttpStatus.FORBIDDEN, "SUPPORT_NOT_AVAILABLE");
         };
         Integer today = jdbc.queryForObject("select count(*) from support_tickets where user_id = ? and created_at > now() - interval 1 day",
                 Integer.class, userId.toString());
@@ -157,9 +160,13 @@ public class SupportService {
 
     /** {collegeId, collegeName} of the user's college, or nulls. */
     private String[] college(UUID userId, String portal) {
-        String sql = "STUDENT".equals(portal)
-                ? "select c.college_id, c.college_name from college_students s join college_profiles c on c.college_id = s.college_id where s.user_id = ? and s.deleted_at is null limit 1"
-                : "select c.college_id, c.college_name from college_members m join college_profiles c on c.college_id = m.college_id where m.user_id = ? and m.status = 'ACTIVE' limit 1";
+        String sql = switch (portal) {
+            case "STUDENT" -> "select c.college_id, c.college_name from college_students s join college_profiles c on c.college_id = s.college_id where s.user_id = ? and s.deleted_at is null limit 1";
+            case "EXAM" -> "select c.college_id, c.college_name from campus_exam_members m join college_profiles c on c.college_id = m.college_id where m.user_id = ? and m.status = 'ACTIVE' limit 1";
+            case "CXO" -> "select c.college_id, c.college_name from cxo_members m join college_profiles c on c.college_id = m.college_id where m.user_id = ? and m.status = 'ACTIVE' limit 1";
+            case "COMPANY" -> "select null, null from dual where ? is not null"; // a recruiter belongs to a company, not to one college
+            default -> "select c.college_id, c.college_name from college_members m join college_profiles c on c.college_id = m.college_id where m.user_id = ? and m.status = 'ACTIVE' limit 1";
+        };
         return jdbc.query(sql, (rs, i) -> new String[]{rs.getString(1), rs.getString(2)}, userId.toString()).stream().findFirst().orElse(new String[]{null, null});
     }
 

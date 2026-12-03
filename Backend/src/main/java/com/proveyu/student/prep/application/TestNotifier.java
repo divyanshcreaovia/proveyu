@@ -27,9 +27,13 @@ public class TestNotifier {
     static final String TYPE = "COLLEGE_TEST";
     /** "Results are out" notices: the student portal counts the unread ones on the Placement tests menu and shows them on top of that page. */
     static final String RESULT_TYPE = "COLLEGE_RESULT";
+    /** The same notice for an exam of the Examination portal: the student portal opens Examinations from it. */
+    static final String EXAM_RESULT_TYPE = "EXAM_RESULT";
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("d MMM, h:mm a").withZone(ZoneId.of("Asia/Kolkata"));
 
     private final JdbcTemplate jdbc;
+    /** The tests of the Examination portal are announced in its own words and place (Examinations), not as placement tests. */
+    private final com.proveyu.exam.application.ExamPaperLinks examLinks;
     private final com.proveyu.notification.application.NotificationPush push;
     private final PrepTestRepository tests;
 
@@ -76,24 +80,35 @@ public class TestNotifier {
      * several gets a single notice for all of them (not one per test). Only tests the student submitted count.
      */
     public void resultsReleased(List<PrepTest> released) {
+        List<PrepTest> papers = released.stream().filter(t -> examLinks.isPaperTest(t.getId())).toList();
+        notifyResults(released.stream().filter(t -> !papers.contains(t)).toList(), RESULT_TYPE, "Placement tests");
+        notifyResults(papers, EXAM_RESULT_TYPE, "Examinations");
+    }
+
+    private void notifyResults(List<PrepTest> released, String type, String where) {
+        if (released.isEmpty()) return;
         Map<String, List<String>> titlesByUser = new LinkedHashMap<>(); // user -> titles, in the order of the tests
         for (PrepTest t : released) {
             for (String u : attemptUsers(t)) titlesByUser.computeIfAbsent(u, k -> new ArrayList<>()).add(t.getTitle());
         }
         Map<String, List<String>> usersByMessage = new LinkedHashMap<>(); // same message -> one batch insert
-        titlesByUser.forEach((u, titles) -> usersByMessage.computeIfAbsent(resultsMessage(titles), k -> new ArrayList<>()).add(u));
-        usersByMessage.forEach((message, users) -> send(users, message, RESULT_TYPE));
+        titlesByUser.forEach((u, titles) -> usersByMessage.computeIfAbsent(resultsMessage(titles, where), k -> new ArrayList<>()).add(u));
+        usersByMessage.forEach((message, users) -> send(users, message, type));
     }
 
     static String resultsMessage(List<String> titles) {
-        if (titles.size() == 1) return "Results of \"" + titles.get(0) + "\" are out. Open Placement tests to see your score.";
+        return resultsMessage(titles, "Placement tests");
+    }
+
+    static String resultsMessage(List<String> titles, String where) {
+        if (titles.size() == 1) return "Results of \"" + titles.get(0) + "\" are out. Open " + where + " to see your score.";
         String shown = titles.stream().limit(3).map(x -> "\"" + x + "\"").collect(java.util.stream.Collectors.joining(", "));
-        return "Results of " + titles.size() + " tests are out: " + shown + (titles.size() > 3 ? " and " + (titles.size() - 3) + " more" : "")
-                + ". Open Placement tests to see your scores.";
+        return "Results of " + titles.size() + " " + (where.equals("Examinations") ? "exams" : "tests") + " are out: " + shown + (titles.size() > 3 ? " and " + (titles.size() - 3) + " more" : "")
+                + ". Open " + where + " to see your scores.";
     }
 
     public void extraTime(PrepTest t, UUID userId, int minutes) {
-        send(List.of(userId.toString()), "Your placement cell gave you " + minutes + " extra minutes on \"" + t.getTitle() + "\".");
+        send(List.of(userId.toString()), "Your " + (examLinks.isPaperTest(t.getId()) ? "examination department" : "placement cell") + " gave you " + minutes + " extra minutes on \"" + t.getTitle() + "\".");
     }
 
     public void marked(PrepTest t, UUID userId) {

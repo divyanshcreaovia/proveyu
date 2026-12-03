@@ -1,3 +1,4 @@
+import { SupportDialog } from '../../support/support-dialog';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -10,7 +11,7 @@ import { CxoService } from '../cxo.service';
  */
 @Component({
   selector: 'pm-cxo-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SupportDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./cxo-theme.scss', './cxo-public.scss'],
   host: { '(document:keydown.escape)': 'drawer.set(false)' },
@@ -40,6 +41,7 @@ import { CxoService } from '../cxo.service';
               <div class="x-menu" role="menu">
                 <div class="x-menu-head"><div>{{ cxo.me()?.fullName }}</div><small>{{ cxo.me()?.email }}</small><small>{{ cxo.me()?.collegeName }}</small></div>
                 <a routerLink="/cxo/dashboards" role="menuitem" (click)="menu.set(false)">Saved dashboards</a>
+                <button type="button" role="menuitem" (click)="support.set(true); menu.set(false)">Help &amp; support</button>
                 <button type="button" role="menuitem" class="x-danger" (click)="auth.logout('/cxo/login')">Sign out</button>
               </div>
             }
@@ -63,6 +65,7 @@ import { CxoService } from '../cxo.service';
           <div class="x-drawer-foot">
             <div class="x-drawer-me"><span class="x-avatar">{{ initials() }}</span>
               <div class="min-w-0"><b>{{ cxo.me()?.fullName }}</b><small>{{ cxo.me()?.designation || 'Leadership' }}</small><small>{{ cxo.me()?.collegeName }}</small></div></div>
+            <button type="button" class="x-drawer-out" (click)="support.set(true); drawer.set(false)">Help &amp; support</button>
             <button type="button" class="x-drawer-out" (click)="auth.logout('/cxo/login')">Sign out</button>
           </div>
         </aside>
@@ -73,12 +76,15 @@ import { CxoService } from '../cxo.service';
         } @else if (cxo.me()) { <router-outlet /> }
         @else { <div class="x-skel" style="height: 120px"></div> }
       </main>
+      <pm-support-dialog [open]="support()" (closed)="support.set(false)" />
     </div>`,
 })
 export class CxoShell implements OnInit {
   readonly auth = inject(AuthService);
   readonly cxo = inject(CxoService);
   menu = signal(false);
+  /** Help & support popup. */
+  support = signal(false);
   /** The phone menu; the button that opens it is shown only on small screens. */
   drawer = signal(false);
   failed = signal('');

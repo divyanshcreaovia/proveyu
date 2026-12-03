@@ -12,6 +12,8 @@ import com.proveyu.college.infrastructure.CollegeMemberRepository;
 import com.proveyu.college.infrastructure.CollegeProfileRepository;
 import com.proveyu.cxo.domain.CxoMember;
 import com.proveyu.cxo.infrastructure.CxoMemberRepository;
+import com.proveyu.exam.domain.ExamMember;
+import com.proveyu.exam.infrastructure.ExamMemberRepository;
 import com.proveyu.shared.config.AppProperties;
 import com.proveyu.shared.email.EmailService;
 import com.proveyu.shared.error.DomainException;
@@ -56,6 +58,7 @@ public class AuthService {
     private final CollegeMemberRepository collegeMemberRepository;
     private final CollegeProfileRepository collegeProfileRepository;
     private final CxoMemberRepository cxoMemberRepository;
+    private final ExamMemberRepository examMemberRepository;
     private final AppProperties appProperties;
 
     /** OTP brute-force guard (per e-mail, in memory). */
@@ -138,6 +141,18 @@ public class AuthService {
             cxo.setLastLoginAt(Instant.now());
             cxoMemberRepository.save(cxo);
             collegeProfileRepository.findById(cxo.getCollegeId()).ifPresent(p -> response
+                    .collegeId(p.getCollegeId()).collegeName(p.getCollegeName()).collegeApprovalStatus(p.getApprovalStatus().name()));
+        }
+
+        if (user.getRole() == Role.EXAM_STAFF) {
+            ExamMember exam = examMemberRepository.findByUserId(user.getId())
+                    .orElseThrow(() -> new DomainException("This examination account is not linked to a college", HttpStatus.FORBIDDEN, "NOT_EXAM_MEMBER"));
+            if (exam.getStatus() != MemberStatus.ACTIVE) {
+                throw new DomainException("Your examination access has been revoked", HttpStatus.FORBIDDEN, "ACCESS_REVOKED");
+            }
+            exam.setLastLoginAt(Instant.now());
+            examMemberRepository.save(exam);
+            collegeProfileRepository.findById(exam.getCollegeId()).ifPresent(p -> response
                     .collegeId(p.getCollegeId()).collegeName(p.getCollegeName()).collegeApprovalStatus(p.getApprovalStatus().name()));
         }
 

@@ -5,6 +5,7 @@ import { debounceTime, filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { PrepService } from '../services/prep.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ChatService } from '../../../core/services/chat.service';
 import { NotificationPanel } from '../../../shared/ui/notification-panel';
@@ -12,7 +13,7 @@ import { StudentPortalService } from '../services/student-portal.service';
 import { AppError } from '../../../core/api';
 import { EmptyState } from '../../../shared/ui/states';
 
-interface NavItem { label: string; icon: string; route: string; badge?: 'announcements' | 'chat' | 'results'; }
+interface NavItem { label: string; icon: string; route: string; badge?: 'announcements' | 'chat' | 'results' | 'exams'; /** shown only when the student has exams from the examination department */ optional?: boolean; }
 
 const NAV: { section: string; items: NavItem[] }[] = [
   { section: 'Overview', items: [{ label: 'Dashboard', icon: 'bi-speedometer2', route: '/student/dashboard' }] },
@@ -29,6 +30,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
     section: 'Preparation', items: [
       { label: 'Mock tests', icon: 'bi-journal-code', route: '/student/prep' },
       { label: 'Placement tests', icon: 'bi-building-check', route: '/student/placement-tests', badge: 'results' },
+      { label: 'Examinations', icon: 'bi-mortarboard', route: '/student/examinations', badge: 'exams', optional: true },
       { label: 'Code ground', icon: 'bi-terminal', route: '/student/code-ground' },
       { label: 'AI interview', icon: 'bi-mic', route: '/student/ai-interview' },
     ]
@@ -64,14 +66,14 @@ const DESKTOP = 992; // below this the menu is a slide-over drawer with labels
           <img src="images/proveyu-mark.png" alt="ProveYu" class="pm-shell-brand-mark" />
           @if (!collapsed()) { <span class="pm-shell-wordmark">Prove<span>Yu</span></span><span class="pm-shell-product">Student</span> }
         </button>
-        @for (g of nav; track g.section) {
+        @for (g of navItems(); track g.section) {
           @if (!collapsed()) { <div class="pm-shell-section">{{ g.section }}</div> }
           @for (i of g.items; track i.route) {
             <a [routerLink]="i.route" routerLinkActive="pm-shell-active" class="pm-shell-link" (click)="navClick(i)" [attr.title]="collapsed() ? i.label : null">
               <i class="bi {{ i.icon }}" aria-hidden="true"></i>@if (!collapsed()) { <span class="flex-grow-1">{{ i.label }}</span> }
               @if (badgeCount(i); as n) {
                 <span class="pm-nav-badge" [class.pm-nav-badge-chat]="i.badge === 'chat'" [class.pm-nav-badge-dot]="collapsed()"
-                  [attr.aria-label]="n + (i.badge === 'chat' ? ' unread messages' : i.badge === 'results' ? ' new results' : ' unread')">{{ collapsed() ? '' : (n > 99 ? '99+' : n) }}</span> }
+                  [attr.aria-label]="n + (i.badge === 'chat' ? ' unread messages' : i.badge === 'results' ? ' new results' : i.badge === 'exams' ? ' exams open now' : ' unread')">{{ collapsed() ? '' : (n > 99 ? '99+' : n) }}</span> }
             </a>
           }
         }
@@ -222,10 +224,15 @@ export class StudentShell implements OnInit {
   notifications = inject(NotificationService);
   theme = inject(ThemeService);
   chat = inject(ChatService);
+  private prep = inject(PrepService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
-  nav = NAV;
+  /** Exams of the examination department (loaded once, and again when a notification arrives): the menu item shows only for students who have some. */
+  private exams = signal<{ startsAt?: string | null; endsAt?: string | null; open: boolean; taken: boolean }[]>([]);
+  private unreadNotices = signal(0);
+  private anyNotices = signal(false);
+  navItems = computed(() => NAV.map(g => ({ ...g, items: g.items.filter(i => !i.optional || this.exams().length > 0 || this.anyNotices()) })).filter(g => g.items.length));
   collapsed = signal(false);
   /** The menu as it was before a full-width page folded it; null when not on such a page. */
   private beforeFullWidth: boolean | null = null;
@@ -260,10 +267,11 @@ export class StudentShell implements OnInit {
       if (e.code === 'COLLEGE_SUSPENDED') this.suspended.set(e.message);
     } });
     this.notifications.load().subscribe();
+    this.loadExams();
     // live chat socket for the whole portal session, so unread badges update on every page
     this.chat.connect();
     // a new notification is pushed over the same socket: load the list once (bursts collapse into one load), no polling
-    this.chat.notificationPing.pipe(debounceTime(400), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.notifications.load().subscribe({ error: () => undefined }));
+    this.chat.notificationPing.pipe(debounceTime(400), takeUntilDestroyed(this.destroyRef)).subscribe(() => { this.notifications.load().subscribe({ error: () => undefined }); this.loadExams(); });
     const poll = setInterval(() => this.chat.refreshUnread(), 60_000); // fallback if the socket is down
     this.destroyRef.onDestroy(() => { clearInterval(poll); this.chat.disconnect(); });
   }
@@ -296,9 +304,20 @@ export class StudentShell implements OnInit {
     if (there) this.theme.forceDark(); else this.theme.release();
   }
 
+  /** Exams that are open on this computer's clock and not taken yet. */
+  private liveExams(): number {
+    const now = Date.now();
+    return this.exams().filter(e => !e.taken && e.startsAt && now >= new Date(e.startsAt).getTime() && (!e.endsAt || now < new Date(e.endsAt).getTime())).length;
+  }
+
+  private loadExams(): void {
+    this.prep.examNotices().subscribe({ next: n => { this.anyNotices.set(n.length > 0); this.unreadNotices.set(n.filter(x => !x.read).length); }, error: () => undefined });
+    this.prep.exams().subscribe({ next: list => this.exams.set(list.map(e => ({ startsAt: e.card.startsAt, endsAt: e.card.endsAt, open: true, taken: e.card.attempts > 0 }))), error: () => undefined });
+  }
+
   badgeCount(i: NavItem): number {
     return i.badge === 'announcements' ? this.portal.unreadAnnouncements() : i.badge === 'chat' ? this.chat.totalUnread()
-      : i.badge === 'results' ? this.notifications.items().filter(n => n.type === 'COLLEGE_RESULT' && !n.read).length : 0;
+      : i.badge === 'exams' ? this.liveExams() + this.unreadNotices() : i.badge === 'results' ? this.notifications.items().filter(n => n.type === 'COLLEGE_RESULT' && !n.read).length : 0;
   }
 
   toggleBell(): void {

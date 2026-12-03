@@ -42,6 +42,8 @@ public class PrepService {
     private final com.proveyu.college.infrastructure.CollegeStudentRepository students;
     private final com.proveyu.student.prep.infrastructure.PrepProctorEventRepository proctorEvents;
     private final TestNotifier notifier;
+    /** Which tests are exam papers of the Examination portal (they are kept out of the placement lists). */
+    private final com.proveyu.exam.application.ExamPaperLinks examLinks;
 
     /** Unlock score and leave-the-test warnings: application.yml defaults, changeable by the platform admin. */
     private final com.proveyu.shared.settings.PlatformSettings settings;
@@ -115,7 +117,8 @@ public class PrepService {
     // ================================================================== college placement team (TPO)
 
     public List<AdminTestSummary> collegeList(UUID collegeId) {
-        List<PrepTest> tests = testRepository.findAllByCollegeIdOrderByCreatedAtDesc(collegeId);
+        Set<UUID> examPapers = examLinks.linkedTestIds(collegeId);
+        List<PrepTest> tests = testRepository.findAllByCollegeIdOrderByCreatedAtDesc(collegeId).stream().filter(t -> !examPapers.contains(t.getId())).toList();
         Map<UUID, Object[]> stats = new HashMap<>();
         if (!tests.isEmpty()) attemptRepository.statsByTest(tests.stream().map(PrepTest::getId).toList()).forEach(r -> stats.put((UUID) r[0], r));
         return tests.stream().map(t -> {
@@ -123,6 +126,14 @@ public class PrepService {
             if (r == null) return summary(t, 0);
             return summary(t, (Long) r[1], (Long) r[2], r[3] == null ? null : (int) Math.round(((Number) r[3]).doubleValue()));
         }).toList();
+    }
+
+    /** One college test as the list shows it, whether or not it belongs to the Examination portal. */
+    public AdminTestSummary collegeSummary(UUID collegeId, UUID testId) {
+        PrepTest t = collegeTest(collegeId, testId);
+        Object[] r = attemptRepository.statsByTest(List.of(testId)).stream().findFirst().orElse(null);
+        if (r == null) return summary(t, 0);
+        return summary(t, (Long) r[1], (Long) r[2], r[3] == null ? null : (int) Math.round(((Number) r[3]).doubleValue()));
     }
 
     @Transactional
@@ -179,24 +190,37 @@ public class PrepService {
                 .peek(this::autoSubmitIfExpired)
                 .collect(Collectors.groupingBy(PrepAttempt::getTestId, LinkedHashMap::new, Collectors.toList()));
         com.proveyu.college.domain.CollegeStudent me = studentOf(userId);
+        Set<UUID> examPapers = me == null ? Set.of() : examLinks.linkedTestIds(me.getCollegeId());
         List<PrepTest> tests = new ArrayList<>(testRepository.findAllByPublishedTrueOrderByCreatedAtDesc().stream()
-                .filter(t -> visibleTo(t, me)).toList());
+                .filter(t -> !examPapers.contains(t.getId()) && visibleTo(t, me)).toList());
         // Ladder tests first, easiest to hardest; then the standalone tests, newest first.
         tests.sort(Comparator.comparing((PrepTest t) -> t.getLevelOrder() == null ? Integer.MAX_VALUE : t.getLevelOrder()));
         Map<UUID, String> lockedBy = lockedTests(tests, mine);
-        return tests.stream().map(t -> {
-            List<PrepAttempt> a = mine.getOrDefault(t.getId(), List.of());
-            boolean hidden = t.isExam() && !t.isResultsReleased();
-            BigDecimal best = hidden ? null : a.stream().map(PrepAttempt::getScore).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
-            UUID open = a.stream().filter(x -> x.getSubmittedAt() == null).map(PrepAttempt::getId).findFirst().orElse(null);
-            UUID last = a.stream().filter(x -> x.getSubmittedAt() != null).map(PrepAttempt::getId).findFirst().orElse(null);
-            List<String> sections = definition(t).sections().stream().map(Section::name).toList();
-            return new TestCard(t.getId(), t.getTitle(), t.getDescription(), t.getCompanyTag(), t.getDurationMinutes(), t.getQuestionCount(),
-                    t.getCodingCount(), t.getTotalMarks(), sections, (int) a.stream().filter(x -> x.getSubmittedAt() != null).count(), best, open, last,
-                    t.getLevel(), t.getLevelOrder(), hidden ? null : bestPercent(a), lockedBy.containsKey(t.getId()) && open == null, lockedBy.get(t.getId()),
-                    unlockPercent(), !hidden && passed(a), proctoring(t).ai(), t.getMode(), t.getStartsAt(), t.getEndsAt(), examStatus(t),
-                    !t.isExam() || t.isResultsReleased(), t.getCollegeId() != null, proctoring(t));
-        }).toList();
+        return tests.stream().map(t -> toCard(t, mine.getOrDefault(t.getId(), List.of()), lockedBy)).toList();
+    }
+
+    /** One test as the student's list shows it: the attempts so far, the best score (hidden until released for an exam), the lock state and what is proctored. */
+    private TestCard toCard(PrepTest t, List<PrepAttempt> a, Map<UUID, String> lockedBy) {
+        boolean hidden = t.isExam() && !t.isResultsReleased();
+        BigDecimal best = hidden ? null : a.stream().map(PrepAttempt::getScore).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
+        UUID open = a.stream().filter(x -> x.getSubmittedAt() == null).map(PrepAttempt::getId).findFirst().orElse(null);
+        UUID last = a.stream().filter(x -> x.getSubmittedAt() != null).map(PrepAttempt::getId).findFirst().orElse(null);
+        List<String> sections = definition(t).sections().stream().map(Section::name).toList();
+        return new TestCard(t.getId(), t.getTitle(), t.getDescription(), t.getCompanyTag(), t.getDurationMinutes(), t.getQuestionCount(),
+                t.getCodingCount(), t.getTotalMarks(), sections, (int) a.stream().filter(x -> x.getSubmittedAt() != null).count(), best, open, last,
+                t.getLevel(), t.getLevelOrder(), hidden ? null : bestPercent(a), lockedBy.containsKey(t.getId()) && open == null, lockedBy.get(t.getId()),
+                unlockPercent(), !hidden && passed(a), proctoring(t).ai(), t.getMode(), t.getStartsAt(), t.getEndsAt(), examStatus(t),
+                !t.isExam() || t.isResultsReleased(), t.getCollegeId() != null, proctoring(t));
+    }
+
+    /** The cards of some tests (the exam papers published to this student), built exactly like the ones of the placement list. */
+    @Transactional
+    public List<TestCard> examCards(UUID userId, Collection<UUID> testIds) {
+        if (testIds.isEmpty()) return List.of();
+        Map<UUID, List<PrepAttempt>> mine = attemptRepository.findAllByUserIdOrderByStartedAtDesc(userId).stream()
+                .filter(a -> testIds.contains(a.getTestId())).peek(this::autoSubmitIfExpired)
+                .collect(Collectors.groupingBy(PrepAttempt::getTestId, LinkedHashMap::new, Collectors.toList()));
+        return testRepository.findAllById(testIds).stream().filter(PrepTest::isPublished).map(t -> toCard(t, mine.getOrDefault(t.getId(), List.of()), Map.of())).toList();
     }
 
     /**
@@ -265,7 +289,7 @@ public class PrepService {
     @Transactional
     public AttemptView start(UUID userId, UUID testId) {
         PrepTest t = test(testId);
-        if (!t.isPublished() || !visibleTo(t, studentOf(userId))) throw notFound("Test");
+        if (!t.isPublished() || !(examLinks.isPaperTest(testId) ? examLinks.attends(testId, userId) : visibleTo(t, studentOf(userId)))) throw notFound("Test");
         List<PrepAttempt> previous = attemptRepository.findAllByUserIdOrderByStartedAtDesc(userId).stream()
                 .filter(a -> a.getTestId().equals(testId)).toList();
         PrepAttempt open = previous.stream().filter(a -> a.getSubmittedAt() == null)

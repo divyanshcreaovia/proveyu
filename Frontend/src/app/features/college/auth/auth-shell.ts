@@ -42,6 +42,17 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
             </ul>
           </div>
           <small class="opacity-75">© ProveYu Admin · For the ProveYu team only</small>
+        } @else if (variant() === 'exam') {
+          <a routerLink="/" class="pm-auth-logo"><img src="images/proveyu-mark.png" alt="" /><span>ProveYu</span><em>Examination</em></a>
+          <div>
+            <h2 class="fw-bold mb-3">Run every exam of your college from one place.</h2>
+            <ul class="list-unstyled pm-auth-points">
+              <li><i class="bi bi-check2-circle"></i> Plan a whole exam round and publish it to every student in one click</li>
+              <li><i class="bi bi-check2-circle"></i> Students take the test in their own portal, with the proctoring you choose</li>
+              <li><i class="bi bi-check2-circle"></i> Head, coordinator, dean, HOD and teacher: each sees and does only their part</li>
+            </ul>
+          </div>
+          <small class="opacity-75">© ProveYu Examination · For the examination department of your college</small>
         } @else if (variant() === 'cxo') {
           <a routerLink="/" class="pm-auth-logo"><img src="images/proveyu-mark.png" alt="" /><span>ProveYu</span><em>Leadership</em></a>
           <div>
@@ -70,7 +81,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
         <a routerLink="/" class="pm-auth-back"><i class="bi bi-arrow-left me-1"></i>Back to website</a>
         <div class="pm-auth-card" [class.pm-auth-wide]="wide()">
           <div class="pm-auth-cardbrand d-lg-none"><img src="images/proveyu-mark.png" alt="" /><span>ProveYu</span>
-            <em>{{ variant() === 'student' ? 'Student' : variant() === 'company' ? 'Recruiter' : variant() === 'admin' ? 'Admin' : variant() === 'cxo' ? 'Leadership' : 'Campus' }}</em></div>
+            <em>{{ variant() === 'student' ? 'Student' : variant() === 'company' ? 'Recruiter' : variant() === 'admin' ? 'Admin' : variant() === 'cxo' ? 'Leadership' : variant() === 'exam' ? 'Examination' : 'Campus' }}</em></div>
           <h1 class="h4 fw-bold mb-1">{{ heading() }}</h1>
           @if (sub()) { <p class="text-body-secondary small mb-4">{{ sub() }}</p> }
           <ng-content />
@@ -104,10 +115,10 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 })
 export class AuthShell {
   /** Sign-in, forgot password, college registration and student sign-up get the portal's own look; verify and invite pages stay plain. */
-  readonly signInPage = /^((college|student|company|cxo|admin)\/login|(college|student|company|cxo)\/forgot-password|college\/register|student\/signup)$/.test(inject(ActivatedRoute, { optional: true })?.snapshot?.routeConfig?.path ?? '');
+  readonly signInPage = /^((college|student|company|cxo|admin|exam)\/login|(college|student|company|cxo|exam)\/forgot-password|college\/register|student\/signup)$/.test(inject(ActivatedRoute, { optional: true })?.snapshot?.routeConfig?.path ?? '');
   heading = input('');
   sub = input('');
   wide = input(false);
   /** 'student' switches the brand panel to the student portal copy. */
-  variant = input<'college' | 'student' | 'company' | 'admin' | 'cxo'>('college');
+  variant = input<'college' | 'student' | 'company' | 'admin' | 'cxo' | 'exam'>('college');
 }

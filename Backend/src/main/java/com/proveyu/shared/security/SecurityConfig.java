@@ -96,6 +96,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/recruiter/**").hasAnyRole("RECRUITER", "ADMIN")
                 // CXO portal (college leadership): AI dashboards for the member's own college
                 .requestMatchers("/api/v1/cxo/**").hasRole("CXO")
+                // Campus Examination portal (exam head, coordinator, dean, HOD, teacher): the exact role is checked in the service
+                .requestMatchers("/api/v1/exam/**").hasRole("EXAM_STAFF")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class)

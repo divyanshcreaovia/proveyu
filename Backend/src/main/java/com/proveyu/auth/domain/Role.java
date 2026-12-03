@@ -13,5 +13,7 @@ public enum Role {
     /** Read-only college staff. */
     COLLEGE_VIEWER,
     /** College leadership (principal, director, management): the CXO portal, read-only AI dashboards for one college. */
-    CXO
+    CXO,
+    /** Campus Examination portal staff (exam head, coordinator, dean, HOD, teacher). The exact role is in exam_members. */
+    EXAM_STAFF
 }

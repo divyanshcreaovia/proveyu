@@ -227,11 +227,14 @@ public final class PrepControllers {
         private final PrepService service;
         private final com.proveyu.college.application.AuditService audit;
         private final com.proveyu.student.prep.application.ExamService exams;
+        /** The tests of the Examination portal are managed there, not by the placement team. */
+        private final com.proveyu.exam.application.ExamPaperLinks examLinks;
 
         /** Practice or exam: window, branches / batch years, pool shuffling, answers shown and results released. */
         @PutMapping("/{id}/settings")
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
         public ApiResponse<AdminTestSummary> settings(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id, @RequestBody ExamSettings body) {
+            examLinks.rejectIfPaper(List.of(id));
             AdminTestSummary t = exams.saveSettings(ctx, id, body);
             audit.log(ctx, "EXAM_SETTINGS_SAVED", "PREP_TEST", id, ("EXAM".equals(t.exam().mode()) ? "Exam settings saved for \"" : "Set as practice test \"")
                     + t.title() + "\"" + ("EXAM".equals(t.exam().mode()) && t.exam().resultsReleased() ? " (results released)" : ""), null);
@@ -242,6 +245,7 @@ public final class PrepControllers {
         @GetMapping("/{id}/monitor")
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.READ)
         public ApiResponse<ExamMonitor> monitor(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id) {
+            examLinks.rejectIfPaper(List.of(id));
             return ApiResponse.success(exams.monitor(ctx, id));
         }
 
@@ -249,6 +253,7 @@ public final class PrepControllers {
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
         public ApiResponse<MonitorRow> extend(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id, @PathVariable UUID attemptId,
                                               @RequestBody Map<String, Integer> body) {
+            examLinks.rejectIfPaper(List.of(id));
             int minutes = body.get("minutes") == null ? 0 : body.get("minutes"); // the service refuses 0
             MonitorRow r = exams.extend(ctx, id, attemptId, minutes);
             audit.log(ctx, "EXAM_TIME_EXTENDED", "PREP_ATTEMPT", attemptId, "Gave " + minutes + " extra minutes to " + r.studentName(), null);
@@ -259,6 +264,7 @@ public final class PrepControllers {
         @GetMapping("/{id}/attempts/{attemptId}/review")
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.READ)
         public ApiResponse<ReviewView> review(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id, @PathVariable UUID attemptId) {
+            examLinks.rejectIfPaper(List.of(id));
             return ApiResponse.success(exams.review(ctx, id, attemptId));
         }
 
@@ -266,6 +272,7 @@ public final class PrepControllers {
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
         public ApiResponse<ReviewView> mark(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id, @PathVariable UUID attemptId,
                                             @RequestBody Map<String, java.math.BigDecimal> marks) {
+            examLinks.rejectIfPaper(List.of(id));
             ReviewView v = exams.mark(ctx, id, attemptId, marks);
             audit.log(ctx, "EXAM_MARKED", "PREP_ATTEMPT", attemptId, "Marked descriptive answers of " + v.studentName(), null);
             return ApiResponse.success(v, "Marks saved");
@@ -278,6 +285,7 @@ public final class PrepControllers {
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
         public ApiResponse<List<com.proveyu.student.prep.application.ExamService.ResultsOutcome>> results(com.proveyu.college.security.CollegeContext ctx,
                                                                                                            @RequestBody ResultsRequest body) {
+            examLinks.rejectIfPaper(body.testIds() == null ? List.<UUID>of() : body.testIds());
             List<com.proveyu.student.prep.application.ExamService.ResultsOutcome> out = exams.setResults(ctx, body.testIds(), body.release(), body.force());
             for (var o : out) {
                 if (o.changed()) audit.log(ctx, body.release() ? "EXAM_RESULTS_RELEASED" : "EXAM_RESULTS_HIDDEN", "PREP_TEST", o.testId(),
@@ -291,6 +299,7 @@ public final class PrepControllers {
         @GetMapping("/{id}/export")
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.READ)
         public ResponseEntity<byte[]> export(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id) {
+            examLinks.rejectIfPaper(List.of(id));
             byte[] csv = exams.exportCsv(ctx, id);
             return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"marks-" + id + ".csv\"")
                     .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8")).body(csv);
@@ -334,6 +343,7 @@ public final class PrepControllers {
         @PatchMapping("/{id}/publish")
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
         public ApiResponse<AdminTestSummary> publish(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id, @RequestBody Map<String, Boolean> body) {
+            examLinks.rejectIfPaper(List.of(id));
             boolean on = Boolean.TRUE.equals(body.get("published"));
             AdminTestSummary t = service.collegeSetPublished(ctx.collegeId(), id, on);
             audit.log(ctx, on ? "MOCK_TEST_PUBLISHED" : "MOCK_TEST_UNPUBLISHED", "PREP_TEST", id,
@@ -344,6 +354,7 @@ public final class PrepControllers {
         @DeleteMapping("/{id}")
         @PreAuthorize(com.proveyu.college.security.CollegeAccess.WRITE)
         public ApiResponse<Void> delete(com.proveyu.college.security.CollegeContext ctx, @PathVariable UUID id) {
+            examLinks.rejectIfPaper(List.of(id));
             var t = service.collegeDelete(ctx.collegeId(), id);
             audit.log(ctx, "MOCK_TEST_DELETED", "PREP_TEST", id, "Deleted mock test \"" + t.getTitle() + "\" and its attempts", null);
             return ApiResponse.success(null, "Test deleted");

@@ -7,7 +7,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { SUPPORT_CATEGORIES, SUPPORT_EMAIL, SupportCategory, SupportService, SupportTicket, categoryLabel } from './support.service';
 
 /**
- * Help & support popup for the college and student portals: write a message to the ProveYu team like an e-mail, and read the
+ * Help & support popup for every portal with a sign-in (college, student, examination, leadership, company): write a message to the ProveYu team like an e-mail, and read the
  * team's answers under "My requests".
  */
 @Component({

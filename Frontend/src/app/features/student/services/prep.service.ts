@@ -28,6 +28,11 @@ export interface ProctorConfig {
 }
 /** What the browser does when the server did not say (an older server): everything, like before. */
 export const FULL_PROCTORING: ProctorConfig = { camera: true, voice: true, tabSwitch: true, screen: true, fullscreen: true, maxTabWarnings: 2, maxAiWarnings: 5 };
+/** One paper of a published exam round given to the student (Examinations tab): the engine's own card plus the round and the subject. */
+export interface StudentExam { paperId: string; cycleId: string; cycleName: string; kindLabel: string; subjectCode: string; subjectName: string; card: TestCard; seatLab?: string | null; seatNo?: number | null; }
+/** A notice from the examination department (with files). */
+export interface ExamNoticeFile { id: string; name: string; size: number; }
+export interface StudentNotice { id: string; title: string; body: string; from: string; files: ExamNoticeFile[]; createdAt: string; read: boolean; }
 export type TestMode = 'PRACTICE' | 'EXAM';
 export type ExamStatus = 'UPCOMING' | 'LIVE' | 'CLOSED';
 export interface QuestionView {
@@ -144,6 +149,10 @@ export class PrepService {
   private files = inject(FileService);
 
   tests(): Observable<TestCard[]> { return this.http.get<ApiResponse<TestCard[]>>(api(`${S}/tests`)).pipe(map(r => r.data)); }
+  exams(): Observable<StudentExam[]> { return this.http.get<ApiResponse<StudentExam[]>>(api('/api/v1/college/student/exams')).pipe(map(r => r.data)); }
+  examNotices(): Observable<StudentNotice[]> { return this.http.get<ApiResponse<StudentNotice[]>>(api('/api/v1/college/student/exam-notices')).pipe(map(r => r.data)); }
+  readExamNotice(id: string): Observable<unknown> { return this.http.post(api(`/api/v1/college/student/exam-notices/${id}/read`), {}); }
+  examNoticeFile(noticeId: string, fileId: string, name: string): void { this.files.download(`/api/v1/college/student/exam-notices/${noticeId}/files/${fileId}`, {}, name).subscribe(); }
   history(): Observable<AttemptHistory[]> { return this.http.get<ApiResponse<AttemptHistory[]>>(api(`${S}/attempts`)).pipe(map(r => r.data)); }
   start(testId: string): Observable<AttemptView> { return this.http.post<ApiResponse<AttemptView>>(api(`${S}/tests/${testId}/start`), {}).pipe(map(r => r.data)); }
   attempt(id: string): Observable<AttemptView> { return this.http.get<ApiResponse<AttemptView>>(api(`${S}/attempts/${id}`)).pipe(map(r => r.data)); }

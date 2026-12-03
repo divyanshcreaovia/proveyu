@@ -1,0 +1,162 @@
+[
+ [
+  "who am I (college shown)",
+  true,
+  "Proveyu Demo Institute of Technology"
+ ],
+ [
+  "catalog: metrics, branches, batches, suggestions",
+  true,
+  "43 metrics, branches ['CSE', 'ECE', 'IT', 'MECH'], batches [2026, 2027], ai=False"
+ ],
+ [
+  "auto-refresh run of a spec",
+  true,
+  "[('w1', 2.5), ('w2', 2), ('w3', 1), ('w4', 1), ('w5', 3), ('w6', 49)]"
+ ],
+ [
+  "drill: students behind 'Dream' (batch 2027)",
+  false,
+  "['Siddharth Iyer']"
+ ],
+ [
+  "drill: students behind a KPI",
+  true,
+  "40 rows"
+ ],
+ [
+  "drill on a non-student number explains why not",
+  true,
+  "This number is not counted over students, so there is no student list for it."
+ ],
+ [
+  "AI summary of a dashboard",
+  true,
+  "Placement rate: 2.5% (batch 2026: 0%)"
+ ],
+ [
+  "export dashboard as pdf",
+  true,
+  "1529 bytes"
+ ],
+ [
+  "NIRF/NAAC page as pdf",
+  true,
+  "2079 bytes"
+ ],
+ [
+  "export dashboard as pptx",
+  true,
+  "32646 bytes"
+ ],
+ [
+  "NIRF/NAAC page as pptx",
+  true,
+  "31289 bytes"
+ ],
+ [
+  "NIRF/NAAC figures",
+  true,
+  "{\"year\": 2026, \"years\": [2024, 2025, 2026], \"rows\": [{\"label\": \"Students in the graduating batch\", \"values\": [\"0\", \"0\", \"10\"], \"note\": \"All students o"
+ ],
+ [
+  "what changed in 30 days",
+  true,
+  "{\"days\": 30, \"from\": \"2026-11-04\", \"to\": \"2026-12-03\", \"previousFrom\": \"2026-10-05\", \"previousTo\": \"2026-11-03\", \"changes\": [{\"key\": \"new_placements\","
+ ],
+ [
+  "placement forecast for batch 2027",
+  true,
+  "{\"batch\": 2027, \"asOf\": \"2026-12-03\", \"until\": \"2026-12-31\", \"eligible\": 40, \"placed\": 1, \"placedPercent\": 2.5, \"recent30\": 1, \"recent60\": 0, \"recent9"
+ ],
+ [
+  "forecast for a batch not on record does not fail",
+  true,
+  "{\"success\": true, \"message\": \"OK\", \"data\": {\"batch\": 2019, \"asOf\": \"2026-12-03\", \"until\": \"2026-12-31\", \"eligible\": 0, \"placed\": 0, \"placedPercent\": 0"
+ ],
+ [
+  "save a dashboard",
+  true,
+  "1cc885ff-ab75-441e-9723-c4e1d28b7976"
+ ],
+ [
+  "list saved dashboards",
+  true,
+  "1 saved"
+ ],
+ [
+  "pin it",
+  true,
+  "{'success': True, 'message': 'Pinned', 'timestamp': '2026-12-03T09:51:42.064013036Z'}"
+ ],
+ [
+  "open it",
+  true,
+  "Feature check (temp)"
+ ],
+ [
+  "rename / update it",
+  true,
+  ""
+ ],
+ [
+  "create a share link",
+  true,
+  "/cxo/share/Vxp24HQ2LnqNSBks1BYHX3rONLp2J9aqGiSeTV-eKbY"
+ ],
+ [
+  "open the share link without login",
+  true,
+  "{\"success\": true, \"message\": \"OK\", \"data\": {\"title\": \"Feature check (renamed)\", \"college\": \"Proveyu Demo Institute of Te"
+ ],
+ [
+  "a wrong share token is refused",
+  true,
+  "404"
+ ],
+ [
+  "revoke the link",
+  true,
+  "{'success': True, 'message': 'Link revoked', 'timestamp': '2026-12-03T09:51:42.124412898Z'}"
+ ],
+ [
+  "a revoked link no longer opens",
+  true,
+  "404"
+ ],
+ [
+  "delete it",
+  true,
+  "{'success': True, 'message': 'Dashboard deleted', 'timestamp': '2026-12-03T09:51:42.136258146Z'}"
+ ],
+ [
+  "deleted dashboard is gone",
+  true,
+  "404"
+ ],
+ [
+  "no token: refused",
+  true,
+  "401"
+ ],
+ [
+  "unknown metric key is ignored, no SQL from the client",
+  true,
+  "200 {\"success\": true, \"message\": \"OK\", \"data\": [], \"timestamp\": \"2026-12-03T09:51:42.148780262Z\"}"
+ ],
+ [
+  "filter value with SQL in it counts nothing (bound parameter)",
+  true,
+  "200 {\"success\": true, \"message\": \"OK\", \"data\": [{\"widgetId\": \"w1\", \"unit\": \"COUNT\", \"value\": null, \"labels\": [], \"values\": ["
+ ],
+ [
+  "a branch the college does not have is not used",
+  true,
+  "{\"success\": true, \"message\": \"OK\", \"data\": [], \"timestamp\": \"2026-12-03T09:51:42.161188515Z\"}"
+ ],
+ [
+  "platform admin cannot open the CXO portal",
+  true,
+  "403"
+ ]
+]

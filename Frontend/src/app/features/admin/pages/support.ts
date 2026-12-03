@@ -33,14 +33,14 @@ import { SupportPage, SupportService, SupportStatus, SupportTicket, categoryLabe
               <tr class="as-row" tabindex="0" (click)="open(t)" (keydown.enter)="open(t)">
                 <td class="as-subj"><strong class="d-block text-truncate">{{ t.subject }}</strong>
                   <span class="text-body-secondary">{{ label(t.category) }}</span></td>
-                <td class="d-none d-md-table-cell"><span class="as-portal as-{{ t.portal.toLowerCase() }}">{{ t.portal === 'STUDENT' ? 'Student' : 'College' }}</span>
+                <td class="d-none d-md-table-cell"><span class="as-portal as-{{ t.portal.toLowerCase() }}">{{ portalName(t.portal) }}</span>
                   {{ t.userName }}<br><span class="text-body-secondary">{{ t.collegeName || t.userEmail }}</span></td>
                 <td class="d-none d-lg-table-cell text-nowrap">{{ t.createdAt | date: 'd MMM, h:mm a' }}</td>
                 <td><pm-status [value]="t.status" /></td>
               </tr>
             } @empty {
               <tr><td colspan="4"><pm-empty-state icon="bi-life-preserver" title="No support requests"
-                text="Messages from Help & support in the college and student portals appear here." /></td></tr>
+                text="Messages from Help & support in every portal appear here." /></td></tr>
             }
           </tbody>
         </table>
@@ -59,7 +59,7 @@ import { SupportPage, SupportService, SupportStatus, SupportTicket, categoryLabe
         <div class="d-flex align-items-center gap-2 mb-3"><pm-status [value]="t.status" /><span class="small text-body-secondary">{{ label(t.category) }}</span></div>
         <dl class="as-dl mb-3">
           <dt>From</dt><dd>{{ t.userName }} · <a [href]="'mailto:' + t.userEmail">{{ t.userEmail }}</a></dd>
-          <dt>Portal</dt><dd>{{ t.portal === 'STUDENT' ? 'Student' : 'College (' + role(t.userRole) + ')' }}</dd>
+          <dt>Portal</dt><dd>{{ t.portal === 'COLLEGE' ? 'College (' + role(t.userRole) + ')' : portalName(t.portal) }}</dd>
           @if (t.collegeName) { <dt>College</dt><dd>{{ t.collegeName }}</dd> }
           <dt>Received</dt><dd>{{ t.createdAt | date: 'd MMM y, h:mm a' }}</dd>
         </dl>
@@ -89,7 +89,7 @@ import { SupportPage, SupportService, SupportStatus, SupportTicket, categoryLabe
     .as-subj { max-width: 360px; }
     .as-portal { display: inline-block; font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .1rem .4rem;
       border-radius: 6px; margin-right: .3rem; }
-    .as-student { background: rgba(37,99,235,.12); color: #1d4ed8; } .as-college { background: rgba(217,119,6,.14); color: #b45309; }
+    .as-exam, .as-cxo, .as-company { background: rgba(124,58,237,.12); color: #6d28d9; } .as-student { background: rgba(37,99,235,.12); color: #1d4ed8; } .as-college { background: rgba(217,119,6,.14); color: #b45309; }
     .as-dl { display: grid; grid-template-columns: 6rem 1fr; gap: .35rem .75rem; font-size: .85rem; margin: 0; }
     .as-dl dt { font-weight: 400; color: var(--bs-secondary-color); } .as-dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
     .as-msg { background: var(--bs-tertiary-bg); border-radius: 10px; padding: .7rem .85rem; }
@@ -121,6 +121,7 @@ export class AdminSupportPage implements OnInit {
   setStatus(s: SupportStatus | null): void { this.status.set(s); this.load(0); }
   search(v: string): void { this.q.set(v); clearTimeout(this.timer); this.timer = setTimeout(() => this.load(0), 300); }
   go(p: number): void { this.load(p); }
+  portalName(p: string): string { return ({ STUDENT: 'Student', COLLEGE: 'College', EXAM: 'Examination', CXO: 'Leadership', COMPANY: 'Company' } as Record<string, string>)[p] ?? p; }
   role(r: string): string { return ({ COLLEGE_ADMIN: 'TPO', COLLEGE_COORDINATOR: 'Coordinator', COLLEGE_VIEWER: 'Viewer' } as Record<string, string>)[r] ?? r; }
 
   open(t: SupportTicket): void { this.sel.set(t); this.reply.set(t.reply ?? ''); this.mail.set(true); this.close.set(false); }

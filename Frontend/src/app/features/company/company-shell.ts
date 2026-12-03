@@ -1,3 +1,4 @@
+import { SupportDialog } from '../support/support-dialog';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet, ActivatedRoute } from '@angular/router';
 import { filter } from 'rxjs';
@@ -10,7 +11,7 @@ import { DriveRoomService, RoomDriveCard } from './services/drive-room.service';
 /** Company (recruiter) portal layout: same look as the student and college shells. */
 @Component({
   selector: 'pm-company-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SupportDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../college/layout/college-theme.scss', './company-public.scss'],
   template: `
@@ -52,6 +53,7 @@ import { DriveRoomService, RoomDriveCard } from './services/drive-room.service';
                   <div class="pm-menu-head"><span class="pm-shell-avatar">{{ initials() }}</span>
                     <div class="min-w-0"><div class="pm-menu-name">{{ name }}</div><div class="pm-menu-sub">{{ email }}</div></div></div>
                   <a routerLink="/company/drives" class="pm-menu-item" role="menuitem" (click)="menu.set(false)"><i class="bi bi-grid"></i>My drives</a>
+                  <button type="button" class="pm-menu-item" role="menuitem" (click)="support.set(true); menu.set(false)"><i class="bi bi-life-preserver"></i>Help &amp; support</button>
                   <div class="pm-menu-sep"></div>
                   <button type="button" class="pm-menu-item pm-menu-danger" role="menuitem" (click)="auth.logout('/company/login')"><i class="bi bi-box-arrow-right"></i>Sign out</button>
                 </div>
@@ -61,6 +63,7 @@ import { DriveRoomService, RoomDriveCard } from './services/drive-room.service';
         </header>
         <main class="pm-shell-content" (click)="menu.set(false)"><router-outlet /></main>
       </div>
+      <pm-support-dialog [open]="support()" (closed)="support.set(false)" />
     </div>`,
   styles: [`
     .cs-sub { font-size: .7rem; color: var(--bs-secondary-color); font-weight: 400; }
@@ -150,6 +153,8 @@ export class CompanyShell implements OnInit {
   collapsed = signal(false);
   mobileOpen = signal(false);
   menu = signal(false);
+  /** Help & support popup. */
+  support = signal(false);
   title = signal('');
   drives = signal<RoomDriveCard[]>([]);
   name = this.storage.get('candidateFullName') ?? 'Recruiter';

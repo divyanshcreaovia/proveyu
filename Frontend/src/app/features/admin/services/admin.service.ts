@@ -25,6 +25,8 @@ export interface Page<T> { rows: T[]; total: number; page: number; size: number;
 export interface AdminRow { id: string; fullName: string; email: string; active: boolean; createdAt: string; }
 export interface CxoUserRow { userId: string; memberId: string; fullName: string; email: string; designation?: string; collegeId: string;
   collegeName?: string; status: 'ACTIVE' | 'REVOKED'; active: boolean; lastLoginAt?: string; createdAt: string; }
+export interface ExamAccountRow { userId: string; memberId: string; fullName: string; email: string; role: string; designation?: string; collegeId: string;
+  collegeName?: string; status: 'ACTIVE' | 'REVOKED'; active: boolean; lastLoginAt?: string; createdAt: string; }
 export type Audience = 'ALL' | 'STUDENTS' | 'COLLEGE_STAFF' | 'COLLEGE';
 export interface SettingEntry { key: string; group: string; label: string; help: string; type: 'INT' | 'TEXT' | 'BOOL'; min: number; max: number;
   value: string; defaultValue: string; overridden: boolean; updatedAt?: string; }
@@ -75,6 +77,14 @@ export class AdminService {
   }
   setCxoActive(memberId: string, active: boolean): Observable<unknown> {
     return this.http.post(api(`${A}/cxo-users/${memberId}/${active ? 'restore' : 'revoke'}`), {});
+  }
+  // ---- Campus Examination accounts (the platform admin creates the examination head; the head adds the rest)
+  examUsers(): Observable<ExamAccountRow[]> { return this.get('/exam-users'); }
+  createExamHead(body: { collegeId: string; fullName: string; email: string; designation?: string; password: string }): Observable<ExamAccountRow> {
+    return this.http.post<ApiResponse<ExamAccountRow>>(api(`${A}/exam-users`), body).pipe(map(r => r.data));
+  }
+  setExamActive(memberId: string, active: boolean): Observable<unknown> {
+    return this.http.post(api(`${A}/exam-users/${memberId}/${active ? 'restore' : 'revoke'}`), {});
   }
   createAdmin(body: { email: string; fullName: string; password: string }): Observable<AdminRow> {
     return this.http.post<ApiResponse<AdminRow>>(api(`${A}/admins`), body).pipe(map(r => r.data));
