@@ -34,7 +34,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
   selector: 'pm-exam-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, SupportDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrls: ['../../college/layout/college-theme.scss', '../../college/layout/portal-refresh.scss', '../../college/layout/college-public.scss', '../../college/layout/college-dark.scss', '../../college/layout/college-accent.scss'],
+  styleUrls: ['../../college/layout/college-theme.scss', '../../college/layout/portal-refresh.scss', '../../college/layout/college-public.scss', '../../college/layout/college-dark.scss', './exam-accent.scss'],
   template: `
     <div class="pm-shell" [attr.data-bs-theme]="theme.dark() ? 'dark' : 'light'" [class.pm-shell-collapsed]="collapsed()">
       <nav class="pm-shell-side" [class.pm-shell-side-open]="mobileOpen()" aria-label="Examination navigation">
@@ -109,18 +109,18 @@ const NAV: { section: string; items: NavItem[] }[] = [
     .pm-shell-brand { display: flex; align-items: center; gap: .55rem; padding: .35rem .4rem .75rem; min-width: 0; text-decoration: none; }
     .pm-shell-brand-mark { width: 2.1rem; height: 2.1rem; object-fit: contain; flex-shrink: 0; }
     .pm-shell-wordmark { font-weight: 800; font-size: 1.12rem; letter-spacing: -.02em; color: var(--pm-heading); line-height: 1; }
-    .pm-shell-wordmark span { background: linear-gradient(90deg, #0b5cff, #00c2ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .pm-shell-wordmark span { background: linear-gradient(90deg, #6d28d9, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .pm-shell-product { font-size: .6rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .45rem; border-radius: 6px;
-      background: linear-gradient(90deg, #0b5cff, #00b4ff); color: #fff; line-height: 1; }
+      background: linear-gradient(90deg, #5b21b6, #8b5cf6); color: #fff; line-height: 1; }
     .pm-shell-collapsed .pm-shell-brand { justify-content: center; }
     .pm-shell-section { font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; color: var(--bs-secondary-color); font-weight: 700; padding: .9rem .6rem .35rem; }
     .pm-shell-link { display: flex; align-items: center; gap: .7rem; padding: .5rem .65rem; border-radius: .5rem; color: var(--bs-body-color);
       text-decoration: none; font-size: .875rem; white-space: nowrap; }
     .pm-shell-link-btn { border: 0; background: transparent; width: 100%; text-align: left; font: inherit; }
     .pm-shell-link:hover { background: var(--bs-secondary-bg); }
-    .pm-shell-link:focus-visible { outline: 2px solid #2563eb; }
-    .pm-shell-active { background: rgba(37,99,235,.12); color: #2563eb; font-weight: 600; }
-    .pm-shell[data-bs-theme='dark'] .pm-shell-active { background: rgba(59,130,246,.32); color: #fff; }
+    .pm-shell-link:focus-visible { outline: 2px solid #6d28d9; }
+    .pm-shell-active { background: rgba(109,40,217,.12); color: #5b21b6; font-weight: 600; }
+    .pm-shell[data-bs-theme='dark'] .pm-shell-active { background: rgba(139,92,246,.32); color: #fff; }
     .pm-shell-link { position: relative; }
     .pm-nav-badge { min-width: 1.3rem; height: 1.3rem; padding: 0 .38rem; border-radius: 999px; background: #dc2626; color: #fff; font-size: .7rem;
       font-weight: 700; display: inline-grid; place-items: center; line-height: 1; }
@@ -150,7 +150,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
     @media (min-width: 768px) { .pm-shell-content { padding: 0 1.5rem 2rem; } }
     .pm-shell-user { all: unset; display: flex; align-items: center; gap: .55rem; cursor: pointer; padding: .3rem .9rem .3rem .3rem; border-radius: 50px;
       background: var(--pm-card-bg); box-shadow: 0 2px 8px rgba(15, 23, 42, .06); }
-    .pm-shell-user:focus-visible { outline: 2px solid #2563eb; }
+    .pm-shell-user:focus-visible { outline: 2px solid #6d28d9; }
     .pm-shell-avatar { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #16122b; color: #fff; display: grid; place-items: center; font-size: .75rem; font-weight: 700; }
     .pm-shell-pop { position: absolute; right: 0; top: calc(100% + .5rem); min-width: 240px; background: var(--pm-card-bg); border: 1px solid var(--pm-card-border);
       border-radius: 14px; z-index: 1030; overflow: hidden; box-shadow: 0 16px 40px rgba(15, 23, 42, .12) !important; }

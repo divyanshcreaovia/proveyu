@@ -6,6 +6,7 @@
 .pm-login[data-v='company'] { --acc: #047857; --acc2: #34d399; --ink: #0f172a; }
 .pm-login[data-v='cxo'] { --acc: #8a6414; --acc2: #f2c464; --ink: #111426; }
 .pm-login[data-v='admin'] { --acc: #4338ca; --acc2: #a5b4fc; --ink: #111827; }
+.pm-login[data-v='exam'] { --acc: #6d28d9; --acc2: #d8b4fe; --ink: #1e1137; }
 @media (min-width: 992px) {
   .pm-auth.pm-login { grid-template-columns: minmax(0, 46%) minmax(0, 1fr); }
   .pm-auth.pm-login[data-v='company'] { grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
@@ -60,6 +61,27 @@
   &::after { left: 0; right: 0; top: -30%; height: 30%; background: linear-gradient(transparent, rgba(99, 102, 241, .16), transparent); animation: pm-scan 8s linear infinite; }
   .pm-auth-points li { border-radius: 8px; font-size: .92rem; } }
 @keyframes pm-scan { to { top: 100%; } }
+
+
+/* examination: deep violet, ruled exam paper with a margin line, and an answer sheet (OMR) whose bubbles fill in one by one */
+.pm-login[data-v='exam'] .pm-auth-brand { background: linear-gradient(160deg, #3b1a8a 0%, #24104f 52%, #120726 100%);
+  &::before { inset: 0; background: linear-gradient(90deg, transparent 2.3rem, rgba(244, 114, 182, .38) 2.3rem 2.4rem, transparent 2.4rem),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 38px);
+    -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 92%); mask-image: linear-gradient(180deg, #000 10%, transparent 92%); }
+  &::after { width: 30rem; height: 30rem; right: -13rem; bottom: -13rem; border-radius: 50%; border: 1px solid rgba(216, 180, 254, .4);
+    box-shadow: 0 0 0 3rem rgba(167, 139, 250, .1), 0 0 0 6rem rgba(167, 139, 250, .06); animation: pm-breathe 9s ease-in-out infinite; }
+  .pm-auth-points li { border-left: 3px solid var(--acc2); } }
+.pm-omr { display: none; }
+@media (min-width: 1200px) {
+  .pm-login[data-v='exam'] .pm-omr { display: grid; gap: .55rem; position: absolute; right: clamp(1.5rem, 3vw, 3.2rem); top: 2.6rem; z-index: 1; padding: .9rem 1rem 1rem; border-radius: 14px; rotate: 5deg;
+    background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(6px); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, .6); animation: pm-in .8s cubic-bezier(.2, .7, .2, 1) .25s both;
+    b { font-size: .62rem; letter-spacing: .16em; font-weight: 800; color: rgba(255, 255, 255, .7); }
+    .r { display: flex; gap: .5rem; align-items: center; }
+    .r i { width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .5); display: grid; place-items: center; font-style: normal; font-size: .58rem; font-weight: 700; color: rgba(255, 255, 255, .75); }
+    .r i.on { background: var(--acc2); border-color: var(--acc2); color: #2e1065; animation: pm-fill .5s ease both; animation-delay: calc(var(--d, 0) * .45s + .9s); }
+  }
+}
+@keyframes pm-fill { from { background: transparent; color: transparent; scale: .7; } 60% { scale: 1.18; } }
 
 /* ---------------- form side ---------------- */
 .pm-login .pm-auth-main { padding: 3.5rem 1.25rem 2rem;

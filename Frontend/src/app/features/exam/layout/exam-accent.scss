@@ -1,0 +1,81 @@
+/*
+ * Examination portal only (loaded last by exam-shell): the violet of the examination sign-in page (auth-login-skins.scss).
+ * Colours and finishing touches only: the active menu item, avatar, main buttons, links, progress bars and the page header.
+ * --bs-primary is re-pointed here, so every Bootstrap "primary" thing inside this portal (badges, outlines, borders) turns violet.
+ */
+
+:host ::ng-deep .pm-shell {
+  --bs-primary: #6d28d9; --bs-primary-rgb: 109, 40, 217; --bs-link-color: #6d28d9; --bs-link-hover-color: #5b21b6;
+  --bs-link-color-rgb: 109, 40, 217; --bs-link-hover-color-rgb: 91, 33, 182; --bs-focus-ring-color: rgba(109, 40, 217, .25);
+  --pm-focus: #6d28d9; --pm-link: #6d28d9; --pm-primary: #4c1d95; --pm-primary-hover: #5b21b6;
+}
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] {
+  --bs-primary: #a78bfa; --bs-primary-rgb: 167, 139, 250; --bs-link-color: #c4b5fd; --bs-link-hover-color: #ddd6fe;
+  --bs-link-color-rgb: 196, 181, 253; --bs-link-hover-color-rgb: 221, 214, 254; --bs-focus-ring-color: rgba(167, 139, 250, .3);
+  --pm-focus: #a78bfa; --pm-link: #c4b5fd; --pm-primary: #7c3aed; --pm-primary-hover: #6d28d9;
+}
+
+/* page background: a faint violet wash from the top corner */
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) { background: radial-gradient(60rem 22rem at 85% -4rem, rgba(124, 58, 237, .09), transparent 70%), var(--pm-page-bg); }
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] { background: radial-gradient(60rem 22rem at 85% -4rem, rgba(124, 58, 237, .16), transparent 70%), var(--pm-page-bg); }
+
+/* side menu */
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-side { background: linear-gradient(180deg, rgba(109, 40, 217, .07), transparent 200px), var(--bs-body-bg); }
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-link.pm-shell-active.pm-shell-active {
+  background: linear-gradient(120deg, #4c1d95, #6d28d9); color: #fff; box-shadow: 0 14px 22px -14px rgba(76, 29, 149, .85);
+}
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-side .pm-shell-link.pm-shell-active.pm-shell-active {
+  background: linear-gradient(120deg, #5b21b6, #7c3aed); color: #fff; box-shadow: 0 6px 12px -10px rgba(124, 58, 237, .5);
+}
+:host ::ng-deep .pm-shell .pm-shell-link:not(.pm-shell-active):hover { background: rgba(109, 40, 217, .08); }
+:host ::ng-deep .pm-shell .pm-shell-section { color: #7c6aa6; }
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-section { color: #a89bcf; }
+
+/* header: a short violet bar under the page title, avatar in violet */
+:host ::ng-deep .pm-shell .pm-shell-title::after { content: ''; display: block; width: 2.2rem; height: 4px; margin-top: .3rem; border-radius: 4px; background: linear-gradient(90deg, #6d28d9, #c084fc); }
+:host ::ng-deep .pm-shell .pm-shell-user .pm-shell-avatar.pm-shell-avatar,
+:host ::ng-deep .pm-shell .pm-menu-head .pm-shell-avatar.pm-shell-avatar { background: linear-gradient(135deg, #4c1d95, #7c3aed); color: #fff; }
+
+/* main buttons */
+:host ::ng-deep .pm-shell .pm-shell-content .btn.btn-primary.btn-primary {
+  background: linear-gradient(120deg, #4c1d95, #6d28d9); border-color: transparent; color: #fff; box-shadow: 0 14px 22px -14px rgba(76, 29, 149, .85);
+  &:hover:not(:disabled), &:focus-visible:not(:disabled) { background: linear-gradient(120deg, #5b21b6, #7c3aed); color: #fff; box-shadow: 0 16px 24px -14px rgba(91, 33, 182, .75); }
+  &:disabled { background: #6d28d9; opacity: .45; box-shadow: none; }
+}
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-content .btn.btn-primary.btn-primary { background: linear-gradient(120deg, #6d28d9, #8b5cf6); }
+:host ::ng-deep .pm-shell .pm-shell-content .btn.btn-outline-primary { color: var(--bs-primary); border-color: var(--bs-primary);
+  &:hover:not(:disabled) { background: var(--bs-primary); color: #fff; } }
+:host ::ng-deep .pm-shell .pm-shell-content .btn-group > .btn.active,
+:host ::ng-deep .pm-shell .pm-shell-content .btn-check:checked + .btn { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+
+/* chips and bars */
+:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .badge.text-bg-primary { background: rgba(109, 40, 217, .11) !important; color: #5b21b6 !important; }
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .badge.text-bg-primary { background: rgba(167, 139, 250, .2) !important; color: #ddd6fe !important; }
+:host ::ng-deep .pm-shell .progress-bar:not(.bg-info):not(.bg-warning):not(.bg-danger) { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+:host ::ng-deep .pm-shell .form-check-input:checked { background-color: #6d28d9; border-color: #6d28d9; }
+:host ::ng-deep .pm-shell .form-control:focus, :host ::ng-deep .pm-shell .form-select:focus { border-color: #8b5cf6; box-shadow: 0 0 0 .22rem rgba(124, 58, 237, .18); }
+
+/* the "primary" helpers of Bootstrap, spelled out (the compiled theme does not follow --bs-primary for them) */
+:host ::ng-deep .pm-shell .text-bg-primary:not(.badge), :host ::ng-deep .pm-shell .bg-primary { background-color: #6d28d9 !important; color: #fff !important; }
+:host ::ng-deep .pm-shell .border-primary { border-color: #8b5cf6 !important; }
+:host ::ng-deep .pm-shell .text-primary { color: #6d28d9 !important; }
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .text-primary { color: #c4b5fd !important; }
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .border-primary { border-color: #8b5cf6 !important; }
+
+/* the portal's own accent tokens (links, outline buttons, soft hovers, focus rings): doubled class = wins over the shared theme */
+:host ::ng-deep .pm-shell.pm-shell {
+  --pm-accent: #6d28d9; --pm-accent-600: #5b21b6; --pm-accent-soft: rgba(109, 40, 217, .08); --pm-accent-ring: rgba(109, 40, 217, .22);
+  --pm-accent-grad: linear-gradient(135deg, #5b21b6, #7c3aed); --pm-link: #6d28d9; --pm-focus: #6d28d9;
+}
+:host ::ng-deep .pm-shell.pm-shell[data-bs-theme='dark'] {
+  --pm-accent: #a78bfa; --pm-accent-600: #c4b5fd; --pm-accent-soft: rgba(167, 139, 250, .16); --pm-accent-ring: rgba(167, 139, 250, .32);
+  --pm-accent-grad: linear-gradient(135deg, #6d28d9, #8b5cf6); --pm-link: #c4b5fd; --pm-focus: #a78bfa;
+}
+
+/* outline "primary" buttons (Students and marks, Monitor, ...) */
+:host ::ng-deep .pm-shell .btn.btn-outline-primary { --bs-btn-color: #6d28d9; --bs-btn-border-color: rgba(109, 40, 217, .4); --bs-btn-hover-bg: rgba(109, 40, 217, .08); --bs-btn-hover-color: #5b21b6;
+  --bs-btn-hover-border-color: #6d28d9; --bs-btn-active-bg: #6d28d9; --bs-btn-active-color: #fff;
+  color: #6d28d9 !important; border-color: rgba(109, 40, 217, .4) !important;
+  &:hover:not(:disabled) { background: rgba(109, 40, 217, .08) !important; color: #5b21b6 !important; border-color: #6d28d9 !important; } }
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .btn.btn-outline-primary { color: #c4b5fd !important; border-color: rgba(167, 139, 250, .5) !important;
+  &:hover:not(:disabled) { background: rgba(167, 139, 250, .16) !important; color: #ede9fe !important; } }

@@ -13,12 +13,12 @@ interface Step { n: number; title: string; text: string; done: boolean; route?: 
   styleUrl: '../exam.scss',
   template: `
     @if (exam.me(); as m) {
-      <div class="pm-card p-3 p-md-4 mb-3 d-flex flex-wrap align-items-center gap-3">
+      <div class="pm-card exam-hero p-3 p-md-4 mb-3 d-flex flex-wrap align-items-center gap-3">
         <div class="flex-grow-1">
           <h2 class="h5 fw-bold mb-1">Welcome, {{ m.fullName }}</h2>
           <div class="text-body-secondary small">{{ m.roleLabel }}@if (m.designation) { · {{ m.designation }} } · {{ m.collegeName }}</div>
         </div>
-        <span class="badge text-bg-primary fs-6 fw-semibold">{{ m.roleLabel }}</span>
+        <span class="badge exam-hero-role fs-6 fw-semibold">{{ m.roleLabel }}</span>
       </div>
 
       @if (m.permissions.setup) {

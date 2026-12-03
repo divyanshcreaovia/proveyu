@@ -44,6 +44,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
           <small class="opacity-75">© ProveYu Admin · For the ProveYu team only</small>
         } @else if (variant() === 'exam') {
           <a routerLink="/" class="pm-auth-logo"><img src="images/proveyu-mark.png" alt="" /><span>ProveYu</span><em>Examination</em></a>
+          <div class="pm-omr" aria-hidden="true"><b>ANSWER SHEET</b>
+            <span class="r" style="--d:0"><i>A</i><i>B</i><i class="on">C</i><i>D</i></span>
+            <span class="r" style="--d:1"><i class="on">A</i><i>B</i><i>C</i><i>D</i></span>
+            <span class="r" style="--d:2"><i>A</i><i class="on">B</i><i>C</i><i>D</i></span>
+            <span class="r" style="--d:3"><i>A</i><i>B</i><i>C</i><i class="on">D</i></span>
+            <span class="r" style="--d:4"><i>A</i><i class="on">B</i><i>C</i><i>D</i></span></div>
           <div>
             <h2 class="fw-bold mb-3">Run every exam of your college from one place.</h2>
             <ul class="list-unstyled pm-auth-points">

@@ -8,3 +8,15 @@
 .pm-card.table-responsive { padding: 0; }
 .border-dashed { border-style: dashed !important; }
 .min-w-0 { min-width: 0; }
+
+/* home: the welcome banner */
+.exam-hero { position: relative; overflow: hidden; isolation: isolate; color: #fff; border: 0;
+  background: linear-gradient(120deg, #3b1a8a 0%, #5b21b6 55%, #7c3aed 100%); box-shadow: 0 22px 34px -24px rgba(76, 29, 149, .8);
+  &::before { content: ''; position: absolute; z-index: -1; right: -3rem; top: -5rem; width: 16rem; height: 16rem; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .3); box-shadow: 0 0 0 2rem rgba(255, 255, 255, .06), 0 0 0 4rem rgba(255, 255, 255, .04); }
+  &::after { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .5;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 30px);
+    -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000); mask-image: linear-gradient(90deg, transparent 35%, #000); }
+  h2 { color: #fff; font-size: 1.4rem; letter-spacing: -.02em; }
+  .text-body-secondary { color: rgba(255, 255, 255, .78) !important; } }
+.exam-hero .exam-hero-role { background: rgba(255, 255, 255, .16); color: #fff; border: 1px solid rgba(255, 255, 255, .35); }
