@@ -1,4 +1,5 @@
 @use './app/features/public/theme/site';
+@use './app/features/public/theme/portal-themes';
 @use "bootstrap/scss/bootstrap" with ($body-color: #1e293b,
   $font-family-base: ('Inter', sans-serif));
 

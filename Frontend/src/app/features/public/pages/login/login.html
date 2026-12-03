@@ -1,44 +1,81 @@
 <div class="choose">
+  <div class="deco" aria-hidden="true">
+    <span class="d-tl"></span>
+    <svg class="d-tr" viewBox="0 0 560 380" preserveAspectRatio="xMaxYMin meet">
+      <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bcd3ff"/><stop offset="1" stop-color="#e9f1ff"/></linearGradient>
+        <linearGradient id="bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb3f5"/><stop offset="1" stop-color="#c9dcfb"/></linearGradient>
+        <pattern id="win" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="14" height="16" rx="2" fill="#ffffff" fill-opacity=".75"/></pattern></defs>
+      <path d="M560 0 V300 C520 330 470 340 420 320 C340 290 300 240 330 170 C350 120 300 60 350 0 Z" fill="url(#bg1)"/>
+      <g transform="translate(250 70)">
+        <path d="M60 40 L300 0 V250 H60 Z" fill="url(#bw)"/><path d="M60 40 L300 0 V250 H60 Z" fill="url(#win)"/>
+        <path d="M0 110 L60 100 V250 H0 Z" fill="#a9c4f6"/><path d="M0 110 L60 100 V250 H0 Z" fill="url(#win)"/>
+        <rect x="118" y="196" width="40" height="54" rx="3" fill="#7ea2ec"/>
+      </g>
+      <circle cx="238" cy="270" r="38" fill="#9ccfb5" fill-opacity=".55"/><circle cx="270" cy="300" r="28" fill="#7fbf9f" fill-opacity=".5"/>
+    </svg>
+    <svg class="d-bl" viewBox="0 0 520 280" preserveAspectRatio="xMinYMax meet">
+      <defs><linearGradient id="w1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0057ff" stop-opacity=".85"/><stop offset="1" stop-color="#00a8ff" stop-opacity=".55"/></linearGradient></defs>
+      <path d="M0 40 C120 60 150 170 260 210 C340 238 440 232 520 280 H0 Z" fill="#cfe0ff" fill-opacity=".7"/>
+      <path d="M0 120 C90 130 140 210 230 238 C300 258 380 262 430 280 H0 Z" fill="url(#w1)" fill-opacity=".55"/>
+      <path d="M0 190 C70 196 120 240 170 262 C200 274 230 278 250 280 H0 Z" fill="url(#w1)"/>
+    </svg>
+    <span class="d-dots"></span>
+  </div>
   <span class="orb a" aria-hidden="true"></span><span class="orb b" aria-hidden="true"></span>
-  <div class="inner">
+  <div class="inner wide">
     <a routerLink="/" class="brand"><img src="images/logo1.png" alt="ProveYu Logo"></a>
-    <br>
-    <p class="pill">Welcome back</p>
     <h1>Sign <span>In</span></h1>
     <p class="lead-x">Choose your portal to continue</p>
 
-    <div class="cards">
-      <a routerLink="/college/login" class="tile">
-        <span class="shot"><img [src]="images.drive" alt="" width="1200" height="900"></span>
-        <span class="body">
-          <span class="cat">FOR COLLEGES</span>
-          <strong>College / Placement cell</strong>
-          <span class="text">TPOs, placement coordinators and team members</span>
-          <span class="go">College sign in <i class="ui-arrow" aria-hidden="true"></i></span>
-        </span>
+    <div class="pcards">
+      <a routerLink="/college/login" class="ptile" (pointermove)="spot($event)" data-p="college">
+        <span class="ico" aria-hidden="true"><i class="bi bi-building"></i></span>
+        <span class="cat">FOR COLLEGES</span>
+        <strong>College / Placement cell</strong>
+        <span class="text">TPOs, placement coordinators and team members</span>
+        <span class="go">College sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <i class="bi bi-building ghost" aria-hidden="true"></i>
       </a>
-      <a routerLink="/student/login" class="tile">
-        <span class="shot"><img [src]="images.student" alt="" width="1200" height="900"></span>
-        <span class="body">
-          <span class="cat">FOR STUDENTS</span>
-          <strong>Student / Candidate</strong>
-          <span class="text">Campus drives, applications, interviews and offers</span>
-          <span class="go">Student sign in <i class="ui-arrow" aria-hidden="true"></i></span>
-        </span>
+      <a routerLink="/student/login" class="ptile" (pointermove)="spot($event)" data-p="student">
+        <span class="ico" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+        <span class="cat">FOR STUDENTS</span>
+        <strong>Student / Candidate</strong>
+        <span class="text">Campus drives, applications, interviews and offers</span>
+        <span class="go">Student sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <i class="bi bi-mortarboard ghost" aria-hidden="true"></i>
       </a>
-      <a routerLink="/cxo/login" class="tile">
-        <span class="shot"><img [src]="images.leadership" alt="" width="1200" height="900"></span>
-        <span class="body">
-          <span class="cat">FOR LEADERSHIP</span>
-          <strong>College leadership</strong>
-          <span class="text">Principals, directors and management: live placement dashboards</span>
-          <span class="go">Leadership sign in <i class="ui-arrow" aria-hidden="true"></i></span>
-        </span>
+      <a routerLink="/cxo/login" class="ptile" (pointermove)="spot($event)" data-p="cxo">
+        <span class="ico" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+        <span class="cat">FOR LEADERSHIP</span>
+        <strong>College leadership</strong>
+        <span class="text">Principals, directors and management: live placement dashboards</span>
+        <span class="go">Leadership sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <i class="bi bi-graph-up-arrow ghost" aria-hidden="true"></i>
+      </a>
+      <a routerLink="/exam/login" class="ptile" (pointermove)="spot($event)" data-p="exam">
+        <span class="ico" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+        <span class="cat">FOR EXAMINATION CELL</span>
+        <strong>Examination department</strong>
+        <span class="text">Head, coordinator, dean, HOD and teachers: plan exams and publish them to students</span>
+        <span class="go">Examination sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <i class="bi bi-journal-check ghost" aria-hidden="true"></i>
+      </a>
+      <a routerLink="/company/login" class="ptile" (pointermove)="spot($event)" data-p="company">
+        <span class="ico" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
+        <span class="cat">FOR RECRUITERS</span>
+        <strong>Company / Drive Room</strong>
+        <span class="text">Company HR and interview panels: applicants, shortlists, interviews and offers</span>
+        <span class="go">Drive Room sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <i class="bi bi-briefcase ghost" aria-hidden="true"></i>
       </a>
     </div>
 
-    <p class="note">Examination cell (examination head, coordinator, dean, HOD or teacher)? <a routerLink="/exam/login">Sign in to the Examination portal <span class="ui-arrow" aria-hidden="true"></span></a></p>
-    <p class="note">Company HR or interview panel? <a routerLink="/company/login">Sign in to your Drive Room <span class="ui-arrow" aria-hidden="true"></span></a></p>
+    <ul class="trust" aria-label="Why sign in here">
+      <li><i class="bi bi-shield-lock" aria-hidden="true"></i>Secure sign-in</li>
+      <li><i class="bi bi-person-badge" aria-hidden="true"></i>Every role sees only its own part</li>
+      <li><i class="bi bi-buildings" aria-hidden="true"></i>Each college's data stays separate</li>
+    </ul>
+
     <p class="foot">Don't have an account yet? <a routerLink="/select-role">Create an account <span class="ui-arrow" aria-hidden="true"></span></a></p>
   </div>
 </div>

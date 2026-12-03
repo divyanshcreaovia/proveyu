@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { PUBLIC_IMAGES } from '../../public-images';
 
 /** "Get started": choose the college or the student portal. Companies join a drive by invitation. */
 @Component({
@@ -11,5 +10,9 @@ import { PUBLIC_IMAGES } from '../../public-images';
   styleUrl: '../portal-choice.scss',
 })
 export class SelectRole {
-  readonly images = PUBLIC_IMAGES;
+  /** Spotlight follows the pointer over a card. */
+  spot(e: PointerEvent): void {
+    const el = e.currentTarget as HTMLElement, r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }
 }

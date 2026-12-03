@@ -7,10 +7,10 @@
     <div class="pv-wrap">
       <div class="pv-head">
         <p class="pv-pill">One platform</p>
-        <h2 class="pv-h2">Four connected <span>workspaces</span></h2>
-        <p class="pv-lead">Placement cell, students, companies and leadership work on the same live data.</p>
+        <h2 class="pv-h2">Five connected <span>workspaces</span></h2>
+        <p class="pv-lead">Placement cell, students, companies, the examination department and leadership work on the same live data.</p>
       </div>
-      <div class="pv-cards four workspaces">
+      <div class="pv-cards five workspaces">
         @for (w of workspaces; track w.title) {
           <a class="pv-tile" [routerLink]="w.link" [fragment]="w.fragment">
             <span class="shot"><img [src]="images[w.scene]" alt="" width="1200" height="900" loading="lazy" referrerpolicy="no-referrer"></span>
@@ -18,6 +18,7 @@
               <span class="cat">{{ w.category }}</span>
               <strong>{{ w.title }}</strong>
               <span class="desc">{{ w.text }}</span>
+              <ul class="pts">@for (x of w.points; track x) { <li>{{ x }}</li> }</ul>
             </span>
           </a>
         }

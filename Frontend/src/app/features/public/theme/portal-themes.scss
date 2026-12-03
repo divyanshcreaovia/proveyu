@@ -1,0 +1,24 @@
+/*
+ * Public pages in the colour of the portal they describe (the same colours as that portal's sign-in page):
+ *   For Colleges   -> campus blue      For Students -> student teal      For Leadership -> leadership gold      For Examination -> violet (own file)
+ * The pages are built on the variables below (see site.scss and scene.scss); the home page and "How it works" keep the default blue.
+ */
+.pv.pv-t-college { --pv-dark: #0b2a6b; }
+
+.pv.pv-t-student { --pv-a: #0e7490; --pv-a2: #22d3ee; --pv-dark: #0b3b6c; --pv-tint: #ecfbfd; --pv-b1: #bdeef6; --pv-b2: #8adfee; --pv-b3: #d6f6fb;
+  .pv-pill { color: #0b3b6c; }
+  .pv-card:hover { box-shadow: 0 34px 56px -32px rgba(14, 116, 144, .45); }
+  .pv-points li { position: relative; padding-left: 1.7rem; &::before { content: '\2713'; position: absolute; left: 0; top: .42rem; display: grid; place-items: center; width: 1.1rem; height: 1.1rem;
+    border-radius: 50%; font-size: .68rem; font-weight: 800; color: #fff; background: var(--pv-a); } } }
+
+.pv.pv-t-cxo { --pv-a: #8a6414; --pv-a2: #f2c464; --pv-dark: #111426; --pv-tint: #fbf6e9; --pv-b1: #f1e4c2; --pv-b2: #e7cd8a; --pv-b3: #f7eed6;
+  .pv-pill { color: #111426; background: rgba(138, 100, 20, .1); }
+  .pv-title span, .pv-h2 span { background: linear-gradient(95deg, #8a6414, #d9a73a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pv-btn { box-shadow: 0 14px 28px -14px rgba(138, 100, 20, .7); }
+  .pv-btn.alt { border-color: #e7d9b4; }
+  .pv-card:hover { box-shadow: 0 34px 56px -32px rgba(138, 100, 20, .4); }
+  .pv-cta { background: radial-gradient(90% 120% at 100% 0%, #3a3150 0%, #181a30 55%, #0c0e1b 100%);
+    .pv-btn { background: #f2c464; color: #111426; border-color: #f2c464; &:hover { background: #ffe3a8; } &.alt { background: transparent; color: #ffe3a8; border-color: rgba(242, 196, 100, .5); } }
+    .pop::before { color: #b8841f; } }
+  .pv-points li { position: relative; padding-left: 1.7rem; &::before { content: '\2713'; position: absolute; left: 0; top: .42rem; display: grid; place-items: center; width: 1.1rem; height: 1.1rem;
+    border-radius: 50%; font-size: .68rem; font-weight: 800; color: #111426; background: var(--pv-a2); } } }

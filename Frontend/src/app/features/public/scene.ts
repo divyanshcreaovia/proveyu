@@ -20,6 +20,7 @@ const SCENES: Record<SceneKind, { alt: string; floats: [Float, Float] }> = {
   ask: { alt: 'A college leader in an office', floats: [{ title: 'Question typed', sub: 'In plain words', mark: '?' }, { title: 'Dashboard ready', sub: 'With AI summary', mark: '✓', tone: 'ok' }] },
   boardroom: { alt: 'A report being reviewed on paper', floats: [{ title: 'PDF or PowerPoint', sub: 'Board report', mark: '↓' }, { title: 'Link expires', sub: 'Read only', mark: '✓', tone: 'ok' }] },
   forecast: { alt: 'Two people looking at a screen', floats: [{ title: 'What changed', sub: 'Last 30 days', mark: '↻' }, { title: 'Forecast', sub: 'By year end', mark: '→' }] },
+  exam: { alt: 'A student writing an exam in a classroom', floats: [{ title: 'No timetable clash', sub: 'Checked for every student', mark: '✓', tone: 'ok' }, { title: 'Round published', sub: 'Students are told', mark: '★' }] },
   studentHero: { alt: 'A student with books in a classroom', floats: [{ title: 'Applied to a drive', sub: 'One click', mark: '✓', tone: 'ok' }, { title: 'Interview on Tuesday', sub: '10:00', mark: '★' }] },
   howItWorks: { alt: 'An illustration of steps leading to a published update', floats: [{ title: 'Eligibility checked', sub: 'Every student', mark: '✓', tone: 'ok' }, { title: 'Report ready', sub: 'Excel, CSV, PDF', mark: '↓' }] },
   team: { alt: 'A team meeting in an office', floats: [{ title: 'Roles set', sub: 'Admin, coordinator, viewer', mark: '✓', tone: 'ok' }, { title: 'Audit log', sub: 'Who changed what', mark: '↺' }] },

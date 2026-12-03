@@ -79,3 +79,14 @@
   &:hover:not(:disabled) { background: rgba(109, 40, 217, .08) !important; color: #5b21b6 !important; border-color: #6d28d9 !important; } }
 :host ::ng-deep .pm-shell[data-bs-theme='dark'] .btn.btn-outline-primary { color: #c4b5fd !important; border-color: rgba(167, 139, 250, .5) !important;
   &:hover:not(:disabled) { background: rgba(167, 139, 250, .16) !important; color: #ede9fe !important; } }
+
+/* finishing touches: pages ease in, table rows and cards respond to the pointer */
+:host ::ng-deep .pm-shell .pm-shell-content > * { animation: exam-in .35s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes exam-in { from { opacity: 0; translate: 0 10px; } }
+:host ::ng-deep .pm-shell .table > tbody > tr { transition: background-color .15s; }
+:host ::ng-deep .pm-shell .table > tbody > tr:hover > * { background-color: rgba(109, 40, 217, .045); }
+:host ::ng-deep .pm-shell[data-bs-theme='dark'] .table > tbody > tr:hover > * { background-color: rgba(167, 139, 250, .08); }
+:host ::ng-deep .pm-shell a.pm-card, :host ::ng-deep .pm-shell .pm-card.pm-card-link { transition: translate .2s, box-shadow .2s, border-color .2s;
+  &:hover { translate: 0 -3px; border-color: rgba(109, 40, 217, .35); box-shadow: 0 18px 30px -22px rgba(76, 29, 149, .5); } }
+:host ::ng-deep .pm-shell ::selection { background: rgba(124, 58, 237, .25); }
+@media (prefers-reduced-motion: reduce) { :host ::ng-deep .pm-shell .pm-shell-content > * { animation: none; } }

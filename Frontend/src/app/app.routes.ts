@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/public/pages/home/home').then(m => m.Home) },
   { path: 'for-colleges', title: 'For colleges', loadComponent: () => import('./features/public/pages/for-colleges/for-colleges').then(m => m.ForColleges) },
   { path: 'for-students', title: 'For students', loadComponent: () => import('./features/public/pages/for-students/for-students').then(m => m.ForStudents) },
+  { path: 'for-examination', title: 'For examination', loadComponent: () => import('./features/public/pages/for-examination/for-examination').then(m => m.ForExamination) },
   { path: 'for-leadership', title: 'For leadership', loadComponent: () => import('./features/public/pages/for-leadership/for-leadership').then(m => m.ForLeadership) },
   { path: 'how-it-works', title: 'How it works', loadComponent: () => import('./features/public/pages/how-it-works/how-it-works').then(m => m.HowItWorks) },
   { path: 'pricing', title: 'Pricing', loadComponent: () => import('./features/public/pages/pricing/pricing').then(m => m.Pricing) },

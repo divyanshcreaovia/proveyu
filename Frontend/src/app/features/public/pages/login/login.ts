@@ -12,4 +12,11 @@ import { PUBLIC_IMAGES } from '../../public-images';
 })
 export class Login {
   readonly images = PUBLIC_IMAGES;
+
+  /** The soft light on a card follows the pointer (decoration only). */
+  spot(e: PointerEvent): void {
+    const t = e.currentTarget as HTMLElement, r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    t.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }
 }

@@ -22,6 +22,7 @@ export const PUBLIC_IMAGES = {
   drive: 'images/web-college.webp', // placement cell / drives: team planning (from your college.webp)
   student: 'images/web-students.webp', // students together with laptops (from your students2.webp)
   studentHero: 'images/web-studenthero.webp', // top of the For students page
+  exam: 'images/web-studenthero.webp', // examination department (home page tile and story)
   company: 'images/web-company.webp', // company Drive Room: handshake
   eligibility: 'images/web-eligibility.webp', // a full class
   calendar: 'images/web-calendar.webp', // interview schedule: planner

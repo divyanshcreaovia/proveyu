@@ -1,0 +1,176 @@
+<div class="pv pv-exam" appScrollAnimate>
+  <section class="pv-sec pv-grid-bg pv-hero">
+    <div class="pv-wrap">
+      <div class="pv-split">
+        <div class="pv-copy">
+          <p class="pv-pill">For the examination department</p>
+          <h1 class="pv-title">Every exam of your college, <span>in your hands.</span></h1>
+          <p class="pv-lead">Plan the round, approve every paper, publish to students in one click, watch the exam live and release the results. One portal, each person sees only their part.</p>
+          <div class="pv-actions">
+            <a routerLink="/pricing" class="pv-btn">Request a demo</a>
+            <a routerLink="/exam/login" class="pv-btn alt">Examination sign in</a>
+          </div>
+        </div>
+        <div class="xm" aria-hidden="true">
+          <div class="xm-win">
+            <div class="xm-bar"><i></i><i></i><i></i><span>Exam rounds · Sessional 1 · 2026-27</span><b class="xm-ok">Ready to publish</b></div>
+            <div class="xm-row"><span class="xm-code">CS701</span><span class="xm-name">Distributed Systems<small>Thu 10:00 – 11:00 · CSE 2027</small></span><span class="xm-n">42</span><em class="xm-tag ok">Approved</em></div>
+            <div class="xm-row"><span class="xm-code">CS702</span><span class="xm-name">Machine Learning<small>Fri 10:00 – 11:00 · CSE 2027</small></span><span class="xm-n">42</span><em class="xm-tag ok">Approved</em></div>
+            <div class="xm-row"><span class="xm-code">IT701</span><span class="xm-name">Computer Networks<small>Sat 10:00 – 11:00 · IT 2027</small></span><span class="xm-n">31</span><em class="xm-tag ok">Approved</em></div>
+            <div class="xm-foot"><div class="xm-prog"><span style="width: 100%"></span></div><small>3 of 3 papers approved</small><span class="xm-btn">Publish to students</span></div>
+          </div>
+          <div class="xm-float a"><i class="bi bi-check2-circle"></i><span>No timetable clash<small>Checked for every student</small></span></div>
+          <div class="xm-float b"><i class="bi bi-bell"></i><span>73 students told<small>Exam is in their portal</small></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec xs">
+    <div class="pv-wrap">
+      <div class="xs-row">
+        @for (s of stats; track s.t) {
+          <div class="xs-item"><b>{{ s.n }}</b><span>{{ s.t }}</span><small>{{ s.s }}</small></div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec">
+    <div class="pv-wrap">
+      <div class="pv-head"><p class="pv-pill">Everything in one place</p><h2 class="pv-h2">Your exam <span>control room</span></h2>
+        <p class="pv-lead">From the first section you create to the last mark you release.</p></div>
+      <div class="pv-cards">
+        @for (f of features; track f.title) {
+          <div class="pv-card xf"><span class="xf-ico"><i class="bi {{ f.icon }}"></i></span><h3 class="pv-h3">{{ f.title }}</h3><p class="mb-0">{{ f.text }}</p></div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec pv-grid-bg">
+    <div class="pv-wrap">
+      <div class="pv-head"><p class="pv-pill">The whole life of an exam</p><h2 class="pv-h2">From plan to <span>result</span>, step by step</h2></div>
+      <ol class="xt">
+        @for (s of steps; track s.t; let i = $index) {
+          <li><span class="xt-n">{{ i + 1 }}</span><b>{{ s.t }}</b><small>{{ s.s }}</small></li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="pv-sec">
+    <div class="pv-wrap">
+      <div class="pv-split">
+        <div class="pv-copy">
+          <p class="pv-pill">Maker and checker</p>
+          <h2 class="pv-h2">No paper reaches students <span>unapproved</span></h2>
+          <p class="pv-lead">The teacher who owns the subject uploads the questions. The coordinator or head reads them and approves, or sends them back with a note.</p>
+          <ul class="pv-points"><li>A teacher can upload only for their own subjects</li><li>A note travels with a paper that is sent back</li><li>Publishing stays blocked until every paper is approved</li></ul>
+        </div>
+        <div class="xm xm-flow" aria-hidden="true">
+          <div class="xm-card"><span class="xm-av">SG</span><div><b>Prof. Sanjay Gupta</b><small>uploaded Distributed Systems</small></div><em class="xm-tag wait">Submitted</em></div>
+          <div class="xm-link"><i class="bi bi-arrow-down"></i></div>
+          <div class="xm-card"><span class="xm-av b">RD</span><div><b>Coordinator</b><small>“Question 2 has two correct options. Please fix and upload again.”</small></div><em class="xm-tag warn">Sent back</em></div>
+          <div class="xm-link"><i class="bi bi-arrow-down"></i></div>
+          <div class="xm-card"><span class="xm-av">SG</span><div><b>Prof. Sanjay Gupta</b><small>uploaded the corrected paper</small></div><em class="xm-tag ok">Approved</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec pv-grid-bg">
+    <div class="pv-wrap">
+      <div class="pv-split flip">
+        <div class="pv-copy">
+          <p class="pv-pill">Proctoring</p>
+          <h2 class="pv-h2">Choose the checks, <span>paper by paper</span></h2>
+          <p class="pv-lead">Switch on what an exam needs. When camera and voice are off, students are not asked for them at all.</p>
+          <ul class="pv-points"><li>Camera and microphone, with the student’s consent first</li><li>Tab switches counted, with a warning limit you set</li><li>Camera and voice only flag an attempt for your review; they never submit it</li></ul>
+        </div>
+        <div class="xm xm-set" aria-hidden="true">
+          <div class="xm-win">
+            <div class="xm-bar"><i></i><i></i><i></i><span>Paper · Distributed Systems · Proctoring</span></div>
+            <div class="xm-sw"><span><i class="bi bi-camera-video"></i>Camera<small>Face check, alone and looking at the screen</small></span><u class="on"></u></div>
+            <div class="xm-sw"><span><i class="bi bi-mic"></i>Voice<small>Speech heard during the test</small></span><u class="on"></u></div>
+            <div class="xm-sw"><span><i class="bi bi-window-stack"></i>Tab switch<small>Warn, then submit after 3</small></span><u class="on"></u></div>
+            <div class="xm-sw"><span><i class="bi bi-display"></i>Screen share<small>Screenshots when a student leaves</small></span><u></u></div>
+            <div class="xm-sw"><span><i class="bi bi-fullscreen"></i>Full screen<small>Keep the test full screen</small></span><u></u></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec">
+    <div class="pv-wrap">
+      <div class="pv-split">
+        <div class="pv-copy">
+          <p class="pv-pill">Exam day</p>
+          <h2 class="pv-h2">Watch it happen, <span>step in when needed</span></h2>
+          <p class="pv-lead">See who has started, who is still writing and who has not turned up. Give extra time to one student without touching the others.</p>
+          <ul class="pv-points"><li>Live list of every student of the paper</li><li>Extra time for one student, with their notice</li><li>After the exam: mark, lock the paper, release results</li></ul>
+        </div>
+        <div class="xm xm-live" aria-hidden="true">
+          <div class="xm-win">
+            <div class="xm-bar"><i></i><i></i><i></i><span>Monitor · Distributed Systems</span><b class="xm-live-dot">Live</b></div>
+            <div class="xm-st"><span class="xm-av">AS</span><span class="xm-nm">Aarav Sharma<small>27CSE001</small></span><div class="xm-prog"><span style="width: 78%"></span></div><em class="xm-tag wait">Writing</em></div>
+            <div class="xm-st"><span class="xm-av">NP</span><span class="xm-nm">Navya Patil<small>27CSE017</small></span><div class="xm-prog"><span style="width: 100%"></span></div><em class="xm-tag ok">Submitted</em></div>
+            <div class="xm-st"><span class="xm-av">DI</span><span class="xm-nm">Diya Iyer<small>27CSE021</small></span><div class="xm-prog"><span style="width: 41%"></span></div><em class="xm-tag wait">Writing</em><span class="xm-plus">+10 min</span></div>
+            <div class="xm-st"><span class="xm-av">KS</span><span class="xm-nm">Kabir Shah<small>27CSE025</small></span><div class="xm-prog"><span style="width: 0%"></span></div><em class="xm-tag off">Not started</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec pv-grid-bg">
+    <div class="pv-wrap">
+      <div class="pv-head"><p class="pv-pill">Roles</p><h2 class="pv-h2">Each person sees <span>only their part</span></h2></div>
+      <div class="xr">
+        @for (r of roles; track r.name) {
+          <div class="pv-card xr-card"><span class="xf-ico"><i class="bi {{ r.icon }}"></i></span><h3 class="pv-h3">{{ r.name }}</h3><p class="mb-0">{{ r.text }}</p></div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec">
+    <div class="pv-wrap">
+      <div class="xsafe">
+        <div class="xsafe-head"><p class="pv-pill">Built to be trusted</p><h2 class="pv-h2">Your exams stay <span>yours</span></h2></div>
+        <div class="xsafe-grid">
+          @for (s of safety; track s.title) {
+            <div><i class="bi {{ s.icon }}"></i><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec pv-grid-bg">
+    <div class="pv-wrap">
+      <div class="pv-head"><h2 class="pv-h2">Questions we get <span>asked</span></h2></div>
+      <div class="pv-faq">
+        @for (f of faqs; track f.q) { <details><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details> }
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-sec">
+    <div class="pv-wrap">
+      <div class="pv-cta">
+        <span class="orb" aria-hidden="true"></span>
+        <div>
+          <h2 class="pv-h2">Put every exam under your control</h2>
+          <p class="mb-0">Talk to us about the Examination portal for your college.</p>
+          <div class="pv-actions">
+            <a routerLink="/pricing" class="pv-btn">Request a demo</a>
+            <a routerLink="/exam/login" class="pv-btn alt">Examination sign in</a>
+          </div>
+        </div>
+        <div class="pops" aria-hidden="true"><span class="pop">Round published</span><span class="pop">73 students told</span><span class="pop">Results released</span></div>
+      </div>
+    </div>
+  </section>
+</div>

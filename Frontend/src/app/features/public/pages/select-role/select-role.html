@@ -1,34 +1,51 @@
 <div class="choose">
+  <div class="deco" aria-hidden="true">
+    <span class="d-tl"></span>
+    <svg class="d-tr" viewBox="0 0 560 380" preserveAspectRatio="xMaxYMin meet">
+      <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bcd3ff"/><stop offset="1" stop-color="#e9f1ff"/></linearGradient>
+        <linearGradient id="bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb3f5"/><stop offset="1" stop-color="#c9dcfb"/></linearGradient>
+        <pattern id="win" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="14" height="16" rx="2" fill="#ffffff" fill-opacity=".75"/></pattern></defs>
+      <path d="M560 0 V300 C520 330 470 340 420 320 C340 290 300 240 330 170 C350 120 300 60 350 0 Z" fill="url(#bg1)"/>
+      <g transform="translate(250 70)">
+        <path d="M60 40 L300 0 V250 H60 Z" fill="url(#bw)"/><path d="M60 40 L300 0 V250 H60 Z" fill="url(#win)"/>
+        <path d="M0 110 L60 100 V250 H0 Z" fill="#a9c4f6"/><path d="M0 110 L60 100 V250 H0 Z" fill="url(#win)"/>
+        <rect x="118" y="196" width="40" height="54" rx="3" fill="#7ea2ec"/>
+      </g>
+      <circle cx="238" cy="270" r="38" fill="#9ccfb5" fill-opacity=".55"/><circle cx="270" cy="300" r="28" fill="#7fbf9f" fill-opacity=".5"/>
+    </svg>
+    <svg class="d-bl" viewBox="0 0 520 280" preserveAspectRatio="xMinYMax meet">
+      <defs><linearGradient id="w1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0057ff" stop-opacity=".85"/><stop offset="1" stop-color="#00a8ff" stop-opacity=".55"/></linearGradient></defs>
+      <path d="M0 40 C120 60 150 170 260 210 C340 238 440 232 520 280 H0 Z" fill="#cfe0ff" fill-opacity=".7"/>
+      <path d="M0 120 C90 130 140 210 230 238 C300 258 380 262 430 280 H0 Z" fill="url(#w1)" fill-opacity=".55"/>
+      <path d="M0 190 C70 196 120 240 170 262 C200 274 230 278 250 280 H0 Z" fill="url(#w1)"/>
+    </svg>
+    <span class="d-dots"></span>
+  </div>
   <span class="orb a" aria-hidden="true"></span><span class="orb b" aria-hidden="true"></span>
-  <div class="inner two">
+  <div class="inner wide">
     <a routerLink="/" class="brand"><img src="images/logo1.png" alt="ProveYu home"></a>
-    <br>
-    <p class="pill">Get started</p>
     <h1>Create your <span>account</span></h1>
     <p class="lead-x">Are you a college placement cell or a student? Pick one to get started.</p>
 
-    <div class="cards">
-      <a class="tile" routerLink="/college/register">
-        <span class="shot"><img [src]="images.drive" alt="" width="1200" height="900"></span>
-        <span class="body">
-          <span class="cat">FOR COLLEGES &amp; UNIVERSITIES</span>
-          <strong>College Placement Portal</strong>
-          <span class="text">Register your Training &amp; Placement cell. Manage students, companies, drives, rounds, interviews, offers and reports in one place.</span>
-          <span class="go">Register your college <i class="ui-arrow" aria-hidden="true"></i></span>
-        </span>
+    <div class="pcards two">
+      <a routerLink="/college/register" class="ptile" (pointermove)="spot($event)" data-p="college">
+        <span class="ico" aria-hidden="true"><i class="bi bi-building"></i></span>
+        <span class="cat">FOR COLLEGES &amp; UNIVERSITIES</span>
+        <strong>College / Placement cell</strong>
+        <span class="text">Register your Training &amp; Placement cell and run students, companies, drives and offers in one place.</span>
+        <span class="go">Register your college <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <i class="bi bi-building ghost" aria-hidden="true"></i>
       </a>
-      <a class="tile" routerLink="/student/signup">
-        <span class="shot"><img [src]="images.student" alt="" width="1200" height="900"></span>
-        <span class="body">
-          <span class="cat">FOR STUDENTS</span>
-          <strong>Student Placement Portal</strong>
-          <span class="text">Activate your account with your college e-mail and roll number. Apply to campus drives, track rounds, interviews and offers, and practise with mock tests and AI interviews.</span>
-          <span class="go">Create student account <i class="ui-arrow" aria-hidden="true"></i></span>
-        </span>
+      <a routerLink="/student/signup" class="ptile" (pointermove)="spot($event)" data-p="student">
+        <span class="ico" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+        <span class="cat">FOR STUDENTS</span>
+        <strong>Student / Candidate</strong>
+        <span class="text">Activate your account with your college e-mail and roll number, then apply, track and practise.</span>
+        <span class="go">Create student account <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <i class="bi bi-mortarboard ghost" aria-hidden="true"></i>
       </a>
     </div>
 
-    <p class="note">Recruiting for a campus drive? Companies join by invitation from the placement cell. <a routerLink="/company/login">Company sign in <span class="ui-arrow" aria-hidden="true"></span></a></p>
     <p class="foot">Already have an account? <a routerLink="/login">Sign In Here <span class="ui-arrow" aria-hidden="true"></span></a></p>
   </div>
 </div>
