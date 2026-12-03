@@ -77,8 +77,9 @@ strong { color: $navy; font-size: 1.2rem; font-weight: 750; margin-bottom: .35re
 @media (prefers-reduced-motion: reduce) { .orb, .tile { animation: none; } }
 
 /* Sign in: all five portals on one row. Plain white cards; only the small icon carries the colour of its portal. No pictures. */
-.inner.wide { max-width: 80rem; }
-.pcards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem; text-align: left; }
+.inner.wide { max-width: 92rem; }
+@media (min-width: 1200px) { .inner.wide { width: min(96rem, calc(100% + 6vw)); max-width: none; margin-inline: calc((100% - min(96rem, 100% + 6vw)) / 2); } }
+.pcards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; text-align: left; }
 .ptile { --c: #0057ff; position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem 1.4rem 1.25rem;
   border-radius: 1.3rem; background: #fff; border: 1px solid #e3e9f4; color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba($navy, .04), 0 12px 28px -20px rgba($navy, .3);
   transition: translate .25s, box-shadow .25s, border-color .25s; animation: rise .6s cubic-bezier(.2, .7, .2, 1) backwards;
@@ -94,13 +95,19 @@ strong { color: $navy; font-size: 1.2rem; font-weight: 750; margin-bottom: .35re
   .text { font-size: .88rem; line-height: 1.55; margin-bottom: 1.4rem; flex: 1; }
   .go { align-self: stretch; justify-content: space-between; gap: .6rem; border-radius: 999px; padding: .42rem .45rem .42rem 1.1rem; background: color-mix(in srgb, var(--c) 9%, #fff); color: $navy; font-size: .86rem; font-weight: 650;
     transition: background-color .25s;
-    .gc { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--c); color: #fff; font-size: .8rem; box-shadow: 0 8px 14px -8px var(--c); transition: translate .25s; i { font-style: normal; } } }
+    .gc { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--c); color: #fff; font-size: .8rem; box-shadow: 0 8px 14px -8px var(--c); position: absolute; z-index: 1; top: 50%; left: .45rem; translate: 0 -50%; transition: left .65s cubic-bezier(.65, 0, .25, 1); i { font-style: normal; } }
+    position: relative; overflow: hidden; justify-content: center; padding: .42rem 2.6rem;
+    &::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: color-mix(in srgb, var(--c) 22%, transparent); transition: width .65s cubic-bezier(.65, 0, .25, 1); }
+    .lbl { position: relative; text-align: center; } }
+  /* hover (or keyboard focus): the handle runs to the far end by itself; the page opens only on click */
+  &:hover .go .gc, &:focus-visible .go .gc { left: calc(100% - 1.9rem - .45rem); }
+  &:hover .go::before, &:focus-visible .go::before { width: 100%; }
   .ghost { display: none; }
   &::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
     background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) 11%, transparent), transparent 70%); }
   &:hover::after { opacity: 1; }
   &:hover, &:focus-visible { translate: 0 -4px; border-color: color-mix(in srgb, var(--c) 40%, #e3e9f4); box-shadow: 0 1px 2px rgba($navy, .04), 0 22px 36px -22px rgba($navy, .38);
-    .ico { scale: 1.06; rotate: -4deg; } .go { background: color-mix(in srgb, var(--c) 15%, #fff); .gc { translate: 3px 0; } } }
+    .ico { scale: 1.06; rotate: -4deg; } .go { background: color-mix(in srgb, var(--c) 15%, #fff); } }
   &:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; } }
 @media (max-width: 1199.98px) { .pcards { grid-template-columns: repeat(6, minmax(0, 1fr)); .ptile { grid-column: span 2; }
   .ptile:nth-child(4) { grid-column: 2 / span 2; } .ptile:nth-child(5) { grid-column: 4 / span 2; } } }
@@ -111,7 +118,7 @@ strong { color: $navy; font-size: 1.2rem; font-weight: 750; margin-bottom: .35re
 /* a quiet line of reassurance under the cards */
 .trust { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.8rem; list-style: none; margin: 1.6rem 0 0; padding: 0; font-size: .85rem; color: #6b7a96;
   li { display: inline-flex; align-items: center; gap: .5rem; } i { color: $blue; font-size: 1rem; } }
-.trust + .foot { margin-top: 1.1rem; }
+.pcards + .foot { margin-top: 1.8rem; }
 @media (prefers-reduced-motion: reduce) { .ptile::after { display: none; } }
 
 /* corners: soft shapes like a campus scene (decoration only; the colours follow the site's blue) */
@@ -126,3 +133,25 @@ strong { color: $navy; font-size: 1.2rem; font-weight: 750; margin-bottom: .35re
     background: radial-gradient(rgba(0, 87, 255, .45) 2px, transparent 2.6px) 0 0 / 18px 18px; } }
 .choose > .inner { z-index: 1; }
 @media (max-width: 991.98px) { .choose > .deco { .d-tr, .d-dots { display: none; } .d-bl { width: 16rem; opacity: .6; } } }
+
+/* tablets and phones: calm and simple. No blue decoration, no grid; one clean list, one tap per portal. */
+@media (max-width: 1199.98px) {
+  .choose:has(.pcards) { min-height: 0; padding: 1.75rem 1.1rem 2.25rem; align-items: flex-start; background: #f8fafd;
+    > .deco, > .orb { display: none; }
+    .brand { display: none; }
+    h1 { font-size: 1.7rem; margin-bottom: .2rem; }
+    .lead-x { font-size: .95rem; margin-bottom: 1.1rem; } }
+  .pcards, .pcards.two { grid-template-columns: minmax(0, 34rem); max-width: none; justify-content: center; gap: .65rem;
+    .ptile, .ptile:nth-child(n) { grid-column: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .9rem; align-items: center; padding: .85rem 1rem; border-radius: 1rem; box-shadow: none; border-color: #e6ebf3;
+      .ico { grid-row: 1 / 3; grid-column: 1; width: 2.7rem; height: 2.7rem; margin: 0; border-radius: .8rem; box-shadow: none; font-size: 1.15rem; }
+      .cat { display: none; }
+      strong { grid-column: 2; grid-row: 1; margin: 0; font-size: 1rem; }
+      .text { grid-column: 2; grid-row: 2; margin: .1rem 0 0; font-size: .82rem; line-height: 1.35; flex: none; }
+      .go { grid-column: 3; grid-row: 1 / 3; align-self: center; padding: 0; background: none; width: 1.9rem; height: 1.9rem; overflow: visible;
+        &::before { display: none; } .lbl { display: none; }
+        .gc { position: static; translate: none; transition: none; } }
+      &:hover, &:focus-visible { translate: none; box-shadow: none; .go .gc { left: auto; } }
+      &::after { display: none; } } }
+  .pcards .ptile:hover .go .gc, .pcards .ptile:focus-visible .go .gc { left: auto; }
+  .choose:has(.pcards) .foot { margin-top: 1.1rem; padding: .55rem .9rem; font-size: .8rem; }
+}

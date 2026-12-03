@@ -23,7 +23,6 @@
   </div>
   <span class="orb a" aria-hidden="true"></span><span class="orb b" aria-hidden="true"></span>
   <div class="inner wide">
-    <a routerLink="/" class="brand"><img src="images/logo1.png" alt="ProveYu Logo"></a>
     <h1>Sign <span>In</span></h1>
     <p class="lead-x">Choose your portal to continue</p>
 
@@ -33,7 +32,7 @@
         <span class="cat">FOR COLLEGES</span>
         <strong>College / Placement cell</strong>
         <span class="text">TPOs, placement coordinators and team members</span>
-        <span class="go">College sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <span class="go"><b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b><span class="lbl">College sign in</span></span>
         <i class="bi bi-building ghost" aria-hidden="true"></i>
       </a>
       <a routerLink="/student/login" class="ptile" (pointermove)="spot($event)" data-p="student">
@@ -41,7 +40,7 @@
         <span class="cat">FOR STUDENTS</span>
         <strong>Student / Candidate</strong>
         <span class="text">Campus drives, applications, interviews and offers</span>
-        <span class="go">Student sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <span class="go"><b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b><span class="lbl">Student sign in</span></span>
         <i class="bi bi-mortarboard ghost" aria-hidden="true"></i>
       </a>
       <a routerLink="/cxo/login" class="ptile" (pointermove)="spot($event)" data-p="cxo">
@@ -49,7 +48,7 @@
         <span class="cat">FOR LEADERSHIP</span>
         <strong>College leadership</strong>
         <span class="text">Principals, directors and management: live placement dashboards</span>
-        <span class="go">Leadership sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <span class="go"><b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b><span class="lbl">Leadership sign in</span></span>
         <i class="bi bi-graph-up-arrow ghost" aria-hidden="true"></i>
       </a>
       <a routerLink="/exam/login" class="ptile" (pointermove)="spot($event)" data-p="exam">
@@ -57,7 +56,7 @@
         <span class="cat">FOR EXAMINATION CELL</span>
         <strong>Examination department</strong>
         <span class="text">Head, coordinator, dean, HOD and teachers: plan exams and publish them to students</span>
-        <span class="go">Examination sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <span class="go"><b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b><span class="lbl">Examination sign in</span></span>
         <i class="bi bi-journal-check ghost" aria-hidden="true"></i>
       </a>
       <a routerLink="/company/login" class="ptile" (pointermove)="spot($event)" data-p="company">
@@ -65,16 +64,10 @@
         <span class="cat">FOR RECRUITERS</span>
         <strong>Company / Drive Room</strong>
         <span class="text">Company HR and interview panels: applicants, shortlists, interviews and offers</span>
-        <span class="go">Drive Room sign in <b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b></span>
+        <span class="go"><b class="gc"><i class="ui-arrow" aria-hidden="true"></i></b><span class="lbl">Drive Room sign in</span></span>
         <i class="bi bi-briefcase ghost" aria-hidden="true"></i>
       </a>
     </div>
-
-    <ul class="trust" aria-label="Why sign in here">
-      <li><i class="bi bi-shield-lock" aria-hidden="true"></i>Secure sign-in</li>
-      <li><i class="bi bi-person-badge" aria-hidden="true"></i>Every role sees only its own part</li>
-      <li><i class="bi bi-buildings" aria-hidden="true"></i>Each college's data stays separate</li>
-    </ul>
 
     <p class="foot">Don't have an account yet? <a routerLink="/select-role">Create an account <span class="ui-arrow" aria-hidden="true"></span></a></p>
   </div>
