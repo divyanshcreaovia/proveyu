@@ -64,9 +64,9 @@ interface Group { branchId: string; batchYear: number; all: boolean; sectionIds:
         <button class="btn btn-sm btn-outline-secondary mb-2" (click)="addGroup()"><i class="bi bi-plus-lg me-1"></i>Add another department or batch</button>
       }
 
-      <div class="small fw-semibold mb-1 mt-2">Files (optional, up to 4)</div>
+      <div class="small fw-semibold mb-2 mt-3">Files (optional, up to 4)</div>
       <label class="btn btn-sm btn-outline-primary mb-1"><i class="bi bi-paperclip me-1"></i>Attach files<input type="file" class="visually-hidden" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.xlsx,.xls,.csv" (change)="pickFiles($event)" /></label>
-      <div class="small text-body-secondary mb-1">PDF, Word, Excel, CSV or an image, up to 10 MB each.</div>
+      <div class="small text-body-secondary mt-2 mb-1">PDF, Word, Excel, CSV or an image, up to 10 MB each.</div>
       @for (f of files(); track $index) { <div class="small d-flex align-items-center gap-2"><i class="bi bi-file-earmark"></i>{{ f.name }} <span class="text-body-secondary">{{ size(f.size) }}</span><button class="btn btn-sm btn-link text-danger p-0 ms-1" (click)="dropFile($index)" aria-label="Remove file"><i class="bi bi-x-lg"></i></button></div> }
       <div pmFooter><button class="btn btn-outline-secondary btn-sm" (click)="formOpen.set(false)">Cancel</button><button class="btn btn-primary btn-sm" [disabled]="busy()" (click)="send()">@if (busy()) { <span class="spinner-border spinner-border-sm me-1"></span> }Send notice</button></div>
     </pm-modal>`,

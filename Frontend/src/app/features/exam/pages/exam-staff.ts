@@ -64,11 +64,11 @@ import { Dept, EXAM_ROLES, ExamRole, StaffCreated, StaffRow } from '../exam.mode
             <input id="sf-email" type="email" class="form-control" [(ngModel)]="email" autocomplete="off" /></div>
         </div>
       }
-      <div class="small fw-semibold mb-1">What will they do?</div>
+      <div class="small fw-semibold mb-2">What will they do?</div>
       <div class="row g-2 mb-3" role="radiogroup" aria-label="Role">
         @for (r of roles; track r.role) {
           <div class="col-md-6">
-            <button type="button" class="btn w-100 text-start p-2 h-100" [class.btn-primary]="role() === r.role" [class.btn-outline-secondary]="role() !== r.role"
+            <button type="button" class="btn role-card w-100 text-start h-100" [class.btn-primary]="role() === r.role" [class.btn-outline-secondary]="role() !== r.role"
               role="radio" [attr.aria-checked]="role() === r.role" (click)="role.set(r.role)">
               <span class="d-block fw-semibold small">{{ r.label }}</span><span class="d-block small opacity-75">{{ r.can }}</span>
             </button>
