@@ -70,3 +70,23 @@
   span { transition: translate .2s; }
   &:hover { color: #fff; background: #0a1b3f; box-shadow: 0 14px 24px -12px rgba(10, 27, 63, .7); translate: 0 -1px; span { translate: 3px 0; } } }
 .btn.nav-signin:focus-visible, .btn.nav-start:focus-visible { outline: 3px solid #0057ff; outline-offset: 2px; }
+
+/* phones: a slimmer bar, a smaller logo and a lighter menu */
+@media (max-width: 575.98px) {
+  .navbar { padding-top: .4rem !important; padding-bottom: .4rem !important; }
+  .navbar-brand img { height: 34px !important; }
+  .navbar-toggler { padding: .25rem .5rem; font-size: .95rem; border-radius: .5rem; }
+  .navbar-toggler-icon { width: 1.25em; height: 1.25em; }
+  #navbarNav .navbar-nav { padding-block: .5rem !important; gap: .1rem !important; }
+  #navbarNav .nav-link { padding-block: .4rem; font-size: .95rem; }
+  #navbarNav > .d-flex { padding-bottom: .6rem !important; gap: .6rem !important; .btn { padding: .45rem 1.1rem; font-size: .88rem; } }
+}
+
+/* phones: a slim, one-line announcement */
+@media (max-width: 575.98px) {
+  .announce-bar { padding: .3rem 2rem .3rem .65rem; font-size: .74rem; }
+  .announce { gap: .5rem; }
+  .announce-text { -webkit-line-clamp: 1; line-height: 1.3; }
+  .announce .more { padding: .15rem .6rem; font-size: .72rem; gap: .25rem; }
+  .announce-bar .close { right: .25rem; width: 22px; height: 22px; font-size: 1rem; }
+}

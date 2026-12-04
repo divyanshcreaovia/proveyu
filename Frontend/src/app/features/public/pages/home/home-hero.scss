@@ -14,7 +14,9 @@ $muted: #55647f;
 
 .pill { display: inline-flex; align-items: center; gap: .7rem; padding: .45rem 1.1rem; border-radius: 999px; background: rgba(0, 87, 255, .09);
   color: $navy; font-size: .9rem; font-weight: 600; margin-bottom: 1.4rem;
-  i { width: 5px; height: 5px; border-radius: 50%; background: $blue; } }
+  i { width: 5px; height: 5px; border-radius: 50%; background: $blue; flex: none; } }
+/* phones: the four-word strip is hidden */
+@media (max-width: 575.98px) { .pill { display: none; } }
 h1 { color: $navy; font-size: clamp(2.4rem, 3.9vw, 4.3rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; margin-bottom: 1.2rem;
   span { background: linear-gradient(95deg, $blue, #00a8ff); -webkit-background-clip: text; background-clip: text; color: transparent; } }
 .lead { color: $muted; font-size: 1.15rem; line-height: 1.65; max-width: 30rem; margin-bottom: 1.8rem; }
@@ -27,6 +29,14 @@ h1 { color: $navy; font-size: clamp(2.4rem, 3.9vw, 4.3rem); font-weight: 800; le
 .btn-alt { background: #fff; color: $navy; border: 1px solid #c9d6ee; &:hover { color: $blue; border-color: $blue; translate: 0 -2px; }
   b { width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; position: relative;
     &::after { content: ''; position: absolute; left: 6px; top: 4px; border-left: 7px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; } } }
+/* phones: both buttons share one row so the picture comes up the page sooner */
+.xs { display: none; }
+@media (max-width: 575.98px) {
+  .xl { display: none; } .xs { display: inline; }
+  .actions { flex-wrap: nowrap; gap: .6rem; }
+  .btn-main, .btn-alt { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; gap: .4rem; padding: .8rem .6rem; font-size: .9rem; }
+  .btn-alt b { display: none; }
+}
 .student-link { margin: .9rem 0 0; font-size: .92rem; color: $muted; a { color: $blue; font-weight: 600; } }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 30rem; margin: 1.6rem 0 0; padding: 1.1rem 0; border-radius: 18px;
@@ -95,6 +105,8 @@ svg { display: block; width: 100%; height: auto; margin-top: .8em; }
 }
 /* phones: two larger cards instead of four unreadable ones */
 @media (max-width: 575.98px) {
+  .copy { padding: 1.4rem 0 .5rem; }
+  h1 { line-height: 1.17; }
   .stage { font-size: 2.7cqw; }
   .dashboard, .interview { display: none; }
   .readiness { width: 46%; left: 0; top: 2%; }

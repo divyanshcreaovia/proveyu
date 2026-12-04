@@ -155,6 +155,15 @@
   @media (max-width: 575.98px) {
     .pv-wrap { padding: 0 1.1rem; }
     .pv-cards.four { grid-template-columns: minmax(0, 1fr); }
+    /* phone layout: swipe through the five workspaces, steps in a 2 x 2 grid, short copy next to the pictures */
+    .pv-cards.five.workspaces { display: flex; gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.1rem; overscroll-behavior-x: contain;
+      margin-inline: -1.1rem; padding: .4rem 1.1rem 1.3rem; scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+      .pv-tile, .pv-tile:nth-child(4), .pv-tile:nth-child(5) { flex: 0 0 82%; max-width: 20rem; scroll-snap-align: start; grid-column: auto; }
+      .pts { display: none; } }
+    .pv-cards.four.pv-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem .9rem; .pv-step { padding: 0; h3 { font-size: 1rem; } p { font-size: .84rem; line-height: 1.5; } } }
+    .pv-split .pv-points { display: none; }
+    .pv-split + .pv-split { margin-top: 3rem; }
+    .pv-sec { padding: 2.75rem 0; }
   }
   @media (prefers-reduced-motion: reduce) { .pop { animation: none !important; } }
 }
