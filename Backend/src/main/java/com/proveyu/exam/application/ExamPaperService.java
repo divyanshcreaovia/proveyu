@@ -59,8 +59,15 @@ public class ExamPaperService {
 
     @Transactional(readOnly = true)
     public ProctorLog proctorLog(ExamContext ctx, UUID paperId, UUID attemptId) {
-        paper(ctx, paperId, false);
-        return proctor.collegeLog(college(ctx), attemptId);
+        Paper p = paper(ctx, paperId, false);
+        return proctor.collegeLogOfTest(college(ctx), p.testId(), attemptId);
+    }
+
+    /** One camera snapshot of the proctoring log (the log shows a picture icon; this is what opens it). */
+    @Transactional(readOnly = true)
+    public ProctorService.Screenshot proctorScreenshot(ExamContext ctx, UUID paperId, UUID attemptId, UUID eventId) {
+        Paper p = paper(ctx, paperId, false);
+        return proctor.collegeScreenshotOfTest(college(ctx), p.testId(), attemptId, eventId);
     }
 
     // ------------------------------------------------------------------ marking

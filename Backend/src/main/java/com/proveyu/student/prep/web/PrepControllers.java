@@ -143,7 +143,7 @@ public final class PrepControllers {
         }
 
         /**
-         * The student left the running test (kind TAB_HIDDEN, WINDOW_BLUR or SHARE_STOPPED), with a screenshot of the shared screen.
+         * The student left the running test (kind TAB_HIDDEN, WINDOW_BLUR, SHARE_STOPPED or FULLSCREEN_EXIT), with a screenshot of the shared screen.
          * After the allowed warnings, the next switch submits the test (autoSubmitted = true).
          */
         @PostMapping(value = "/attempts/{id}/proctor", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

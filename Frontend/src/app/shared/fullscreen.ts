@@ -17,6 +17,7 @@ export async function enterFullscreen(): Promise<boolean> {
   if (isFullscreen()) return true;
   try {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    lockEscape();
     return true;
   } catch {
     return false;
@@ -24,5 +25,25 @@ export async function enterFullscreen(): Promise<boolean> {
 }
 
 export function exitFullscreen(): void {
+  unlockEscape();
   if (isFullscreen()) document.exitFullscreen().catch(() => undefined);
+}
+
+type KeyboardApi = { lock?: (codes?: string[]) => Promise<void>; unlock?: () => void };
+
+function keyboard(): KeyboardApi | undefined {
+  return typeof navigator === 'undefined' ? undefined : (navigator as unknown as { keyboard?: KeyboardApi }).keyboard;
+}
+
+/**
+ * Keyboard Lock (Chrome/Edge over https): while full screen is on, a quick Esc press is passed to the page instead of
+ * leaving full screen; the browser leaves only when Esc is held for about two seconds. Where the API is missing
+ * (Firefox, Safari) or refuses, Esc works as usual and the full-screen warning still counts it. Never throws.
+ */
+function lockEscape(): void {
+  try { keyboard()?.lock?.(['Escape'])?.catch(() => undefined); } catch { /* unsupported */ }
+}
+
+function unlockEscape(): void {
+  try { keyboard()?.unlock?.(); } catch { /* unsupported */ }
 }

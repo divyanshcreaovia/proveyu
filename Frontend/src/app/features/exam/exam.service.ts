@@ -138,6 +138,8 @@ export class ExamService {
     return this.http.post<ApiResponse<MonitorRow>>(api(`${E}/papers/${paperId}/attempts/${attemptId}/extend`), { minutes }).pipe(map(r => r.data));
   }
   proctorLog(paperId: string, attemptId: string): Observable<ProctorLog> { return this.get(`/papers/${paperId}/attempts/${attemptId}/proctor`); }
+  /** Object URL of one camera snapshot of the proctoring log (needs the sign-in token, so not a plain <img src>). */
+  proctorScreenshotUrl(paperId: string, attemptId: string, eventId: string): Observable<string> { return this.files.objectUrl(`${E}/papers/${paperId}/attempts/${attemptId}/proctor/${eventId}/screenshot`); }
   review(paperId: string, attemptId: string): Observable<ReviewView> { return this.get(`/papers/${paperId}/attempts/${attemptId}/review`); }
   mark(paperId: string, attemptId: string, marks: Record<string, number>): Observable<ReviewView> {
     return this.http.put<ApiResponse<ReviewView>>(api(`${E}/papers/${paperId}/attempts/${attemptId}/marks`), { marks }).pipe(map(r => r.data));

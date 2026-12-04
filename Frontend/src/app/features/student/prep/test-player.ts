@@ -458,6 +458,7 @@ export class TestPlayer implements OnInit {
     if (this.isFull() && !full && !this.leaving() && !this.submitting()) {
       this.exits.update(n => n + 1);
       this.flush();
+      void this.left('FULLSCREEN_EXIT'); // leaving full screen (Esc) counts like any other way of leaving the test
     }
     this.isFull.set(full);
   }

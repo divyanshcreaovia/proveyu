@@ -66,7 +66,7 @@ type Status = 'LIVE' | 'UPCOMING' | 'DONE';
                   <div class="flex-grow-1 min-w-0">
                     <div class="small st-muted">{{ e.cycleName }} · {{ e.kindLabel }}</div>
                     <div class="fw-bold">{{ e.subjectCode }} · {{ e.subjectName }}</div>
-                    <div class="small mt-1"><i class="bi bi-calendar-event me-1"></i>{{ e.card.startsAt | date: 'EEE d MMM, h:mm a' }} – {{ e.card.endsAt | date: 'h:mm a' }}</div>
+                    <div class="small mt-1"><i class="bi bi-calendar-event me-1"></i>{{ e.card.startsAt | date: 'EEE d MMM, h:mm a' }} – {{ e.card.endsAt | date: endFormat(e.card.startsAt, e.card.endsAt) }}</div>
                     <div class="small st-muted"><i class="bi bi-clock me-1"></i>{{ e.card.durationMinutes }} minutes · {{ e.card.questionCount }} questions · {{ e.card.totalMarks }} marks</div>
                     <div class="small st-muted"><i class="bi bi-shield-check me-1"></i>{{ watched(e.card) }}</div>
                     @if (e.seatLab) { <div class="small mt-1"><span class="badge text-bg-success"><i class="bi bi-pc-display me-1"></i>{{ e.seatLab }} · Seat {{ e.seatNo }}</span></div> }
@@ -76,7 +76,7 @@ type Status = 'LIVE' | 'UPCOMING' | 'DONE';
                       @case ('LIVE') {
                         @if (e.card.inProgressAttemptId) { <button class="btn btn-success" (click)="open(e.card, true)"><i class="bi bi-play-fill me-1"></i>Resume exam</button> }
                         @else { <button class="btn btn-success" [disabled]="starting()" (click)="open(e.card, false)"><i class="bi bi-play-fill me-1"></i>Start exam</button> }
-                        <div class="small st-muted mt-1">Closes {{ e.card.endsAt | date: 'h:mm a' }}</div>
+                        <div class="small st-muted mt-1">Closes {{ e.card.endsAt | date: endFormat(e.card.startsAt, e.card.endsAt) }}</div>
                       }
                       @case ('UPCOMING') { <span class="badge text-bg-secondary">{{ opensIn(e.card) }}</span> }
                       @default {
@@ -100,6 +100,15 @@ type Status = 'LIVE' | 'UPCOMING' | 'DONE';
     @if (precheck()) { <pm-proctor-precheck [startLabel]="precheckLabel()" (confirmed)="precheckDone(true)" (cancelled)="precheckDone(false)" /> }`,
 })
 export class StudentExams implements OnInit {
+  /** The end time shows its day too when the window closes on another day than it opens (else "12:21 AM" looks like it is already over). */
+  endFormat(start: string | null | undefined, end: string | null | undefined): string {
+    return start && end && new Date(start).toDateString() !== new Date(end).toDateString() ? 'EEE d MMM, h:mm a' : 'h:mm a';
+  }
+  endFormatOptions(start: string | null | undefined, end: string | null | undefined): Intl.DateTimeFormatOptions {
+    return start && end && new Date(start).toDateString() !== new Date(end).toDateString()
+      ? { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { hour: 'numeric', minute: '2-digit' };
+  }
+
   private prep = inject(PrepService);
   private router = inject(Router);
   private confirm = inject(ConfirmService);
@@ -194,7 +203,7 @@ export class StudentExams implements OnInit {
         message: `${cfg.screen ? 'You will share your ENTIRE screen, then the' : 'The'} exam opens${cfg.fullscreen ? ' in full screen' : ''} and the ${t.durationMinutes}-minute timer starts.`
           + (rules.length ? ` This exam is proctored: ${rules.join('; ')}.` : '')
           + leave + ' Answers save automatically, and the exam submits itself when time is up.'
-          + ` You can take it only once, and it closes at ${new Date(t.endsAt!).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`,
+          + ` You can take it only once, and it closes at ${new Date(t.endsAt!).toLocaleString([], this.endFormatOptions(t.startsAt, t.endsAt))}.`,
         confirmText: t.aiProctoring ? 'Continue' : cfg.screen ? 'Share screen and start' : 'Start',
       });
       if (!r.ok) return;

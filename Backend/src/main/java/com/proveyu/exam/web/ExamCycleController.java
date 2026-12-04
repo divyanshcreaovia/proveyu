@@ -129,6 +129,13 @@ public class ExamCycleController {
         return ApiResponse.success(papers.proctorLog(ctx, id, attemptId), "OK");
     }
 
+    @GetMapping("/papers/{id}/attempts/{attemptId}/proctor/{eventId}/screenshot")
+    public org.springframework.http.ResponseEntity<byte[]> proctorScreenshot(ExamContext ctx, @PathVariable UUID id, @PathVariable UUID attemptId, @PathVariable UUID eventId) {
+        var s = papers.proctorScreenshot(ctx, id, attemptId, eventId);
+        return org.springframework.http.ResponseEntity.ok().contentType(org.springframework.http.MediaType.parseMediaType(s.contentType()))
+                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "private, no-store").header("X-Content-Type-Options", "nosniff").body(s.bytes());
+    }
+
     @GetMapping("/papers/{id}/attempts/{attemptId}/review")
     public ApiResponse<PrepModel.ReviewView> review(ExamContext ctx, @PathVariable UUID id, @PathVariable UUID attemptId) {
         return ApiResponse.success(papers.review(ctx, id, attemptId), "OK");

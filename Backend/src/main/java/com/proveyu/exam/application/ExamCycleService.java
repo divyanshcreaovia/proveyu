@@ -177,6 +177,8 @@ public class ExamCycleService {
                 update campus_exam_papers set test_id = ?, status = ?, review_note = null, uploaded_by = ?, uploaded_at = now(), approved_by = ?, approved_at = ?
                  where id = ? and college_id = ?""", t.id().toString(), runs ? "APPROVED" : "SUBMITTED", ctx.userId().toString(), runs ? ctx.userId().toString() : null,
                 runs ? Timestamp.from(Instant.now()) : null, paperId.toString(), ctx.collegeId().toString());
+        // the exam is called after its subject, whatever title the file carries (a re-used practice file would otherwise show up as "TCS NQT Pattern ...")
+        jdbc.update("update prep_tests set title = (select concat(code, ' · ', name) from campus_exam_subjects where id = ?) where id = ?", row.subjectId.toString(), t.id().toString());
         applySettings(ctx, paperId);
         audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "EXAM_PAPER_UPLOADED", "EXAM_PAPER", paperId, "Uploaded the questions of " + subjectCode(row.subjectId)
                 + (runs ? "" : " (waiting for approval)"), null);

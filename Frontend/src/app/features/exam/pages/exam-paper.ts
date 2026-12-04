@@ -7,6 +7,7 @@ import { Modal } from '../../../shared/ui/modal';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { AppError } from '../../../core/api';
+import { ProctorLogView } from '../../student/prep/proctor-log';
 import { ExamMonitor, MonitorRow, PaperResultRow, ProctorLog, QuestionResult, ReviewView } from '../exam.models';
 
 type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLAGGED';
@@ -14,7 +15,7 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
 /** One paper on the exam day and after: who is writing, who is absent, extra time, marking the written answers, and locking the marks. */
 @Component({
   selector: 'pm-exam-paper',
-  imports: [DatePipe, FormsModule, RouterLink, Modal],
+  imports: [DatePipe, FormsModule, RouterLink, Modal, ProctorLogView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../exam.scss',
   template: `
@@ -23,7 +24,7 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
       <div class="pm-card p-3 p-md-4 my-2 d-flex flex-wrap align-items-center gap-3">
         <div class="flex-grow-1 min-w-0">
           <h2 class="h5 fw-bold mb-0 text-truncate">{{ m.title }}</h2>
-          <div class="small text-body-secondary">{{ m.startsAt | date: 'EEE d MMM, h:mm a' }} – {{ m.endsAt | date: 'h:mm a' }} · <span [class.text-success]="live()" [class.fw-semibold]="live()">{{ live() ? 'Open now' : closed() ? 'Closed' : 'Not started' }}</span></div>
+          <div class="small text-body-secondary">{{ m.startsAt | date: 'EEE d MMM, h:mm a' }} – {{ m.endsAt | date: endFormat() }} · <span [class.text-success]="live()" [class.fw-semibold]="live()">{{ live() ? 'Open now' : closed() ? 'Closed' : 'Not started' }}</span></div>
         </div>
         @if (row(); as r) {
           @if (r.locked) { <span class="badge text-bg-dark"><i class="bi bi-lock-fill me-1"></i>Marks locked</span> }
@@ -113,11 +114,8 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
 
     <pm-modal [open]="!!log()" title="Proctoring log" (closed)="log.set(null)">
       @if (log(); as l) {
-        <p class="small mb-2">Left the test {{ tabEvents() }} time{{ tabEvents() === 1 ? '' : 's' }} (limit before auto-submit: {{ l.maxWarnings }}). Camera / microphone events: {{ l.aiWarnings ?? 0 }}@if (l.flagged) { <span class="badge text-bg-danger ms-2">Flagged for review</span> }.
-          @if (l.autoSubmitReason) { <br><span class="text-danger">Auto-submitted: {{ l.autoSubmitReason }}</span> }</p>
-        <ul class="list-unstyled small mb-0">
-          @for (e of l.events; track e.id) { <li class="d-flex gap-2 py-1 border-bottom"><span class="text-body-secondary" style="width: 6.5rem">{{ e.occurredAt | date: 'h:mm:ss a' }}</span><span>{{ eventLabel(e.kind) }}</span>@if (e.hasScreenshot) { <i class="bi bi-image ms-auto" title="A screenshot was saved"></i> }</li> } @empty { <li class="text-body-secondary">No events.</li> }
-        </ul>
+        <p class="small mb-2">Left the test {{ tabEvents() }} time{{ tabEvents() === 1 ? '' : 's' }} (limit before auto-submit: {{ l.maxWarnings }}). Camera / microphone events: {{ l.aiWarnings ?? 0 }}.</p>
+        <pm-proctor-log [log]="l" [image]="shot" [subject]="logFor()" />
       }
       <div pmFooter><button class="btn btn-primary btn-sm" (click)="log.set(null)">Close</button></div>
     </pm-modal>`,
@@ -141,6 +139,10 @@ export class ExamPaper implements OnInit {
   review = signal<ReviewView | null>(null);
   given = signal<Record<string, number | null>>({});
   log = signal<ProctorLog | null>(null);
+  /** Whose log is open, and the loader of its camera snapshots. */
+  logFor = signal('The student');
+  logAttempt = '';
+  readonly shot = (eventId: string) => this.svc.proctorScreenshotUrl(this.id(), this.logAttempt, eventId);
   private now = signal(Date.now());
   canRun = computed(() => !!this.svc.me()?.permissions.runExams);
   canMark = computed(() => this.canRun() || this.svc.me()?.role === 'TEACHER');
@@ -202,6 +204,12 @@ export class ExamPaper implements OnInit {
 
   statusLabel(r: MonitorRow): string {
     return r.status === 'NOT_STARTED' ? (this.closed() ? 'Absent' : 'Not started') : r.status === 'IN_PROGRESS' ? 'Writing' : r.status === 'TIME_UP' ? 'Time up' : 'Submitted';
+  }
+
+  /** The end time shows its day too when the window closes on another day than it opens. */
+  endFormat(): string {
+    const m = this.mon();
+    return m?.startsAt && m.endsAt && new Date(m.startsAt).toDateString() !== new Date(m.endsAt).toDateString() ? 'EEE d MMM, h:mm a' : 'h:mm a';
   }
 
   eventLabel(kind: string): string {
@@ -266,5 +274,9 @@ export class ExamPaper implements OnInit {
     this.svc.unlock(this.id()).subscribe({ next: row => { this.busy.set(false); this.row.set(row); this.toast.success('Marks reopened'); }, error: () => this.busy.set(false) });
   }
 
-  openLog(r: MonitorRow): void { if (r.attemptId) this.svc.proctorLog(this.id(), r.attemptId).subscribe(l => this.log.set(l)); }
+  openLog(r: MonitorRow): void {
+    if (!r.attemptId) return;
+    this.logAttempt = r.attemptId; this.logFor.set(r.studentName || 'The student');
+    this.svc.proctorLog(this.id(), r.attemptId).subscribe(l => this.log.set(l));
+  }
 }

@@ -82,15 +82,29 @@ export const PROCTOR_ENGINES = new InjectionToken<ProctorEngines>('PROCTOR_ENGIN
     },
     async voice(stream, cfg, onSpeech) {
       const MicVAD = micVadFrom(await import('@ricky0123/vad-web'));
-      const vad = await MicVAD.new({
-        model: 'v5', baseAssetPath: `${cfg.assetBase}/vad/`, onnxWASMBasePath: `${cfg.assetBase}/ort/`,
-        // reuse the microphone already allowed on the check screen; never stop it from here
-        getStream: async () => stream, pauseStream: async () => undefined, resumeStream: async () => stream,
-        minSpeechMs: cfg.voiceMinMs,
-        onSpeechEnd: (audio: Float32Array) => onSpeech(Math.round(audio.length / 16)), // 16 kHz samples -> ms
-      });
-      await vad.start();
-      return { destroy: () => vad.destroy() };
+      const open = async (audioContext?: AudioContext) => {
+        const vad = await MicVAD.new({
+          model: 'v5', baseAssetPath: `${cfg.assetBase}/vad/`, onnxWASMBasePath: `${cfg.assetBase}/ort/`, audioContext,
+          // reuse the microphone already allowed on the check screen; never stop it from here
+          getStream: async () => stream, pauseStream: async () => undefined, resumeStream: async () => stream,
+          minSpeechMs: cfg.voiceMinMs,
+          onSpeechEnd: (audio: Float32Array) => onSpeech(Math.round(audio.length / 16)), // 16 kHz samples -> ms
+        });
+        await vad.start();
+        return vad;
+      };
+      // The audio engine must run at the microphone's own sample rate (Firefox refuses to connect a microphone to a context of another rate);
+      // if that does not work on some computer, try once more with the browser's default.
+      const rate = stream.getAudioTracks()[0]?.getSettings?.().sampleRate;
+      let ctx: AudioContext | undefined;
+      try { ctx = rate ? new AudioContext({ sampleRate: rate }) : undefined; } catch { ctx = undefined; }
+      let vad: Awaited<ReturnType<typeof open>>;
+      try { vad = await open(ctx); } catch (first) {
+        console.warn('AI proctoring: voice engine failed at the microphone rate, trying the default', first);
+        void ctx?.close().catch(() => undefined); ctx = undefined;
+        vad = await open(undefined);
+      }
+      return { destroy: async () => { await vad.destroy(); void ctx?.close().catch(() => undefined); } };
     },
   }),
 });

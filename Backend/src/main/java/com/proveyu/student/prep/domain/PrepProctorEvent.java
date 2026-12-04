@@ -21,15 +21,15 @@ public class PrepProctorEvent {
 
     /**
      * Leaving the test (counted as tab switches, may submit it): TAB_HIDDEN switched tab or minimised; WINDOW_BLUR moved to another
-     * app or window; SHARE_STOPPED stopped sharing the screen.
+     * app or window; SHARE_STOPPED stopped sharing the screen; FULLSCREEN_EXIT left full screen (Esc).
      * AI proctoring (camera + microphone, only flag the attempt for review): NO_FACE, MULTIPLE_FACES, LOOKING_AWAY, CAMERA_BLOCKED,
      * VOICE_DETECTED.
      */
     public enum Kind {
-        TAB_HIDDEN, WINDOW_BLUR, SHARE_STOPPED,
+        TAB_HIDDEN, WINDOW_BLUR, SHARE_STOPPED, FULLSCREEN_EXIT,
         NO_FACE, MULTIPLE_FACES, LOOKING_AWAY, CAMERA_BLOCKED, VOICE_DETECTED;
 
-        public static final java.util.Set<Kind> SWITCH_KINDS = java.util.EnumSet.of(TAB_HIDDEN, WINDOW_BLUR, SHARE_STOPPED);
+        public static final java.util.Set<Kind> SWITCH_KINDS = java.util.EnumSet.of(TAB_HIDDEN, WINDOW_BLUR, SHARE_STOPPED, FULLSCREEN_EXIT);
 
         public boolean isAi() { return !SWITCH_KINDS.contains(this); }
     }

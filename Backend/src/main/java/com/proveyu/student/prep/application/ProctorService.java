@@ -76,6 +76,7 @@ public class ProctorService {
         if (kind.isAi()) throw new DomainException("Camera and microphone events go to /proctor/ai", HttpStatus.BAD_REQUEST, "INVALID_KIND");
         PrepModel.ProctorConfig cfg = prep.proctoringOf(a);
         if (!cfg.tabSwitch()) return status(a, 0, false, null, false); // the college did not turn on leave-the-test detection
+        if (kind == PrepProctorEvent.Kind.FULLSCREEN_EXIT && !cfg.fullscreen()) return status(a, switchCount(attemptId), false, null, false); // full screen is not required for this test
         // only tab switches count here: AI proctoring events share the table but never submit the test
         List<PrepProctorEvent> past = events.findAllByAttemptIdOrderBySeqAsc(attemptId).stream()
                 .filter(x -> !x.getKind().isAi()).toList();
@@ -205,6 +206,26 @@ public class ProctorService {
     public Screenshot collegeScreenshot(CollegeContext ctx, UUID eventId) {
         PrepProctorEvent e = events.findById(eventId).orElseThrow(() -> notFound("Screenshot"));
         checkCollege(ctx, e.getUserId());
+        return read(e);
+    }
+
+    /** The proctoring log of one attempt of a given test (the examination portal opens it from a paper: the attempt must belong to that paper's test). */
+    @Transactional(readOnly = true)
+    public ProctorLog collegeLogOfTest(CollegeContext ctx, UUID testId, UUID attemptId) {
+        PrepAttempt a = attempts.findById(attemptId).orElseThrow(() -> notFound("Attempt"));
+        if (!a.getTestId().equals(testId)) throw notFound("Attempt");
+        checkCollege(ctx, a.getUserId());
+        return log(a);
+    }
+
+    /** One screenshot of an attempt of a given test (for the examination portal); the event must belong to that attempt. */
+    @Transactional(readOnly = true)
+    public Screenshot collegeScreenshotOfTest(CollegeContext ctx, UUID testId, UUID attemptId, UUID eventId) {
+        PrepAttempt a = attempts.findById(attemptId).orElseThrow(() -> notFound("Screenshot"));
+        if (!a.getTestId().equals(testId)) throw notFound("Screenshot");
+        PrepProctorEvent e = events.findById(eventId).orElseThrow(() -> notFound("Screenshot"));
+        if (!e.getAttemptId().equals(attemptId)) throw notFound("Screenshot");
+        checkCollege(ctx, a.getUserId());
         return read(e);
     }
 

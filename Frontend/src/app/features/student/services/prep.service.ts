@@ -51,10 +51,10 @@ export interface AttemptView {
 }
 
 // ---------------------------------------------------------------- proctoring (leaving a running test)
-/** TAB_HIDDEN: switched tab or minimised; WINDOW_BLUR: moved to another app or window; SHARE_STOPPED: stopped sharing the screen. */
-export type SwitchKind = 'TAB_HIDDEN' | 'WINDOW_BLUR' | 'SHARE_STOPPED';
+/** TAB_HIDDEN: switched tab or minimised; WINDOW_BLUR: moved to another app or window; SHARE_STOPPED: stopped sharing the screen; FULLSCREEN_EXIT: left full screen (Esc). */
+export type SwitchKind = 'TAB_HIDDEN' | 'WINDOW_BLUR' | 'SHARE_STOPPED' | 'FULLSCREEN_EXIT';
 export const SWITCH_LABELS: Record<SwitchKind, string> = {
-  TAB_HIDDEN: 'Switched tab or minimised the window', WINDOW_BLUR: 'Moved to another app or window', SHARE_STOPPED: 'Stopped sharing the screen',
+  TAB_HIDDEN: 'Switched tab or minimised the window', WINDOW_BLUR: 'Moved to another app or window', SHARE_STOPPED: 'Stopped sharing the screen', FULLSCREEN_EXIT: 'Left full screen (Esc)',
 };
 /** AI proctoring (camera + microphone). These only flag the attempt for human review; they never submit the test. */
 export type AiKind = 'NO_FACE' | 'MULTIPLE_FACES' | 'LOOKING_AWAY' | 'CAMERA_BLOCKED' | 'VOICE_DETECTED';
