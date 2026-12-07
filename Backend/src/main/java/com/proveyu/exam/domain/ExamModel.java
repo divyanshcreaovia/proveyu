@@ -32,6 +32,13 @@ public final class ExamModel {
     // ------------------------------------------------------------------ me
     public record Dept(UUID id, String code, String name, long students) {}
 
+    /** A department on the Departments page: its size, and what still uses it (empty = it can be deleted). The same list as the placement cell's branches. */
+    public record DepartmentRow(UUID id, String code, String name, long students, long sections, long subjects, List<String> usedBy) {}
+
+    public record DepartmentRequest(@NotBlank @Size(max = 30)
+                                    @Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "Letters, numbers, - and _ only") String code,
+                                    @NotBlank @Size(max = 150) String name) {}
+
     public record Permissions(boolean manageStaff, boolean setup, boolean runExams, boolean uploadPaper, boolean allDepartments, boolean classTeacher) {}
 
     public record SetupProgress(long departments, long sections, long subjects, long teachers, long students, long studentsMapped) {}

@@ -16,9 +16,8 @@ interface Step { n: number; title: string; text: string; done: boolean; route?: 
       <div class="pm-card exam-hero p-3 p-md-4 mb-3 d-flex flex-wrap align-items-center gap-3">
         <div class="flex-grow-1">
           <h2 class="h5 fw-bold mb-1">Welcome, {{ m.fullName }}</h2>
-          <div class="text-body-secondary small">{{ m.roleLabel }}@if (m.designation) { · {{ m.designation }} } · {{ m.collegeName }}</div>
+          <div class="text-body-secondary small">{{ m.designation || m.roleLabel }}, {{ m.collegeName }}</div>
         </div>
-        <span class="badge exam-hero-role fs-6 fw-semibold">{{ m.roleLabel }}</span>
       </div>
 
       @if (m.permissions.setup) {
@@ -91,8 +90,8 @@ export class ExamHome {
     if (!s || !m) return [];
     const pct = s.students ? Math.round(s.studentsMapped * 100 / s.students) : 0;
     return [
-      { n: 1, title: 'Departments', done: s.departments > 0,
-        text: s.departments > 0 ? `${s.departments} departments are taken from your placement cell's branches.` : 'No departments yet. Ask your placement cell (TPO) to add the branches in their Settings.' },
+      { n: 1, title: 'Departments', done: s.departments > 0, route: '/exam/departments', action: 'Add departments',
+        text: s.departments > 0 ? `${s.departments} departments. The same list as your placement cell's branches.` : 'No departments yet. Add them here (or the placement cell adds them in their Settings: it is one list).' },
       { n: 2, title: 'Create sections', done: s.sections > 0, route: '/exam/sections', action: 'Create sections',
         text: s.sections > 0 ? `${s.sections} sections created.` : 'For each department and batch, add the sections, for example A, B and C.' },
       { n: 3, title: 'Put students in sections', done: s.students > 0 && s.studentsMapped >= s.students, route: '/exam/students', action: 'Open students', progress: pct,

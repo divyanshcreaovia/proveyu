@@ -8,6 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { AppError } from '../../../core/api';
 import { ProctorLogView } from '../../student/prep/proctor-log';
+import { Pager, pageOf } from '../../../shared/ui/pager';
 import { ExamMonitor, MonitorRow, PaperResultRow, ProctorLog, QuestionResult, ReviewView } from '../exam.models';
 
 type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLAGGED';
@@ -15,7 +16,7 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
 /** One paper on the exam day and after: who is writing, who is absent, extra time, marking the written answers, and locking the marks. */
 @Component({
   selector: 'pm-exam-paper',
-  imports: [DatePipe, FormsModule, RouterLink, Modal, ProctorLogView],
+  imports: [DatePipe, FormsModule, RouterLink, Modal, ProctorLogView, Pager],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../exam.scss',
   template: `
@@ -36,7 +37,7 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
 
       <div class="row g-2 mb-3">
         @for (c of cards(); track c.label) {
-          <div class="col-6 col-md"><button type="button" class="pm-card p-3 w-100 text-start" [class.border-primary]="filter() === c.filter" (click)="filter.set(c.filter)">
+          <div class="col-6 col-md"><button type="button" class="pm-card p-3 w-100 text-start" [class.border-primary]="filter() === c.filter" (click)="filter.set(c.filter); page.set(0)">
             <div class="small text-body-secondary">{{ c.label }}</div><div class="fs-4 fw-bold">{{ c.value }}</div></button></div>
         }
       </div>
@@ -54,15 +55,15 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
       }
 
       <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-        <input type="search" class="form-control form-control-sm" style="max-width: 240px" placeholder="Find a student" aria-label="Find a student" [ngModel]="q()" (ngModelChange)="q.set($event)" />
-        @for (f of filters; track f.key) { <button class="btn btn-sm" [class.btn-primary]="filter() === f.key" [class.btn-outline-secondary]="filter() !== f.key" (click)="filter.set(f.key)">{{ f.label }}</button> }
+        <input type="search" class="form-control form-control-sm" style="max-width: 240px" placeholder="Find a student" aria-label="Find a student" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(0)" />
+        @for (f of filters; track f.key) { <button class="btn btn-sm" [class.btn-primary]="filter() === f.key" [class.btn-outline-secondary]="filter() !== f.key" (click)="filter.set(f.key); page.set(0)">{{ f.label }}</button> }
         <span class="small text-body-secondary ms-auto">{{ shown().length }} of {{ m.rows.length }}</span>
       </div>
       <div class="table-responsive pm-card">
         <table class="table align-middle small mb-0">
           <thead><tr><th>Roll no</th><th>Student</th><th>Status</th><th class="d-none d-md-table-cell">Answered</th><th>Score</th><th class="d-none d-lg-table-cell">Left the test</th><th class="d-none d-lg-table-cell">Camera / mic</th><th></th></tr></thead>
           <tbody>
-            @for (r of shown(); track r.studentId) {
+            @for (r of pageRows(); track r.studentId) {
               <tr>
                 <td class="fw-semibold">{{ r.rollNumber }}</td><td>{{ r.studentName }}@if (r.extraMinutes) { <span class="badge text-bg-light border ms-1">+{{ r.extraMinutes }} min</span> }</td>
                 <td><span class="badge" [class.text-bg-success]="r.status === 'SUBMITTED'" [class.text-bg-primary]="r.status === 'IN_PROGRESS'" [class.text-bg-warning]="r.status === 'TIME_UP'" [class.text-bg-secondary]="r.status === 'NOT_STARTED'">{{ statusLabel(r) }}</span>
@@ -72,8 +73,9 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
                 <td class="d-none d-lg-table-cell" [class.text-danger]="r.tabSwitches > 0">{{ r.tabSwitches }}</td>
                 <td class="d-none d-lg-table-cell" [class.text-danger]="r.aiWarnings > 0">{{ r.aiWarnings }}</td>
                 <td class="text-end text-nowrap">
+                  @if (canRun() && r.status === 'NOT_STARTED' && !closed()) { <button class="btn btn-sm btn-outline-danger me-1" (click)="removeStudent(r)" [attr.aria-label]="'Take ' + r.studentName + ' off this paper'">Remove</button> }
                   @if (canRun() && r.attemptId && (r.status === 'IN_PROGRESS' || r.status === 'TIME_UP')) { <button class="btn btn-sm btn-outline-primary me-1" (click)="openExtend(r)">Extra time</button> }
-                  @if (r.status === 'SUBMITTED') { <button class="btn btn-sm me-1" [class.btn-warning]="r.reviewStatus === 'PENDING'" [class.btn-outline-secondary]="r.reviewStatus !== 'PENDING'" (click)="openReview(r)">{{ r.reviewStatus === 'PENDING' ? 'Mark' : 'Answers' }}</button> }
+                  @if (r.status === 'SUBMITTED') { <button class="btn btn-sm me-1" [class.btn-warning]="canMark() && r.reviewStatus === 'PENDING'" [class.btn-outline-secondary]="!canMark() || r.reviewStatus !== 'PENDING'" (click)="openReview(r)">{{ canMark() && r.reviewStatus === 'PENDING' ? 'Mark' : 'Answers' }}</button> }
                   @if (r.attemptId && (r.tabSwitches > 0 || r.aiWarnings > 0)) { <button class="btn btn-sm btn-outline-secondary" (click)="openLog(r)" aria-label="Proctoring log"><i class="bi bi-shield-exclamation"></i></button> }
                 </td>
               </tr>
@@ -81,6 +83,7 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
           </tbody>
         </table>
       </div>
+      <pm-pager [total]="shown().length" [(page)]="page" [(size)]="size" [sizes]="[25, 50, 100]" />
       <p class="small text-body-secondary mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>{{ closed() ? 'Students who never started are absent.' : 'This page updates by itself while the exam is on.' }}</p>
     } @else { <div class="text-center py-5"><span class="spinner-border"></span></div> }
 
@@ -134,6 +137,9 @@ export class ExamPaper implements OnInit {
   busy = signal(false);
   filter = signal<Filter>('ALL');
   q = signal('');
+  /** The table shows one page at a time: a paper can be given to a whole year (1000+ students). */
+  page = signal(0);
+  size = signal(50);
   extendFor = signal<MonitorRow | null>(null);
   minutes = signal(10);
   review = signal<ReviewView | null>(null);
@@ -162,6 +168,8 @@ export class ExamPaper implements OnInit {
     return (this.mon()?.rows ?? []).filter(r => (!q || (r.studentName + ' ' + (r.rollNumber ?? '')).toLowerCase().includes(q)) && (f === 'ALL' || (f === 'WRITING' && (r.status === 'IN_PROGRESS' || r.status === 'TIME_UP'))
       || (f === 'SUBMITTED' && r.status === 'SUBMITTED') || (f === 'NOT_STARTED' && r.status === 'NOT_STARTED') || (f === 'TO_MARK' && r.reviewStatus === 'PENDING') || (f === 'FLAGGED' && (r.tabSwitches > 0 || r.aiWarnings > 0 || !!r.autoSubmitReason))));
   });
+
+  pageRows = computed(() => pageOf(this.shown(), this.page(), this.size()));
 
   /** The marks can be locked: the window has ended, nobody is writing and every written answer is marked. */
   canLock = computed(() => { const m = this.mon(); return !!m && this.closed() && m.inProgress === 0 && m.pendingReview === 0; });
@@ -272,6 +280,17 @@ export class ExamPaper implements OnInit {
     if (!r.ok) return;
     this.busy.set(true);
     this.svc.unlock(this.id()).subscribe({ next: row => { this.busy.set(false); this.row.set(row); this.toast.success('Marks reopened'); }, error: () => this.busy.set(false) });
+  }
+
+  /** Takes a student who has not started off this paper (wrong audience, a student who left the course). */
+  async removeStudent(r: MonitorRow): Promise<void> {
+    const c = await this.confirm.ask({ title: `Take ${r.studentName} off this paper?`, message: 'The student no longer sees this exam. You can add the student again from the exam round page.', confirmText: 'Remove', tone: 'danger' });
+    if (!c.ok) return;
+    this.busy.set(true);
+    this.svc.removeStudentFromPaper(this.id(), r.studentId).subscribe({
+      next: () => { this.busy.set(false); this.toast.success(`${r.studentName} removed from this paper`); this.refresh(true); },
+      error: () => this.busy.set(false),
+    });
   }
 
   openLog(r: MonitorRow): void {

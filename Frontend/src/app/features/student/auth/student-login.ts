@@ -45,7 +45,7 @@ import { AuthShell } from '../../college/auth/auth-shell';
         </button>
       </form>
       <p class="text-center small mt-4 mb-0">First time here? <a routerLink="/student/signup" class="fw-semibold">Create your student account</a></p>
-      <p class="text-center small mt-2 mb-0 text-body-secondary">Placement cell staff? <a routerLink="/college/login">Sign in here</a></p>
+      <p class="text-center small mt-2 mb-0 text-body-secondary"><a routerLink="/login">Choose your portal</a></p>
     </pm-auth-shell>`,
 })
 export class StudentLogin {

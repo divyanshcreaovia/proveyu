@@ -41,7 +41,7 @@ import { AuthShell } from '../../college/auth/auth-shell';
           @if (busy()) { <span class="spinner-border spinner-border-sm me-2"></span> } Sign in
         </button>
       </form>
-      <p class="text-center small mt-4 mb-0 text-body-secondary">Placement cell staff? <a routerLink="/college/login">College sign in</a></p>
+      <p class="text-center small mt-4 mb-0 text-body-secondary"><a routerLink="/login">Choose your portal</a></p>
     </pm-auth-shell>`,
 })
 export class ExamLogin {

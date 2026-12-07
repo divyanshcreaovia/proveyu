@@ -1,11 +1,12 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { SILENT_ERRORS } from '../../core/interceptors/error.interceptor';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 import { api, ApiResponse } from '../../core/api';
 import { FileService } from '../../core/services/file.service';
 import {
-  AssignRequest, AssignResult, CycleDetail, CycleKind, CycleRow, Dept, ExamMe, ExamRole, PageOf, PaperRequest, PaperView, PublishCheck, SectionView, StaffCreated, StaffRow,
-  StudentRow, SubjectRequest, SubjectView, ExamMonitor, MonitorRow, PaperResultRow, ProctorLog, ResultsOutcome, ReviewView, ClassRegistration, ClassRow, RegisteredStudent, LabView, NoticeRow, NoticeScope, SeatingView, AudienceRule,
+  AssignRequest, AssignResult, CycleDetail, DepartmentRow, CycleKind, CycleRow, Dept, ExamMe, ExamRole, PageOf, PaperRequest, PaperView, PublishCheck, SectionView, StaffCreated, StaffRow,
+  StudentRow, SubjectRequest, SubjectView, ExamMonitor, MonitorRow, PaperResultRow, ProctorLog, ResultsOutcome, ReviewView, ClassRegistration, ClassRow, RegisteredStudent, LabView, NoticeRow, NoticeScope, SeatingView, AudienceRule, Board,
 } from './exam.models';
 
 const E = '/api/v1/exam';
@@ -23,6 +24,11 @@ export class ExamService {
   refreshMe(): void { this.loadMe().subscribe({ error: () => undefined }); }
 
   departments(): Observable<Dept[]> { return this.get('/departments'); }
+  /** Departments with their size and what still uses them; add / rename / delete change the placement cell's branches too (one list). */
+  departmentRows(): Observable<DepartmentRow[]> { return this.get('/departments/manage'); }
+  addDepartment(b: { code: string; name: string }): Observable<DepartmentRow> { return this.http.post<ApiResponse<DepartmentRow>>(api(`${E}/departments`), b).pipe(map(r => r.data)); }
+  updateDepartment(id: string, b: { code: string; name: string }): Observable<DepartmentRow> { return this.http.put<ApiResponse<DepartmentRow>>(api(`${E}/departments/${id}`), b).pipe(map(r => r.data)); }
+  deleteDepartment(id: string): Observable<unknown> { return this.http.delete(api(`${E}/departments/${id}`)); }
 
   // ---- staff
   staff(): Observable<StaffRow[]> { return this.get('/staff'); }
@@ -130,9 +136,16 @@ export class ExamService {
     return this.http.post<ApiResponse<AssignResult>>(api(`${E}/subjects/${subjectId}/students`), { rolls }).pipe(map(r => r.data));
   }
   unregisterStudent(subjectId: string, studentId: string): Observable<unknown> { return this.http.delete(api(`${E}/subjects/${subjectId}/students/${studentId}`)); }
+  /** Takes a student off a published paper (refused once the student has started it). */
+  removeStudentFromPaper(paperId: string, studentId: string): Observable<unknown> { return this.http.delete(api(`${E}/papers/${paperId}/students/${studentId}`)); }
   addStudentToPaper(paperId: string, studentId: string): Observable<number> { return this.http.post<ApiResponse<number>>(api(`${E}/papers/${paperId}/students`), { studentId }).pipe(map(r => r.data)); }
 
   // ---- exam day: monitor, marks, results
+  /** Control-room board; cells = false skips the per-student cells (the summary refreshes more often than the map). */
+  board(cells: boolean): Observable<Board> {
+    // silent: the board polls every few seconds and shows its own "connection lost" / "not for your role" message, so no toast per attempt
+    return this.http.get<ApiResponse<Board>>(api(`${E}/live/board?cells=${cells}`), { context: new HttpContext().set(SILENT_ERRORS, true) }).pipe(map(r => r.data));
+  }
   monitor(paperId: string): Observable<ExamMonitor> { return this.get(`/papers/${paperId}/monitor`); }
   extend(paperId: string, attemptId: string, minutes: number): Observable<MonitorRow> {
     return this.http.post<ApiResponse<MonitorRow>>(api(`${E}/papers/${paperId}/attempts/${attemptId}/extend`), { minutes }).pipe(map(r => r.data));

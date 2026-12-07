@@ -7,11 +7,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { AppError } from '../../../core/api';
 import { SeatingView } from '../exam.models';
+import { Pager, pageOf } from '../../../shared/ui/pager';
 
 /** The seats of one paper: choose the labs, arrange (students in roll number order), tell the students, and print the list for the lab door. */
 @Component({
   selector: 'pm-exam-seating',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink, Pager],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../exam.scss',
   template: `
@@ -43,19 +44,21 @@ import { SeatingView } from '../exam.models';
         </div>
       }
 
-      <div class="d-flex flex-wrap gap-2 mb-2">
+      <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+        <input type="search" class="form-control form-control-sm" style="max-width: 240px" placeholder="Find a student, lab or seat" aria-label="Find a student, lab or seat" [ngModel]="q()" (ngModelChange)="q.set($event); page.set(0)" />
         <button class="btn btn-outline-secondary btn-sm" (click)="print(s)" [disabled]="!s.seated"><i class="bi bi-printer me-1"></i>Print</button>
         <button class="btn btn-outline-secondary btn-sm" (click)="download(s)" [disabled]="!s.seated"><i class="bi bi-download me-1"></i>Excel / CSV</button>
       </div>
       <div class="table-responsive pm-card">
         <table class="table table-sm align-middle small mb-0">
           <thead><tr><th>Roll no</th><th>Student</th><th>Section</th><th>Lab</th><th>Seat</th></tr></thead>
-          <tbody>@for (r of s.students; track r.studentId) {
+          <tbody>@for (r of pageRows(); track r.studentId) {
             <tr><td class="fw-semibold">{{ r.rollNumber }}</td><td>{{ r.name }}</td><td>{{ r.sectionName ?? '-' }}</td>
               <td>{{ r.labName ?? '-' }}</td><td>@if (r.seatNo) { <strong>{{ r.seatNo }}</strong> } @else { <span class="text-warning-emphasis">Not seated</span> }</td></tr>
-          } @empty { <tr><td colspan="5" class="text-center text-body-secondary py-4">No students.</td></tr> }</tbody>
+          } @empty { <tr><td colspan="5" class="text-center text-body-secondary py-4">{{ q() ? 'No student matches.' : 'No students.' }}</td></tr> }</tbody>
         </table>
       </div>
+      <pm-pager [total]="rows().length" [(page)]="page" [(size)]="size" [sizes]="[25, 50, 100]" />
     } @else { <div class="text-center py-5"><span class="spinner-border"></span></div> }`,
 })
 export class ExamSeating implements OnInit {
@@ -67,6 +70,15 @@ export class ExamSeating implements OnInit {
   picked = signal<Set<string>>(new Set());
   busy = signal(false);
   canRun = computed(() => !!this.svc.me()?.permissions.runExams);
+  /** Search and pages: a paper of a whole year has 1000+ students. Print and download still use every student. */
+  q = signal('');
+  page = signal(0);
+  size = signal(50);
+  rows = computed(() => {
+    const q = this.q().trim().toLowerCase(); const all = this.v()?.students ?? [];
+    return q ? all.filter(r => `${r.rollNumber} ${r.name} ${r.labName ?? ''} ${r.seatNo ?? ''}`.toLowerCase().includes(q)) : all;
+  });
+  pageRows = computed(() => pageOf(this.rows(), this.page(), this.size()));
 
   ngOnInit(): void { this.svc.seating(this.id()).subscribe(s => { this.v.set(s); this.pickUsed(s); }); }
 

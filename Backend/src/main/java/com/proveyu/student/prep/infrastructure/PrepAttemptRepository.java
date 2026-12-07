@@ -8,6 +8,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface PrepAttemptRepository extends JpaRepository<PrepAttempt, UUID> {
+    /** Open attempts whose deadline passed before the cutoff (nobody submitted them): the timer sweeper closes these. */
+    @org.springframework.data.jpa.repository.Query("select a.id from PrepAttempt a where a.submittedAt is null and a.deadlineAt < :cutoff")
+    List<UUID> openIdsPastDeadline(@org.springframework.data.repository.query.Param("cutoff") java.time.Instant cutoff);
+
     List<PrepAttempt> findAllByUserIdOrderByStartedAtDesc(UUID userId);
 
     List<PrepAttempt> findAllByUserIdInOrderByStartedAtDesc(java.util.Collection<UUID> userIds);

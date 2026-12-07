@@ -449,6 +449,24 @@ public class PrepService {
         grade(a, false);
     }
 
+    /**
+     * Closes one attempt whose time ran out (called by {@link ExpiredAttemptSweeper}, one transaction per attempt). Without this an attempt is closed only
+     * when the student's own browser opens it again, so a student whose computer died stayed "writing" for ever and blocked locking the marks.
+     */
+    @Transactional
+    public boolean closeIfExpired(UUID attemptId) {
+        PrepAttempt a = attemptRepository.lockById(attemptId).orElse(null);
+        if (a == null || a.getSubmittedAt() != null || !Instant.now().isAfter(a.getDeadlineAt().plus(GRACE))) return false;
+        grade(a, false);
+        return true;
+    }
+
+    /** Ids of open attempts that are past their deadline plus the grace period. */
+    @Transactional(readOnly = true)
+    public List<UUID> expiredOpenAttempts() {
+        return attemptRepository.openIdsPastDeadline(Instant.now().minus(GRACE));
+    }
+
     private void autoSubmitIfExpired(PrepAttempt a) {
         if (a.getSubmittedAt() == null && Instant.now().isAfter(a.getDeadlineAt().plus(GRACE))) grade(a, false);
     }

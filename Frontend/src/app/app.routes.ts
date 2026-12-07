@@ -136,6 +136,7 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       { path: 'home', title: 'Examination home', loadComponent: () => import('./features/exam/pages/exam-home').then(m => m.ExamHome) },
+      { path: 'live', title: 'Live proctoring', loadComponent: () => import('./features/exam/pages/exam-live').then(m => m.ExamLive) },
       { path: 'cycles', title: 'Exam rounds', loadComponent: () => import('./features/exam/pages/exam-cycles').then(m => m.ExamCycles) },
       { path: 'notices', title: 'Notices', loadComponent: () => import('./features/exam/pages/exam-notices').then(m => m.ExamNotices) },
       { path: 'labs', title: 'Labs', loadComponent: () => import('./features/exam/pages/exam-labs').then(m => m.ExamLabs) },
@@ -143,8 +144,10 @@ export const routes: Routes = [
       { path: 'papers/:id', title: 'Exam paper', loadComponent: () => import('./features/exam/pages/exam-paper').then(m => m.ExamPaper) },
       { path: 'cycles/:id', title: 'Exam round', loadComponent: () => import('./features/exam/pages/exam-cycle').then(m => m.ExamCycle) },
       { path: 'students', title: 'Students', loadComponent: () => import('./features/exam/pages/exam-students').then(m => m.ExamStudents) },
-      { path: 'classes', title: 'Classes', loadComponent: () => import('./features/exam/pages/exam-classes').then(m => m.ExamClasses) },
+      // classes live on the Sections page now; the old address keeps working
+      { path: 'classes', redirectTo: 'sections', pathMatch: 'full' },
       { path: 'classes/:sectionId', title: 'Class electives', loadComponent: () => import('./features/exam/pages/exam-class').then(m => m.ExamClass) },
+      { path: 'departments', title: 'Departments', loadComponent: () => import('./features/exam/pages/exam-departments').then(m => m.ExamDepartments) },
       { path: 'sections', title: 'Sections', loadComponent: () => import('./features/exam/pages/exam-sections').then(m => m.ExamSections) },
       { path: 'subjects', title: 'Subjects', loadComponent: () => import('./features/exam/pages/exam-subjects').then(m => m.ExamSubjects) },
       { path: 'staff', title: 'Staff & roles', loadComponent: () => import('./features/exam/pages/exam-staff').then(m => m.ExamStaff) },

@@ -38,6 +38,28 @@ public class ExamController {
         return ApiResponse.success(setup.departments(ctx), "OK");
     }
 
+    /** The Departments page: each department with its size and what still uses it. The same list as the placement cell's branches. */
+    @GetMapping("/departments/manage")
+    public ApiResponse<List<DepartmentRow>> departmentRows(ExamContext ctx) {
+        return ApiResponse.success(setup.departmentRows(ctx), "OK");
+    }
+
+    @PostMapping("/departments")
+    public ResponseEntity<ApiResponse<DepartmentRow>> addDepartment(ExamContext ctx, @Valid @RequestBody DepartmentRequest r) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(setup.addDepartment(ctx, r), "Department added"));
+    }
+
+    @PutMapping("/departments/{id}")
+    public ApiResponse<DepartmentRow> updateDepartment(ExamContext ctx, @PathVariable UUID id, @Valid @RequestBody DepartmentRequest r) {
+        return ApiResponse.success(setup.updateDepartment(ctx, id, r), "Department saved");
+    }
+
+    @DeleteMapping("/departments/{id}")
+    public ApiResponse<Void> deleteDepartment(ExamContext ctx, @PathVariable UUID id) {
+        setup.deleteDepartment(ctx, id);
+        return ApiResponse.success(null, "Department deleted");
+    }
+
     // ---- staff
     @GetMapping("/staff")
     public ApiResponse<List<StaffRow>> staff(ExamContext ctx) {

@@ -250,6 +250,39 @@ class ExamsIT extends IntegrationTestBase {
         assertThat(notes(userB, "Other practice")).anyMatch(m -> m.contains("withdrawn"));
     }
 
+    @Autowired private com.proveyu.student.prep.application.ExpiredAttemptSweeper sweeper;
+
+    /** A student who starts and never comes back (browser closed, connection lost): the timer closes the attempt, so marks can be locked. */
+    @Test
+    void anAttemptNobodySubmitsIsClosedByTheTimer() throws Exception {
+        String tpo = registerCollege("swp");
+        String branch = addBranch(tpo, "CSE");
+        String student = activate(addStudent(tpo, branch, "S" + uid(), 7.5, 0).get("email").asText());
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        String exam = upload(tpo, EXAM_JSON.replace("Sessional 1", "Swept exam"));
+        put("/api/v1/college/prep/tests/" + exam + "/settings", tpo, settings("EXAM", now.minusSeconds(60), now.plusSeconds(3600), List.of(), false, false));
+        patch("/api/v1/college/prep/tests/" + exam + "/publish", tpo, Map.of("published", true));
+        String attempt = post("/api/v1/college/student/prep/tests/" + exam + "/start", student, null).data().get("attemptId").asText();
+        // the student writes the answer (saved automatically), then the browser is closed
+        assertThat(put("/api/v1/college/student/prep/attempts/" + attempt + "/answers", student, Map.of("q4", Map.of("text", "Data behind methods."))).status()).isEqualTo(200);
+
+        sweeper.closeExpired();
+        assertThat(jdbc.queryForObject("select submitted_at from prep_attempts where id = ?", java.sql.Timestamp.class, attempt)).as("time is left: not closed").isNull();
+
+        // the time runs out while nobody is looking
+        jdbc.update("update prep_attempts set deadline_at = ? where id = ?", java.sql.Timestamp.from(now.minusSeconds(120)), attempt);
+        sweeper.closeExpired();
+        Map<String, Object> row = jdbc.queryForMap("select submitted_at, auto_submit_reason, review_status, result_json from prep_attempts where id = ?", attempt);
+        assertThat(row.get("submitted_at")).as("closed by the timer").isNotNull();
+        assertThat(row.get("auto_submit_reason")).as("a timer submit is not a proctoring auto-submit").isNull();
+        assertThat(row.get("result_json")).as("graded").isNotNull();
+        assertThat(row.get("review_status")).as("the written answer waits for the teacher").isEqualTo("PENDING");
+
+        Object first = row.get("submitted_at");
+        sweeper.closeExpired();
+        assertThat(jdbc.queryForMap("select submitted_at from prep_attempts where id = ?", attempt).get("submitted_at")).as("closed once").isEqualTo(first);
+    }
+
     private List<String> notes(String userId, String about) {
         return jdbc.queryForList("select message from notifications where user_id = ? and type in ('COLLEGE_TEST', 'COLLEGE_RESULT') and message like ?", String.class,
                 userId, "%" + about + "%");

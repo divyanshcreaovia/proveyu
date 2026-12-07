@@ -8,7 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { AppError } from '../../../core/api';
 import {
-  AudienceRule, CycleDetail, Dept, PAPER_STATUS_LABEL, PROCTOR_PRESETS, PaperResultRow, PaperView, Proctoring, PublishCheck, SectionView, SubjectView, audienceText, proctorSummary,
+  AudienceRule, CYCLE_KINDS, CycleDetail, CycleKind, Dept, PAPER_STATUS_LABEL, PROCTOR_PRESETS, PaperResultRow, PaperView, Proctoring, PublishCheck, SectionView, SubjectView, audienceText, proctorSummary,
 } from '../exam.models';
 
 interface Group { branchId: string; batchYear: number; all: boolean; sectionIds: Set<string>; }
@@ -31,6 +31,7 @@ interface Group { branchId: string; batchYear: number; all: boolean; sectionIds:
         @if (canRun()) {
           @if (d.cycle.status === 'DRAFT') {
             <button class="btn btn-primary" [disabled]="busy() || !check()?.ready" (click)="publish()"><i class="bi bi-send me-1"></i>Publish to students</button>
+            <button class="btn btn-outline-secondary btn-sm" (click)="openEdit()" aria-label="Edit exam round"><i class="bi bi-pencil me-1"></i>Edit</button>
             <button class="btn btn-outline-danger btn-sm" (click)="removeCycle()" aria-label="Delete exam round"><i class="bi bi-trash"></i></button>
           } @else { <button class="btn btn-outline-secondary" [disabled]="busy()" (click)="withdraw()"><i class="bi bi-arrow-counterclockwise me-1"></i>Withdraw</button> }
         }
@@ -195,6 +196,18 @@ interface Group { branchId: string; batchYear: number; all: boolean; sectionIds:
         <button class="btn btn-outline-secondary btn-sm" (click)="paperOpen.set(false)">Cancel</button>
         <button class="btn btn-primary btn-sm" [disabled]="busy()" (click)="savePaper()">@if (busy()) { <span class="spinner-border spinner-border-sm me-1"></span> }Save paper</button>
       </div>
+    </pm-modal>
+
+    <pm-modal [open]="editOpen()" title="Edit the exam round" (closed)="editOpen.set(false)">
+      <div class="mb-3"><label class="form-label small fw-semibold" for="ec-kind">Kind</label>
+        <select id="ec-kind" class="form-select" [ngModel]="editKind()" (ngModelChange)="editKind.set($event)">@for (k of kinds; track k.kind) { <option [ngValue]="k.kind">{{ k.label }}</option> }</select></div>
+      <div class="mb-3"><label class="form-label small fw-semibold" for="ec-name">Name</label>
+        <input id="ec-name" class="form-control" maxlength="150" [ngModel]="editName()" (ngModelChange)="editName.set($event)" /></div>
+      <div class="mb-1"><label class="form-label small fw-semibold" for="ec-year">Academic year</label>
+        <input id="ec-year" class="form-control" placeholder="2026-27" [ngModel]="editYear()" (ngModelChange)="editYear.set($event)" />
+        @if (editYear() && !yearOk()) { <div class="small text-danger mt-1">Write it like 2026-27.</div> }</div>
+      <div pmFooter><button class="btn btn-outline-secondary btn-sm" (click)="editOpen.set(false)">Cancel</button>
+        <button class="btn btn-primary btn-sm" [disabled]="busy() || !editName().trim() || !yearOk()" (click)="saveEdit()">Save changes</button></div>
     </pm-modal>`,
 })
 export class ExamCycle implements OnInit {
@@ -399,6 +412,27 @@ export class ExamCycle implements OnInit {
     this.svc.unpublish(this.id()).subscribe({
       next: d => { this.busy.set(false); this.detail.set(d); this.refreshCheck(d); this.toast.success('Withdrawn'); },
       error: () => this.busy.set(false),
+    });
+  }
+
+  // ---- edit the round (draft only: a published round is withdrawn first)
+  readonly kinds = CYCLE_KINDS;
+  editOpen = signal(false);
+  editName = signal('');
+  editKind = signal<CycleKind>('SESSIONAL_1');
+  editYear = signal('');
+  yearOk = computed(() => /^\d{4}-\d{2}$/.test(this.editYear().trim()));
+
+  openEdit(): void {
+    const c = this.detail()?.cycle; if (!c) return;
+    this.editName.set(c.name); this.editKind.set(c.kind); this.editYear.set(c.academicYear); this.editOpen.set(true);
+  }
+
+  saveEdit(): void {
+    this.busy.set(true);
+    this.svc.updateCycle(this.id(), { name: this.editName().trim(), kind: this.editKind(), academicYear: this.editYear().trim() }).subscribe({
+      next: () => { this.busy.set(false); this.editOpen.set(false); this.toast.success('Exam round saved'); this.reload(); },
+      error: () => this.busy.set(false), // the error toast comes from the HTTP interceptor
     });
   }
 

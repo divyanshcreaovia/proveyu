@@ -30,6 +30,7 @@ import java.util.UUID;
 public class ExamCycleController {
     private final ExamCycleService service;
     private final com.proveyu.exam.application.ExamPaperService papers;
+    private final com.proveyu.exam.application.ExamLiveService liveBoard;
 
     @GetMapping("/cycles")
     public ApiResponse<List<CycleRow>> cycles(ExamContext ctx) {
@@ -114,6 +115,13 @@ public class ExamCycleController {
     }
 
     // ------------------------------------------------------------------ exam day: monitor, marks, results
+    /** Control-room board: counts, charts, attention list and (cells=true) one small cell per student. Head, coordinator, dean; an HOD sees the own department. */
+    @GetMapping("/live/board")
+    public ApiResponse<com.proveyu.exam.application.ExamLiveService.Board> liveBoard(ExamContext ctx, @RequestParam(defaultValue = "true") boolean cells) {
+        ctx.require(com.proveyu.exam.application.ExamLiveService.allowed(ctx), "The live view is for the examination head, coordinator, dean and HOD");
+        return ApiResponse.success(liveBoard.board(ctx, cells), "OK");
+    }
+
     @GetMapping("/papers/{id}/monitor")
     public ApiResponse<PrepModel.ExamMonitor> monitor(ExamContext ctx, @PathVariable UUID id) {
         return ApiResponse.success(papers.monitor(ctx, id), "OK");

@@ -32,6 +32,7 @@ import { AuthShell } from '../college/auth/auth-shell';
         </button>
       </form>
       <p class="text-center small mt-4 mb-0 text-body-secondary">No account yet? Open the invitation link the placement cell sent you.</p>
+      <p class="text-center small mt-2 mb-0 text-body-secondary"><a routerLink="/login">Choose your portal</a></p>
     </pm-auth-shell>`,
 })
 export class CompanyLogin {

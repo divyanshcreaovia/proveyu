@@ -559,3 +559,7 @@ body:has(pm-student-shell, pm-test-player, pm-interview-room) .pm-confirm .btn.b
 .pm-shell button.pm-shell-brand { border: 0; background: transparent; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
 .pm-shell button.pm-shell-brand:focus-visible { outline: 2px solid var(--pm-focus, #0057ff); outline-offset: -2px; }
 
+
+/* examination portal: the confirm dialog renders outside the portal shell, so it gets the portal's plum here (exam-shell sets the body class) */
+body.pm-exam-portal .pm-confirm .btn-primary { --bs-btn-bg: #4d3d7d; --bs-btn-border-color: #4d3d7d; --bs-btn-hover-bg: #3d2f66; --bs-btn-hover-border-color: #3d2f66;
+  --bs-btn-active-bg: #3d2f66; --bs-btn-focus-shadow-rgb: 77, 61, 125; }

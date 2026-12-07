@@ -30,7 +30,7 @@ public class ExamReminderService {
     private final JdbcTemplate jdbc;
     private final NotificationPush push;
 
-    @Scheduled(fixedDelayString = "${exam.reminder-check-ms:60000}", initialDelay = 60000)
+    @Scheduled(fixedDelayString = "${exam.reminder-check-ms:60000}", initialDelayString = "${exam.reminder-check-initial-ms:60000}")
     public void remind() {
         try {
             runOnce(Instant.now());

@@ -1,98 +1,127 @@
 /*
- * Examination portal only (loaded last by exam-shell): the violet of the examination sign-in page (auth-login-skins.scss).
- * Colours and finishing touches only: the active menu item, avatar, main buttons, links, progress bars and the page header.
- * --bs-primary is re-pointed here, so every Bootstrap "primary" thing inside this portal (badges, outlines, borders) turns violet.
+ * Examination portal only (loaded last by exam-shell, so it wins over the shared portal theme without touching the other portals).
+ *
+ * The idea: an examination office register. Flat white sheets with hairline rules on a cool grey desk, one typeface (Public Sans, from a civic design
+ * system: plain, official, very legible numbers), plum for the portal's own actions, and red ink for the things that need a person: papers to mark,
+ * absentees, flags, failures. Nothing floats, nothing slides in; the red ink is the one loud thing.
+ *
+ * Tokens:  ink #1f1b2e · sheet #ffffff · desk #f4f5f7 · rule #dfe1e7 · plum #4d3d7d · red ink #b42318
  */
 
-:host ::ng-deep .pm-shell {
-  --bs-primary: #6d28d9; --bs-primary-rgb: 109, 40, 217; --bs-link-color: #6d28d9; --bs-link-hover-color: #5b21b6;
-  --bs-link-color-rgb: 109, 40, 217; --bs-link-hover-color-rgb: 91, 33, 182; --bs-focus-ring-color: rgba(109, 40, 217, .25);
-  --pm-focus: #6d28d9; --pm-link: #6d28d9; --pm-primary: #4c1d95; --pm-primary-hover: #5b21b6;
+:host ::ng-deep .pm-shell.pm-shell.pm-shell {
+  --pm-page-bg: #f4f5f7; --pm-card-bg: #ffffff; --pm-card-border: #dfe1e7; --pm-card-shadow: none; --pm-card-shadow-hover: none;
+  --pm-heading: #1f1b2e; --pm-text: #2b2838; --pm-muted: #5b6170; --pm-label: #474b57;
+  --pm-input-bg: #ffffff; --pm-input-border: #c9ccd6; --pm-input-hover: #a2a6b3; --pm-soft: #f0f1f4; --pm-divider: #e6e7ec; --pm-table-head: #f7f7f9;
+  --pm-plum: #4d3d7d; --pm-plum-hover: #3d2f66; --pm-plum-tint: rgba(77, 61, 125, .08); --pm-red: #b42318; --pm-red-tint: rgba(180, 35, 24, .08);
+  --bs-primary: #4d3d7d; --bs-primary-rgb: 77, 61, 125; --bs-link-color: #4d3d7d; --bs-link-hover-color: #3d2f66;
+  --bs-link-color-rgb: 77, 61, 125; --bs-link-hover-color-rgb: 61, 47, 102; --bs-focus-ring-color: rgba(77, 61, 125, .25);
+  --bs-danger: #b42318; --bs-danger-rgb: 180, 35, 24;
+  --pm-focus: #4d3d7d; --pm-link: #4d3d7d; --pm-primary: #4d3d7d; --pm-primary-hover: #3d2f66;
+  font-family: 'Public Sans', 'Inter', system-ui, sans-serif;
+  background: var(--pm-page-bg);
 }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] {
-  --bs-primary: #a78bfa; --bs-primary-rgb: 167, 139, 250; --bs-link-color: #c4b5fd; --bs-link-hover-color: #ddd6fe;
-  --bs-link-color-rgb: 196, 181, 253; --bs-link-hover-color-rgb: 221, 214, 254; --bs-focus-ring-color: rgba(167, 139, 250, .3);
-  --pm-focus: #a78bfa; --pm-link: #c4b5fd; --pm-primary: #7c3aed; --pm-primary-hover: #6d28d9;
+:host ::ng-deep .pm-shell.pm-shell.pm-shell[data-bs-theme='dark'] {
+  --pm-page-bg: #121118; --pm-card-bg: #1b1a22; --pm-card-border: #2d2b38; --pm-heading: #f2f1f6; --pm-text: #dcdae4; --pm-muted: #9a97a8; --pm-label: #b4b1c2;
+  --pm-input-bg: #16151c; --pm-input-border: #3a3846; --pm-input-hover: #545262; --pm-soft: #23222c; --pm-divider: #2a2833; --pm-table-head: #1f1e27;
+  --pm-plum: #b3a6dd; --pm-plum-hover: #cfc6ea; --pm-plum-tint: rgba(179, 166, 221, .14); --pm-red: #f97066; --pm-red-tint: rgba(249, 112, 102, .12);
+  --bs-primary: #b3a6dd; --bs-primary-rgb: 179, 166, 221; --bs-link-color: #cfc6ea; --bs-link-hover-color: #e4def3;
+  --bs-link-color-rgb: 207, 198, 234; --bs-link-hover-color-rgb: 228, 222, 243; --bs-focus-ring-color: rgba(179, 166, 221, .3);
+  --bs-danger: #f97066; --bs-danger-rgb: 249, 112, 102;
+  --pm-focus: #b3a6dd; --pm-link: #cfc6ea; --pm-primary: #7a69b3; --pm-primary-hover: #5f4b8b;
+  --bs-body-bg: #1b1a22; --bs-border-color: #2d2b38;
 }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell :is(button, input, select, textarea, .btn, .form-control, .form-select) { font-family: inherit; }
 
-/* page background: a faint violet wash from the top corner */
-:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) { background: radial-gradient(60rem 22rem at 85% -4rem, rgba(124, 58, 237, .09), transparent 70%), var(--pm-page-bg); }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] { background: radial-gradient(60rem 22rem at 85% -4rem, rgba(124, 58, 237, .16), transparent 70%), var(--pm-page-bg); }
+/* the shared theme sets the font again on the content area */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content { font-family: 'Public Sans', 'Inter', system-ui, sans-serif; }
 
-/* side menu */
-:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-side { background: linear-gradient(180deg, rgba(109, 40, 217, .07), transparent 200px), var(--bs-body-bg); }
-:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .pm-shell-link.pm-shell-active.pm-shell-active {
-  background: linear-gradient(120deg, #4c1d95, #6d28d9); color: #fff; box-shadow: 0 14px 22px -14px rgba(76, 29, 149, .85);
+/* ---------- side menu: a plain index, sentence-case group names, the open page marked with a plum rule ---------- */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-side { background: var(--pm-card-bg); border-right: 1px solid var(--pm-card-border); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-section { text-transform: none; letter-spacing: 0; font-size: .75rem; font-weight: 600; color: var(--pm-muted); padding: 1rem .65rem .3rem; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-link { color: var(--pm-text); border-radius: 6px; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-link:not(.pm-shell-active):hover { background: var(--pm-soft); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-link.pm-shell-active.pm-shell-active,
+:host ::ng-deep .pm-shell.pm-shell.pm-shell[data-bs-theme='dark'] .pm-shell-side .pm-shell-link.pm-shell-active.pm-shell-active {
+  background: var(--pm-plum-tint); color: var(--pm-plum); font-weight: 600; box-shadow: none; --pm-nav-active-bar: var(--pm-plum);
 }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-side .pm-shell-link.pm-shell-active.pm-shell-active {
-  background: linear-gradient(120deg, #5b21b6, #7c3aed); color: #fff; box-shadow: 0 6px 12px -10px rgba(124, 58, 237, .5);
+:host ::ng-deep .pm-shell.pm-shell.pm-shell.pm-shell-collapsed .pm-shell-link.pm-shell-active.pm-shell-active { box-shadow: none; }
+
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-link.pm-shell-active.pm-shell-active > i { color: var(--pm-plum); opacity: 1; }
+
+/* ---------- header: the page title is the only big type on the page ---------- */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-title { font-size: 1.5rem; font-weight: 650; letter-spacing: -.01em; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-title::after { content: none; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-icon, :host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-user { box-shadow: none; border: 1px solid var(--pm-card-border); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-user .pm-shell-avatar.pm-shell-avatar,
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-menu-head .pm-shell-avatar.pm-shell-avatar { background: var(--pm-plum); color: #fff; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell[data-bs-theme='dark'] .pm-shell-avatar.pm-shell-avatar { color: #1b1a22; }
+
+/* ---------- sheets (cards) and tables: flat, ruled, no floating ---------- */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-card { border-radius: 10px; box-shadow: none; border-color: var(--pm-card-border); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell a.pm-card, :host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-card.pm-card-link { transition: border-color .15s; &:hover { translate: none; box-shadow: none; border-color: var(--pm-plum); } }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .table th { text-transform: none; letter-spacing: 0; font-size: .78rem; font-weight: 600; color: var(--pm-muted); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .table td { font-variant-numeric: tabular-nums; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content :is(.fs-1, .fs-2, .fs-3, .fs-4, .fs-5) { font-variant-numeric: tabular-nums; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .table > tbody > tr:hover > * { background-color: var(--pm-soft); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .table-responsive.border, :host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .bg-body.border { border-radius: 10px !important; box-shadow: none; }
+
+/* ---------- buttons: flat plum for the main action, ruled outlines for the rest ---------- */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .btn { border-radius: 8px; box-shadow: none; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .btn.btn-primary.btn-primary {
+  background: var(--pm-plum); border-color: var(--pm-plum); color: #fff; box-shadow: none;
+  &:hover:not(:disabled), &:focus-visible:not(:disabled) { background: var(--pm-plum-hover); border-color: var(--pm-plum-hover); color: #fff; box-shadow: none; }
+  &:disabled { background: var(--pm-plum); opacity: .45; }
 }
-:host ::ng-deep .pm-shell .pm-shell-link:not(.pm-shell-active):hover { background: rgba(109, 40, 217, .08); }
-:host ::ng-deep .pm-shell .pm-shell-section { color: #7c6aa6; }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-section { color: #a89bcf; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell[data-bs-theme='dark'] .pm-shell-content .btn.btn-primary.btn-primary { color: #1b1a22; &:hover:not(:disabled) { color: #1b1a22; } }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .btn.btn-outline-primary { --bs-btn-color: var(--pm-plum); --bs-btn-border-color: var(--pm-card-border); --bs-btn-hover-bg: var(--pm-plum-tint);
+  --bs-btn-hover-color: var(--pm-plum); --bs-btn-hover-border-color: var(--pm-plum); --bs-btn-active-bg: var(--pm-plum); --bs-btn-active-color: #fff;
+  color: var(--pm-plum) !important; border-color: var(--pm-input-border) !important;
+  &:hover:not(:disabled) { background: var(--pm-plum-tint) !important; color: var(--pm-plum) !important; border-color: var(--pm-plum) !important; } }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .btn-group > .btn.active,
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .btn-check:checked + .btn { background: var(--pm-plum); border-color: var(--pm-plum); color: #fff; }
 
-/* header: a short violet bar under the page title, avatar in violet */
-:host ::ng-deep .pm-shell .pm-shell-title::after { content: ''; display: block; width: 2.2rem; height: 4px; margin-top: .3rem; border-radius: 4px; background: linear-gradient(90deg, #6d28d9, #c084fc); }
-:host ::ng-deep .pm-shell .pm-shell-user .pm-shell-avatar.pm-shell-avatar,
-:host ::ng-deep .pm-shell .pm-menu-head .pm-shell-avatar.pm-shell-avatar { background: linear-gradient(135deg, #4c1d95, #7c3aed); color: #fff; }
+/* ---------- red ink: what needs a person (to mark, absent, flagged, refused). The one loud colour of the portal ---------- */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .text-danger { color: var(--pm-red) !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .text-warning-emphasis { color: var(--pm-red) !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .btn.btn-warning { background: transparent; color: var(--pm-red); border: 1px solid var(--pm-red); font-weight: 600;
+  &:hover:not(:disabled) { background: var(--pm-red); color: #fff; } }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .badge.text-bg-warning { background: var(--pm-red-tint) !important; color: var(--pm-red) !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .badge.text-bg-danger { background: var(--pm-red) !important; color: #fff !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .btn.btn-outline-danger { --bs-btn-color: var(--pm-red); --bs-btn-border-color: var(--pm-red); --bs-btn-hover-bg: var(--pm-red); --bs-btn-hover-border-color: var(--pm-red); }
 
-/* main buttons */
-:host ::ng-deep .pm-shell .pm-shell-content .btn.btn-primary.btn-primary {
-  background: linear-gradient(120deg, #4c1d95, #6d28d9); border-color: transparent; color: #fff; box-shadow: 0 14px 22px -14px rgba(76, 29, 149, .85);
-  &:hover:not(:disabled), &:focus-visible:not(:disabled) { background: linear-gradient(120deg, #5b21b6, #7c3aed); color: #fff; box-shadow: 0 16px 24px -14px rgba(91, 33, 182, .75); }
-  &:disabled { background: #6d28d9; opacity: .45; box-shadow: none; }
-}
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .pm-shell-content .btn.btn-primary.btn-primary { background: linear-gradient(120deg, #6d28d9, #8b5cf6); }
-:host ::ng-deep .pm-shell .pm-shell-content .btn.btn-outline-primary { color: var(--bs-primary); border-color: var(--bs-primary);
-  &:hover:not(:disabled) { background: var(--bs-primary); color: #fff; } }
-:host ::ng-deep .pm-shell .pm-shell-content .btn-group > .btn.active,
-:host ::ng-deep .pm-shell .pm-shell-content .btn-check:checked + .btn { background: #6d28d9; border-color: #6d28d9; color: #fff; }
-
-/* chips and bars */
-:host ::ng-deep .pm-shell:not([data-bs-theme='dark']) .badge.text-bg-primary { background: rgba(109, 40, 217, .11) !important; color: #5b21b6 !important; }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .badge.text-bg-primary { background: rgba(167, 139, 250, .2) !important; color: #ddd6fe !important; }
-:host ::ng-deep .pm-shell .progress-bar:not(.bg-info):not(.bg-warning):not(.bg-danger) { background: linear-gradient(90deg, #7c3aed, #c084fc); }
-:host ::ng-deep .pm-shell .form-check-input:checked { background-color: #6d28d9; border-color: #6d28d9; }
-:host ::ng-deep .pm-shell .form-control:focus, :host ::ng-deep .pm-shell .form-select:focus { border-color: #8b5cf6; box-shadow: 0 0 0 .22rem rgba(124, 58, 237, .18); }
+/* ---------- chips, bars, form bits ---------- */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content .badge { font-weight: 600; border-radius: 6px; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell:not([data-bs-theme='dark']) .badge.text-bg-primary { background: var(--pm-plum-tint) !important; color: var(--pm-plum) !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell[data-bs-theme='dark'] .badge.text-bg-primary { background: var(--pm-plum-tint) !important; color: var(--pm-plum) !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .progress { border-radius: 3px; background: var(--pm-soft); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .progress-bar:not(.bg-info):not(.bg-warning):not(.bg-danger) { background: var(--pm-plum); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .form-check-input { border-color: var(--pm-input-border); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .form-check-input:checked { background-color: var(--pm-plum); border-color: var(--pm-plum); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .form-control:focus, :host ::ng-deep .pm-shell.pm-shell.pm-shell .form-select:focus { border-color: var(--pm-plum); box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content :is(.form-control, .form-select) { border-radius: 8px; }
 
 /* the "primary" helpers of Bootstrap, spelled out (the compiled theme does not follow --bs-primary for them) */
-:host ::ng-deep .pm-shell .text-bg-primary:not(.badge), :host ::ng-deep .pm-shell .bg-primary { background-color: #6d28d9 !important; color: #fff !important; }
-:host ::ng-deep .pm-shell .border-primary { border-color: #8b5cf6 !important; }
-:host ::ng-deep .pm-shell .text-primary { color: #6d28d9 !important; }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .text-primary { color: #c4b5fd !important; }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .border-primary { border-color: #8b5cf6 !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .text-bg-primary:not(.badge), :host ::ng-deep .pm-shell.pm-shell.pm-shell .bg-primary { background-color: var(--pm-plum) !important; color: #fff !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .border-primary { border-color: var(--pm-plum) !important; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .text-primary { color: var(--pm-plum) !important; }
 
 /* the portal's own accent tokens (links, outline buttons, soft hovers, focus rings): doubled class = wins over the shared theme */
 :host ::ng-deep .pm-shell.pm-shell {
-  --pm-accent: #6d28d9; --pm-accent-600: #5b21b6; --pm-accent-soft: rgba(109, 40, 217, .08); --pm-accent-ring: rgba(109, 40, 217, .22);
-  --pm-accent-grad: linear-gradient(135deg, #5b21b6, #7c3aed); --pm-link: #6d28d9; --pm-focus: #6d28d9;
+  --pm-accent: #4d3d7d; --pm-accent-600: #3d2f66; --pm-accent-soft: rgba(77, 61, 125, .08); --pm-accent-ring: rgba(77, 61, 125, .22);
+  --pm-accent-grad: #4d3d7d; --pm-link: #4d3d7d; --pm-focus: #4d3d7d;
 }
 :host ::ng-deep .pm-shell.pm-shell[data-bs-theme='dark'] {
-  --pm-accent: #a78bfa; --pm-accent-600: #c4b5fd; --pm-accent-soft: rgba(167, 139, 250, .16); --pm-accent-ring: rgba(167, 139, 250, .32);
-  --pm-accent-grad: linear-gradient(135deg, #6d28d9, #8b5cf6); --pm-link: #c4b5fd; --pm-focus: #a78bfa;
+  --pm-accent: #b3a6dd; --pm-accent-600: #cfc6ea; --pm-accent-soft: rgba(179, 166, 221, .16); --pm-accent-ring: rgba(179, 166, 221, .32);
+  --pm-accent-grad: #7a69b3; --pm-link: #cfc6ea; --pm-focus: #b3a6dd;
 }
 
-/* outline "primary" buttons (Students and marks, Monitor, ...) */
-:host ::ng-deep .pm-shell .btn.btn-outline-primary { --bs-btn-color: #6d28d9; --bs-btn-border-color: rgba(109, 40, 217, .4); --bs-btn-hover-bg: rgba(109, 40, 217, .08); --bs-btn-hover-color: #5b21b6;
-  --bs-btn-hover-border-color: #6d28d9; --bs-btn-active-bg: #6d28d9; --bs-btn-active-color: #fff;
-  color: #6d28d9 !important; border-color: rgba(109, 40, 217, .4) !important;
-  &:hover:not(:disabled) { background: rgba(109, 40, 217, .08) !important; color: #5b21b6 !important; border-color: #6d28d9 !important; } }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .btn.btn-outline-primary { color: #c4b5fd !important; border-color: rgba(167, 139, 250, .5) !important;
-  &:hover:not(:disabled) { background: rgba(167, 139, 250, .16) !important; color: #ede9fe !important; } }
-
-/* finishing touches: pages ease in, table rows and cards respond to the pointer */
-:host ::ng-deep .pm-shell .pm-shell-content > * { animation: exam-in .35s cubic-bezier(.2, .7, .2, 1) backwards; }
-@keyframes exam-in { from { opacity: 0; translate: 0 10px; } }
-:host ::ng-deep .pm-shell .table > tbody > tr { transition: background-color .15s; }
-:host ::ng-deep .pm-shell .table > tbody > tr:hover > * { background-color: rgba(109, 40, 217, .045); }
-:host ::ng-deep .pm-shell[data-bs-theme='dark'] .table > tbody > tr:hover > * { background-color: rgba(167, 139, 250, .08); }
-:host ::ng-deep .pm-shell a.pm-card, :host ::ng-deep .pm-shell .pm-card.pm-card-link { transition: translate .2s, box-shadow .2s, border-color .2s;
-  &:hover { translate: 0 -3px; border-color: rgba(109, 40, 217, .35); box-shadow: 0 18px 30px -22px rgba(76, 29, 149, .5); } }
-:host ::ng-deep .pm-shell ::selection { background: rgba(124, 58, 237, .25); }
-@media (prefers-reduced-motion: reduce) { :host ::ng-deep .pm-shell .pm-shell-content > * { animation: none; } }
+/* nothing slides in: pages appear as they are (motion is kept for things a person does: menus, dialogs, the live dot) */
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .pm-shell-content > * { animation: none; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell ::selection { background: rgba(77, 61, 125, .22); }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell :focus-visible { outline: 2px solid var(--pm-plum); outline-offset: 2px; }
 
 /* modals: multi-line choice cards are rounded boxes with room for the text (a pill clips the corners) */
-:host ::ng-deep .pm-shell .btn.role-card, :host ::ng-deep .pm-modal .btn.role-card, :host ::ng-deep .btn.role-card {
-  border-radius: 1rem !important; padding: .85rem 1.15rem !important; line-height: 1.35; white-space: normal;
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .btn.role-card, :host ::ng-deep .pm-modal .btn.role-card, :host ::ng-deep .btn.role-card {
+  border-radius: 10px !important; padding: .85rem 1.15rem !important; line-height: 1.35; white-space: normal;
   .small { font-size: .82rem; } .fw-semibold { font-size: .92rem; margin-bottom: .15rem; } }
-:host ::ng-deep .pm-shell .modal-body .form-label, :host ::ng-deep .pm-shell .modal-body .fw-semibold.mb-1 { margin-bottom: .45rem; }
+:host ::ng-deep .pm-shell.pm-shell.pm-shell .modal-body .form-label, :host ::ng-deep .pm-shell.pm-shell.pm-shell .modal-body .fw-semibold.mb-1 { margin-bottom: .45rem; }

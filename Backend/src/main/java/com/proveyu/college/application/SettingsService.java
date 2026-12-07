@@ -28,6 +28,7 @@ public class SettingsService {
     private final CollegeFileService fileService;
     private final CollegeMailService mailService;
     private final AuditService auditService;
+    private final BranchUsage branchUsage;
 
     // ---------------------------------------------------------------- profile
     @Transactional(readOnly = true)
@@ -134,8 +135,10 @@ public class SettingsService {
     @Transactional
     public void deleteBranch(CollegeContext ctx, UUID id) {
         CollegeBranch b = directory.branch(ctx.collegeId(), id);
-        if (studentRepository.findAllByCollegeIdAndDeletedAtIsNull(ctx.collegeId()).stream().anyMatch(s -> id.equals(s.getBranchId()))) {
-            throw new DomainException("Branch has students; move them first", HttpStatus.CONFLICT, "BRANCH_IN_USE");
+        // students, exam sections / subjects / papers, drives, tests, team scopes: anything that still names the branch (the exam portal edits this list too)
+        java.util.List<String> uses = branchUsage.uses(ctx.collegeId(), id);
+        if (!uses.isEmpty()) {
+            throw new DomainException("Branch " + b.getCode() + " is still used by " + String.join(", ", uses) + ". Move or remove those first.", HttpStatus.CONFLICT, "BRANCH_IN_USE");
         }
         branchRepository.delete(b);
         auditService.log(ctx, "BRANCH_DELETED", "BRANCH", id, "Deleted branch " + b.getCode(), null);

@@ -13,6 +13,8 @@ export const EXAM_ROLES: { role: ExamRole; label: string; short: string; can: st
 export const roleLabel = (r: string): string => EXAM_ROLES.find(x => x.role === r)?.label ?? r;
 
 export interface Dept { id: string; code: string; name: string; students: number; }
+/** A department on the Departments page (the placement cell's branches: one list for both portals). usedBy empty = it can be deleted. */
+export interface DepartmentRow { id: string; code: string; name: string; students: number; sections: number; subjects: number; usedBy: string[]; }
 export interface Permissions { manageStaff: boolean; setup: boolean; runExams: boolean; uploadPaper: boolean; allDepartments: boolean; classTeacher: boolean; }
 export interface SetupProgress { departments: number; sections: number; subjects: number; teachers: number; students: number; studentsMapped: number; }
 export interface ExamMe {
@@ -114,3 +116,15 @@ export interface LabView { id: string; name: string; capacity: number; }
 export interface SeatRow { studentId: string; rollNumber: string; name: string; sectionName?: string; labId?: string; labName?: string; seatNo?: number; }
 export interface SeatingView { paperId: string; subjectCode: string; subjectName: string; startsAt: string; endsAt: string; students: SeatRow[]; labs: LabView[]; seated: number; unseated: number; sentAt?: string; }
 export const fileSize = (b: number): string => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+// ---------------------------------------------------------------- control-room board (GET /exam/live/board)
+/** One student of one paper. a attempt (absent = not started), n name, r roll, d dept index, p paper index, s status (N not started, W writing, I idle,
+ *  T time up, S submitted), t left the test, c camera / voice events, k risk score, x auto-submitted, dl / la deadline and last activity (epoch seconds). */
+export interface BoardCell { a?: string | null; n: string; r?: string; d: number; p: number; s: 'N' | 'W' | 'I' | 'T' | 'S'; t: number; c: number; k: number; x: boolean; dl?: number | null; la?: number | null; }
+export interface BoardPaper { id: string; code: string; name: string; cycle: string; startsAt: string; endsAt: string; phase: 'UPCOMING' | 'LIVE' | 'ENDED'; total: number; notStarted: number; writing: number; idle: number; submitted: number; flagged: number; }
+export interface BoardDept { id: string; code: string; name: string; total: number; notStarted: number; writing: number; idle: number; submitted: number; flagged: number; }
+export interface BoardEvent { at: string; paperId: string; attemptId: string; eventId: string; student: string; roll?: string; paper: string; kind: string; ai: boolean; shot: boolean; }
+export interface Board {
+  serverNow: string; allDepartments: boolean; total: number; notStarted: number; writing: number; idle: number; submitted: number; flagged: number; watch: number; high: number;
+  papers: BoardPaper[]; depts: BoardDept[]; cells: BoardCell[] | null; attention: BoardCell[]; leftPerMinute: number[]; cameraPerMinute: number[]; timeLeft: number[]; feed: BoardEvent[];
+}

@@ -38,7 +38,7 @@ public class TestNotifier {
     private final PrepTestRepository tests;
 
     /** Every published exam whose window has started gets one "live now" notice to the eligible students who have not taken it. */
-    @Scheduled(fixedDelayString = "${prep.exam-live-check-ms:60000}", initialDelay = 30000)
+    @Scheduled(fixedDelayString = "${prep.exam-live-check-ms:60000}", initialDelayString = "${prep.exam-live-check-initial-ms:30000}")
     @Transactional
     public void announceLiveExams() {
         Instant now = Instant.now();

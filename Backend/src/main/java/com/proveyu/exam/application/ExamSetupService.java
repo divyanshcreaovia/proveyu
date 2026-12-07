@@ -1,6 +1,9 @@
 package com.proveyu.exam.application;
 
 import com.proveyu.college.application.AuditService;
+import com.proveyu.college.application.BranchUsage;
+import com.proveyu.college.domain.CollegeBranch;
+import com.proveyu.college.infrastructure.CollegeBranchRepository;
 import com.proveyu.exam.domain.ExamModel.*;
 import com.proveyu.exam.domain.ExamRole;
 import com.proveyu.exam.security.ExamContext;
@@ -25,6 +28,8 @@ public class ExamSetupService {
 
     private final JdbcTemplate jdbc;
     private final AuditService audit;
+    private final CollegeBranchRepository branches;
+    private final BranchUsage branchUsage;
 
     // ------------------------------------------------------------------ me + departments
     @Transactional(readOnly = true)
@@ -50,6 +55,68 @@ public class ExamSetupService {
                   from college_branches b where b.college_id = ? order by b.code""",
                 (rs, i) -> new Dept(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getString(3), rs.getLong(4)), ctx.collegeId().toString());
         return all.stream().filter(d -> ctx.sees(d.id())).toList();
+    }
+
+    // ------------------------------------------------------------------ departments: the college's branches, the same list the placement cell edits
+    @Transactional(readOnly = true)
+    public List<DepartmentRow> departmentRows(ExamContext ctx) {
+        // the same people as the menu entry; a teacher does not need the placement cell's counts (drives, tests, team) that "used by" carries
+        ctx.require(ctx.role().canSetup() || ctx.role() == ExamRole.DEAN || ctx.role() == ExamRole.HOD, "The departments page is for the examination head, coordinator, dean and HOD");
+        return departments(ctx).stream().map(d -> row(ctx, d)).toList();
+    }
+
+    @Transactional
+    public DepartmentRow addDepartment(ExamContext ctx, DepartmentRequest r) {
+        ctx.require(ctx.role().canSetup(), "Only the examination head or coordinator can add departments");
+        String code = r.code().trim().toUpperCase(Locale.ROOT);
+        if (branches.existsByCollegeIdAndCodeIgnoreCase(ctx.collegeId(), code)) {
+            throw new DomainException("Department code " + code + " already exists", HttpStatus.CONFLICT, "DUPLICATE_BRANCH");
+        }
+        CollegeBranch b = branches.saveAndFlush(CollegeBranch.builder().collegeId(ctx.collegeId()).code(code).name(r.name().trim()).build());
+        audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "BRANCH_ADDED", "BRANCH", b.getId(), "Added department " + code + " (examination portal)", null);
+        return rowOf(ctx, b.getId());
+    }
+
+    @Transactional
+    public DepartmentRow updateDepartment(ExamContext ctx, UUID id, DepartmentRequest r) {
+        ctx.require(ctx.role().canSetup(), "Only the examination head or coordinator can change departments");
+        CollegeBranch b = branches.findByIdAndCollegeId(id, ctx.collegeId()).orElseThrow(() -> new DomainException("Department not found", HttpStatus.NOT_FOUND, "NOT_FOUND"));
+        String code = r.code().trim().toUpperCase(Locale.ROOT);
+        branches.findByCollegeIdAndCodeIgnoreCase(ctx.collegeId(), code).filter(x -> !x.getId().equals(id)).ifPresent(x -> {
+            throw new DomainException("Department code " + code + " already exists", HttpStatus.CONFLICT, "DUPLICATE_BRANCH");
+        });
+        String before = b.getCode();
+        b.setCode(code);
+        b.setName(r.name().trim());
+        branches.saveAndFlush(b); // read back with JDBC below
+        audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "BRANCH_UPDATED", "BRANCH", id, "Changed department " + before + (before.equals(code) ? "" : " to " + code) + " (examination portal)", null);
+        return rowOf(ctx, id);
+    }
+
+    /** Deletes a department nothing uses any more (students, exam sections, subjects, papers, notices, staff, drives, tests, team scopes). */
+    @Transactional
+    public void deleteDepartment(ExamContext ctx, UUID id) {
+        ctx.require(ctx.role().canSetup(), "Only the examination head or coordinator can delete departments");
+        CollegeBranch b = branches.findByIdAndCollegeId(id, ctx.collegeId()).orElseThrow(() -> new DomainException("Department not found", HttpStatus.NOT_FOUND, "NOT_FOUND"));
+        List<String> uses = branchUsage.uses(ctx.collegeId(), id);
+        if (!uses.isEmpty()) {
+            throw new DomainException("Department " + b.getCode() + " is still used by " + String.join(", ", uses) + ". Move or remove those first.", HttpStatus.CONFLICT, "BRANCH_IN_USE");
+        }
+        branches.delete(b);
+        branches.flush();
+        audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "BRANCH_DELETED", "BRANCH", id, "Deleted department " + b.getCode() + " (examination portal)", null);
+    }
+
+    private DepartmentRow rowOf(ExamContext ctx, UUID id) {
+        return departments(ctx).stream().filter(d -> d.id().equals(id)).findFirst().map(d -> row(ctx, d))
+                .orElseThrow(() -> new DomainException("Department not found", HttpStatus.NOT_FOUND, "NOT_FOUND"));
+    }
+
+    private DepartmentRow row(ExamContext ctx, Dept d) {
+        String id = d.id().toString();
+        return new DepartmentRow(d.id(), d.code(), d.name(), d.students(),
+                count("select count(*) from campus_exam_sections where branch_id = ?", id), count("select count(*) from campus_exam_subjects where branch_id = ?", id),
+                branchUsage.uses(ctx.collegeId(), d.id()));
     }
 
     // ------------------------------------------------------------------ sections

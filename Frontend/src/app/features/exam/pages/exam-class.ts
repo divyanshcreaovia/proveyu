@@ -12,7 +12,7 @@ import { ClassRegistration, ClassRow, SubjectView } from '../exam.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../exam.scss',
   template: `
-    <a routerLink="/exam/classes" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>All classes</a>
+    <a routerLink="/exam/sections" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>All sections</a>
     <div class="pm-card p-3 p-md-4 my-2">
       <h2 class="h5 fw-bold mb-1">{{ klass() ? klass()!.branchCode + ' · ' + klass()!.batchYear + ' · Section ' + klass()!.name : 'Class' }}</h2>
       <div class="small text-body-secondary mb-3">Choose an elective subject, then tick the students of this class who took it.</div>

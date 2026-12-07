@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ExamService } from '../exam.service';
+import { Pager, pageOf } from '../../../shared/ui/pager';
 import { Modal } from '../../../shared/ui/modal';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
@@ -10,7 +11,7 @@ import { Dept, RegisteredStudent, StaffRow, SubjectView } from '../exam.models';
 /** The subjects exams are held in, and the teachers who take each. */
 @Component({
   selector: 'pm-exam-subjects',
-  imports: [FormsModule, Modal],
+  imports: [FormsModule, Modal, Pager],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../exam.scss',
   template: `
@@ -72,11 +73,13 @@ import { Dept, RegisteredStudent, StaffRow, SubjectView } from '../exam.models';
         <button class="btn btn-primary btn-sm mb-2" [disabled]="busy() || !rolls().trim()" (click)="addRolls()">Add</button>
         @if (skipped().length) { <ul class="small text-warning-emphasis ps-3">@for (m of skipped(); track $index) { <li>{{ m }}</li> }</ul> }
       }
-      <div class="small fw-semibold mb-1">{{ students().length }} registered</div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><span class="small fw-semibold">{{ students().length }} registered</span>
+        @if (students().length > 10) { <input type="search" class="form-control form-control-sm ms-auto" style="max-width: 220px" placeholder="Find a registered student" aria-label="Find a registered student" [ngModel]="sq()" (ngModelChange)="sq.set($event); spage.set(0)" /> }</div>
       <div class="table-responsive"><table class="table table-sm align-middle small mb-0">
-        <tbody>@for (st of students(); track st.id) { <tr><td class="fw-semibold">{{ st.rollNumber }}</td><td>{{ st.name }}</td><td class="text-body-secondary">{{ st.branchCode }} {{ st.batchYear }}@if (st.sectionName) { · {{ st.sectionName }} }</td>
+        <tbody>@for (st of studentPage(); track st.id) { <tr><td class="fw-semibold">{{ st.rollNumber }}</td><td>{{ st.name }}</td><td class="text-body-secondary">{{ st.branchCode }} {{ st.batchYear }}@if (st.sectionName) { · {{ st.sectionName }} }</td>
           @if (canEditList()) { <td class="text-end"><button class="btn btn-sm btn-link text-danger p-0" (click)="removeStudent(st)" [attr.aria-label]="'Remove ' + st.name"><i class="bi bi-x-lg"></i></button></td> }</tr> }
-          @empty { <tr><td class="text-body-secondary">No student registered yet.</td></tr> }</tbody></table></div>
+          @empty { <tr><td class="text-body-secondary">{{ sq() ? 'No registered student matches.' : 'No student registered yet.' }}</td></tr> }</tbody></table></div>
+      <pm-pager [total]="studentRows().length" [(page)]="spage" [(size)]="ssize" [sizes]="[25, 50, 100]" />
       <div pmFooter><button class="btn btn-primary btn-sm" (click)="studentsFor.set(null)">Close</button></div>
     </pm-modal>
 
@@ -120,6 +123,12 @@ export class ExamSubjects implements OnInit {
   elective = false;
   studentsFor = signal<SubjectView | null>(null);
   students = signal<RegisteredStudent[]>([]);
+  /** Search and pages for the registered list (an elective of a whole year can have hundreds). */
+  sq = signal('');
+  spage = signal(0);
+  ssize = signal(25);
+  studentRows = computed(() => { const q = this.sq().trim().toLowerCase(); return q ? this.students().filter(x => `${x.rollNumber} ${x.name}`.toLowerCase().includes(q)) : this.students(); });
+  studentPage = computed(() => pageOf(this.studentRows(), this.spage(), this.ssize()));
   rolls = signal('');
   skipped = signal<string[]>([]);
   canEditList = computed(() => !!this.svc.me()?.permissions.setup || this.svc.me()?.role === 'TEACHER');
@@ -156,7 +165,7 @@ export class ExamSubjects implements OnInit {
     });
   }
 
-  openStudents(s: SubjectView): void { this.rolls.set(''); this.skipped.set([]); this.studentsFor.set(s); this.loadStudents(); }
+  openStudents(s: SubjectView): void { this.rolls.set(''); this.skipped.set([]); this.sq.set(''); this.spage.set(0); this.studentsFor.set(s); this.loadStudents(); }
 
   private loadStudents(): void {
     const s = this.studentsFor();

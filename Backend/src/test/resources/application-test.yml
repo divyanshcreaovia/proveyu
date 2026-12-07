@@ -27,3 +27,13 @@ college:
 security:
   rate-limit:
     enabled: false
+# Background jobs of the examination portal run far apart in tests: the tests call them directly (runOnce, closeExpired) and a scheduled run in the
+# middle of a long suite would send the reminders (or close the attempts) before the test asks for them.
+exam:
+  reminder-check-ms: 3600000
+  reminder-check-initial-ms: 3600000
+prep:
+  exam-live-check-ms: 3600000
+  exam-live-check-initial-ms: 3600000
+  auto-submit-check-ms: 3600000
+  auto-submit-check-initial-ms: 3600000
