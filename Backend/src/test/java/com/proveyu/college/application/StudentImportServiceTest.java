@@ -13,7 +13,7 @@ import static org.mockito.Mockito.mock;
 
 class StudentImportServiceTest {
 
-    StudentImportService svc = new StudentImportService(null, null, null, mock(CollegeFileService.class), null, null, null, null);
+    StudentImportService svc = new StudentImportService(null, null, null, mock(CollegeFileService.class), null, null, null, null, null, null);
 
     @Test
     void validatesEveryRowField() {

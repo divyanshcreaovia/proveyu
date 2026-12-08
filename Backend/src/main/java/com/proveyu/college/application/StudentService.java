@@ -44,6 +44,7 @@ public class StudentService {
     private final CandidateScoreRepository candidateScoreRepository;
     private final CandidateProfileRepository candidateProfileRepository;
     private final SkillRepository skillRepository;
+    private final com.proveyu.college.infrastructure.CollegeBatchRepository batchRepository;
 
     // ------------------------------------------------------------------ queries
 
@@ -156,6 +157,7 @@ public class StudentService {
     public StudentResponse create(CollegeContext ctx, StudentRequest r) {
         CollegeBranch branch = directory.branch(ctx.collegeId(), r.branchId());
         requireBranch(ctx, branch.getId());
+        requireOpenBatch(ctx.collegeId(), r.batchYear());
         assertUnique(ctx.collegeId(), null, r.rollNumber(), r.email());
         var account = accountService.ensureCandidate(ctx.collegeId(), r.email(), (r.firstName() + " " + Objects.toString(r.lastName(), "")).trim(), r.phone());
         CollegeStudent s = CollegeStudent.builder().collegeId(ctx.collegeId()).userId(account.userId()).build();
@@ -177,6 +179,7 @@ public class StudentService {
         CollegeStudent s = scoped(ctx, id);
         directory.branch(ctx.collegeId(), r.branchId());
         requireBranch(ctx, r.branchId());
+        if (!Objects.equals(s.getBatchYear(), r.batchYear())) requireOpenBatch(ctx.collegeId(), r.batchYear());
         assertUnique(ctx.collegeId(), id, r.rollNumber(), r.email());
         if (!s.getEmail().equalsIgnoreCase(r.email())) {
             var account = accountService.ensureCandidate(ctx.collegeId(), r.email(), (r.firstName() + " " + Objects.toString(r.lastName(), "")).trim(), r.phone());
@@ -306,6 +309,13 @@ public class StudentService {
         CollegeStudent s = directory.student(ctx.collegeId(), id);
         if (!ctx.canAccessBranch(s.getBranchId())) throw CollegeDirectory.notFound("Student");
         return s;
+    }
+
+    /** A batch the placement cell has closed takes no new student; the students already in it are not touched. A year that is not in the batch list is open. */
+    private void requireOpenBatch(UUID collegeId, Integer batchYear) {
+        if (batchYear != null && batchRepository.findByCollegeIdAndGradYear(collegeId, batchYear).filter(b -> !b.isActive()).isPresent()) {
+            throw new DomainException("Batch " + batchYear + " is closed for new students. Open it in Settings → Branches & batches to add students to it.", HttpStatus.CONFLICT, "BATCH_CLOSED");
+        }
     }
 
     private void requireBranch(CollegeContext ctx, UUID branchId) {

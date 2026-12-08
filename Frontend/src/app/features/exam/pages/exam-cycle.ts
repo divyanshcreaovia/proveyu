@@ -9,6 +9,7 @@ import { ConfirmService } from '../../../shared/ui/confirm-dialog';
 import { AppError } from '../../../core/api';
 import {
   AudienceRule, CYCLE_KINDS, CycleDetail, CycleKind, Dept, PAPER_STATUS_LABEL, PROCTOR_PRESETS, PaperResultRow, PaperView, Proctoring, PublishCheck, SectionView, SubjectView, audienceText, proctorSummary,
+  LateView,
 } from '../exam.models';
 
 interface Group { branchId: string; batchYear: number; all: boolean; sectionIds: Set<string>; }
@@ -50,6 +51,14 @@ interface Group { branchId: string; batchYear: number; all: boolean; sectionIds:
           } @else { <span class="small text-body-secondary">Checking…</span> }
         </div>
       }
+      @if (canRun() && late(); as l) {
+        @if (l.students > 0) {
+          <div class="alert alert-warning small d-flex flex-wrap align-items-center gap-2" id="late-banner">
+            <span><i class="bi bi-person-plus me-1"></i><strong>{{ l.students }} student{{ l.students === 1 ? '' : 's' }}</strong> joined after this round was published and {{ l.students === 1 ? 'is' : 'are' }} not in {{ l.papers.length }} paper{{ l.papers.length === 1 ? '' : 's' }} ({{ lateCodes(l) }}).</span>
+            <button class="btn btn-sm btn-warning ms-auto" id="late-add" [disabled]="busy()" (click)="addLate()">Add {{ l.students === 1 ? 'them' : 'them all' }}</button>
+          </div>
+        }
+      }
       @if (d.cycle.status === 'PUBLISHED') {
         <div class="alert alert-success small"><i class="bi bi-megaphone me-1"></i>This round is published. Students see the time-table in their <strong>Examinations</strong> tab.
           To change a paper, withdraw the round first (possible until a student starts a paper).</div>
@@ -58,7 +67,12 @@ interface Group { branchId: string; batchYear: number; all: boolean; sectionIds:
       @if (d.cycle.status === 'PUBLISHED') {
         <div class="d-flex align-items-center gap-2 mb-2">
           <h3 class="h6 fw-bold mb-0">Exam day and results</h3>
-          @if (canRun() && readyToRelease() > 0) { <button class="btn btn-success btn-sm ms-auto" [disabled]="busy()" (click)="releaseAll()"><i class="bi bi-megaphone me-1"></i>Release {{ readyToRelease() }} locked paper{{ readyToRelease() === 1 ? '' : 's' }}</button> }
+          <span class="ms-auto d-inline-flex gap-1">
+            <button class="btn btn-outline-secondary btn-sm" id="hall-tickets" (click)="hallTickets()"><i class="bi bi-ticket-perforated me-1"></i>Hall tickets</button>
+            <button class="btn btn-outline-secondary btn-sm" id="sheet-xlsx" (click)="sheet('xlsx')" title="Every student, every subject, in one Excel sheet"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Result sheet</button>
+            <button class="btn btn-outline-secondary btn-sm" id="sheet-pdf" (click)="sheet('pdf')" aria-label="Result sheet as PDF"><i class="bi bi-file-earmark-pdf"></i></button></span>
+          @if (canRun() && lockable() > 0) { <button class="btn btn-outline-dark btn-sm" id="lock-all" [disabled]="busy()" (click)="lockAll()"><i class="bi bi-lock me-1"></i>Lock {{ lockable() }} ready paper{{ lockable() === 1 ? '' : 's' }}</button> }
+          @if (canRun() && readyToRelease() > 0) { <button class="btn btn-success btn-sm" [disabled]="busy()" (click)="releaseAll()"><i class="bi bi-megaphone me-1"></i>Release {{ readyToRelease() }} locked paper{{ readyToRelease() === 1 ? '' : 's' }}</button> }
         </div>
         <div class="table-responsive pm-card mb-3">
           <table class="table align-middle small mb-0">
@@ -226,6 +240,9 @@ export class ExamCycle implements OnInit {
   detail = signal<CycleDetail | null>(null);
   results = signal<PaperResultRow[]>([]);
   resultsLoaded = signal(false);
+  late = signal<LateView | null>(null);
+  /** Papers whose window has ended and whose marks are not locked yet (the server skips a paper that still has answers to mark). */
+  lockable = computed(() => this.results().filter(r => !r.locked && this.closed(r)).length);
   readyToRelease = computed(() => this.results().filter(r => r.locked && !r.released).length);
   check = signal<PublishCheck | null>(null);
   subjects = signal<SubjectView[]>([]);
@@ -262,6 +279,8 @@ export class ExamCycle implements OnInit {
   private refreshCheck(d: CycleDetail): void {
     if (d.cycle.status === 'PUBLISHED') this.svc.results(this.id()).subscribe({ next: r => { this.results.set(r); this.resultsLoaded.set(true); }, error: () => this.resultsLoaded.set(true) });
     else this.results.set([]);
+    if (this.canRun() && d.cycle.status === 'PUBLISHED') this.svc.late(this.id()).subscribe({ next: l => this.late.set(l), error: () => this.late.set(null) });
+    else this.late.set(null);
     if (this.canRun() && d.cycle.status === 'DRAFT') this.svc.check(this.id()).subscribe({ next: c => this.check.set(c), error: () => this.check.set(null) });
     else this.check.set(null);
   }
@@ -388,6 +407,30 @@ export class ExamCycle implements OnInit {
     });
   }
 
+  lateCodes(l: LateView): string { return l.papers.map(p => p.subjectCode).join(', '); }
+  sheet(f: 'xlsx' | 'pdf'): void { this.svc.resultSheet(this.id(), f).subscribe(); }
+  hallTickets(): void { this.svc.hallTickets(this.id()).subscribe(); }
+  addLate(): void {
+    this.busy.set(true);
+    this.svc.addLate(this.id()).subscribe({
+      next: a => { this.busy.set(false); this.toast.success(a.students === 0 ? 'Nobody was missing' : `${a.students} student${a.students === 1 ? '' : 's'} added and told`); this.reload(); },
+      error: () => this.busy.set(false),
+    });
+  }
+  async lockAll(): Promise<void> {
+    const r = await this.confirm.ask({ title: 'Lock the marks of every ready paper?', confirmText: 'Lock', tone: 'primary',
+      message: 'Papers that still have answers to mark are skipped and tell you why. A locked paper can be released to the students afterwards.' });
+    if (!r.ok) return;
+    this.busy.set(true);
+    this.svc.lockAll(this.id()).subscribe({
+      next: out => {
+        this.busy.set(false); const n = out.filter(o => o.locked).length, skipped = out.filter(o => !o.locked && !o.alreadyLocked);
+        this.toast.success(`${n} paper${n === 1 ? '' : 's'} locked` + (skipped.length ? `, ${skipped.length} skipped (${skipped.map(o => o.subjectCode + ': ' + (o.reason ?? '')).join('; ')})` : ''));
+        this.reload();
+      },
+      error: () => this.busy.set(false),
+    });
+  }
   releaseAll(): Promise<void> { return this.release(null, true); }
 
   // ---- round actions

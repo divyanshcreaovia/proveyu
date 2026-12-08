@@ -3,6 +3,7 @@ package com.proveyu.exam.application;
 import com.proveyu.college.application.AuditService;
 import com.proveyu.college.domain.CollegeEnums.MemberRole;
 import com.proveyu.college.security.CollegeContext;
+import com.proveyu.exam.domain.ExamModel.LockOutcome;
 import com.proveyu.exam.domain.ExamModel.PaperResultRow;
 import com.proveyu.exam.domain.ExamRole;
 import com.proveyu.exam.security.ExamContext;
@@ -57,6 +58,17 @@ public class ExamPaperService {
         return r;
     }
 
+    /** Opens a closed attempt again (crash, power cut, wrongly submitted); not once the paper's marks are locked. */
+    @Transactional
+    public MonitorRow reopen(ExamContext ctx, UUID paperId, UUID attemptId, int minutes) {
+        ctx.require(ctx.role().canRunExams(), "Only the examination head or coordinator can open an attempt again");
+        Paper p = paper(ctx, paperId, false);
+        if (p.locked()) throw new DomainException("The marks of this paper are locked. Reopen the marks first", HttpStatus.CONFLICT, "MARKS_LOCKED");
+        MonitorRow r = engine.reopen(college(ctx), p.testId(), attemptId, minutes);
+        audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "EXAM_ATTEMPT_REOPENED", "EXAM_PAPER", paperId, "Opened the attempt of " + r.studentName() + " in " + p.code() + " again with " + minutes + " minutes", null);
+        return r;
+    }
+
     @Transactional(readOnly = true)
     public ProctorLog proctorLog(ExamContext ctx, UUID paperId, UUID attemptId) {
         Paper p = paper(ctx, paperId, false);
@@ -99,6 +111,28 @@ public class ExamPaperService {
         jdbc.update("update campus_exam_papers set marks_locked_at = now(), marks_locked_by = ? where id = ?", ctx.userId().toString(), paperId.toString());
         audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "EXAM_MARKS_LOCKED", "EXAM_PAPER", paperId, "Locked the marks of " + p.code(), null);
         return row(ctx, paper(ctx, paperId, false));
+    }
+
+    /** Tries to lock every paper of a published round. Each paper is judged on its own, so one that is still being marked does not hold up the others. */
+    @Transactional
+    public List<LockOutcome> lockAll(ExamContext ctx, UUID cycleId) {
+        ctx.require(ctx.role().canRunExams(), "Only the examination head or coordinator can lock marks");
+        if (count("select count(*) from campus_exam_cycles where id = ? and college_id = ?", cycleId.toString(), ctx.collegeId().toString()) == 0) {
+            throw new DomainException("Exam round not found", HttpStatus.NOT_FOUND, "NOT_FOUND");
+        }
+        List<LockOutcome> out = new ArrayList<>();
+        for (UUID id : jdbc.query("select p.id from campus_exam_papers p join campus_exam_cycles c on c.id = p.cycle_id where p.cycle_id = ? and c.status = 'PUBLISHED' and p.test_id is not null order by p.starts_at",
+                (rs, i) -> UUID.fromString(rs.getString(1)), cycleId.toString())) {
+            Paper p = paper(ctx, id, false);
+            if (p.locked()) { out.add(new LockOutcome(id, p.code(), false, true, null)); continue; }
+            try {
+                lock(ctx, id);
+                out.add(new LockOutcome(id, p.code(), true, false, null));
+            } catch (DomainException e) {
+                out.add(new LockOutcome(id, p.code(), false, false, e.getMessage()));
+            }
+        }
+        return out;
     }
 
     /** Opens the marks again (the results are hidden too, so a student never sees a score that is about to change). */

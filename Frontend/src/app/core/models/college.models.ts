@@ -73,6 +73,11 @@ export interface Policy {
   offCampusPolicy: OffCampusPolicy;
 }
 export interface Branch { id: string; code: string; name: string; students: number; }
+/** A degree of the college and how many years it lasts; students counts the ones who have it written as their degree. */
+export interface Programme { id: string; name: string; courseYears: number; students: number; }
+/** Students of one branch, batch and degree: the windows on Settings add these up any way they need. */
+export interface BreakdownRow { branchId: string | null; batchYear: number; programme: string; students: number; }
+export interface UnlistedDegree { degree: string; students: number; suggestedYears: number; }
 export interface Batch { id: string; gradYear: number; label: string; active: boolean; students: number; }
 export interface Tier { id?: string | null; name: string; tierRank: number; minCtcLpa: number; }
 export interface EmailTemplate { key: string; subject: string; body: string; customized: boolean; }
@@ -113,6 +118,8 @@ export interface RowIssue { row: number; field: string; message: string; }
 export interface ImportResult {
   jobId: string; dryRun: boolean; totalRows: number; validRows: number; created: number; updated: number; errorRows: number; duplicateRows: number;
   errors: RowIssue[]; duplicates: RowIssue[];
+  /** Degrees in the file that the college's programme list does not have (empty while the college keeps no list). */
+  unknownDegrees?: string[];
   preview: { row: number; action: 'CREATE' | 'UPDATE'; rollNumber: string; name: string; email: string; branchCode: string; batchYear: number; cgpa?: number }[];
 }
 export interface ImportHistory {

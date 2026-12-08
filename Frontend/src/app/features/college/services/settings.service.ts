@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { api, ApiResponse } from '../../../core/api';
-import { Batch, Branch, CollegeProfile, EmailTemplate, MailSettings, Policy, Tier } from '../../../core/models/college.models';
+import { Batch, Branch, BreakdownRow, Programme, UnlistedDegree, CollegeProfile, EmailTemplate, MailSettings, Policy, Tier } from '../../../core/models/college.models';
 import { FileService } from '../../../core/services/file.service';
 
 const BASE = '/api/v1/college/settings';
@@ -28,6 +28,13 @@ export class SettingsService {
     return this.http.put<ApiResponse<Branch>>(api(`${BASE}/branches/${id}`), b).pipe(map(r => r.data));
   }
   deleteBranch(id: string): Observable<unknown> { return this.http.delete(api(`${BASE}/branches/${id}`)); }
+  studentBreakdown(): Observable<BreakdownRow[]> { return this.http.get<ApiResponse<BreakdownRow[]>>(api(`${BASE}/students-breakdown`)).pipe(map(r => r.data)); }
+  programmes(): Observable<Programme[]> { return this.http.get<ApiResponse<Programme[]>>(api(`${BASE}/programmes`)).pipe(map(r => r.data)); }
+  addProgramme(b: { name: string; courseYears: number }): Observable<Programme> { return this.http.post<ApiResponse<Programme>>(api(`${BASE}/programmes`), b).pipe(map(r => r.data)); }
+  updateProgramme(id: string, b: { name: string; courseYears: number }): Observable<Programme> { return this.http.put<ApiResponse<Programme>>(api(`${BASE}/programmes/${id}`), b).pipe(map(r => r.data)); }
+  deleteProgramme(id: string): Observable<unknown> { return this.http.delete(api(`${BASE}/programmes/${id}`)); }
+  unlistedDegrees(): Observable<UnlistedDegree[]> { return this.http.get<ApiResponse<UnlistedDegree[]>>(api(`${BASE}/programmes/unlisted`)).pipe(map(r => r.data)); }
+  adoptDegrees(degrees: string[]): Observable<Programme[]> { return this.http.post<ApiResponse<Programme[]>>(api(`${BASE}/programmes/adopt`), { degrees }).pipe(map(r => r.data)); }
   batches(): Observable<Batch[]> { return this.http.get<ApiResponse<Batch[]>>(api(`${BASE}/batches`)).pipe(map(r => r.data)); }
   saveBatch(b: { gradYear: number; label: string; active: boolean }, id?: string): Observable<Batch> {
     const req = id ? this.http.put<ApiResponse<Batch>>(api(`${BASE}/batches/${id}`), b) : this.http.post<ApiResponse<Batch>>(api(`${BASE}/batches`), b);

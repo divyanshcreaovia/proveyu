@@ -44,7 +44,7 @@ public final class ExamModel {
     public record SetupProgress(long departments, long sections, long subjects, long teachers, long students, long studentsMapped) {}
 
     public record MeView(UUID userId, String fullName, String email, ExamRole role, String roleLabel, String designation, UUID collegeId, String collegeName,
-                         List<Dept> departments, Permissions permissions, SetupProgress setup) {}
+                         List<Dept> departments, Permissions permissions, SetupProgress setup, long dutyCount) {}
 
     // ------------------------------------------------------------------ sections
     public record SectionView(UUID id, UUID branchId, String branchCode, int batchYear, String name, long students) {}
@@ -64,10 +64,17 @@ public final class ExamModel {
     public record TeachersRequest(@NotNull List<UUID> memberIds) {}
 
     // ------------------------------------------------------------------ students
+    /** courseYears = how long this student's course is; courseYearsSet = the examination office set it (otherwise it comes from the degree text). */
     public record StudentRow(UUID id, String rollNumber, String name, UUID branchId, String branchCode, int batchYear, int yearOfStudy, boolean finalYear,
-                             UUID sectionId, String sectionName, Integer semester) {}
+                             UUID sectionId, String sectionName, Integer semester, String degree, int courseYears, boolean courseYearsSet) {}
 
-    public record AssignRequest(List<UUID> studentIds, List<String> rolls, UUID sectionId, @Min(1) @Max(12) Integer semester, boolean clearSection, boolean clearSemester) {}
+    public record AssignRequest(List<UUID> studentIds, List<String> rolls, UUID sectionId, @Min(1) @Max(12) Integer semester, boolean clearSection, boolean clearSemester,
+                                @Min(1) @Max(8) Integer courseYears, boolean clearCourseYears) {}
+
+    /** The settings of the examination portal for the college. */
+    public record ExamSettings(int academicYearStartMonth) {}
+
+    public record ExamSettingsRequest(@Min(1) @Max(12) int academicYearStartMonth) {}
 
     public record AssignResult(int updated, List<String> skipped) {}
 
@@ -99,6 +106,13 @@ public final class ExamModel {
                             Proctoring proctoring, boolean mine, boolean canUpload, boolean elective) {}
 
     public record CycleDetail(CycleRow cycle, List<PaperView> papers) {}
+
+    /** Students who now belong to a published round (they joined, or were put in a section, after it was published) but were not given its papers. Only papers that have not ended count. */
+    /** The result of locking every paper of a round in one go: what was locked and, for the others, why not. */
+    public record LockOutcome(UUID paperId, String subjectCode, boolean locked, boolean alreadyLocked, String reason) {}
+    public record LatePaper(UUID paperId, String subjectCode, int students) {}
+    public record LateView(UUID cycleId, String cycleName, int students, List<LatePaper> papers) {}
+    public record LateAdded(int students, int papers) {}
 
     public record PaperCount(UUID paperId, String subjectCode, long students) {}
 

@@ -26,6 +26,8 @@ import java.util.UUID;
 public class ExamController {
     private final ExamSetupService setup;
     private final ExamStaffService staff;
+    private final com.proveyu.exam.application.ExamHomeService home;
+    private final com.proveyu.exam.application.ExamSectionSheetService sectionSheet;
     private final com.proveyu.exam.application.ExamRegistrationService registrations;
 
     @GetMapping("/me")
@@ -39,6 +41,17 @@ public class ExamController {
     }
 
     /** The Departments page: each department with its size and what still uses it. The same list as the placement cell's branches. */
+    /** The month the college's academic year starts in: the year of study of every student is counted from it. */
+    @GetMapping("/settings")
+    public ApiResponse<ExamSettings> settings(ExamContext ctx) {
+        return ApiResponse.success(setup.settings(ctx), "OK");
+    }
+
+    @PutMapping("/settings")
+    public ApiResponse<ExamSettings> updateSettings(ExamContext ctx, @Valid @RequestBody ExamSettingsRequest r) {
+        return ApiResponse.success(setup.updateSettings(ctx, r), "Saved");
+    }
+
     @GetMapping("/departments/manage")
     public ApiResponse<List<DepartmentRow>> departmentRows(ExamContext ctx) {
         return ApiResponse.success(setup.departmentRows(ctx), "OK");
@@ -146,13 +159,40 @@ public class ExamController {
         return ApiResponse.success(null, "Teachers saved");
     }
 
+    /** What needs doing today: the home page. tz = the browser's time zone. */
+    @GetMapping("/home/todo")
+    public ApiResponse<com.proveyu.exam.application.ExamHomeService.Todo> todo(ExamContext ctx, @RequestParam(required = false) String tz) {
+        return ApiResponse.success(home.todo(ctx, tz), "OK");
+    }
+
     // ---- students
     @GetMapping("/students")
     public ApiResponse<Page<StudentRow>> students(ExamContext ctx, @RequestParam(required = false) String q, @RequestParam(required = false) UUID branchId,
                                                   @RequestParam(required = false) Integer batchYear, @RequestParam(required = false) UUID sectionId,
                                                   @RequestParam(defaultValue = "false") boolean unassigned, @RequestParam(defaultValue = "0") int page,
-                                                  @RequestParam(defaultValue = "25") int size) {
-        return ApiResponse.success(setup.students(ctx, q, branchId, batchYear, sectionId, unassigned, page, size), "OK");
+                                                  @RequestParam(defaultValue = "25") int size,
+                                                  @RequestParam(required = false) String year, @RequestParam(required = false) String programme) {
+        return ApiResponse.success(setup.students(ctx, q, branchId, batchYear, sectionId, unassigned, year, programme, page, size), "OK");
+    }
+
+    /** Sets the section (and semester) of many students from a sheet of roll number, section, semester. dryRun=true only checks and previews. */
+    @PostMapping(value = "/students/sections-import", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<com.proveyu.exam.application.ExamSectionSheetService.SheetResult> importSections(ExamContext ctx, @RequestPart("file") org.springframework.web.multipart.MultipartFile file,
+                                                                                                         @RequestParam(defaultValue = "true") boolean dryRun) {
+        return ApiResponse.success(sectionSheet.run(ctx, file, dryRun), dryRun ? "Checked" : "Saved");
+    }
+
+    @GetMapping(value = "/students/sections-template", produces = "text/csv")
+    public ResponseEntity<byte[]> sectionsTemplate() {
+        return ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"sections-template.csv\"").contentType(org.springframework.http.MediaType.parseMediaType("text/csv"))
+                .body(com.proveyu.exam.application.ExamSectionSheetService.TEMPLATE.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    @GetMapping("/students/summary")
+    public ApiResponse<ExamSetupService.StudentSummary> studentSummary(ExamContext ctx, @RequestParam(required = false) String q, @RequestParam(required = false) UUID branchId,
+                                                                       @RequestParam(required = false) Integer batchYear, @RequestParam(required = false) UUID sectionId,
+                                                                       @RequestParam(defaultValue = "false") boolean unassigned) {
+        return ApiResponse.success(setup.studentSummary(ctx, q, branchId, batchYear, sectionId, unassigned), "OK");
     }
 
     @PostMapping("/students/assign")

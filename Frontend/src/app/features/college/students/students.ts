@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, Subject, debounceTime } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StudentService } from '../services/student.service';
@@ -141,6 +141,7 @@ export class Students implements OnInit {
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   /** ?open=<id> from global search */
   open = input<string>();
   statuses: StudentStatus[] = ['ACTIVE', 'PLACED', 'DEBARRED', 'OPTED_OUT'];
@@ -183,6 +184,10 @@ export class Students implements OnInit {
   }
 
   ngOnInit(): void {
+    // opened from the breakdown window on Settings: ?branchId=...&batchYear=...
+    const q = this.route.snapshot.queryParamMap;
+    if (q.get('branchId')) this.f.branchId = q.get('branchId');
+    if (q.get('batchYear')) this.f.batchYear = Number(q.get('batchYear'));
     this.reload(0);
     if (this.open()) this.openId.set(this.open()!);
   }

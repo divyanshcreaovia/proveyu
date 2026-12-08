@@ -50,6 +50,9 @@ public class PrepAttempt {
     /** Minutes added by an invigilator. */
     @Column(name = "extra_minutes")
     private int extraMinutes;
+    /** Tab switches already on record when an invigilator re-opened the attempt: only the ones after it count towards the limit. */
+    @Column(name = "switch_base")
+    private int switchBase;
     /** Descriptive answers: null = none, PENDING = waiting for a teacher, DONE = marked. */
     @Column(name = "review_status")
     private String reviewStatus;

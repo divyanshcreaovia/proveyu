@@ -8,12 +8,12 @@ import { ProctorLogView } from '../../student/prep/proctor-log';
 import { PROCTOR_LABELS } from '../../student/services/prep.service';
 import { AppError } from '../../../core/api';
 import { ThemeService } from '../../../core/services/theme.service';
-import { Board, BoardCell, BoardDept, BoardEvent, ProctorLog } from '../exam.models';
+import { Board, BoardCell, BoardDept, BoardEvent, BoardSlot, ProctorLog } from '../exam.models';
 import { LiveMap } from './live/live-map';
 import { LiveDepts, LiveMinutes, LiveStatusBar, LiveTimeLeft, Segment } from './live/live-charts';
 
-type ThemeMode = 'portal' | 'light' | 'dark';
 type StatusFilter = 'ALL' | 'WRITING' | 'FLAGGED' | 'IDLE' | 'SUBMITTED' | 'NOT_STARTED';
+type YearFilter = 'ALL' | 'FINAL' | 'OUT' | number;
 
 /** The summary refreshes every TICK; the per-student cells every second tick (they are the big part of the answer). */
 const TICK_MS = 5000;
@@ -45,9 +45,9 @@ const store = { get: (k: string) => { try { return localStorage.getItem(k); } ca
           <span class="cr-muted d-none d-md-inline"><i class="bi bi-building me-1"></i>{{ scopeText() }}</span>
           @if (full()) { <span class="cr-clock" aria-hidden="true">{{ clock() }}</span> }
           <div class="cr-tools">
-            <div class="cr-seg" role="group" aria-label="Theme">
-              @for (t of themes; track t.key) { <button type="button" [class.on]="themeMode() === t.key" (click)="setTheme(t.key)" [attr.aria-pressed]="themeMode() === t.key" [title]="t.label"><i class="bi {{ t.icon }}"></i><span class="d-none d-xl-inline ms-1">{{ t.label }}</span></button> }
-            </div>
+            @if (full()) {
+              <button type="button" class="cr-btn" id="cr-theme" (click)="toggleFullTheme()" [attr.aria-label]="isDark() ? 'Switch to light' : 'Switch to dark'" [title]="isDark() ? 'Switch to light' : 'Switch to dark'"><i class="bi" [class.bi-sun]="isDark()" [class.bi-moon-stars]="!isDark()"></i></button>
+            }
             <button type="button" class="cr-btn" (click)="toggleAlerts()" [class.on]="alerts()" [attr.aria-pressed]="alerts()" [title]="alerts() ? 'Alerts on: a sound and a notification for each new high-risk student' : 'Alerts off'">
               <i class="bi" [class.bi-bell-fill]="alerts()" [class.bi-bell-slash]="!alerts()"></i></button>
             <button type="button" class="cr-btn" (click)="togglePause()" [title]="paused() ? 'Resume' : 'Pause'"><i class="bi" [class.bi-pause-fill]="!paused()" [class.bi-play-fill]="paused()"></i></button>
@@ -58,9 +58,36 @@ const store = { get: (k: string) => { try { return localStorage.getItem(k); } ca
         @if (error()) { <div class="cr-warn">Could not reach the server. Showing the data from {{ ageText() }}. Trying again by itself.</div> }
 
         @if (board(); as b) {
+          <!-- what is on now, what is next, and the record of exams that are over -->
+          <div class="cr-strip" id="cr-strip">
+            <div class="cr-chips" role="group" aria-label="Board">
+              <button type="button" id="cr-live" [class.on]="!isHistory()" (click)="setScope('live')"><i class="bi bi-broadcast me-1"></i>Live now</button>
+              <button type="button" id="cr-past" [class.on]="isHistory()" (click)="openHistory()"><i class="bi bi-clock-history me-1"></i>Past exams</button>
+            </div>
+            @if (!isHistory()) {
+              @for (sl of b.slots ?? []; track sl.id) {
+                <button type="button" class="cr-slot" [attr.data-phase]="sl.phase" (click)="setScope(sl.id)" [title]="'Open ' + sl.code + ' on its own'">
+                  <span class="cr-phase" [attr.data-p]="sl.phase">{{ sl.phase === 'UPCOMING' ? 'Next' : 'Ended' }}</span> {{ sl.code }}
+                  <span class="cr-muted">{{ sl.startsAt | date: 'HH:mm' }}–{{ sl.endsAt | date: 'HH:mm' }}</span></button>
+              }
+              <button type="button" class="cr-link ms-auto" id="cr-around" (click)="setScope(scope() === 'all' ? 'live' : 'all')">{{ scope() === 'all' ? 'Only what is live' : 'Show the papers around this time too' }}</button>
+            } @else {
+              <label class="visually-hidden" for="cr-pick">Past exam</label>
+              <select id="cr-pick" class="form-select form-select-sm cr-pick" [ngModel]="scope() === 'live' || scope() === 'all' ? '' : scope()" (ngModelChange)="pickPast($event)">
+                <option value="">Choose an exam…</option>
+                @for (pp of past(); track pp.id) { <option [value]="pp.id">{{ pp.code }} · {{ pp.name }} · {{ pp.startsAt | date: 'd MMM y, HH:mm' }}{{ pp.phase === 'LIVE' ? ' (on now)' : '' }}</option> }
+              </select>
+            }
+          </div>
+          @if (isHistory() && scope() !== 'live' && scope() !== 'all' && b.papers.length) {
+            <div class="cr-warn" id="cr-record" role="note"><i class="bi bi-archive me-1"></i>This is the record of an exam that is {{ b.papers[0].phase === 'ENDED' ? 'over' : b.papers[0].phase === 'LIVE' ? 'on now' : 'yet to start' }}: {{ b.papers[0].code }}, {{ b.papers[0].startsAt | date: 'd MMM y, HH:mm' }}–{{ b.papers[0].endsAt | date: 'HH:mm' }}. It is for reading; it does not refresh.</div>
+          }
           @if (!b.papers.length) {
-            <div class="cr-card cr-denied"><i class="bi bi-broadcast" aria-hidden="true"></i><div class="fw-semibold">No exam is on right now</div>
-              <div class="small">Papers appear here 30 minutes before they start and stay for an hour after they end. This page keeps checking by itself.</div>
+            <div class="cr-card cr-denied"><i class="bi bi-broadcast" aria-hidden="true"></i>
+              <div class="fw-semibold">{{ isHistory() ? 'Choose a past exam above' : 'No exam is on right now' }}</div>
+              @if (!isHistory()) {
+                <div class="small">{{ (b.slots ?? []).length ? 'Next: ' + nextText() + '. This page switches by itself when it starts.' : 'Only the exam that is being written now is shown here. This page keeps checking by itself.' }}</div>
+              }
               <a routerLink="/exam/cycles" class="btn btn-outline-primary btn-sm mt-3">Exam rounds</a></div>
           } @else {
             <!-- stat tiles -->
@@ -73,24 +100,51 @@ const store = { get: (k: string) => { try { return localStorage.getItem(k); } ca
             </div>
             <!-- one row of filters for everything below -->
             <div class="cr-filters">
-              <div class="cr-chips" role="group" aria-label="Paper">
-                <button type="button" [class.on]="paper() === null" (click)="paper.set(null)">All papers</button>
-                @for (p of b.papers; track p.id; let i = $index) {
-                  @if (visible(p.phase)) {
-                    <button type="button" [class.on]="paper() === i" (click)="paper.set(i)">{{ p.code }}
-                      <span class="cr-phase" [attr.data-p]="p.phase">{{ p.phase === 'LIVE' ? 'Live' : p.phase === 'UPCOMING' ? 'Soon' : 'Ended' }}</span></button>
+              <!-- row 1: the papers -->
+              <div class="cr-frow">
+                <span class="cr-flabel">Paper</span>
+                <div class="cr-chips" role="group" aria-label="Paper">
+                  <button type="button" [class.on]="paper() === null" (click)="paper.set(null)">All papers</button>
+                  @for (p of b.papers; track p.id; let i = $index) {
+                    @if (visible(p.phase) && paperShown(i)) {
+                      <button type="button" [class.on]="paper() === i" (click)="paper.set(i)">{{ p.code }}
+                        <span class="cr-phase" [attr.data-p]="p.phase">{{ p.phase === 'LIVE' ? 'Live' : p.phase === 'UPCOMING' ? 'Soon' : 'Ended' }}</span></button>
+                    }
                   }
+                </div>
+                @if (endedCount() > 0) {
+                  <button type="button" class="cr-link" (click)="showEnded.set(!showEnded()); paper.set(null)">{{ showEnded() ? 'Hide' : 'Show' }} {{ endedCount() }} finished paper{{ endedCount() === 1 ? '' : 's' }}</button>
                 }
               </div>
-              @if (endedCount() > 0) {
-                <button type="button" class="cr-link" (click)="showEnded.set(!showEnded()); paper.set(null)">{{ showEnded() ? 'Hide' : 'Show' }} {{ endedCount() }} finished paper{{ endedCount() === 1 ? '' : 's' }}</button>
+              <!-- row 2: the years -->
+              @if (yearChips().length > 1) {
+                <div class="cr-frow">
+                  <span class="cr-flabel">Year</span>
+                  <div class="cr-chips" role="group" aria-label="Year of study">
+                    <button type="button" [class.on]="year() === 'ALL'" (click)="setYear('ALL')">All years</button>
+                    @for (y of yearChips(); track y.key) {
+                      <button type="button" [class.on]="year() === y.key" (click)="setYear(y.key)" [title]="y.title">{{ y.label }} <span class="cr-phase">{{ y.count }}</span></button>
+                    }
+                  </div>
+                </div>
               }
-              @if (b.depts.length > 1) {
-                <select class="form-select form-select-sm cr-select" aria-label="Department" [ngModel]="dept()" (ngModelChange)="dept.set($event === '' || $event === null ? null : +$event)">
-                  <option [ngValue]="null">All departments</option>@for (d of b.depts; track d.id; let i = $index) { <option [ngValue]="i">{{ d.code }} · {{ d.name }}</option> }
-                </select>
+              <!-- row 3: programme and department -->
+              @if (b.programmes.length > 1 || b.depts.length > 1 || paper() !== null || dept() !== null || year() !== 'ALL' || prog() !== null || status() !== 'ALL') {
+                <div class="cr-frow cr-frow-pick">
+                  <span class="cr-flabel d-none d-md-inline"></span>
+                  @if (b.programmes.length > 1) {
+                    <select class="form-select form-select-sm cr-select" aria-label="Programme" [ngModel]="prog()" (ngModelChange)="setProg($event === '' || $event === null ? null : +$event)">
+                      <option [ngValue]="null">All programmes</option>@for (g of b.programmes; track $index) { <option [ngValue]="$index">{{ g }}</option> }
+                    </select>
+                  }
+                  @if (b.depts.length > 1) {
+                    <select class="form-select form-select-sm cr-select" aria-label="Department" [ngModel]="dept()" (ngModelChange)="dept.set($event === '' || $event === null ? null : +$event)">
+                      <option [ngValue]="null">All departments</option>@for (d of b.depts; track d.id; let i = $index) { <option [ngValue]="i">{{ d.code }} · {{ d.name }}</option> }
+                    </select>
+                  }
+                  @if (paper() !== null || dept() !== null || year() !== 'ALL' || prog() !== null || status() !== 'ALL') { <button type="button" class="cr-link" (click)="clearFilters()">Clear filters</button> }
+                </div>
               }
-              @if (paper() !== null || dept() !== null || status() !== 'ALL') { <button type="button" class="cr-link" (click)="clearFilters()">Clear filters</button> }
             </div>
 
             <div class="cr-grid">
@@ -160,6 +214,12 @@ const store = { get: (k: string) => { try { return localStorage.getItem(k); } ca
                   <div class="cr-head"><h2>Proctoring events per minute</h2></div>
                   <pm-live-minutes [left]="b.leftPerMinute" [camera]="b.cameraPerMinute" />
                 </section>
+                @if (yearsView().length > 1) {
+                  <section class="cr-card">
+                    <div class="cr-head"><h2>Years</h2><span class="cr-muted cr-small">submitted / total</span></div>
+                    <pm-live-depts [depts]="yearsView()" [selected]="yearSelected()" (picked)="pickYear($event)" />
+                  </section>
+                }
                 <section class="cr-card">
                   <div class="cr-head"><h2>Departments</h2><span class="cr-muted cr-small">submitted / total</span></div>
                   <pm-live-depts [depts]="deptsView()" [selected]="dept()" (picked)="dept.set(dept() === $event ? null : $event)" />
@@ -204,7 +264,6 @@ export class ExamLive implements OnInit {
   private destroyRef = inject(DestroyRef);
   private root = viewChild<ElementRef<HTMLDivElement>>('root');
 
-  readonly themes: { key: ThemeMode; label: string; icon: string }[] = [{ key: 'portal', label: 'Portal', icon: 'bi-circle-half' }, { key: 'light', label: 'Light', icon: 'bi-sun' }, { key: 'dark', label: 'Dark', icon: 'bi-moon-stars' }];
   board = signal<Board | null>(null);
   /** The last answer that had the cells (the map and table use its paper / department lists, so indexes always match). */
   cellBoard = signal<Board | null>(null);
@@ -213,16 +272,26 @@ export class ExamLive implements OnInit {
   denied = signal(false);
   paused = signal(false);
   full = signal(false);
-  themeMode = signal<ThemeMode>((store.get('pm-live-theme') as ThemeMode) || 'portal');
+  /** The board follows the portal's theme. Only in full screen (where the portal header is out of sight) can it be switched here; leaving full screen goes back to the portal's. */
+  private fullTheme = signal<'light' | 'dark' | null>(null);
   alerts = signal(store.get('pm-live-alerts') === '1');
   mapMode = signal<'status' | 'risk'>('status');
   paper = signal<number | null>(null);
   dept = signal<number | null>(null);
   status = signal<StatusFilter>('ALL');
+  /** Year of study: ALL, a number (1 = first year ...), FINAL (the last year of every course) or OUT (passed out). */
+  year = signal<YearFilter>('ALL');
+  prog = signal<number | null>(null);
   q = signal('');
   page = signal(0);
   freshHigh = signal<Set<string>>(new Set());
   log = signal<ProctorLog | null>(null);
+  /** 'live' = only what is being written now; 'all' = the window around it; a paper id = the record of that one paper (an exam that is over). */
+  scope = signal<string>('live');
+  history = signal(false);
+  past = signal<BoardSlot[]>([]);
+  isHistory = computed(() => this.history());
+  nextText = computed(() => { const sl = this.board()?.slots?.find(x => x.phase === 'UPCOMING'); return sl ? `${sl.code} at ${new Date(sl.startsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''; });
   logFor = signal('The student');
   logPaper = signal('');
   private logAttempt = '';
@@ -233,7 +302,7 @@ export class ExamLive implements OnInit {
   private ticks = 0;
   private seenHigh: Set<string> | null = null;
 
-  isDark = computed(() => this.themeMode() === 'dark' || (this.themeMode() === 'portal' && this.theme.dark()));
+  isDark = computed(() => (this.full() ? this.fullTheme() : null) ? this.fullTheme() === 'dark' : this.theme.dark());
   private now = computed(() => this.tick() + this.skew);
   ageText = computed(() => { const s = Math.max(0, Math.round((this.tick() - this.fetchedAt()) / 1000)); return s < 3 ? 'just now' : s < 60 ? s + ' s ago' : Math.floor(s / 60) + ' min ago'; });
   clock = computed(() => new Date(this.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
@@ -257,7 +326,7 @@ export class ExamLive implements OnInit {
   shownCells = computed<BoardCell[]>(() => {
     const cb = this.cellBoard(); if (!cb?.cells) return [];
     const pid = this.paperId(), did = this.deptId();
-    return cb.cells.filter(c => this.visible(cb.papers[c.p]?.phase ?? 'LIVE') && (!pid || cb.papers[c.p]?.id === pid) && (!did || cb.depts[c.d]?.id === did));
+    return cb.cells.filter(c => this.visible(cb.papers[c.p]?.phase ?? 'LIVE') && (!pid || cb.papers[c.p]?.id === pid) && (!did || cb.depts[c.d]?.id === did) && this.matchYear(c) && this.matchProg(c));
   });
 
   /** The department chart, counted from the cells that are shown (the server's per-department numbers include the finished papers). */
@@ -266,7 +335,7 @@ export class ExamLive implements OnInit {
     const pid = this.paperId();
     const out = cb.depts.map(d => ({ ...d, total: 0, notStarted: 0, writing: 0, idle: 0, submitted: 0, flagged: 0 }));
     for (const c of cb.cells) {
-      if (!this.visible(cb.papers[c.p]?.phase ?? 'LIVE') || (pid && cb.papers[c.p]?.id !== pid)) continue;
+      if (!this.visible(cb.papers[c.p]?.phase ?? 'LIVE') || (pid && cb.papers[c.p]?.id !== pid) || !this.matchYear(c) || !this.matchProg(c)) continue;
       const d = out[c.d]; d.total++;
       if (c.s === 'N') d.notStarted++; else if (c.s === 'S') d.submitted++; else if (c.s === 'I') d.idle++; else d.writing++;
       if (c.k > 0) d.flagged++;
@@ -311,32 +380,112 @@ export class ExamLive implements OnInit {
   attention = computed(() => {
     const b = this.board(); if (!b) return [];
     const pid = this.paperId(), did = this.deptId();
-    return b.attention.filter(c => this.visible(b.papers[c.p]?.phase ?? 'LIVE') && (!pid || b.papers[c.p]?.id === pid) && (!did || b.depts[c.d]?.id === did)).slice(0, 15);
+    return b.attention.filter(c => this.visible(b.papers[c.p]?.phase ?? 'LIVE') && (!pid || b.papers[c.p]?.id === pid) && (!did || b.depts[c.d]?.id === did) && this.matchYear(c) && this.matchProg(c)).slice(0, 15);
   });
   feed = computed<BoardEvent[]>(() => {
     const b = this.board(); const pid = this.paperId();
     const phase = new Map((b?.papers ?? []).map(p => [p.id, p.phase]));
-    return (b?.feed ?? []).filter(f => this.visible(phase.get(f.paperId) ?? 'LIVE') && (!pid || f.paperId === pid)).slice(0, 25);
+    // an event belongs to a student; the year and programme of that student decide whether it is shown
+    const byAttempt = this.filtering() ? new Map((this.cellBoard()?.cells ?? []).filter(c => c.a).map(c => [c.a as string, c])) : null;
+    return (b?.feed ?? []).filter(f => this.visible(phase.get(f.paperId) ?? 'LIVE') && (!pid || f.paperId === pid)
+      && (!byAttempt || (() => { const c = byAttempt.get(f.attemptId); return !c || (this.matchYear(c) && this.matchProg(c)); })())).slice(0, 25);
   });
+
+  // ---------------------------------------------------------------- year of study and programme
+  private filtering = computed(() => this.year() !== 'ALL' || this.prog() !== null);
+  matchYear(c: BoardCell): boolean {
+    const y = this.year();
+    return y === 'ALL' || (y === 'FINAL' ? c.f : y === 'OUT' ? c.y === 0 : c.y === y);
+  }
+  matchProg(c: BoardCell): boolean { const g = this.prog(); return g === null || c.g === g; }
+
+  private static ordinal(n: number): string { const t = n % 100; return `${n}${t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'} year`; }
+
+  /** The years that exist among the students on the board (the finished papers step aside like everywhere else), each with how many and who they are. */
+  yearChips = computed(() => {
+    const cb = this.cellBoard(); if (!cb?.cells) return [] as { key: YearFilter; label: string; count: number; title: string }[];
+    const progs = cb.programmes;
+    const groups = new Map<YearFilter, { n: number; who: Set<string> }>();
+    const add = (k: YearFilter, c: BoardCell) => { const g = groups.get(k) ?? { n: 0, who: new Set<string>() }; g.n++; g.who.add(`${progs[c.g] ?? ''} ${c.b}`.trim()); groups.set(k, g); };
+    for (const c of cb.cells) {
+      if (!this.visible(cb.papers[c.p]?.phase ?? 'LIVE') || !this.matchProg(c)) continue;
+      add(c.y === 0 ? 'OUT' : c.y, c);
+      if (c.f) add('FINAL', c);
+    }
+    const nums = [...groups.keys()].filter((k): k is number => typeof k === 'number').sort((a, b) => a - b);
+    const keys: YearFilter[] = [...nums, ...(groups.has('FINAL') ? ['FINAL' as YearFilter] : []), ...(groups.has('OUT') ? ['OUT' as YearFilter] : [])];
+    const sorted = (g: { who: Set<string> }) => [...g.who].sort().join(', ');
+    return keys.map(k => { const g = groups.get(k)!; return { key: k, count: g.n, title: sorted(g), label: k === 'FINAL' ? 'Final year' : k === 'OUT' ? 'Passed out' : k === 'ALL' ? 'All years' : ExamLive.ordinal(k) }; });
+  });
+
+  /** The Years chart: the same rows as the Departments chart, one per year of study, counted under the other filters. */
+  yearsView = computed<BoardDept[]>(() => {
+    const cb = this.cellBoard(); if (!cb?.cells) return [];
+    const pid = this.paperId(), did = this.deptId();
+    const rows = new Map<number, BoardDept>();
+    for (const c of cb.cells) {
+      if (!this.visible(cb.papers[c.p]?.phase ?? 'LIVE') || (pid && cb.papers[c.p]?.id !== pid) || (did && cb.depts[c.d]?.id !== did) || !this.matchProg(c)) continue;
+      let r = rows.get(c.y);
+      if (!r) { r = { id: 'y' + c.y, code: c.y === 0 ? 'Passed out' : ExamLive.ordinal(c.y), name: c.y === 0 ? 'Passed out' : ExamLive.ordinal(c.y), total: 0, notStarted: 0, writing: 0, idle: 0, submitted: 0, flagged: 0 }; rows.set(c.y, r); }
+      r.total++;
+      if (c.s === 'N') r.notStarted++; else if (c.s === 'S') r.submitted++; else if (c.s === 'I') r.idle++; else r.writing++;
+      if (c.k > 0) r.flagged++;
+    }
+    return [...rows.entries()].sort((a, b) => (a[0] === 0 ? 99 : a[0]) - (b[0] === 0 ? 99 : b[0])).map(e => e[1]);
+  });
+  yearSelected = computed(() => { const y = this.year(); if (typeof y !== 'number' && y !== 'OUT') return null; const want = y === 'OUT' ? 'y0' : 'y' + y; const i = this.yearsView().findIndex(r => r.id === want); return i < 0 ? null : i; });
+  pickYear(i: number): void { const r = this.yearsView()[i]; if (!r) return; const k: YearFilter = r.id === 'y0' ? 'OUT' : +r.id.slice(1); this.setYear(this.year() === k ? 'ALL' : k); }
+
+  setYear(y: YearFilter): void { this.year.set(y); this.paper.set(null); this.page.set(0); }
+  setProg(g: number | null): void { this.prog.set(g); this.paper.set(null); this.page.set(0); }
+
+  /** A paper chip is shown only if some student of the paper is left under the filters (a year chosen leaves that year's papers). */
+  private papersLeft = computed(() => {
+    const cb = this.cellBoard(); const did = this.deptId();
+    if (!cb?.cells || (!this.filtering() && !did)) return null;
+    const set = new Set<number>();
+    for (const c of cb.cells) if ((!did || cb.depts[c.d]?.id === did) && this.matchYear(c) && this.matchProg(c)) set.add(c.p);
+    return set;
+  });
+  paperShown(i: number): boolean { const s = this.papersLeft(); return !s || s.has(i); }
 
   ngOnInit(): void {
     this.load(true);
     const clock = setInterval(() => this.tick.set(Date.now()), 1000);
-    const poll = setInterval(() => { if (!this.paused() && !this.denied() && document.visibilityState === 'visible') this.load(++this.ticks % 2 === 0); }, TICK_MS);
-    const visible = () => { if (document.visibilityState === 'visible' && !this.paused() && !this.denied()) this.load(true); };
-    const fs = () => this.full.set(!!document.fullscreenElement && document.fullscreenElement === this.root()?.nativeElement);
+    const poll = setInterval(() => { if (!this.paused() && !this.denied() && !this.history() && document.visibilityState === 'visible') this.load(++this.ticks % 2 === 0); }, TICK_MS);
+    const visible = () => { if (document.visibilityState === 'visible' && !this.paused() && !this.denied() && !this.history()) this.load(true); };
+    const fs = () => { this.full.set(!!document.fullscreenElement && document.fullscreenElement === this.root()?.nativeElement); if (!this.full()) this.fullTheme.set(null); };
     document.addEventListener('visibilitychange', visible);
     document.addEventListener('fullscreenchange', fs);
     this.destroyRef.onDestroy(() => { clearInterval(clock); clearInterval(poll); document.removeEventListener('visibilitychange', visible); document.removeEventListener('fullscreenchange', fs); });
   }
+
+  /** Switch what the board shows: 'live', 'all' or a paper id. The filters of the old view are dropped, because paper and department indexes differ. */
+  setScope(scope: string): void {
+    this.history.set(false);
+    this.openScope(scope);
+  }
+  private openScope(scope: string): void {
+    this.scope.set(scope); this.paper.set(null); this.dept.set(null); this.page.set(0);
+    this.board.set(null); this.cellBoard.set(null); this.seenHigh = null;
+    this.load(true);
+  }
+  openHistory(): void {
+    this.history.set(true); this.board.set(null); this.cellBoard.set(null); this.scope.set('live');
+    this.svc.livePapers().subscribe({ next: l => this.past.set(l), error: () => this.past.set([]) });
+    this.svc.board(false, 'all').subscribe({ next: b => { if (this.history() && !this.board() && this.scope() === 'live') this.board.set({ ...b, papers: [], slots: [], cells: null, attention: [] }); }, error: () => {} }); // keeps the strip on screen until a paper is picked
+  }
+  pickPast(id: string): void { if (id) this.openScope(id); }
 
   load(withCells: boolean): void {
     if (withCells) this.loading.set(true);
     const cb = this.cellBoard();
     // a new paper appeared since the last cells: fetch them now, so indexes match
     const need = withCells || !cb;
-    this.svc.board(need).subscribe({
+    const asked = this.scope();
+    this.svc.board(need, asked).subscribe({
       next: b => {
+        if (asked !== this.scope()) return; // the head switched view while this answer was on its way
         this.skew = new Date(b.serverNow).getTime() - Date.now();
         if (b.cells) this.cellBoard.set(b);
         else if (cb && (cb.papers.length !== b.papers.length || cb.depts.length !== b.depts.length)) { this.load(true); }
@@ -375,9 +524,9 @@ export class ExamLive implements OnInit {
     if (on) { try { if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission(); } catch { /* not supported */ } this.beep(); }
   }
 
-  setTheme(t: ThemeMode): void { this.themeMode.set(t); store.set('pm-live-theme', t); }
+  toggleFullTheme(): void { this.fullTheme.set(this.isDark() ? 'light' : 'dark'); }
   togglePause(): void { this.paused.set(!this.paused()); if (!this.paused()) this.load(true); }
-  clearFilters(): void { this.paper.set(null); this.dept.set(null); this.status.set('ALL'); this.q.set(''); this.page.set(0); }
+  clearFilters(): void { this.paper.set(null); this.dept.set(null); this.year.set('ALL'); this.prog.set(null); this.status.set('ALL'); this.q.set(''); this.page.set(0); }
 
   async toggleFull(): Promise<void> {
     const el = this.root()?.nativeElement;

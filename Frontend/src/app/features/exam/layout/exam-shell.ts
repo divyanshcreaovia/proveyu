@@ -29,10 +29,14 @@ interface NavItem { label: string; icon: string; route: string; show?: (m: ExamM
 const NAV: { section: string; items: NavItem[] }[] = [
   { section: 'Overview', items: [
     { label: 'Home', icon: 'bi-house-door', route: '/exam/home', help: 'What is left to set up, with a button for each step, and what each role can do.', who: 'Everyone' },
+    { label: 'Messages', icon: 'bi-chat-left-text', route: '/exam/messages', help: 'Write to the examination team, read what they write, ask for help, and see automatic alerts. The head and coordinators can write to anyone; everybody else can write to the head and coordinators.', who: 'Everyone' },
+    { label: 'My duty', icon: 'bi-person-workspace', route: '/exam/duty', show: m => (m.dutyCount ?? 0) > 0, help: 'The lab and the shift you are on duty in, the roll of the lab to call, and the buttons to ask the head for help.', who: 'The person on duty' },
   ] },
   { section: 'Exams', items: [
+    { label: 'Invigilators', icon: 'bi-person-lines-fill', route: '/exam/duties', show: m => m.permissions.runExams || m.role === 'DEAN',
+      help: 'Who is on duty in which lab, shift by shift: one to four people a lab, and "same for another shift" to repeat a shift. They are told and find the roll under My duty.', who: 'Head and coordinator' },
     { label: 'Live proctoring', icon: 'bi-broadcast', route: '/exam/live', show: m => m.role !== 'TEACHER',
-      help: 'Every paper on now and every student writing it, refreshed by itself: who is writing, idle or done, who left the test or was flagged by the camera, with the proctoring log and screenshots. Full screen for the exam control room.',
+      help: 'Every paper on now and every student writing it, refreshed by itself: who is writing, idle or done, who left the test or was flagged by the camera, with the proctoring log and screenshots. Filter by paper, department, year of study (1st year, final year, passed out) and programme. Full screen for the exam control room.',
       who: 'Head, coordinator and dean see every department; an HOD sees their own' },
     { label: 'Exam rounds', icon: 'bi-calendar-check', route: '/exam/cycles',
       help: 'Plan a round (Sessional 1, End semester...): add a paper per subject with its date, time, students and proctoring; teachers upload the questions; approve and publish. On the exam day and after: extra time, marking, lock the marks, release the results.',
@@ -48,7 +52,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       help: 'The sections (classes) of each department and batch, for example CSE 2027 Section A. Create, rename or delete them, choose each class teacher, and open Electives to register the students of a class for an elective subject.',
       who: 'Head and coordinator create and choose class teachers; a class teacher registers electives' },
     { label: 'Students', icon: 'bi-people', route: '/exam/students',
-      help: 'Every student of the college (added by the placement cell). Put them in a section and semester: tick them, tick all that match, or paste roll numbers.',
+      help: 'Every student of the college (added by the placement cell). Put them in a section and semester: tick them, tick all that match, or paste roll numbers. The year of study (1st year, final year) is worked out from the batch and the course length; set the length for a student whose degree does not say it (lateral entry), and the month the academic year starts in.',
       who: 'Head and coordinator' },
     { label: 'Subjects', icon: 'bi-book', route: '/exam/subjects',
       help: 'The subjects with their teachers. A subject marked elective goes only to the students registered for it.',
@@ -83,6 +87,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
           @for (i of g.items; track i.route) {
             <a [routerLink]="i.route" routerLinkActive="pm-shell-active" class="pm-shell-link" (click)="mobileOpen.set(false)" [attr.title]="collapsed() ? i.label : null">
               <i class="bi {{ i.icon }}" aria-hidden="true"></i>@if (!collapsed()) { <span class="flex-grow-1">{{ i.label }}</span> }
+              @if (i.route === '/exam/messages' && exam.unreadCount() > 0) { <span class="badge rounded-pill text-bg-danger" aria-label="unread messages">{{ exam.unreadCount() }}</span> }
             </a>
           }
         }
@@ -239,6 +244,7 @@ export class ExamShell implements OnInit {
   theme = inject(ThemeService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
   collapsed = signal(false);
   mobileOpen = signal(false);
   /** Help & support popup. */
@@ -271,6 +277,9 @@ export class ExamShell implements OnInit {
 
   ngOnInit(): void {
     this.updateTitle();
+    this.exam.refreshUnread();
+    const poll = setInterval(() => this.exam.refreshUnread(), 60000);
+    this.destroyRef.onDestroy(() => clearInterval(poll));
     this.exam.loadMe().subscribe({ error: (e: AppError) => this.failed.set(e.message || 'Your examination access could not be loaded.') });
   }
 

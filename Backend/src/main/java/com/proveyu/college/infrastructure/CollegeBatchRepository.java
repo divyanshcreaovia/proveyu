@@ -20,5 +20,6 @@ import static com.proveyu.college.domain.CollegeEnums.*;
 public interface CollegeBatchRepository extends JpaRepository<CollegeBatch, UUID>, JpaSpecificationExecutor<CollegeBatch> {
     Optional<CollegeBatch> findByIdAndCollegeId(UUID id, UUID collegeId);
     List<CollegeBatch> findAllByCollegeIdOrderByGradYearDesc(UUID collegeId);
+    Optional<CollegeBatch> findByCollegeIdAndGradYear(UUID collegeId, Integer gradYear);
     boolean existsByCollegeIdAndGradYear(UUID collegeId, Integer gradYear);
 }

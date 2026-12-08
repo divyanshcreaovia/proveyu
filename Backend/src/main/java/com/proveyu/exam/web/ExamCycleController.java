@@ -29,6 +29,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ExamCycleController {
     private final ExamCycleService service;
+    private final com.proveyu.exam.application.ExamHallTicketService hallTickets;
+    private final com.proveyu.exam.application.ExamResultSheetService resultSheets;
     private final com.proveyu.exam.application.ExamPaperService papers;
     private final com.proveyu.exam.application.ExamLiveService liveBoard;
 
@@ -40,6 +42,23 @@ public class ExamCycleController {
     @PostMapping("/cycles")
     public ResponseEntity<ApiResponse<CycleRow>> create(ExamContext ctx, @Valid @RequestBody CycleRequest r) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(service.createCycle(ctx, r), "Exam round created"));
+    }
+
+    /** Published rounds that have students missing (joined after publishing): the home page banner. */
+    @GetMapping("/cycles/late")
+    public ApiResponse<List<LateView>> lateAll(ExamContext ctx) {
+        return ApiResponse.success(service.lateAll(ctx), "OK");
+    }
+
+    @GetMapping("/cycles/{id}/late")
+    public ApiResponse<LateView> late(ExamContext ctx, @PathVariable UUID id) {
+        return ApiResponse.success(service.late(ctx, id), "OK");
+    }
+
+    @PostMapping("/cycles/{id}/late/add")
+    public ApiResponse<LateAdded> addLate(ExamContext ctx, @PathVariable UUID id) {
+        LateAdded a = service.addLate(ctx, id);
+        return ApiResponse.success(a, a.students() == 0 ? "Nobody was missing" : a.students() + " student" + (a.students() == 1 ? "" : "s") + " added");
     }
 
     @GetMapping("/cycles/{id}")
@@ -117,14 +136,26 @@ public class ExamCycleController {
     // ------------------------------------------------------------------ exam day: monitor, marks, results
     /** Control-room board: counts, charts, attention list and (cells=true) one small cell per student. Head, coordinator, dean; an HOD sees the own department. */
     @GetMapping("/live/board")
-    public ApiResponse<com.proveyu.exam.application.ExamLiveService.Board> liveBoard(ExamContext ctx, @RequestParam(defaultValue = "true") boolean cells) {
+    public ApiResponse<com.proveyu.exam.application.ExamLiveService.Board> liveBoard(ExamContext ctx, @RequestParam(defaultValue = "true") boolean cells, @RequestParam(required = false) String scope) {
         ctx.require(com.proveyu.exam.application.ExamLiveService.allowed(ctx), "The live view is for the examination head, coordinator, dean and HOD");
-        return ApiResponse.success(liveBoard.board(ctx, cells), "OK");
+        return ApiResponse.success(liveBoard.board(ctx, cells, scope), "OK");
+    }
+
+    /** Papers that have started, newest first: to open the record of an exam that is over (live/board?scope={paperId}). */
+    @GetMapping("/live/papers")
+    public ApiResponse<java.util.List<com.proveyu.exam.application.ExamLiveService.Slot>> livePapers(ExamContext ctx) {
+        ctx.require(com.proveyu.exam.application.ExamLiveService.allowed(ctx), "The live view is for the examination head, coordinator, dean and HOD");
+        return ApiResponse.success(liveBoard.past(ctx), "OK");
     }
 
     @GetMapping("/papers/{id}/monitor")
     public ApiResponse<PrepModel.ExamMonitor> monitor(ExamContext ctx, @PathVariable UUID id) {
         return ApiResponse.success(papers.monitor(ctx, id), "OK");
+    }
+
+    @PostMapping("/papers/{id}/attempts/{attemptId}/reopen")
+    public ApiResponse<PrepModel.MonitorRow> reopen(ExamContext ctx, @PathVariable UUID id, @PathVariable UUID attemptId, @Valid @RequestBody ExtendRequest r) {
+        return ApiResponse.success(papers.reopen(ctx, id, attemptId, r.minutes()), "Attempt opened again with " + r.minutes() + " minutes");
     }
 
     @PostMapping("/papers/{id}/attempts/{attemptId}/extend")
@@ -157,6 +188,31 @@ public class ExamCycleController {
     @PostMapping("/papers/{id}/lock")
     public ApiResponse<PaperResultRow> lock(ExamContext ctx, @PathVariable UUID id) {
         return ApiResponse.success(papers.lock(ctx, id), "Marks locked");
+    }
+
+    /** The hall tickets of a published round as one PDF, a page per student. Narrow it with department, section or student. tz = the browser's time zone. */
+    @GetMapping(value = "/cycles/{id}/hall-tickets", produces = "application/pdf")
+    public ResponseEntity<byte[]> hallTickets(ExamContext ctx, @PathVariable UUID id, @RequestParam(required = false) UUID branchId, @RequestParam(required = false) UUID sectionId,
+                                              @RequestParam(required = false) UUID studentId, @RequestParam(required = false) String tz) {
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"hall-tickets.pdf\"").contentType(MediaType.APPLICATION_PDF)
+                .body(hallTickets.forRound(ctx, id, branchId, sectionId, studentId, tz));
+    }
+
+    /** The whole result of the round as one sheet: format=xlsx (default) or pdf. */
+    @GetMapping("/cycles/{id}/result-sheet")
+    public ResponseEntity<byte[]> resultSheet(ExamContext ctx, @PathVariable UUID id, @RequestParam(required = false) UUID branchId, @RequestParam(defaultValue = "xlsx") String format) {
+        boolean pdf = "pdf".equalsIgnoreCase(format);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"result-sheet." + (pdf ? "pdf" : "xlsx") + "\"")
+                .contentType(pdf ? MediaType.APPLICATION_PDF : MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(pdf ? resultSheets.pdf(ctx, id, branchId) : resultSheets.excel(ctx, id, branchId));
+    }
+
+    /** Locks every paper of the round that is ready; the others come back with the reason. */
+    @PostMapping("/cycles/{id}/lock-all")
+    public ApiResponse<List<LockOutcome>> lockAll(ExamContext ctx, @PathVariable UUID id) {
+        List<LockOutcome> out = papers.lockAll(ctx, id);
+        long n = out.stream().filter(LockOutcome::locked).count();
+        return ApiResponse.success(out, n == 0 ? "Nothing was locked" : n + " paper" + (n == 1 ? "" : "s") + " locked");
     }
 
     @PostMapping("/papers/{id}/unlock")

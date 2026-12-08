@@ -81,16 +81,17 @@ public class ProctorService {
         List<PrepProctorEvent> past = events.findAllByAttemptIdOrderBySeqAsc(attemptId).stream()
                 .filter(x -> !x.getKind().isAi()).toList();
         PrepProctorEvent lastSwitch = past.isEmpty() ? null : past.get(past.size() - 1);
-        if (a.getSubmittedAt() != null) return status(a, past.size(), true, lastSwitch, false);
+        int base = Math.min(a.getSwitchBase(), past.size());
+        if (a.getSubmittedAt() != null) return status(a, past.size() - base, true, lastSwitch, false);
         Instant now = Instant.now();
         if (now.isAfter(a.getDeadlineAt())) { // time is up anyway: submit normally, this is not a switch
             prep.autoSubmit(a, null);
-            return status(a, past.size(), true, lastSwitch, false);
+            return status(a, past.size() - base, true, lastSwitch, false);
         }
         if (lastSwitch != null && Duration.between(lastSwitch.getOccurredAt(), now).compareTo(SAME_SWITCH) < 0) {
-            return status(a, past.size(), false, lastSwitch, false); // the same switch reported twice
+            return status(a, past.size() - base, false, lastSwitch, false); // the same switch reported twice
         }
-        int switches = past.size() + 1;
+        int switches = past.size() - base + 1;
         PrepProctorEvent e = PrepProctorEvent.builder().id(UUID.randomUUID()).attemptId(attemptId).userId(userId).kind(kind)
                 .seq(events.maxSeq(attemptId) + 1).occurredAt(now).clientAt(trusted(clientAt, now)).build();
         if (screenshot != null && screenshot.length > 0) e.setScreenshotPath(screenshots.save(attemptId, e.getId(), screenshot));

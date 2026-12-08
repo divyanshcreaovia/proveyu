@@ -37,7 +37,7 @@
  [
   "export dashboard as pdf",
   true,
-  "1529 bytes"
+  "1531 bytes"
  ],
  [
   "NIRF/NAAC page as pdf",
@@ -47,7 +47,7 @@
  [
   "export dashboard as pptx",
   true,
-  "32646 bytes"
+  "32645 bytes"
  ],
  [
   "NIRF/NAAC page as pptx",
@@ -62,22 +62,22 @@
  [
   "what changed in 30 days",
   true,
-  "{\"days\": 30, \"from\": \"2026-11-04\", \"to\": \"2026-12-03\", \"previousFrom\": \"2026-10-05\", \"previousTo\": \"2026-11-03\", \"changes\": [{\"key\": \"new_placements\","
+  "{\"days\": 30, \"from\": \"2026-11-08\", \"to\": \"2026-12-07\", \"previousFrom\": \"2026-10-09\", \"previousTo\": \"2026-11-07\", \"changes\": [{\"key\": \"new_placements\","
  ],
  [
   "placement forecast for batch 2027",
   true,
-  "{\"batch\": 2027, \"asOf\": \"2026-12-03\", \"until\": \"2026-12-31\", \"eligible\": 40, \"placed\": 1, \"placedPercent\": 2.5, \"recent30\": 1, \"recent60\": 0, \"recent9"
+  "{\"batch\": 2027, \"asOf\": \"2026-12-07\", \"until\": \"2026-12-31\", \"eligible\": 40, \"placed\": 1, \"placedPercent\": 2.5, \"recent30\": 1, \"recent60\": 0, \"recent9"
  ],
  [
   "forecast for a batch not on record does not fail",
   true,
-  "{\"success\": true, \"message\": \"OK\", \"data\": {\"batch\": 2019, \"asOf\": \"2026-12-03\", \"until\": \"2026-12-31\", \"eligible\": 0, \"placed\": 0, \"placedPercent\": 0"
+  "{\"success\": true, \"message\": \"OK\", \"data\": {\"batch\": 2019, \"asOf\": \"2026-12-07\", \"until\": \"2026-12-31\", \"eligible\": 0, \"placed\": 0, \"placedPercent\": 0"
  ],
  [
   "save a dashboard",
   true,
-  "1cc885ff-ab75-441e-9723-c4e1d28b7976"
+  "4228dbfd-e898-495d-a908-34b83223a5d0"
  ],
  [
   "list saved dashboards",
@@ -87,7 +87,7 @@
  [
   "pin it",
   true,
-  "{'success': True, 'message': 'Pinned', 'timestamp': '2026-12-03T09:51:42.064013036Z'}"
+  "{'success': True, 'message': 'Pinned', 'timestamp': '2026-12-07T11:53:25.840234840Z'}"
  ],
  [
   "open it",
@@ -102,7 +102,7 @@
  [
   "create a share link",
   true,
-  "/cxo/share/Vxp24HQ2LnqNSBks1BYHX3rONLp2J9aqGiSeTV-eKbY"
+  "/cxo/share/4zSkBtkzgJgCkXN5evKuj0YZ-FSH2FKTwBSTr3qUWGw"
  ],
  [
   "open the share link without login",
@@ -117,7 +117,7 @@
  [
   "revoke the link",
   true,
-  "{'success': True, 'message': 'Link revoked', 'timestamp': '2026-12-03T09:51:42.124412898Z'}"
+  "{'success': True, 'message': 'Link revoked', 'timestamp': '2026-12-07T11:53:25.919815867Z'}"
  ],
  [
   "a revoked link no longer opens",
@@ -127,7 +127,7 @@
  [
   "delete it",
   true,
-  "{'success': True, 'message': 'Dashboard deleted', 'timestamp': '2026-12-03T09:51:42.136258146Z'}"
+  "{'success': True, 'message': 'Dashboard deleted', 'timestamp': '2026-12-07T11:53:25.936988486Z'}"
  ],
  [
   "deleted dashboard is gone",
@@ -142,7 +142,7 @@
  [
   "unknown metric key is ignored, no SQL from the client",
   true,
-  "200 {\"success\": true, \"message\": \"OK\", \"data\": [], \"timestamp\": \"2026-12-03T09:51:42.148780262Z\"}"
+  "200 {\"success\": true, \"message\": \"OK\", \"data\": [], \"timestamp\": \"2026-12-07T11:53:25.952366212Z\"}"
  ],
  [
   "filter value with SQL in it counts nothing (bound parameter)",
@@ -152,7 +152,7 @@
  [
   "a branch the college does not have is not used",
   true,
-  "{\"success\": true, \"message\": \"OK\", \"data\": [], \"timestamp\": \"2026-12-03T09:51:42.161188515Z\"}"
+  "{\"success\": true, \"message\": \"OK\", \"data\": [], \"timestamp\": \"2026-12-07T11:53:25.969509907Z\"}"
  ],
  [
   "platform admin cannot open the CXO portal",

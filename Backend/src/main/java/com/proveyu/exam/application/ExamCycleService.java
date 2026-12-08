@@ -304,6 +304,72 @@ public class ExamCycleService {
         return count("select count(*) from campus_exam_paper_students where paper_id = ?", paperId.toString());
     }
 
+    // ------------------------------------------------------------------ students who came after publishing
+    /** Who is missing from a published round: the students its rules reach today who were not in the list taken when it was published. */
+    @Transactional(readOnly = true)
+    public LateView late(ExamContext ctx, UUID cycleId) {
+        CycleRow c = ownCycle(ctx, cycleId);
+        return lateOf(c, lateByPaper(ctx, c));
+    }
+
+    /** Every published round of the college that has students missing (for the home page). Only the people who run exams see it. */
+    @Transactional(readOnly = true)
+    public List<LateView> lateAll(ExamContext ctx) {
+        if (!ctx.role().canRunExams()) return List.of();
+        List<LateView> out = new ArrayList<>();
+        for (UUID id : jdbc.query("select id from campus_exam_cycles where college_id = ? and status = 'PUBLISHED' order by published_at desc limit 20", (rs, i) -> UUID.fromString(rs.getString(1)), ctx.collegeId().toString())) {
+            CycleRow c = ownCycle(ctx, id);
+            LateView v = lateOf(c, lateByPaper(ctx, c));
+            if (v.students() > 0) out.add(v);
+        }
+        return out;
+    }
+
+    /** Gives the missing students the papers that have not ended yet. Each is told once. Nothing is taken from anyone. */
+    @Transactional
+    public LateAdded addLate(ExamContext ctx, UUID cycleId) {
+        ctx.require(ctx.role().canRunExams(), "Only the examination head or coordinator can add students to a published round");
+        CycleRow c = ownCycle(ctx, cycleId);
+        Map<PaperRow, Set<UUID>> missing = lateByPaper(ctx, c);
+        Map<UUID, Integer> perStudent = new LinkedHashMap<>();
+        int papers = 0;
+        for (Map.Entry<PaperRow, Set<UUID>> e : missing.entrySet()) {
+            int added = 0;
+            for (UUID st : e.getValue()) {
+                added += jdbc.update("insert ignore into campus_exam_paper_students (paper_id, student_id) values (?, ?)", e.getKey().id.toString(), st.toString());
+                perStudent.merge(st, 1, Integer::sum);
+            }
+            if (added > 0) papers++;
+        }
+        if (perStudent.isEmpty()) return new LateAdded(0, 0);
+        notifyStudents(perStudent.keySet(), perStudent, "EXAM_SCHEDULE", n -> c.name() + ": " + (n == 1 ? "1 exam was" : n + " exams were") + " added to your time-table. Open Examinations to see it.");
+        audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "EXAM_LATE_STUDENTS_ADDED", "EXAM_CYCLE", cycleId,
+                "Added " + perStudent.size() + " late student" + (perStudent.size() == 1 ? "" : "s") + " to " + papers + " paper" + (papers == 1 ? "" : "s") + " of \"" + c.name() + "\"", null);
+        return new LateAdded(perStudent.size(), papers);
+    }
+
+    private Map<PaperRow, Set<UUID>> lateByPaper(ExamContext ctx, CycleRow c) {
+        Map<PaperRow, Set<UUID>> out = new LinkedHashMap<>();
+        if (!"PUBLISHED".equals(c.status())) return out;
+        Instant now = Instant.now();
+        for (PaperRow p : paperRows(c.id())) {
+            if (!p.endsAt.isAfter(now)) continue;
+            Set<UUID> given = new HashSet<>();
+            jdbc.query("select student_id from campus_exam_paper_students where paper_id = ?", rs -> { given.add(UUID.fromString(rs.getString(1))); }, p.id.toString());
+            Set<UUID> now2 = resolveStudents(ctx.collegeId(), p.id);
+            now2.removeAll(given);
+            if (!now2.isEmpty()) out.put(p, now2);
+        }
+        return out;
+    }
+
+    private LateView lateOf(CycleRow c, Map<PaperRow, Set<UUID>> m) {
+        Set<UUID> all = new HashSet<>();
+        List<LatePaper> papers = new ArrayList<>();
+        m.forEach((p, set) -> { all.addAll(set); papers.add(new LatePaper(p.id, subjectCode(p.subjectId), set.size())); });
+        return new LateView(c.id(), c.name(), all.size(), papers);
+    }
+
     // ------------------------------------------------------------------ internals
     private PublishCheck evaluate(ExamContext ctx, UUID cycleId, Map<UUID, Set<UUID>> audienceOut) {
         List<String> blockers = new ArrayList<>();

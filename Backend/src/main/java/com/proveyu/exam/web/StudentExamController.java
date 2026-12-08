@@ -25,10 +25,18 @@ import java.util.UUID;
 public class StudentExamController {
     private final StudentExamService service;
     private final ExamNoticeService notices;
+    private final com.proveyu.exam.application.ExamHallTicketService hallTickets;
 
     @GetMapping("/exams")
     public ApiResponse<List<StudentExam>> list(Authentication auth) {
         return ApiResponse.success(service.list(UUID.fromString(auth.getName())), "OK");
+    }
+
+    /** The student's own hall ticket for one published exam round (the seat appears once the examination team has told the seats). */
+    @GetMapping(value = "/exams/hall-ticket", produces = "application/pdf")
+    public ResponseEntity<byte[]> hallTicket(Authentication auth, @RequestParam UUID cycleId, @RequestParam(required = false) String tz) {
+        return ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"hall-ticket.pdf\"").contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .body(hallTickets.forStudent(UUID.fromString(auth.getName()), cycleId, tz));
     }
 
     @GetMapping("/exam-notices")

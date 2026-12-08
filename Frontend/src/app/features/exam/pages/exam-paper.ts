@@ -75,6 +75,8 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
                 <td class="text-end text-nowrap">
                   @if (canRun() && r.status === 'NOT_STARTED' && !closed()) { <button class="btn btn-sm btn-outline-danger me-1" (click)="removeStudent(r)" [attr.aria-label]="'Take ' + r.studentName + ' off this paper'">Remove</button> }
                   @if (canRun() && r.attemptId && (r.status === 'IN_PROGRESS' || r.status === 'TIME_UP')) { <button class="btn btn-sm btn-outline-primary me-1" (click)="openExtend(r)">Extra time</button> }
+                  @if (canRun() && r.attemptId && r.status === 'SUBMITTED' && !locked()) { <button class="btn btn-sm btn-outline-primary me-1" data-reopen (click)="openReopen(r)" title="Let the student continue, with their answers kept">Open again</button> }
+                  @if (canRun() && r.status !== 'SUBMITTED' && !closed()) { <button class="btn btn-sm btn-outline-secondary me-1" data-check (click)="openCheck(r)" title="Ask the invigilator of the lab to look at this student"><i class="bi bi-person-exclamation"></i> Check</button> }
                   @if (r.status === 'SUBMITTED') { <button class="btn btn-sm me-1" [class.btn-warning]="canMark() && r.reviewStatus === 'PENDING'" [class.btn-outline-secondary]="!canMark() || r.reviewStatus !== 'PENDING'" (click)="openReview(r)">{{ canMark() && r.reviewStatus === 'PENDING' ? 'Mark' : 'Answers' }}</button> }
                   @if (r.attemptId && (r.tabSwitches > 0 || r.aiWarnings > 0)) { <button class="btn btn-sm btn-outline-secondary" (click)="openLog(r)" aria-label="Proctoring log"><i class="bi bi-shield-exclamation"></i></button> }
                 </td>
@@ -87,10 +89,16 @@ type Filter = 'ALL' | 'WRITING' | 'SUBMITTED' | 'NOT_STARTED' | 'TO_MARK' | 'FLA
       <p class="small text-body-secondary mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>{{ closed() ? 'Students who never started are absent.' : 'This page updates by itself while the exam is on.' }}</p>
     } @else { <div class="text-center py-5"><span class="spinner-border"></span></div> }
 
-    <pm-modal [open]="!!extendFor()" [title]="'Extra time for ' + (extendFor()?.studentName ?? '')" (closed)="extendFor.set(null)">
-      <p class="small text-body-secondary">The student gets the extra minutes on top of their time, also after the exam window.</p>
+    <pm-modal [open]="!!extendFor()" [title]="(reopening() ? 'Open the attempt again for ' : 'Extra time for ') + (extendFor()?.studentName ?? '')" (closed)="extendFor.set(null)">
+      <p class="small text-body-secondary">{{ reopening() ? 'The paper closed too early (the computer crashed, the power went, or it was submitted by mistake). The answers already given are kept and the clock starts again with the minutes you choose.' : 'The student gets the extra minutes on top of their time, also after the exam window.' }}</p>
       <div class="d-flex flex-wrap gap-2">@for (n of [5, 10, 15, 30, 60]; track n) { <button class="btn btn-sm" [class.btn-primary]="minutes() === n" [class.btn-outline-secondary]="minutes() !== n" (click)="minutes.set(n)">{{ n }} min</button> }</div>
-      <div pmFooter><button class="btn btn-outline-secondary btn-sm" (click)="extendFor.set(null)">Cancel</button><button class="btn btn-primary btn-sm" [disabled]="busy()" (click)="extend()">Give {{ minutes() }} minutes</button></div>
+      <div pmFooter><button class="btn btn-outline-secondary btn-sm" (click)="extendFor.set(null)">Cancel</button><button class="btn btn-primary btn-sm" id="ex-go" [disabled]="busy()" (click)="extend()">{{ reopening() ? 'Open again with ' + minutes() + ' minutes' : 'Give ' + minutes() + ' minutes' }}</button></div>
+    </pm-modal>
+
+    <pm-modal [open]="!!checkFor()" [title]="'Ask an invigilator to check ' + (checkFor()?.studentName ?? '')" (closed)="checkFor.set(null)">
+      <p class="small text-body-secondary">Whoever is on duty in this student's lab gets a message with the seat and your note, and can go and look.</p>
+      <textarea id="ck-note" class="form-control form-control-sm" rows="3" maxlength="500" placeholder="For example: camera shows two faces" [ngModel]="checkNote()" (ngModelChange)="checkNote.set($event)"></textarea>
+      <div pmFooter><button class="btn btn-outline-secondary btn-sm" (click)="checkFor.set(null)">Cancel</button><button class="btn btn-primary btn-sm" id="ck-go" [disabled]="busy()" (click)="check()">Send</button></div>
     </pm-modal>
 
     <pm-modal [open]="!!review()" [title]="(review()?.studentName ?? '') + (review()?.rollNumber ? ' · ' + review()?.rollNumber : '')" variant="drawer" (closed)="review.set(null)">
@@ -229,14 +237,29 @@ export class ExamPaper implements OnInit {
   download(): void { this.svc.downloadMarks(this.id(), 'marks-' + (this.mon()?.title ?? 'paper').replace(/[^\w-]+/g, '-')); }
 
   // ---- extra time
-  openExtend(r: MonitorRow): void { this.minutes.set(10); this.extendFor.set(r); }
+  reopening = signal(false);
+  checkFor = signal<MonitorRow | null>(null);
+  checkNote = signal('');
+  openExtend(r: MonitorRow): void { this.reopening.set(false); this.minutes.set(10); this.extendFor.set(r); }
+  openReopen(r: MonitorRow): void { this.reopening.set(true); this.minutes.set(15); this.extendFor.set(r); }
+  openCheck(r: MonitorRow): void { this.checkNote.set(''); this.checkFor.set(r); }
+
+  check(): void {
+    const r = this.checkFor(); if (!r) return;
+    this.busy.set(true);
+    this.svc.askToCheck(this.id(), r.studentId, this.checkNote().trim()).subscribe({
+      next: x => { this.busy.set(false); this.checkFor.set(null); this.toast.success(`${x.recipients} invigilator${x.recipients === 1 ? '' : 's'} asked to check ${r.studentName}`); },
+      error: () => this.busy.set(false),
+    });
+  }
 
   extend(): void {
     const r = this.extendFor();
     if (!r?.attemptId) return;
     this.busy.set(true);
-    this.svc.extend(this.id(), r.attemptId, this.minutes()).subscribe({
-      next: () => { this.busy.set(false); this.extendFor.set(null); this.toast.success(`${this.minutes()} minutes added for ${r.studentName}`); this.refresh(true); },
+    const reopen = this.reopening();
+    (reopen ? this.svc.reopenAttempt(this.id(), r.attemptId, this.minutes()) : this.svc.extend(this.id(), r.attemptId, this.minutes())).subscribe({
+      next: () => { this.busy.set(false); this.extendFor.set(null); this.toast.success(reopen ? `${r.studentName} can continue, with ${this.minutes()} minutes` : `${this.minutes()} minutes added for ${r.studentName}`); this.refresh(true); },
       error: () => this.busy.set(false),
     });
   }

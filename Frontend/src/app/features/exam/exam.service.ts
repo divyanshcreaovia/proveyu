@@ -5,8 +5,9 @@ import { Observable, map, tap } from 'rxjs';
 import { api, ApiResponse } from '../../core/api';
 import { FileService } from '../../core/services/file.service';
 import {
-  AssignRequest, AssignResult, CycleDetail, DepartmentRow, CycleKind, CycleRow, Dept, ExamMe, ExamRole, PageOf, PaperRequest, PaperView, PublishCheck, SectionView, StaffCreated, StaffRow,
-  StudentRow, SubjectRequest, SubjectView, ExamMonitor, MonitorRow, PaperResultRow, ProctorLog, ResultsOutcome, ReviewView, ClassRegistration, ClassRow, RegisteredStudent, LabView, NoticeRow, NoticeScope, SeatingView, AudienceRule, Board,
+  AssignRequest, AssignResult, CopyResult, DutyRow, MsgPerson, MsgRow, MsgTalk, MyDuty, Roll, HomeTodo, LateView, LockOutcome, CycleDetail, DepartmentRow, CycleKind, CycleRow, Dept, ExamMe, ExamRole, PageOf, PaperRequest, PaperView, PublishCheck, SectionView, StaffCreated, StaffRow,
+  StudentRow, SubjectRequest, SubjectView, ExamMonitor, MonitorRow, PaperResultRow, ProctorLog, ResultsOutcome, ReviewView, ClassRegistration, ClassRow, RegisteredStudent, LabView, NoticeRow, NoticeScope, SeatingView, AudienceRule, Board, ExamSettings,
+  StudentSummary, SheetResult, BoardSlot,
 } from './exam.models';
 
 const E = '/api/v1/exam';
@@ -24,6 +25,9 @@ export class ExamService {
   refreshMe(): void { this.loadMe().subscribe({ error: () => undefined }); }
 
   departments(): Observable<Dept[]> { return this.get('/departments'); }
+  /** The month the academic year starts in (the year of study of every student is counted from it). */
+  settings(): Observable<ExamSettings> { return this.get('/settings'); }
+  saveSettings(b: ExamSettings): Observable<ExamSettings> { return this.http.put<ApiResponse<ExamSettings>>(api(`${E}/settings`), b).pipe(map(r => r.data)); }
   /** Departments with their size and what still uses them; add / rename / delete change the placement cell's branches too (one list). */
   departmentRows(): Observable<DepartmentRow[]> { return this.get('/departments/manage'); }
   addDepartment(b: { code: string; name: string }): Observable<DepartmentRow> { return this.http.post<ApiResponse<DepartmentRow>>(api(`${E}/departments`), b).pipe(map(r => r.data)); }
@@ -62,15 +66,32 @@ export class ExamService {
   setTeachers(id: string, memberIds: string[]): Observable<unknown> { return this.http.put(api(`${E}/subjects/${id}/teachers`), { memberIds }); }
 
   // ---- students
-  students(f: { q?: string; branchId?: string | null; batchYear?: number | null; sectionId?: string | null; unassigned?: boolean }, page: number, size: number): Observable<PageOf<StudentRow>> {
+  students(f: { q?: string; branchId?: string | null; batchYear?: number | null; sectionId?: string | null; unassigned?: boolean; year?: string | null; programme?: string | null }, page: number, size: number): Observable<PageOf<StudentRow>> {
     let p = new HttpParams().set('page', page).set('size', size);
     if (f.q) p = p.set('q', f.q);
     if (f.branchId) p = p.set('branchId', f.branchId);
     if (f.batchYear) p = p.set('batchYear', f.batchYear);
     if (f.sectionId) p = p.set('sectionId', f.sectionId);
     if (f.unassigned) p = p.set('unassigned', true);
+    if (f.year) p = p.set('year', f.year);
+    if (f.programme) p = p.set('programme', f.programme);
     return this.http.get<ApiResponse<PageOf<StudentRow>>>(api(`${E}/students`), { params: p }).pipe(map(r => r.data));
   }
+  /** How many students are in each year and programme (same search / department / batch / section filter): the numbers on the chips. */
+  studentSummary(f: { q?: string; branchId?: string | null; batchYear?: number | null; sectionId?: string | null; unassigned?: boolean }): Observable<StudentSummary> {
+    let p = new HttpParams();
+    if (f.q) p = p.set('q', f.q);
+    if (f.branchId) p = p.set('branchId', f.branchId);
+    if (f.batchYear) p = p.set('batchYear', f.batchYear);
+    if (f.sectionId) p = p.set('sectionId', f.sectionId);
+    if (f.unassigned) p = p.set('unassigned', true);
+    return this.http.get<ApiResponse<StudentSummary>>(api(`${E}/students/summary`), { params: p }).pipe(map(r => r.data));
+  }
+  /** Sets the section / semester of many students from a sheet (roll_number, section, semester). dryRun only checks it. */
+  importSections(file: File, dryRun: boolean): Observable<SheetResult> {
+    return this.http.post<ApiResponse<SheetResult>>(api(`${E}/students/sections-import`), FileService.form(file), { params: new HttpParams().set('dryRun', dryRun) }).pipe(map(r => r.data));
+  }
+  sectionsTemplate(): Observable<void> { return this.files.download(`${E}/students/sections-template`, {}, 'sections-template.csv'); }
   assign(b: AssignRequest): Observable<AssignResult> { return this.http.post<ApiResponse<AssignResult>>(api(`${E}/students/assign`), b).pipe(map(r => r.data)); }
 
   // ---- exam rounds and papers
@@ -142,10 +163,12 @@ export class ExamService {
 
   // ---- exam day: monitor, marks, results
   /** Control-room board; cells = false skips the per-student cells (the summary refreshes more often than the map). */
-  board(cells: boolean): Observable<Board> {
+  board(cells: boolean, scope = 'live'): Observable<Board> {
     // silent: the board polls every few seconds and shows its own "connection lost" / "not for your role" message, so no toast per attempt
-    return this.http.get<ApiResponse<Board>>(api(`${E}/live/board?cells=${cells}`), { context: new HttpContext().set(SILENT_ERRORS, true) }).pipe(map(r => r.data));
+    return this.http.get<ApiResponse<Board>>(api(`${E}/live/board?cells=${cells}&scope=${encodeURIComponent(scope)}`), { context: new HttpContext().set(SILENT_ERRORS, true) }).pipe(map(r => r.data));
   }
+  /** Papers that have started, newest first: to open the record of an exam that is over. */
+  livePapers(): Observable<BoardSlot[]> { return this.get('/live/papers'); }
   monitor(paperId: string): Observable<ExamMonitor> { return this.get(`/papers/${paperId}/monitor`); }
   extend(paperId: string, attemptId: string, minutes: number): Observable<MonitorRow> {
     return this.http.post<ApiResponse<MonitorRow>>(api(`${E}/papers/${paperId}/attempts/${attemptId}/extend`), { minutes }).pipe(map(r => r.data));
@@ -164,6 +187,50 @@ export class ExamService {
   release(cycleId: string, paperIds: string[] | null, release: boolean): Observable<ResultsOutcome[]> {
     return this.http.post<ApiResponse<ResultsOutcome[]>>(api(`${E}/cycles/${cycleId}/results`), { paperIds, release }).pipe(map(r => r.data));
   }
+  late(cycleId: string): Observable<LateView> { return this.get(`/cycles/${cycleId}/late`); }
+  lateAll(): Observable<LateView[]> { return this.get('/cycles/late'); }
+  addLate(cycleId: string): Observable<{ students: number; papers: number }> {
+    return this.http.post<ApiResponse<{ students: number; papers: number }>>(api(`${E}/cycles/${cycleId}/late/add`), {}).pipe(map(r => r.data));
+  }
+  lockAll(cycleId: string): Observable<LockOutcome[]> { return this.http.post<ApiResponse<LockOutcome[]>>(api(`${E}/cycles/${cycleId}/lock-all`), {}).pipe(map(r => r.data)); }
+  /** Hall tickets of a round as one PDF (narrow by department / section); the browser saves it. */
+  hallTickets(cycleId: string, f: { branchId?: string; sectionId?: string } = {}): Observable<void> {
+    return this.files.download(`${E}/cycles/${cycleId}/hall-tickets`, { ...f, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, 'hall-tickets.pdf');
+  }
+  // ---- duty, roll call, messages
+  duties(from?: string, to?: string, labId?: string): Observable<DutyRow[]> {
+    let q = new HttpParams(); if (from) q = q.set('from', from); if (to) q = q.set('to', to); if (labId) q = q.set('labId', labId);
+    return this.http.get<ApiResponse<DutyRow[]>>(api(`${E}/duties`), { params: q }).pipe(map(r => r.data));
+  }
+  assignDuty(b: { labId: string; memberIds: string[]; startsAt: string; endsAt: string; note?: string }): Observable<DutyRow[]> { return this.http.post<ApiResponse<DutyRow[]>>(api(`${E}/duties`), b).pipe(map(r => r.data)); }
+  copyDuty(b: { fromStart: string; fromEnd: string; toStart: string; toEnd: string }): Observable<CopyResult> { return this.http.post<ApiResponse<CopyResult>>(api(`${E}/duties/copy`), b).pipe(map(r => r.data)); }
+  removeDuty(id: string): Observable<unknown> { return this.http.delete(api(`${E}/duties/${id}`)); }
+  myDuties(): Observable<MyDuty[]> { return this.get('/duties/mine'); }
+  roll(dutyId: string): Observable<Roll> { return this.get(`/duties/${dutyId}/roll`); }
+  markRoll(dutyId: string, b: { paperId: string; studentId: string; status: 'PRESENT' | 'ABSENT' | 'CLEAR' }): Observable<unknown> { return this.http.post(api(`${E}/duties/${dutyId}/roll`), b); }
+  inbox(box: 'inbox' | 'sent' = 'inbox'): Observable<MsgRow[]> { return this.get(`/messages?box=${box}`); }
+  unread(): Observable<{ unread: number }> { return this.get('/messages/unread'); }
+  /** The number on the Messages menu item. */
+  unreadCount = signal(0);
+  refreshUnread(): void { this.unread().subscribe({ next: r => this.unreadCount.set(r.unread), error: () => undefined }); }
+  markAllRead(): Observable<unknown> { return this.http.post(api(`${E}/messages/read-all`), {}); }
+  people(): Observable<MsgPerson[]> { return this.get('/messages/people'); }
+  talk(threadId: string): Observable<MsgTalk> { return this.get(`/messages/thread/${threadId}`); }
+  sendMessage(b: { mode: string; role?: ExamRole; userIds?: string[]; subject: string; body: string }): Observable<{ id: string; recipients: number }> {
+    return this.http.post<ApiResponse<{ id: string; recipients: number }>>(api(`${E}/messages`), b).pipe(map(r => r.data));
+  }
+  reply(messageId: string, body: string): Observable<{ id: string; recipients: number }> {
+    return this.http.post<ApiResponse<{ id: string; recipients: number }>>(api(`${E}/messages/${messageId}/reply`), { body }).pipe(map(r => r.data));
+  }
+  askHelp(b: { category: string; text: string; labId?: string; paperId?: string; studentId?: string }): Observable<unknown> { return this.http.post(api(`${E}/help`), b); }
+  askToCheck(paperId: string, studentId: string, note: string): Observable<{ recipients: number }> {
+    return this.http.post<ApiResponse<{ recipients: number }>>(api(`${E}/papers/${paperId}/students/${studentId}/check`), { note }).pipe(map(r => r.data));
+  }
+  reopenAttempt(paperId: string, attemptId: string, minutes: number): Observable<MonitorRow> {
+    return this.http.post<ApiResponse<MonitorRow>>(api(`${E}/papers/${paperId}/attempts/${attemptId}/reopen`), { minutes }).pipe(map(r => r.data));
+  }
+  resultSheet(cycleId: string, format: 'xlsx' | 'pdf', branchId?: string): Observable<void> { return this.files.download(`${E}/cycles/${cycleId}/result-sheet`, { format, ...(branchId ? { branchId } : {}) }, `result-sheet.${format}`); }
+  todo(): Observable<HomeTodo> { return this.get(`/home/todo?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`); }
   /** The marks register as a CSV file; the browser saves it. */
   downloadMarks(paperId: string, name: string): void {
     this.http.get(api(`${E}/papers/${paperId}/export`), { responseType: 'blob' }).subscribe(blob => {

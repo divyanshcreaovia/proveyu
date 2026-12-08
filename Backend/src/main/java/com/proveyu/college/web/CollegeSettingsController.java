@@ -1,6 +1,8 @@
 package com.proveyu.college.web;
 
 import com.proveyu.college.application.CollegeFileService;
+import com.proveyu.college.application.ProgrammeService;
+import com.proveyu.college.application.ProgrammeService.*;
 import com.proveyu.college.application.SettingsService;
 import com.proveyu.college.application.dto.SettingsDtos.*;
 import com.proveyu.college.domain.CollegeFile;
@@ -29,6 +31,7 @@ public class CollegeSettingsController {
 
     private final SettingsService settingsService;
     private final CollegeFileService fileService;
+    private final ProgrammeService programmes;
 
     @GetMapping("/profile")
     @PreAuthorize(CollegeAccess.READ)
@@ -104,6 +107,54 @@ public class CollegeSettingsController {
     public ApiResponse<Void> deleteBranch(CollegeContext ctx, @PathVariable UUID id) {
         settingsService.deleteBranch(ctx, id);
         return ApiResponse.success(null, "Branch deleted");
+    }
+
+    // ---------------------------------------------------------------- programmes (degrees and how long each lasts)
+    @GetMapping("/programmes")
+    @PreAuthorize(CollegeAccess.READ)
+    public ApiResponse<List<Programme>> programmes(CollegeContext ctx) {
+        return ApiResponse.success(programmes.list(ctx));
+    }
+
+    /** The student counts by branch, batch and degree: what the breakdown windows on the Settings page add up. */
+    @GetMapping("/students-breakdown")
+    @PreAuthorize(CollegeAccess.READ)
+    public ApiResponse<List<BreakdownRow>> breakdown(CollegeContext ctx) {
+        return ApiResponse.success(programmes.breakdown(ctx));
+    }
+
+    @PostMapping("/programmes")
+    @PreAuthorize(CollegeAccess.ADMIN)
+    public ApiResponse<Programme> addProgramme(CollegeContext ctx, @RequestBody ProgrammeRequest r) {
+        return ApiResponse.success(programmes.add(ctx, r), "Programme added");
+    }
+
+    @PutMapping("/programmes/{id}")
+    @PreAuthorize(CollegeAccess.ADMIN)
+    public ApiResponse<Programme> updateProgramme(CollegeContext ctx, @PathVariable UUID id, @RequestBody ProgrammeRequest r) {
+        return ApiResponse.success(programmes.update(ctx, id, r), "Programme saved");
+    }
+
+    @DeleteMapping("/programmes/{id}")
+    @PreAuthorize(CollegeAccess.ADMIN)
+    public ApiResponse<Void> deleteProgramme(CollegeContext ctx, @PathVariable UUID id) {
+        programmes.delete(ctx, id);
+        return ApiResponse.success(null, "Programme deleted");
+    }
+
+    /** Degrees written on students that no programme covers yet, with the length the rules suggest. */
+    @GetMapping("/programmes/unlisted")
+    @PreAuthorize(CollegeAccess.READ)
+    public ApiResponse<List<UnlistedDegree>> unlistedDegrees(CollegeContext ctx) {
+        return ApiResponse.success(programmes.unlisted(ctx.collegeId()));
+    }
+
+    public record AdoptRequest(List<String> degrees) {}
+
+    @PostMapping("/programmes/adopt")
+    @PreAuthorize(CollegeAccess.ADMIN)
+    public ApiResponse<List<Programme>> adoptDegrees(CollegeContext ctx, @RequestBody AdoptRequest r) {
+        return ApiResponse.success(programmes.adopt(ctx, r.degrees()), "Programmes added");
     }
 
     @GetMapping("/batches")

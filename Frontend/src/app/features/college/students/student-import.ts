@@ -36,6 +36,10 @@ import { EmptyState } from '../../../shared/ui/states';
               <div class="text-warning"><strong>{{ r.duplicateRows }}</strong><span>duplicates</span></div>
               @if (!r.dryRun) { <div><strong>{{ r.created }} / {{ r.updated }}</strong><span>created / updated</span></div> }
             </div>
+            @if (r.unknownDegrees?.length) {
+              <div class="alert alert-warning small mt-3 mb-0" role="status"><strong>{{ r.unknownDegrees!.length }} degree{{ r.unknownDegrees!.length === 1 ? '' : 's' }} not in your Programmes list:</strong>
+                {{ r.unknownDegrees!.join(', ') }}. The students are imported either way; their course length is read from the degree name. Add them in Settings → Branches &amp; batches → Programmes to set the years.</div>
+            }
             @if (r.errors.length) {
               <h3 class="h6 mt-3">Row errors</h3>
               <div class="table-responsive pm-imp-scroll"><table class="table table-sm small"><thead><tr><th>Row</th><th>Field</th><th>Problem</th></tr></thead>

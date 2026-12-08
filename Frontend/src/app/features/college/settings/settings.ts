@@ -1,17 +1,19 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Modal } from '../../../shared/ui/modal';
 import { FormsModule } from '@angular/forms';
 import { SettingsService } from '../services/settings.service';
 import { CollegeService } from '../services/college.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmService } from '../../../shared/ui/confirm-dialog';
-import { Batch, Branch, CollegeProfile, EmailTemplate, Policy, Tier, MailSettings } from '../../../core/models/college.models';
+import { Batch, Branch, BreakdownRow, Programme, UnlistedDegree, CollegeProfile, EmailTemplate, Policy, Tier, MailSettings } from '../../../core/models/college.models';
 import { FileUpload } from '../../../shared/ui/file-upload';
 import { Skeleton } from '../../../shared/ui/states';
 import { EmailPreview } from './email-preview';
 
 @Component({
   selector: 'pm-college-settings',
-  imports: [FormsModule, FileUpload, Skeleton, EmailPreview],
+  imports: [FormsModule, FileUpload, Skeleton, EmailPreview, Modal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="nav nav-tabs small mb-3 flex-nowrap overflow-auto" role="tablist">
@@ -82,26 +84,57 @@ import { EmailPreview } from './email-preview';
           <div class="row g-4">
             <div class="col-lg-6"><h3 class="h6">Branches</h3>
               @for (b of branches(); track b.id) {
-                <div class="d-flex align-items-center gap-2 border-bottom py-2 small"><span class="badge text-bg-secondary">{{ b.code }}</span><span class="flex-grow-1">{{ b.name }}</span>
+                <div class="d-flex align-items-center gap-2 border-bottom py-2 small pm-st-row" role="button" tabindex="0" (click)="show('branch', b.id, b.code + ' · ' + b.name)" (keydown.enter)="show('branch', b.id, b.code + ' · ' + b.name)" [attr.aria-label]="'Breakdown of ' + b.name"><span class="badge text-bg-secondary">{{ b.code }}</span><span class="flex-grow-1">{{ b.name }}</span>
                   <span class="text-body-secondary">{{ b.students }} students</span>
-                  <button class="btn btn-sm btn-link text-danger" [disabled]="b.students > 0" (click)="deleteBranch(b)" aria-label="Delete branch"><i class="bi bi-trash"></i></button></div>
+                  <button class="btn btn-sm btn-link text-danger" [disabled]="b.students > 0" (click)="$event.stopPropagation(); deleteBranch(b)" aria-label="Delete branch"><i class="bi bi-trash"></i></button></div>
               }
+              <div class="small text-body-secondary mt-1">{{ total() }} students in all. Click a row to see the breakdown.</div>
               <form class="d-flex gap-2 mt-2" (ngSubmit)="addBranch()">
                 <input class="form-control form-control-sm" style="max-width:110px" placeholder="e.g. IT" aria-label="Branch code" [(ngModel)]="nb.code" name="bc" />
                 <input class="form-control form-control-sm" placeholder="e.g. Information Technology" aria-label="Branch name" [(ngModel)]="nb.name" name="bn" />
                 <button class="btn btn-sm btn-outline-primary" [disabled]="!nb.code || !nb.name">Add</button></form>
             </div>
-            <div class="col-lg-6"><h3 class="h6">Batches</h3>
+            <div class="col-lg-6"><h3 class="h6 mb-0">Batches</h3><p class="small text-body-secondary mb-1">Close a batch to stop new students joining it. The students already in it, their drives and exams stay as they are.</p>
               @for (b of batches(); track b.id) {
-                <div class="d-flex align-items-center gap-2 border-bottom py-2 small"><strong>{{ b.gradYear }}</strong><span class="flex-grow-1">{{ b.label }}</span>
+                <div class="d-flex align-items-center gap-2 border-bottom py-2 small pm-st-row" role="button" tabindex="0" (click)="show('batch', '' + b.gradYear, b.gradYear + ' · ' + b.label)" (keydown.enter)="show('batch', '' + b.gradYear, b.gradYear + ' · ' + b.label)" [attr.aria-label]="'Breakdown of batch ' + b.gradYear"><strong>{{ b.gradYear }}</strong><span class="flex-grow-1">{{ b.label }}</span>
                   <span class="text-body-secondary">{{ b.students }} students</span>
-                  <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" [checked]="b.active" (change)="toggleBatch(b)" [attr.aria-label]="'Active ' + b.gradYear" /></div>
-                  <button class="btn btn-sm btn-link text-danger" (click)="deleteBatch(b)" aria-label="Delete batch"><i class="bi bi-trash"></i></button></div>
+                  <div class="form-check form-switch m-0 d-flex align-items-center gap-2" (click)="$event.stopPropagation()" [title]="b.active ? 'Open: new students can be added to this batch' : 'Closed: no new students; the ones already in it stay as they are'"><input class="form-check-input" type="checkbox" [checked]="b.active" (change)="toggleBatch(b)" [attr.aria-label]="'Open for new students ' + b.gradYear" /><span class="text-body-secondary">{{ b.active ? 'Open' : 'Closed' }}</span></div>
+                  <button class="btn btn-sm btn-link text-danger" (click)="$event.stopPropagation(); deleteBatch(b)" aria-label="Delete batch"><i class="bi bi-trash"></i></button></div>
+              }
+              @if (unlistedBatches().length) {
+                <div class="alert alert-warning small py-2 mt-2 mb-0" role="status"><strong>{{ unlistedCount() }} students are in batches that are not in this list.</strong> Add a batch to manage it here.
+                  <div class="d-flex flex-wrap gap-2 mt-1">@for (u of unlistedBatches(); track u.year) {
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" (click)="addListedBatch(u.year)" [attr.aria-label]="'Add batch ' + u.year">+ {{ u.year }} <span class="text-body-secondary">({{ u.students }})</span></button> }</div></div>
               }
               <form class="d-flex gap-2 mt-2" (ngSubmit)="addBatch()">
                 <input type="number" class="form-control form-control-sm" style="max-width:110px" placeholder="e.g. 2026" aria-label="Graduation year" [(ngModel)]="nbt.gradYear" name="by" />
                 <input class="form-control form-control-sm" placeholder="e.g. Batch 2026" aria-label="Batch label" [(ngModel)]="nbt.label" name="bl" />
                 <button class="btn btn-sm btn-outline-primary" [disabled]="!nbt.gradYear">Add</button></form>
+            </div>
+            <div class="col-12"><h3 class="h6 mb-1">Programmes</h3>
+              <p class="small text-body-secondary mb-2">The degrees of your college and how many years each lasts (B.Tech 4, MBA 2, B.Arch 5...). The examination portal uses this to tell which year of study every student is in. A degree that is not listed is worked out from its name.</p>
+              <div class="row g-3"><div class="col-lg-6">
+              @for (g of programmes(); track g.id) {
+                <div class="d-flex align-items-center gap-2 border-bottom py-2 small pm-st-row" role="button" tabindex="0" (click)="show('programme', g.name, g.name)" (keydown.enter)="show('programme', g.name, g.name)" [attr.aria-label]="'Breakdown of ' + g.name"><span class="flex-grow-1">{{ g.name }}</span>
+                  <span class="text-body-secondary">{{ g.students }} students</span>
+                  <select class="form-select form-select-sm w-auto" (click)="$event.stopPropagation()" [attr.aria-label]="'Years of ' + g.name" [ngModel]="g.courseYears" (ngModelChange)="setYears(g, +$event)">
+                    @for (n of yearOptions; track n) { <option [ngValue]="n">{{ n }} {{ n === 1 ? 'year' : 'years' }}</option> }</select>
+                  <button class="btn btn-sm btn-link text-danger" [disabled]="g.students > 0" [title]="g.students > 0 ? 'Students have this degree' : 'Delete'" (click)="$event.stopPropagation(); deleteProgramme(g)" aria-label="Delete programme"><i class="bi bi-trash"></i></button></div>
+              } @empty { <div class="small text-body-secondary py-2">No programme listed yet.</div> }
+              <div class="small text-body-secondary mt-1">Counts are for the whole college.</div>
+              <form class="d-flex gap-2 mt-2" (ngSubmit)="addProgramme()">
+                <input class="form-control form-control-sm" placeholder="e.g. B.Tech" aria-label="Programme name" [(ngModel)]="np.name" name="pn" />
+                <select class="form-select form-select-sm w-auto" aria-label="Years" [(ngModel)]="np.courseYears" name="py">@for (n of yearOptions; track n) { <option [ngValue]="n">{{ n }} {{ n === 1 ? 'year' : 'years' }}</option> }</select>
+                <button class="btn btn-sm btn-outline-primary" [disabled]="!np.name.trim()">Add</button></form>
+              </div>
+              <div class="col-lg-6">
+                <div class="small fw-semibold mb-1">Degrees on students that are not in the list</div>
+                @for (u of unlisted(); track u.degree) {
+                  <div class="d-flex align-items-center gap-2 border-bottom py-1 small"><span class="flex-grow-1">{{ u.degree }}</span><span class="text-body-secondary">{{ u.students }} students · {{ u.suggestedYears }} {{ u.suggestedYears === 1 ? 'year' : 'years' }}</span>
+                    <button class="btn btn-sm btn-outline-primary py-0" (click)="adopt([u.degree])">Add</button></div>
+                } @empty { <div class="small text-body-secondary py-1">Every degree written on a student is in the list.</div> }
+                @if (unlisted().length > 1) { <button class="btn btn-sm btn-primary mt-2" (click)="adoptAll()">Add all {{ unlisted().length }} with the suggested years</button> }
+              </div></div>
             </div>
           </div>
         }
@@ -149,8 +182,27 @@ import { EmailPreview } from './email-preview';
           }
         }
       }
+      <pm-modal [open]="!!bd()" [title]="bd()?.title ?? ''" size="lg" (closed)="bd.set(null)">
+        @if (bd(); as d) {
+          <div class="d-flex align-items-baseline gap-3 mb-3"><span class="display-6 fw-semibold">{{ bdTotal() }}</span><span class="text-body-secondary">students{{ d.kind === 'batch' && !isListed(d.key) ? ' · batch not in the batch list' : '' }}</span></div>
+          <div class="row g-4">
+            @for (sec of bdSections(); track sec.title) {
+              <div class="col-md-6"><h3 class="h6">{{ sec.title }}</h3>
+                @for (r of sec.rows; track r.label) {
+                  <div class="small mb-2"><div class="d-flex justify-content-between"><span>{{ r.label }}</span><span class="fw-semibold">{{ r.n }} <span class="text-body-secondary fw-normal">· {{ r.pct }}%</span></span></div>
+                    <div class="progress" style="height:6px" role="img" [attr.aria-label]="r.label + ' ' + r.n"><div class="progress-bar" [style.width.%]="r.pct"></div></div></div>
+                } @empty { <div class="small text-body-secondary">No students.</div> }
+                <div class="small text-body-secondary border-top pt-1">Total {{ sec.total }}</div></div>
+            }
+          </div>
+        }
+        <div pmFooter>
+          @if (bd(); as d) { @if (d.kind !== 'programme') { <button type="button" class="btn btn-sm btn-primary" (click)="viewStudents()">View these students</button> } }
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="bd.set(null)">Close</button>
+        </div>
+      </pm-modal>
     </section>`,
-  styles: [`.pm-st-card { background: var(--pm-card-bg, #fff); border: 1px solid var(--pm-card-border, #e2e8f0); border-radius: 16px; box-shadow: var(--pm-card-shadow, 0 4px 16px rgba(0,0,0,.02)); padding: 1.5rem; max-width: 1100px; }
+  styles: [`.pm-st-row { cursor: pointer; border-radius: .4rem; } .pm-st-row:hover { background: var(--bs-tertiary-bg, rgba(0,0,0,.03)); } .pm-st-card { background: var(--pm-card-bg, #fff); border: 1px solid var(--pm-card-border, #e2e8f0); border-radius: 16px; box-shadow: var(--pm-card-shadow, 0 4px 16px rgba(0,0,0,.02)); padding: 1.5rem; max-width: 1100px; }
     .pm-st-logo { width: 96px; height: 96px; object-fit: contain; border: 1px solid var(--bs-border-color); border-radius: .6rem; }`],
 })
 export class CollegeSettings implements OnInit {
@@ -158,6 +210,7 @@ export class CollegeSettings implements OnInit {
   private college = inject(CollegeService);
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
+  private router = inject(Router);
   tabs = ['Profile & branding', 'Placement policy', 'Branches & batches', 'Tiers', 'E-mail templates'];
   tab = signal(this.tabs[0]);
   profile = signal<CollegeProfile | null>(null);
@@ -165,6 +218,56 @@ export class CollegeSettings implements OnInit {
   policy = signal<Policy | null>(null);
   branches = signal<Branch[]>([]);
   batches = signal<Batch[]>([]);
+  programmes = signal<Programme[]>([]);
+  unlisted = signal<UnlistedDegree[]>([]);
+  readonly yearOptions = [1, 2, 3, 4, 5, 6, 7, 8];
+  np = { name: '', courseYears: 4 };
+  rows = signal<BreakdownRow[]>([]);
+  bd = signal<{ kind: 'branch' | 'batch' | 'programme'; key: string; title: string } | null>(null);
+  total = computed(() => this.rows().reduce((a, r) => a + r.students, 0));
+  /** Batches that students are in but the batch list does not have. */
+  unlistedBatches = computed(() => {
+    const listed = new Set(this.batches().map(b => b.gradYear));
+    const m = new Map<number, number>();
+    for (const r of this.rows()) if (!listed.has(r.batchYear)) m.set(r.batchYear, (m.get(r.batchYear) ?? 0) + r.students);
+    return [...m].map(([year, students]) => ({ year, students })).sort((a, b) => a.year - b.year);
+  });
+  unlistedCount = computed(() => this.unlistedBatches().reduce((a, u) => a + u.students, 0));
+  private static key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  private match(r: BreakdownRow): boolean {
+    const d = this.bd(); if (!d) return false;
+    if (d.kind === 'branch') return r.branchId === d.key;
+    if (d.kind === 'batch') return String(r.batchYear) === d.key;
+    return CollegeSettings.key(r.programme) === CollegeSettings.key(d.key);
+  }
+  bdTotal = computed(() => this.rows().filter(r => this.match(r)).reduce((a, r) => a + r.students, 0));
+  /** The window's two lists: the chosen branch / batch / programme counted by each of the other two. */
+  bdSections = computed(() => {
+    const d = this.bd(); if (!d) return [];
+    const rows = this.rows().filter(r => this.match(r));
+    const total = rows.reduce((a, r) => a + r.students, 0) || 1;
+    const by = (title: string, label: (r: BreakdownRow) => string, order: (a: string, b: string) => number) => {
+      const m = new Map<string, number>();
+      for (const r of rows) m.set(label(r), (m.get(label(r)) ?? 0) + r.students);
+      const list = [...m].map(([label, n]) => ({ label, n, pct: Math.round(n * 100 / total) })).sort((a, b) => order(a.label, b.label));
+      return { title, rows: list, total: list.reduce((a, r) => a + r.n, 0) };
+    };
+    const branchName = (r: BreakdownRow) => { const b = this.branches().find(x => x.id === r.branchId); return b ? `${b.code} · ${b.name}` : 'No branch'; };
+    const batchName = (r: BreakdownRow) => `${r.batchYear}${this.batches().some(x => x.gradYear === r.batchYear) ? '' : ' (not in the batch list)'}`;
+    const prog = (r: BreakdownRow) => r.programme;
+    const asc = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
+    if (d.kind === 'branch') return [by('By batch', batchName, asc), by('By programme', prog, asc)];
+    if (d.kind === 'batch') return [by('By branch', branchName, asc), by('By programme', prog, asc)];
+    return [by('By branch', branchName, asc), by('By batch', batchName, asc)];
+  });
+  isListed(year: string): boolean { return this.batches().some(b => String(b.gradYear) === year); }
+  show(kind: 'branch' | 'batch' | 'programme', key: string, title: string): void { this.bd.set({ kind, key, title }); }
+  viewStudents(): void {
+    const d = this.bd(); if (!d) return;
+    this.bd.set(null);
+    this.router.navigate(['/college/students'], { queryParams: d.kind === 'branch' ? { branchId: d.key } : { batchYear: d.key } });
+  }
+  addListedBatch(year: number): void { this.svc.saveBatch({ gradYear: year, label: `Batch ${year}`, active: true }).subscribe(() => { this.toast.success(`Batch ${year} added`); this.loadBB(); }); }
   tiers = signal<Tier[]>([]);
   templates = signal<EmailTemplate[]>([]);
   p: Partial<CollegeProfile> = {};
@@ -188,7 +291,16 @@ export class CollegeSettings implements OnInit {
     this.svc.mail().subscribe(m => this.mail = { fromName: m.fromName ?? '', replyTo: m.replyTo ?? '' });
     this.svc.templates().subscribe(t => this.templates.set(t.map(x => ({ ...x }))));
   }
-  loadBB(): void { this.svc.branches().subscribe(b => this.branches.set(b)); this.svc.batches().subscribe(b => this.batches.set(b)); this.college.loadReference(); }
+  loadBB(): void { this.svc.branches().subscribe(b => this.branches.set(b)); this.svc.batches().subscribe(b => this.batches.set(b)); this.loadProgrammes(); this.svc.studentBreakdown().subscribe(r => this.rows.set(r)); this.college.loadReference(); }
+  loadProgrammes(): void { this.svc.programmes().subscribe(g => this.programmes.set(g)); this.svc.unlistedDegrees().subscribe(u => this.unlisted.set(u)); }
+  addProgramme(): void { this.svc.addProgramme({ name: this.np.name.trim(), courseYears: this.np.courseYears }).subscribe(() => { this.np = { name: '', courseYears: this.np.courseYears }; this.loadProgrammes(); }); }
+  setYears(g: Programme, years: number): void { this.svc.updateProgramme(g.id, { name: g.name, courseYears: years }).subscribe({ next: () => { this.toast.success(`${g.name} is ${years} ${years === 1 ? 'year' : 'years'}`); this.loadProgrammes(); }, error: () => this.loadProgrammes() }); }
+  async deleteProgramme(g: Programme): Promise<void> {
+    const r = await this.confirm.ask({ title: `Delete ${g.name}?`, message: 'Students are not changed. A degree that is not listed is worked out from its name.', tone: 'danger' });
+    if (r.ok) this.svc.deleteProgramme(g.id).subscribe(() => this.loadProgrammes());
+  }
+  adopt(degrees: string[]): void { this.svc.adoptDegrees(degrees).subscribe(a => { this.toast.success(`${a.length} programme${a.length === 1 ? '' : 's'} added`); this.loadProgrammes(); }); }
+  adoptAll(): void { this.adopt(this.unlisted().map(u => u.degree)); }
   removeAt<T>(arr: T[], i: number): T[] { return arr.filter((_, j) => j !== i); }
 
   saveProfile(): void {

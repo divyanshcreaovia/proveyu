@@ -63,13 +63,16 @@ public class StudentImportService {
     private final StudentService studentService;
     private final AuditService auditService;
     private final ObjectMapper objectMapper;
+    private final ProgrammeService programmeService;
+    private final com.proveyu.college.infrastructure.CollegeBatchRepository batchRepository;
 
     public record RowIssue(int row, String field, String message) {}
 
     public record PreviewRow(int row, String action, String rollNumber, String name, String email, String branchCode, Integer batchYear, BigDecimal cgpa) {}
 
     public record ImportResult(UUID jobId, boolean dryRun, int totalRows, int validRows, int created, int updated, int errorRows,
-                               int duplicateRows, List<RowIssue> errors, List<RowIssue> duplicates, List<PreviewRow> preview) {}
+                               int duplicateRows, List<RowIssue> errors, List<RowIssue> duplicates, List<PreviewRow> preview,
+                               List<String> unknownDegrees) {}
 
     public record ImportHistory(UUID id, String fileName, boolean dryRun, int totalRows, int createdRows, int updatedRows, int errorRows,
                                 int duplicateRows, Instant createdAt) {}
@@ -93,6 +96,7 @@ public class StudentImportService {
         List<Valid> valid = new ArrayList<>();
         Map<String, Integer> seenRoll = new HashMap<>(), seenEmail = new HashMap<>(), seenPhone = new HashMap<>();
         Set<Integer> errorRowNumbers = new HashSet<>();
+        Map<Integer, Boolean> closedBatches = new HashMap<>();
 
         for (Parsed p : rows) {
             Map<String, String> v = p.v();
@@ -112,6 +116,16 @@ public class StudentImportService {
             String roll = v.get("roll_number").toLowerCase(Locale.ROOT);
             String email = v.get("email").toLowerCase(Locale.ROOT);
             String phone = v.get("phone");
+            Integer batch = Integer.valueOf(v.get("batch_year"));
+            Boolean closed = closedBatches.computeIfAbsent(batch, y -> batchRepository.findByCollegeIdAndGradYear(ctx.collegeId(), y).map(b -> !b.isActive()).orElse(false));
+            if (closed) {
+                CollegeStudent already = studentRepository.findByCollegeIdAndRollNumberIgnoreCase(ctx.collegeId(), v.get("roll_number")).orElse(null);
+                if (already == null || !Objects.equals(already.getBatchYear(), batch)) {
+                    errors.add(new RowIssue(p.row(), "batch_year", "Batch " + batch + " is closed for new students"));
+                    errorRowNumbers.add(p.row());
+                    continue;
+                }
+            }
             Integer dupOf = seenRoll.get(roll);
             if (dupOf == null) dupOf = seenEmail.get(email);
             if (dupOf == null && phone != null) dupOf = seenPhone.get(phone);
@@ -185,7 +199,21 @@ public class StudentImportService {
                     + " created, " + updated + " updated, " + errorRowNumbers.size() + " errors, " + duplicates.size() + " duplicates", null);
         }
         return new ImportResult(job.getId(), dryRun, rows.size(), valid.size(), created, updated, errorRowNumbers.size(), duplicates.size(),
-                errors, duplicates, preview);
+                errors, duplicates, preview, unknownDegrees(ctx, valid));
+    }
+
+    /** Degrees in the valid rows that the college's programme list does not have (so their course length would be guessed from the text). Empty while the college keeps no list. */
+    private List<String> unknownDegrees(CollegeContext ctx, List<Valid> valid) {
+        Set<String> known = programmeService.lengths(ctx.collegeId()).keySet();
+        if (known.isEmpty()) return List.of();
+        Map<String, String> unknown = new LinkedHashMap<>();
+        for (Valid o : valid) {
+            String d = o.v().get("degree");
+            if (d == null || d.isBlank()) continue;
+            String k = ProgrammeService.key(d);
+            if (!k.isEmpty() && !known.contains(k)) unknown.putIfAbsent(k, d.trim());
+        }
+        return new ArrayList<>(unknown.values());
     }
 
     @Transactional(readOnly = true)

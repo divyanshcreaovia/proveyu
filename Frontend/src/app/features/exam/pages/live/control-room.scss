@@ -65,7 +65,12 @@
 .cr-kpi-s { font-size: .72rem; color: var(--cr-muted); min-height: 1em; }
 
 /* filters */
-.cr-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .9rem; }
+.cr-filters { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .9rem; }
+.cr-frow { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.cr-frow .cr-chips { flex: 0 1 auto; min-width: 0; }
+.cr-flabel { flex: 0 0 3.2rem; font-size: .78rem; font-weight: 600; color: var(--cr-muted); }
+.cr-frow-pick { flex-wrap: wrap; }
+@media (max-width: 575.98px) { .cr-flabel { flex-basis: 2.6rem; } }
 .cr-chips { display: flex; gap: .35rem; overflow-x: auto; max-width: 100%; padding-bottom: 2px;
   button { flex-shrink: 0; border: 1px solid var(--cr-border); background: var(--cr-card); color: var(--cr-ink); border-radius: 999px; padding: .3rem .75rem; font-size: .8rem; cursor: pointer;
     display: inline-flex; align-items: center; gap: .35rem; &.on { border-color: var(--cr-accent); background: var(--cr-accent); color: #fff; } &:focus-visible { outline: 2px solid var(--cr-focus); } } }
@@ -113,3 +118,9 @@
 @media (prefers-reduced-motion: reduce) { .cr-dot, .cr-att.fresh { animation: none !important; } }
 /* the portal shell forces white inputs while the portal itself is light; the board's own dark theme must win over that */
 .cr.cr-dark .cr-select, .cr.cr-dark .cr-search { background-color: var(--cr-card) !important; color: var(--cr-ink) !important; border-color: var(--cr-border) !important; }
+
+/* the strip above the board: live now / past exams, the next paper, the picker of a past exam */
+.cr-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: .75rem; }
+.cr-strip .cr-slot { border: 1px solid var(--bs-border-color, #dee2e6); background: transparent; color: inherit; border-radius: 999px; padding: .15rem .65rem; font-size: .85rem; }
+.cr-strip .cr-slot:hover { border-color: var(--bs-primary, #4a3aa7); }
+.cr-strip .cr-pick { max-width: 460px; }

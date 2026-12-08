@@ -2,6 +2,7 @@ package com.proveyu.exam.application;
 
 import com.proveyu.college.application.AuditService;
 import com.proveyu.college.application.BranchUsage;
+import com.proveyu.college.application.ProgrammeService;
 import com.proveyu.college.domain.CollegeBranch;
 import com.proveyu.college.infrastructure.CollegeBranchRepository;
 import com.proveyu.exam.domain.ExamModel.*;
@@ -30,6 +31,7 @@ public class ExamSetupService {
     private final AuditService audit;
     private final CollegeBranchRepository branches;
     private final BranchUsage branchUsage;
+    private final ProgrammeService programmeService;
 
     // ------------------------------------------------------------------ me + departments
     @Transactional(readOnly = true)
@@ -45,7 +47,8 @@ public class ExamSetupService {
         return new MeView(ctx.userId(), ctx.fullName(), ctx.email(), r, r.label(), ctx.designation(), ctx.collegeId(), ctx.collegeName(), depts,
                 new Permissions(r.canManageStaff(), r.canSetup(), r.canRunExams(), r.canUploadPaper(), r.seesAllDepartments(),
                         count("select count(*) from campus_exam_class_teachers where member_id = ?", ctx.memberId().toString()) > 0),
-                new SetupProgress(depts.size(), sections, subjects, teachers, students, mapped));
+                new SetupProgress(depts.size(), sections, subjects, teachers, students, mapped),
+                count("select count(*) from campus_exam_duties where member_id = ? and ends_at > utc_timestamp() - interval 1 day", ctx.memberId().toString()));
     }
 
     @Transactional(readOnly = true)
@@ -248,10 +251,77 @@ public class ExamSetupService {
     }
 
     // ------------------------------------------------------------------ students: section and semester
+    /** year: "1".."8", "final" or "passed" (empty = every year); programme: the degree as listed (empty = every programme). */
     @Transactional(readOnly = true)
-    public Page<StudentRow> students(ExamContext ctx, String q, UUID branchId, Integer batchYear, UUID sectionId, boolean unassigned, int page, int size) {
+    public Page<StudentRow> students(ExamContext ctx, String q, UUID branchId, Integer batchYear, UUID sectionId, boolean unassigned, String year, String programme, int page, int size) {
+        int sz = Math.max(1, Math.min(size, 200)), pg = Math.max(0, page);
+        boolean yearFilter = year != null && !year.isBlank(), progFilter = programme != null && !programme.isBlank();
+        List<Object> args = new ArrayList<>();
+        String where = studentWhere(ctx, q, branchId, batchYear, sectionId, unassigned, args);
+        String from = " from college_students s join college_branches b on b.id = s.branch_id left join campus_exam_student_profile p on p.student_id = s.id left join campus_exam_sections x on x.id = p.section_id";
+        String cols = "select s.id, s.roll_number, concat(s.first_name,' ',coalesce(s.last_name,'')), s.branch_id, b.code, s.batch_year, s.degree, p.section_id, x.name, p.semester, p.course_years";
+        Map<String, Integer> lengths = programmeService.lengths(ctx.collegeId());
+        LocalDate today = LocalDate.now();
+        int month = startMonth(ctx.collegeId());
+        if (!yearFilter && !progFilter) {
+            long total = count("select count(*)" + from + where, args.toArray());
+            List<Object> pageArgs = new ArrayList<>(args);
+            pageArgs.add(sz);
+            pageArgs.add(pg * sz);
+            List<StudentRow> rows = jdbc.query(cols + from + where + " order by s.roll_number limit ? offset ?", (rs, i) -> row(rs, lengths, today, month), pageArgs.toArray());
+            return new Page<>(rows, total, pg, sz);
+        }
+        // the year of study is worked out (batch, course length, today), so a year or programme filter looks at every matching student and pages the result
+        String pk = ProgrammeService.key(programme);
+        List<StudentRow> all = jdbc.query(cols + from + where + " order by s.roll_number", (rs, i) -> row(rs, lengths, today, month), args.toArray()).stream()
+                .filter(r -> !yearFilter || matchesYear(r, year))
+                .filter(r -> !progFilter || ProgrammeService.key(r.degree()).equals(pk))
+                .toList();
+        int from0 = Math.min(all.size(), pg * sz);
+        return new Page<>(all.subList(from0, Math.min(all.size(), from0 + sz)), all.size(), pg, sz);
+    }
+
+    /** How many of the students (with the same search / department / batch / section filter) are in each year, and in each programme: the numbers on the filter chips. */
+    public record StudentSummary(long total, long[] years, long finalYear, long passed, List<ProgrammeCount> programmes) {}
+    public record ProgrammeCount(String name, long students) {}
+
+    @Transactional(readOnly = true)
+    public StudentSummary studentSummary(ExamContext ctx, String q, UUID branchId, Integer batchYear, UUID sectionId, boolean unassigned) {
+        List<Object> args = new ArrayList<>();
+        String where = studentWhere(ctx, q, branchId, batchYear, sectionId, unassigned, args);
+        String from = " from college_students s join college_branches b on b.id = s.branch_id left join campus_exam_student_profile p on p.student_id = s.id left join campus_exam_sections x on x.id = p.section_id";
+        Map<String, Integer> lengths = programmeService.lengths(ctx.collegeId());
+        LocalDate today = LocalDate.now();
+        int month = startMonth(ctx.collegeId());
+        List<StudentRow> all = jdbc.query("select s.id, s.roll_number, concat(s.first_name,' ',coalesce(s.last_name,'')), s.branch_id, b.code, s.batch_year, s.degree, p.section_id, x.name, p.semester, p.course_years"
+                + from + where, (rs, i) -> row(rs, lengths, today, month), args.toArray());
+        long[] years = new long[9];
+        long fin = 0, passed = 0;
+        Map<String, long[]> progs = new LinkedHashMap<>();
+        Map<String, String> names = new HashMap<>();
+        for (StudentRow r : all) {
+            if (r.yearOfStudy() == 0) passed++; else years[Math.min(8, r.yearOfStudy())]++;
+            if (r.finalYear()) fin++;
+            String k = ProgrammeService.key(r.degree());
+            progs.computeIfAbsent(k, x -> new long[1])[0]++;
+            names.merge(k, r.degree() == null ? "" : r.degree().trim(), (o, n) -> o);
+        }
+        List<ProgrammeCount> pc = new ArrayList<>();
+        progs.forEach((k, v) -> { if (!k.isEmpty()) pc.add(new ProgrammeCount(names.get(k), v[0])); });
+        pc.sort(Comparator.comparingLong(ProgrammeCount::students).reversed().thenComparing(ProgrammeCount::name));
+        return new StudentSummary(all.size(), years, fin, passed, pc);
+    }
+
+    private static boolean matchesYear(StudentRow r, String year) {
+        String y = year.trim().toLowerCase(Locale.ROOT);
+        if (y.equals("final")) return r.finalYear();
+        if (y.equals("passed")) return r.yearOfStudy() == 0;
+        try { return r.yearOfStudy() == Integer.parseInt(y); } catch (NumberFormatException e) { return false; }
+    }
+
+    private String studentWhere(ExamContext ctx, String q, UUID branchId, Integer batchYear, UUID sectionId, boolean unassigned, List<Object> args) {
         StringBuilder where = new StringBuilder(" where s.college_id = ? and s.deleted_at is null");
-        List<Object> args = new ArrayList<>(List.of(ctx.collegeId().toString()));
+        args.add(ctx.collegeId().toString());
         if (!ctx.role().seesAllDepartments() && !ctx.departmentIds().isEmpty()) {
             where.append(" and s.branch_id in (").append(String.join(",", Collections.nCopies(ctx.departmentIds().size(), "?"))).append(")");
             ctx.departmentIds().forEach(d -> args.add(d.toString()));
@@ -265,31 +335,27 @@ public class ExamSetupService {
         if (batchYear != null) { where.append(" and s.batch_year = ?"); args.add(batchYear); }
         if (sectionId != null) { where.append(" and p.section_id = ?"); args.add(sectionId.toString()); }
         if (unassigned) where.append(" and p.section_id is null");
-        String from = " from college_students s join college_branches b on b.id = s.branch_id left join campus_exam_student_profile p on p.student_id = s.id left join campus_exam_sections x on x.id = p.section_id";
-        long total = count("select count(*)" + from + where, args.toArray());
-        int sz = Math.max(1, Math.min(size, 200)), pg = Math.max(0, page);
-        List<Object> pageArgs = new ArrayList<>(args);
-        pageArgs.add(sz);
-        pageArgs.add(pg * sz);
-        LocalDate today = LocalDate.now();
-        List<StudentRow> rows = jdbc.query("select s.id, s.roll_number, concat(s.first_name,' ',coalesce(s.last_name,'')), s.branch_id, b.code, s.batch_year, s.degree, p.section_id, x.name, p.semester"
-                        + from + where + " order by s.roll_number limit ? offset ?",
-                (rs, i) -> {
-                    int batch = rs.getInt(6);
-                    String degree = rs.getString(7);
-                    return new StudentRow(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getString(3).trim(), UUID.fromString(rs.getString(4)), rs.getString(5), batch,
-                            AcademicYear.yearOfStudy(batch, degree, today), AcademicYear.isFinalYear(batch, degree, today),
-                            rs.getString(8) == null ? null : UUID.fromString(rs.getString(8)), rs.getString(9), (Integer) rs.getObject(10));
-                }, pageArgs.toArray());
-        return new Page<>(rows, total, pg, sz);
+        return where.toString();
+    }
+
+    private static StudentRow row(java.sql.ResultSet rs, Map<String, Integer> lengths, LocalDate today, int month) throws java.sql.SQLException {
+        int batch = rs.getInt(6);
+        String degree = rs.getString(7);
+        Integer set = (Integer) rs.getObject(11);
+        int years = AcademicYear.courseYears(degree, set, lengths);
+        int year = AcademicYear.yearOfStudy(batch, years, today, month);
+        return new StudentRow(UUID.fromString(rs.getString(1)), rs.getString(2), rs.getString(3).trim(), UUID.fromString(rs.getString(4)), rs.getString(5), batch,
+                year, AcademicYear.isFinalYear(year, years),
+                rs.getString(8) == null ? null : UUID.fromString(rs.getString(8)), rs.getString(9), (Integer) rs.getObject(10), degree, years, set != null && set >= 1 && set <= 8);
     }
 
     /** Sets (or clears) the section and semester of many students at once, chosen by id or by roll number. A student whose department or batch does not match the section is skipped with a reason. */
     @Transactional
     public AssignResult assign(ExamContext ctx, AssignRequest r) {
-        ctx.require(ctx.role().canSetup(), "Only the examination head or coordinator can set sections and semesters");
+        ctx.require(ctx.role().canSetup(), "Only the examination head or coordinator can set sections, semesters and course lengths");
         boolean wantsSection = r.sectionId() != null || r.clearSection(), wantsSemester = r.semester() != null || r.clearSemester();
-        if (!wantsSection && !wantsSemester) throw new DomainException("Choose a section or a semester to set", HttpStatus.BAD_REQUEST, "NOTHING_TO_SET");
+        boolean wantsCourse = r.courseYears() != null || r.clearCourseYears();
+        if (!wantsSection && !wantsSemester && !wantsCourse) throw new DomainException("Choose a section, a semester or a course length to set", HttpStatus.BAD_REQUEST, "NOTHING_TO_SET");
         Map<String, Object> section = null;
         if (r.sectionId() != null) {
             List<Map<String, Object>> found = jdbc.queryForList("select branch_id, batch_year, name from campus_exam_sections where id = ? and college_id = ?", r.sectionId().toString(), ctx.collegeId().toString());
@@ -324,11 +390,31 @@ public class ExamSetupService {
             jdbc.update("insert into campus_exam_student_profile (student_id, college_id) values (?, ?) on duplicate key update college_id = college_id", String.valueOf(s.get("id")), ctx.collegeId().toString());
             if (wantsSection) jdbc.update("update campus_exam_student_profile set section_id = ? where student_id = ?", r.clearSection() ? null : r.sectionId().toString(), String.valueOf(s.get("id")));
             if (wantsSemester) jdbc.update("update campus_exam_student_profile set semester = ? where student_id = ?", r.clearSemester() ? null : r.semester(), String.valueOf(s.get("id")));
+            if (wantsCourse) jdbc.update("update campus_exam_student_profile set course_years = ? where student_id = ?", r.clearCourseYears() ? null : r.courseYears(), String.valueOf(s.get("id")));
             updated++;
         }
         if (updated > 0) audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "EXAM_STUDENTS_MAPPED", "EXAM_STUDENT", null,
-                "Set section/semester for " + updated + " students", null);
+                "Set section, semester or course length for " + updated + " students", null);
         return new AssignResult(updated, skipped);
+    }
+
+    // ------------------------------------------------------------------ settings: the month the academic year starts in
+    @Transactional(readOnly = true)
+    public ExamSettings settings(ExamContext ctx) { return new ExamSettings(startMonth(ctx.collegeId())); }
+
+    @Transactional
+    public ExamSettings updateSettings(ExamContext ctx, ExamSettingsRequest r) {
+        ctx.require(ctx.role().canSetup(), "Only the examination head or coordinator can change the settings");
+        jdbc.update("insert into campus_exam_settings (college_id, academic_year_start_month) values (?, ?) on duplicate key update academic_year_start_month = values(academic_year_start_month)",
+                ctx.collegeId().toString(), r.academicYearStartMonth());
+        audit.log(ctx.collegeId(), ctx.userId(), ctx.fullName(), "EXAM_SETTINGS_CHANGED", "EXAM_SETTINGS", null, "The academic year now starts in month " + r.academicYearStartMonth(), null);
+        return new ExamSettings(r.academicYearStartMonth());
+    }
+
+    /** The month the college's academic year starts in (June when it has not chosen). */
+    public int startMonth(UUID collegeId) {
+        List<Integer> m = jdbc.query("select academic_year_start_month from campus_exam_settings where college_id = ?", (rs, i) -> rs.getInt(1), collegeId.toString());
+        return m.isEmpty() ? AcademicYear.DEFAULT_START_MONTH : AcademicYear.validMonth(m.get(0));
     }
 
     // ------------------------------------------------------------------ helpers

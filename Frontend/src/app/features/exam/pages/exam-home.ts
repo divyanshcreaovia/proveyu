@@ -1,14 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ExamService } from '../exam.service';
-import { EXAM_ROLES } from '../exam.models';
+import { EXAM_ROLES, HomeTodo } from '../exam.models';
 
 interface Step { n: number; title: string; text: string; done: boolean; route?: string; action?: string; progress?: number; }
 
 /** The first page: who you are, what is left to set up (with one button per step), and what each role can do. */
 @Component({
   selector: 'pm-exam-home',
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../exam.scss',
   template: `
@@ -20,7 +21,34 @@ interface Step { n: number; title: string; text: string; done: boolean; route?: 
         </div>
       </div>
 
-      @if (m.permissions.setup) {
+      @if (todo(); as t) {
+        @if (hasWork()) {
+          <div class="pm-card p-3 p-md-4 mb-3" id="today-work">
+            <h2 class="h6 fw-bold mb-2">Today's work</h2>
+            @for (l of t.late; track l.cycleId) {
+              <a [routerLink]="['/exam/cycles', l.cycleId]" class="d-flex align-items-center gap-2 p-2 border border-warning rounded-3 mb-2 text-decoration-none text-body">
+                <i class="bi bi-person-plus text-warning"></i><span class="small flex-grow-1"><strong>{{ l.students }}</strong> student{{ l.students === 1 ? '' : 's' }} joined after <strong>{{ l.cycleName }}</strong> was published and are missing from its papers.</span><span class="small text-primary">Add them</span></a>
+            }
+            @if (t.today.length) {
+              <div class="table-responsive mb-2"><table class="table table-sm align-middle small mb-0">
+                <thead><tr><th>Paper today</th><th>Time</th><th>Students</th><th></th></tr></thead>
+                <tbody>@for (p of t.today; track p.paperId) {
+                  <tr><td><strong>{{ p.code }}</strong><span class="text-body-secondary"> · {{ p.subject }} · {{ p.cycleName }}</span></td>
+                    <td>{{ p.startsAt | date: 'h:mm a' }} – {{ p.endsAt | date: 'h:mm a' }}</td><td>{{ p.students }}</td>
+                    <td><span class="badge" [class.text-bg-success]="p.state === 'LIVE'" [class.text-bg-secondary]="p.state !== 'LIVE'">{{ p.state === 'LIVE' ? 'Running now' : p.state === 'ENDED' ? 'Ended' : 'Later today' }}</span></td></tr>
+                }</tbody></table></div>
+            }
+            <div class="d-flex flex-wrap gap-2">
+              @for (mp of t.marksPending; track mp.cycleId) { <a [routerLink]="['/exam/cycles', mp.cycleId]" class="btn btn-sm btn-outline-secondary">{{ mp.papers }} paper{{ mp.papers === 1 ? '' : 's' }} to lock, {{ mp.cycleName }}</a> }
+              @if (t.waitingApproval) { <a routerLink="/exam/cycles" class="btn btn-sm btn-outline-secondary">{{ t.waitingApproval }} paper{{ t.waitingApproval === 1 ? '' : 's' }} waiting for approval</a> }
+              @if (t.withoutSection) { <a routerLink="/exam/students" class="btn btn-sm btn-outline-secondary">{{ t.withoutSection }} student{{ t.withoutSection === 1 ? '' : 's' }} without a section</a> }
+              @if (t.draftRounds) { <a routerLink="/exam/cycles" class="btn btn-sm btn-outline-secondary">{{ t.draftRounds }} round{{ t.draftRounds === 1 ? '' : 's' }} not published yet</a> }
+            </div>
+          </div>
+        }
+      }
+
+      @if (m.permissions.setup && (!todo() || !setupDone())) {
         <div class="pm-card p-3 p-md-4 mb-3">
           <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
             <h2 class="h6 fw-bold mb-0">Get your college ready</h2>
@@ -80,8 +108,12 @@ interface Step { n: number; title: string; text: string; done: boolean; route?: 
       </div>
     }`,
 })
-export class ExamHome {
+export class ExamHome implements OnInit {
   readonly exam = inject(ExamService);
+  todo = signal<HomeTodo | null>(null);
+  hasWork = computed(() => { const t = this.todo(); return !!t && (t.today.length + t.marksPending.length + t.late.length + t.waitingApproval + t.withoutSection + t.draftRounds) > 0; });
+  setupDone = computed(() => this.steps().length > 0 && this.steps().every(s => s.done));
+  ngOnInit(): void { this.exam.todo().subscribe({ next: t => this.todo.set(t), error: () => this.todo.set(null) }); }
   readonly roles = EXAM_ROLES;
 
   steps = computed<Step[]>(() => {

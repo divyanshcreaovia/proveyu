@@ -82,9 +82,9 @@ export class LiveMinutes {
       </button>
     } @empty { <div class="tip">No department yet.</div> }`,
   styles: [CHART_CSS + `
-    .row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 4.2rem 1fr auto; gap: .6rem; align-items: center; width: 100%; padding: .3rem .4rem; border-radius: 8px; cursor: pointer; }
+    .row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(4.2rem, 6.5rem) 1fr auto; gap: .6rem; align-items: center; width: 100%; padding: .3rem .4rem; border-radius: 8px; cursor: pointer; }
     .row:hover, .row.on { background: var(--cr-hover); } .row:focus-visible { outline: 2px solid var(--cr-focus); }
-    .code { font-weight: 600; font-size: .82rem; color: var(--cr-ink); }
+    .code { font-weight: 600; font-size: .82rem; color: var(--cr-ink); white-space: nowrap; }
     .bar { display: flex; gap: 2px; height: 10px; border-radius: 4px; overflow: hidden; background: var(--cr-track); } .bar span { min-width: 2px; }
     .num { font-size: .78rem; color: var(--cr-muted); font-variant-numeric: tabular-nums; } .flag { color: var(--cr-ink); font-weight: 600; }`],
 })

@@ -58,13 +58,18 @@ class ExamLiveBoardIT extends IntegrationTestBase {
 
     /** An approved paper of one department, open now (published with the round); returns its id. */
     private String paper(String head, String cycle, String branch, String code, String teacherToken, String teacherId) throws Exception {
+        return paper(head, cycle, branch, code, teacherToken, teacherId, -5, 60);
+    }
+
+    /** The same, starting fromMin minutes from now (negative = already started) and ending toMin minutes from now. */
+    private String paper(String head, String cycle, String branch, String code, String teacherToken, String teacherId, int fromMin, int toMin) throws Exception {
         post("/api/v1/exam/subjects", head, Map.of("code", code, "name", code + " subject", "branchId", branch));
         String subject = null;
         for (JsonNode s : get("/api/v1/exam/subjects", head).data()) if (s.get("code").asText().equals(code)) subject = s.get("id").asText();
         put("/api/v1/exam/subjects/" + subject + "/teachers", head, Map.of("memberIds", List.of(teacherId)));
         Instant now = Instant.now();
-        String paperId = post("/api/v1/exam/cycles/" + cycle + "/papers", head, Map.of("subjectId", subject, "startsAt", now.minus(5, ChronoUnit.MINUTES).toString(),
-                "endsAt", now.plus(1, ChronoUnit.HOURS).toString(), "audience", List.of(Map.of("branchId", branch, "batchYear", 2027)),
+        String paperId = post("/api/v1/exam/cycles/" + cycle + "/papers", head, Map.of("subjectId", subject, "startsAt", now.plus(fromMin, ChronoUnit.MINUTES).toString(),
+                "endsAt", now.plus(toMin, ChronoUnit.MINUTES).toString(), "audience", List.of(Map.of("branchId", branch, "batchYear", 2027)),
                 "proctoring", Map.of("camera", false, "voice", false, "tabSwitch", true, "screen", false, "fullscreen", false, "maxTabWarnings", 2))).data().get("id").asText();
         Resp up = call(multipart("/api/v1/exam/papers/" + paperId + "/upload").file(new MockMultipartFile("file", "p.json", "application/json", PAPER.formatted(code).getBytes())), teacherToken, null);
         assertThat(up.status()).as(up.body().toString()).isEqualTo(200);
@@ -122,6 +127,16 @@ class ExamLiveBoardIT extends IntegrationTestBase {
         for (JsonNode n : b.get("leftPerMinute")) sumLeft += n.asInt();
         assertThat(sumLeft).as("the event is in the per-minute chart").isEqualTo(1);
         assertThat(b.get("depts")).hasSize(2);
+        // every cell carries the batch, the year of study and the programme, so the page can filter by year; these students have no degree written
+        int year = com.proveyu.exam.application.AcademicYear.yearOfStudy(2027, 4, java.time.LocalDate.now(), 6);
+        assertThat(b.get("programmes")).hasSize(1);
+        assertThat(b.get("programmes").get(0).asText()).isEqualTo("Not set");
+        for (JsonNode c : b.get("cells")) {
+            assertThat(c.get("b").asInt()).isEqualTo(2027);
+            assertThat(c.get("y").asInt()).isEqualTo(year);
+            assertThat(c.get("f").asBoolean()).isEqualTo(year == 4);
+            assertThat(c.get("g").asInt()).isZero();
+        }
 
         // the summary leaves the cells out
         assertThat(get("/api/v1/exam/live/board?cells=false", head).data().get("cells").isNull()).isTrue();
@@ -142,5 +157,51 @@ class ExamLiveBoardIT extends IntegrationTestBase {
         assertThat(get("/api/v1/exam/live/board", sC1).status()).isIn(401, 403);
         assertThat(get("/api/v1/exam/live/board", tpo).status()).isIn(401, 403);
         assertThat(get("/api/v1/exam/live/board", null).status()).isIn(401, 403);
+    }
+
+    @Test
+    void theBoardShowsOnlyThePaperThatIsLiveAndTheRecordOfAnyOtherPaperOnRequest() throws Exception {
+        String tpo = registerCollege("lv");
+        String cse = addBranch(tpo, "CSE"), it = addBranch(tpo, "IT");
+        addStudent(tpo, cse, "C1" + uid(), 8, 0); addStudent(tpo, cse, "C2" + uid(), 8, 0); addStudent(tpo, it, "I1" + uid(), 8, 0);
+        String head = head(tpo);
+        String[] teacherCse = staff(head, "Tc", "TEACHER", List.of(cse)), teacherIt = staff(head, "Ti", "TEACHER", List.of(it));
+        String[] hodCse = staff(head, "Hodc", "HOD", List.of(cse));
+        String cycle = post("/api/v1/exam/cycles", head, Map.of("name", "Two shifts", "kind", "SESSIONAL_1", "academicYear", "2026-27")).data().get("id").asText();
+        String live = paper(head, cycle, cse, "CS1", teacherCse[0], teacherCse[1], -5, 40);       // writing now
+        String later = paper(head, cycle, it, "IT1", teacherIt[0], teacherIt[1], 25, 60);        // the next shift
+        assertThat(post("/api/v1/exam/cycles/" + cycle + "/publish", head, null).status()).isEqualTo(200);
+
+        // default: only the paper that is live; the next shift is listed beside the board, not counted in it
+        JsonNode b = get("/api/v1/exam/live/board", head).data();
+        assertThat(b.get("papers")).hasSize(1);
+        assertThat(b.get("papers").get(0).get("code").asText()).isEqualTo("CS1");
+        assertThat(b.get("total").asInt()).isEqualTo(2);
+        assertThat(b.get("cells")).hasSize(2);
+        assertThat(b.get("scope").asText()).isEqualTo("live");
+        assertThat(b.get("slots")).hasSize(1);
+        assertThat(b.get("slots").get(0).get("code").asText()).isEqualTo("IT1");
+        assertThat(b.get("slots").get(0).get("phase").asText()).isEqualTo("UPCOMING");
+        // all: both papers, as the board used to show them
+        JsonNode all = get("/api/v1/exam/live/board?scope=all", head).data();
+        assertThat(all.get("papers")).hasSize(2);
+        assertThat(all.get("total").asInt()).isEqualTo(3);
+        // one paper, whatever its phase
+        JsonNode one = get("/api/v1/exam/live/board?scope=" + later, head).data();
+        assertThat(one.get("papers")).hasSize(1);
+        assertThat(one.get("papers").get(0).get("code").asText()).isEqualTo("IT1");
+        assertThat(one.get("total").asInt()).isEqualTo(1);
+        // the list to pick a paper from: both, newest start first; an HOD sees only the paper of the own department
+        JsonNode list = get("/api/v1/exam/live/papers", head).data();
+        assertThat(list).hasSize(1);          // IT1 has not started yet: only started papers are listed
+        assertThat(list.get(0).get("code").asText()).isEqualTo("CS1");
+        assertThat(get("/api/v1/exam/live/papers", hodCse[0]).data()).hasSize(1);
+        // an HOD cannot open the paper of another department; a bad scope is refused; a teacher is refused
+        assertThat(get("/api/v1/exam/live/board?scope=" + later, hodCse[0]).data().get("papers")).isEmpty();
+        assertThat(get("/api/v1/exam/live/board?scope=nonsense", head).status()).isEqualTo(400);
+        assertThat(get("/api/v1/exam/live/papers", teacherCse[0]).status()).isEqualTo(403);
+        assertThat(live).isNotBlank();
+        // the exam reminders look at every college's papers: move these two far away so a test that counts reminders is not disturbed by them
+        jdbc.update("update campus_exam_papers set starts_at = starts_at + interval 30 day, ends_at = ends_at + interval 30 day where cycle_id = ?", cycle);
     }
 }

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, output, sign
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CollegeService } from '../services/college.service';
 import { StudentService } from '../services/student.service';
+import { SettingsService } from '../services/settings.service';
 import { AppError } from '../../../core/api';
 import { Student } from '../../../core/models/college.models';
 import { Modal } from '../../../shared/ui/modal';
@@ -28,7 +29,8 @@ import { Modal } from '../../../shared/ui/modal';
               </select>
             } @else {
               <input [id]="'sf-' + f.key" class="form-control" [type]="f.type ?? 'text'" [formControlName]="f.key" [attr.step]="f.step ?? null"
-                     [class.is-invalid]="bad(f.key)" />
+                     [attr.list]="f.key === 'degree' && programmes().length ? 'sf-degrees' : null" [class.is-invalid]="bad(f.key)" />
+              @if (f.key === 'degree' && programmes().length) { <datalist id="sf-degrees">@for (g of programmes(); track g) { <option [value]="g"></option> }</datalist> }
             }
             <div class="invalid-feedback">{{ serverErrors()[f.key] || 'Invalid value' }}</div>
           </div>
@@ -45,6 +47,9 @@ import { Modal } from '../../../shared/ui/modal';
 export class StudentForm {
   college = inject(CollegeService);
   private students = inject(StudentService);
+  private settings = inject(SettingsService);
+  /** The college's programme list: the degree is picked from it (free text still works, a degree not in the list is read from its name). */
+  programmes = signal<string[]>([]);
   open = input(false);
   student = input<Student | null>(null);
   closed = output<void>();
@@ -90,6 +95,7 @@ export class StudentForm {
   });
 
   constructor() {
+    effect(() => { if (this.open() && !this.programmes().length) this.settings.programmes().subscribe({ next: g => this.programmes.set(g.map(x => x.name)), error: () => undefined }); });
     effect(() => {
       const s = this.student();
       if (!this.open()) return;

@@ -229,6 +229,32 @@ public class ExamService {
         return monitor(ctx, testId).rows().stream().filter(r -> attemptId.equals(r.attemptId())).findFirst().orElseThrow(() -> notFound("Attempt"));
     }
 
+    /**
+     * Opens an attempt again after it was closed too early (the computer crashed, the power went, a tab switch submitted it): the answers already given stay,
+     * the clock restarts with the given minutes, and the tab switches on record so far no longer count towards the limit.
+     */
+    @Transactional
+    public MonitorRow reopen(CollegeContext ctx, UUID testId, UUID attemptId, int minutes) {
+        if (minutes < 1 || minutes > MAX_EXTRA_MINUTES) throw bad("Time must be 1-" + MAX_EXTRA_MINUTES + " minutes", "INVALID_MINUTES");
+        PrepTest t = prep.collegeTest(ctx.collegeId(), testId);
+        PrepAttempt a = attempts.lockById(attemptId).filter(x -> x.getTestId().equals(t.getId())).orElseThrow(() -> notFound("Attempt"));
+        studentOf(ctx, a.getUserId());
+        if (a.getSubmittedAt() == null) throw new DomainException("This attempt is still running. Use extra time instead", HttpStatus.CONFLICT, "ATTEMPT_RUNNING");
+        a.setSubmittedAt(null);
+        a.setAutoSubmitReason(null);
+        a.setScore(null);
+        a.setResultJson(null);
+        a.setReviewStatus(null);
+        a.setDeadlineAt(Instant.now().plus(Duration.ofMinutes(minutes)));
+        a.setExtraMinutes(a.getExtraMinutes() + minutes);
+        a.setSwitchBase((int) switchesOf(a.getId()));
+        attempts.save(a);
+        notifier.extraTime(t, a.getUserId(), minutes);
+        return monitor(ctx, testId).rows().stream().filter(r -> attemptId.equals(r.attemptId())).findFirst().orElseThrow(() -> notFound("Attempt"));
+    }
+
+    private long switchesOf(UUID attemptId) { return prep.switchCounts(List.of(attemptId)).getOrDefault(attemptId, 0); }
+
     // ================================================================== marking descriptive answers
 
     @Transactional(readOnly = true)

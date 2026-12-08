@@ -19,7 +19,7 @@ export interface Permissions { manageStaff: boolean; setup: boolean; runExams: b
 export interface SetupProgress { departments: number; sections: number; subjects: number; teachers: number; students: number; studentsMapped: number; }
 export interface ExamMe {
   userId: string; fullName: string; email: string; role: ExamRole; roleLabel: string; designation?: string; collegeId: string; collegeName: string;
-  departments: Dept[]; permissions: Permissions; setup: SetupProgress;
+  departments: Dept[]; permissions: Permissions; setup: SetupProgress; dutyCount?: number;
 }
 
 export interface StaffRow {
@@ -36,9 +36,20 @@ export interface SubjectRequest { code: string; name: string; branchId: string |
 export interface StudentRow {
   id: string; rollNumber: string; name: string; branchId: string; branchCode: string; batchYear: number; yearOfStudy: number; finalYear: boolean;
   sectionId?: string; sectionName?: string; semester?: number;
+  /** The degree as the placement cell wrote it, how long this student's course is, and whether the examination office set that length. */
+  degree?: string | null; courseYears: number; courseYearsSet: boolean;
 }
+/** years[1..8] = students in that year of study; passed = already passed out; finalYear = in the last year of their own course. */
+export interface StudentSummary { total: number; years: number[]; finalYear: number; passed: number; programmes: { name: string; students: number }[]; }
+/** The answer of the section sheet upload: checked first (dryRun), then saved. */
+export interface SheetResult {
+  dryRun: boolean; totalRows: number; validRows: number; updated: number; errorRows: number;
+  errors: { row: number; field: string; message: string }[];
+  preview: { row: number; roll: string; name: string; department: string; batchYear: number; section?: string; semester?: number }[];
+}
+export interface ExamSettings { academicYearStartMonth: number; }
 export interface PageOf<T> { content: T[]; total: number; page: number; size: number; }
-export interface AssignRequest { studentIds?: string[]; rolls?: string[]; sectionId?: string | null; semester?: number | null; clearSection?: boolean; clearSemester?: boolean; }
+export interface AssignRequest { studentIds?: string[]; rolls?: string[]; sectionId?: string | null; semester?: number | null; clearSection?: boolean; clearSemester?: boolean; courseYears?: number | null; clearCourseYears?: boolean; }
 export interface AssignResult { updated: number; skipped: string[]; }
 
 /** "Final year", "3rd year" ... for the year of study the backend works out from the passing year; 0 = already passed out. */
@@ -120,11 +131,46 @@ export const fileSize = (b: number): string => b >= 1048576 ? (b / 1048576).toFi
 // ---------------------------------------------------------------- control-room board (GET /exam/live/board)
 /** One student of one paper. a attempt (absent = not started), n name, r roll, d dept index, p paper index, s status (N not started, W writing, I idle,
  *  T time up, S submitted), t left the test, c camera / voice events, k risk score, x auto-submitted, dl / la deadline and last activity (epoch seconds). */
-export interface BoardCell { a?: string | null; n: string; r?: string; d: number; p: number; s: 'N' | 'W' | 'I' | 'T' | 'S'; t: number; c: number; k: number; x: boolean; dl?: number | null; la?: number | null; }
+export interface BoardCell { a?: string | null; n: string; r?: string; d: number; p: number; s: 'N' | 'W' | 'I' | 'T' | 'S'; t: number; c: number; k: number; x: boolean; dl?: number | null; la?: number | null;
+  /** batch year, year of study (1 = first year ... 0 = passed out), in the final year of the course, index in Board.programmes (the degree as written) */
+  b: number; y: number; f: boolean; g: number; }
 export interface BoardPaper { id: string; code: string; name: string; cycle: string; startsAt: string; endsAt: string; phase: 'UPCOMING' | 'LIVE' | 'ENDED'; total: number; notStarted: number; writing: number; idle: number; submitted: number; flagged: number; }
 export interface BoardDept { id: string; code: string; name: string; total: number; notStarted: number; writing: number; idle: number; submitted: number; flagged: number; }
 export interface BoardEvent { at: string; paperId: string; attemptId: string; eventId: string; student: string; roll?: string; paper: string; kind: string; ai: boolean; shot: boolean; }
+/** A paper near the board but not on it: about to start, or over. */
+export interface BoardSlot { id: string; code: string; name: string; cycle: string; startsAt: string; endsAt: string; phase: 'UPCOMING' | 'LIVE' | 'ENDED'; }
 export interface Board {
   serverNow: string; allDepartments: boolean; total: number; notStarted: number; writing: number; idle: number; submitted: number; flagged: number; watch: number; high: number;
-  papers: BoardPaper[]; depts: BoardDept[]; cells: BoardCell[] | null; attention: BoardCell[]; leftPerMinute: number[]; cameraPerMinute: number[]; timeLeft: number[]; feed: BoardEvent[];
+  papers: BoardPaper[]; depts: BoardDept[]; programmes: string[]; cells: BoardCell[] | null; attention: BoardCell[]; leftPerMinute: number[]; cameraPerMinute: number[]; timeLeft: number[]; feed: BoardEvent[];
+  /** 'live' (only what is being written now), 'all' (the window around it) or a paper id (the record of one paper). */
+  scope?: string; slots?: BoardSlot[];
 }
+
+/** Students who joined after a round was published, and the papers they are missing from. */
+export interface LatePaper { paperId: string; subjectCode: string; students: number; }
+export interface LateView { cycleId: string; cycleName: string; students: number; papers: LatePaper[]; }
+export interface LockOutcome { paperId: string; subjectCode: string; locked: boolean; alreadyLocked: boolean; reason: string | null; }
+export interface TodayPaper { paperId: string; cycleId: string; cycleName: string; code: string; subject: string; startsAt: string; endsAt: string; students: number; state: 'UPCOMING' | 'LIVE' | 'ENDED'; }
+export interface MarksPending { cycleId: string; cycleName: string; papers: number; }
+export interface HomeTodo { today: TodayPaper[]; marksPending: MarksPending[]; withoutSection: number; waitingApproval: number; draftRounds: number; late: LateView[]; }
+
+/** Invigilator duty, roll call and the staff messages. */
+export interface DutyRow { id: string; labId: string; labName: string; memberId: string; memberName: string; roleLabel: string; startsAt: string; endsAt: string; note?: string | null; }
+export interface DutyPaper { paperId: string; code: string; subject: string; startsAt: string; endsAt: string; seated: number; }
+export interface MyDuty { id: string; labId: string; labName: string; startsAt: string; endsAt: string; note?: string | null; state: 'UPCOMING' | 'NOW' | 'DONE'; withYou: string[]; papers: DutyPaper[]; }
+export interface RollRow { paperId: string; code: string; studentId: string; studentName: string; rollNumber: string; seatNo: number; roll: 'PRESENT' | 'ABSENT' | null; attempt: 'NOT_STARTED' | 'WRITING' | 'SUBMITTED'; }
+export interface Roll { dutyId: string; labName: string; startsAt: string; endsAt: string; open: boolean; rows: RollRow[]; }
+export interface CopyResult { copied: number; skipped: number; reasons: string[]; }
+export type MsgKind = 'MESSAGE' | 'HELP' | 'CHECK' | 'ALERT';
+export interface MsgPerson { userId: string; name: string; role: ExamRole; roleLabel: string; designation?: string | null; }
+export interface MsgRow { id: string; threadId: string; kind: MsgKind; subject: string; body: string; senderName: string; senderRole?: string | null; category?: string | null; cycleId?: string | null; paperId?: string | null; labId?: string | null; studentId?: string | null; createdAt: string; read: boolean; replies: number; mine: boolean; }
+export interface MsgItem { id: string; senderName: string; senderRole?: string | null; body: string; createdAt: string; mine: boolean; kind: MsgKind; }
+export interface MsgTalk { threadId: string; subject: string; kind: MsgKind; items: MsgItem[]; }
+export const HELP_KINDS: { value: string; label: string; icon: string }[] = [
+  { value: 'NETWORK', label: 'Network or internet problem', icon: 'bi-wifi-off' },
+  { value: 'POWER', label: 'Power or computer problem', icon: 'bi-plug' },
+  { value: 'STUDENT', label: 'A student needs help', icon: 'bi-person-raised-hand' },
+  { value: 'MALPRACTICE', label: 'Suspected malpractice', icon: 'bi-shield-exclamation' },
+  { value: 'PAPER', label: 'Problem with the paper', icon: 'bi-file-earmark-x' },
+  { value: 'OTHER', label: 'Something else', icon: 'bi-chat-dots' },
+];

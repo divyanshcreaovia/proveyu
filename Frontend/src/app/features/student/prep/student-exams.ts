@@ -77,8 +77,10 @@ type Status = 'LIVE' | 'UPCOMING' | 'DONE';
                         @if (e.card.inProgressAttemptId) { <button class="btn btn-success" (click)="open(e.card, true)"><i class="bi bi-play-fill me-1"></i>Resume exam</button> }
                         @else { <button class="btn btn-success" [disabled]="starting()" (click)="open(e.card, false)"><i class="bi bi-play-fill me-1"></i>Start exam</button> }
                         <div class="small st-muted mt-1">Closes {{ e.card.endsAt | date: endFormat(e.card.startsAt, e.card.endsAt) }}</div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-1" (click)="hallTicket(e.cycleId)"><i class="bi bi-ticket-perforated me-1"></i>Hall ticket</button>
                       }
-                      @case ('UPCOMING') { <span class="badge text-bg-secondary">{{ opensIn(e.card) }}</span> }
+                      @case ('UPCOMING') { <span class="badge text-bg-secondary">{{ opensIn(e.card) }}</span>
+                        <div class="mt-1"><button type="button" class="btn btn-sm btn-outline-secondary" (click)="hallTicket(e.cycleId)"><i class="bi bi-ticket-perforated me-1"></i>Hall ticket</button></div> }
                       @default {
                         @if (e.card.lastAttemptId) {
                           @if (e.card.resultsReleased !== false && e.card.bestScore !== null && e.card.bestScore !== undefined) {
@@ -100,6 +102,7 @@ type Status = 'LIVE' | 'UPCOMING' | 'DONE';
     @if (precheck()) { <pm-proctor-precheck [startLabel]="precheckLabel()" (confirmed)="precheckDone(true)" (cancelled)="precheckDone(false)" /> }`,
 })
 export class StudentExams implements OnInit {
+  hallTicket(cycleId: string): void { this.prep.hallTicket(cycleId).subscribe(); }
   /** The end time shows its day too when the window closes on another day than it opens (else "12:21 AM" looks like it is already over). */
   endFormat(start: string | null | undefined, end: string | null | undefined): string {
     return start && end && new Date(start).toDateString() !== new Date(end).toDateString() ? 'EEE d MMM, h:mm a' : 'h:mm a';

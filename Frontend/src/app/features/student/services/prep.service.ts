@@ -149,6 +149,7 @@ export class PrepService {
   private files = inject(FileService);
 
   tests(): Observable<TestCard[]> { return this.http.get<ApiResponse<TestCard[]>>(api(`${S}/tests`)).pipe(map(r => r.data)); }
+  hallTicket(cycleId: string): Observable<void> { return this.files.download('/api/v1/college/student/exams/hall-ticket', { cycleId, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, 'hall-ticket.pdf'); }
   exams(): Observable<StudentExam[]> { return this.http.get<ApiResponse<StudentExam[]>>(api('/api/v1/college/student/exams')).pipe(map(r => r.data)); }
   examNotices(): Observable<StudentNotice[]> { return this.http.get<ApiResponse<StudentNotice[]>>(api('/api/v1/college/student/exam-notices')).pipe(map(r => r.data)); }
   readExamNotice(id: string): Observable<unknown> { return this.http.post(api(`/api/v1/college/student/exam-notices/${id}/read`), {}); }
