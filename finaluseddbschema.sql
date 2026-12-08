@@ -1,7 +1,7 @@
 -- =====================================================================================================
 -- finaluseddbschema.sql : ProveYu database (MySQL 8, utf8mb4): SCHEMA ONLY (no data)
--- Flyway version 60 (V1..V60 applied). 86 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=60;
--- Flyway then runs only newer migrations (V61, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
+-- Flyway version 63 (V1..V63 applied). 92 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=63;
+-- Flyway then runs only newer migrations (V64, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
 --
 -- The same schema with complete showcase data (20 platform mock tests and the LTCE college with batches 2025, 2026 and 2027)
 -- is in 25nov/finaluseddbschema.sql.
@@ -853,6 +853,22 @@ CREATE TABLE `college_profiles` (
   CONSTRAINT `fk_cp_org` FOREIGN KEY (`college_id`) REFERENCES `organizations` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `college_programmes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `college_programmes` (
+  `id` char(36) NOT NULL,
+  `college_id` char(36) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `name_key` varchar(100) NOT NULL,
+  `course_years` tinyint NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_college_programme` (`college_id`,`name_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
 DROP TABLE IF EXISTS `college_round_results`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1359,6 +1375,7 @@ CREATE TABLE `prep_attempts` (
   `result_json` mediumtext,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `switch_base` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `idx_prep_attempts_user` (`user_id`,`test_id`,`started_at`),
   KEY `fk_prep_attempt_test` (`test_id`),
@@ -1552,6 +1569,28 @@ CREATE TABLE `campus_exam_cycles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+DROP TABLE IF EXISTS `campus_exam_duties`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `campus_exam_duties` (
+  `id` char(36) NOT NULL,
+  `college_id` char(36) NOT NULL,
+  `lab_id` char(36) NOT NULL,
+  `member_id` char(36) NOT NULL,
+  `starts_at` datetime NOT NULL,
+  `ends_at` datetime NOT NULL,
+  `note` varchar(200) DEFAULT NULL,
+  `created_by` char(36) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_exam_duty` (`lab_id`,`member_id`,`starts_at`,`ends_at`),
+  KEY `idx_exam_duty_member` (`member_id`,`starts_at`),
+  KEY `idx_exam_duty_lab` (`college_id`,`lab_id`,`starts_at`),
+  CONSTRAINT `fk_exam_duty_lab` FOREIGN KEY (`lab_id`) REFERENCES `campus_exam_labs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_exam_duty_member` FOREIGN KEY (`member_id`) REFERENCES `campus_exam_members` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
 DROP TABLE IF EXISTS `campus_exam_labs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1587,6 +1626,45 @@ CREATE TABLE `campus_exam_members` (
   KEY `idx_exam_member_college` (`college_id`,`role`),
   CONSTRAINT `fk_exam_member_college` FOREIGN KEY (`college_id`) REFERENCES `organizations` (`id`),
   CONSTRAINT `fk_exam_member_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+DROP TABLE IF EXISTS `campus_exam_message_recipients`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `campus_exam_message_recipients` (
+  `message_id` char(36) NOT NULL,
+  `user_id` char(36) NOT NULL,
+  `read_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`message_id`,`user_id`),
+  KEY `idx_exam_mr_user` (`user_id`,`read_at`),
+  CONSTRAINT `fk_exam_mr_msg` FOREIGN KEY (`message_id`) REFERENCES `campus_exam_messages` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+DROP TABLE IF EXISTS `campus_exam_messages`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `campus_exam_messages` (
+  `id` char(36) NOT NULL,
+  `college_id` char(36) NOT NULL,
+  `thread_id` char(36) NOT NULL,
+  `kind` enum('MESSAGE','HELP','CHECK','ALERT') NOT NULL DEFAULT 'MESSAGE',
+  `sender_user_id` char(36) DEFAULT NULL,
+  `sender_name` varchar(150) NOT NULL,
+  `sender_role` varchar(40) DEFAULT NULL,
+  `subject` varchar(200) NOT NULL,
+  `body` text NOT NULL,
+  `category` varchar(40) DEFAULT NULL,
+  `cycle_id` char(36) DEFAULT NULL,
+  `paper_id` char(36) DEFAULT NULL,
+  `lab_id` char(36) DEFAULT NULL,
+  `student_id` char(36) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_exam_msg_thread` (`thread_id`,`created_at`),
+  KEY `idx_exam_msg_college` (`college_id`,`created_at`),
+  CONSTRAINT `fk_exam_msg_college` FOREIGN KEY (`college_id`) REFERENCES `organizations` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1745,6 +1823,22 @@ CREATE TABLE `campus_exam_registration_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+DROP TABLE IF EXISTS `campus_exam_rollcall`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `campus_exam_rollcall` (
+  `paper_id` char(36) NOT NULL,
+  `student_id` char(36) NOT NULL,
+  `status` enum('PRESENT','ABSENT') NOT NULL,
+  `marked_by` char(36) DEFAULT NULL,
+  `marked_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`paper_id`,`student_id`),
+  KEY `fk_exam_rc_student` (`student_id`),
+  CONSTRAINT `fk_exam_rc_paper` FOREIGN KEY (`paper_id`) REFERENCES `campus_exam_papers` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_exam_rc_student` FOREIGN KEY (`student_id`) REFERENCES `college_students` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
 DROP TABLE IF EXISTS `campus_exam_seats`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1782,6 +1876,17 @@ CREATE TABLE `campus_exam_sections` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+DROP TABLE IF EXISTS `campus_exam_settings`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `campus_exam_settings` (
+  `college_id` char(36) NOT NULL,
+  `academic_year_start_month` tinyint NOT NULL DEFAULT '6',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`college_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
 DROP TABLE IF EXISTS `campus_exam_student_profile`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1790,6 +1895,7 @@ CREATE TABLE `campus_exam_student_profile` (
   `college_id` char(36) NOT NULL,
   `section_id` char(36) DEFAULT NULL,
   `semester` int DEFAULT NULL,
+  `course_years` tinyint DEFAULT NULL,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`student_id`),
   KEY `idx_exam_sp_college` (`college_id`,`section_id`),
