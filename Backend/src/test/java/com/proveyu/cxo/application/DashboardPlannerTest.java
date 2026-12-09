@@ -276,6 +276,154 @@ class DashboardPlannerTest {
         assertThat(metrics.apply("off campus applications by job")).contains("offcampus_applications/JOB");
     }
 
+    /** The campus examination portal's words reach the exam metrics, and the placement tests, notices and rounds keep their own. */
+    @Test
+    void rulesCoverTheCampusExaminationPortal() {
+        when(ai.json(anyString(), anyString(), anyDouble())).thenReturn(Optional.empty());
+        java.util.function.Function<String, List<String>> metrics = q -> planner.plan(college, q, null, ref).spec().widgets().stream()
+                .map(x -> x.metric() + "/" + x.dimension()).toList();
+        assertThat(metrics.apply("exam attendance by branch")).contains("exam_attendance_rate/BRANCH", "exam_attendance_rate/NONE");
+        assertThat(metrics.apply("exam seats allotted by lab")).contains("exam_seats_allotted/LAB");
+        assertThat(metrics.apply("exam results by subject")).contains("exam_avg_score/SUBJECT");
+        assertThat(metrics.apply("exam papers by cycle")).contains("exam_papers/CYCLE");
+        assertThat(metrics.apply("exam notices read rate")).contains("exam_notice_read_rate/NONE").noneMatch(x -> x.startsWith("announcement"));
+        assertThat(metrics.apply("exam staff by role")).contains("exam_staff/ROLE");
+        assertThat(metrics.apply("students in each section")).contains("exam_students_in_sections/NONE"); // "section" is not a typo of "selection"
+        assertThat(metrics.apply("students by programme")).contains("students_by_programme/PROGRAMME");
+        assertThat(metrics.apply("course length of each programme")).contains("programme_course_years/PROGRAMME");
+        assertThat(metrics.apply("exam registrations by branch")).contains("exam_registrations/BRANCH");
+        // the placement tests, notices and rounds are still theirs
+        assertThat(metrics.apply("mock test average score")).contains("mock_test_avg_score/NONE").noneMatch(x -> x.startsWith("exam_"));
+        assertThat(metrics.apply("announcements kitne students ne read kiye")).contains("announcement_read_rate/NONE").noneMatch(x -> x.startsWith("exam_"));
+        assertThat(metrics.apply("kis round mein sabse zyada students drop hue")).contains("round_pass_rate/ROUND").noneMatch(x -> x.startsWith("exam_"));
+        // every exam metric the planner picks exists and every split it picks is allowed for that metric
+        for (String q : List.of("examination overview", "exam attendance by branch", "exam registrations by branch", "exam papers by subject", "elective registrations by subject")) {
+            for (var w : planner.plan(college, q, null, ref).spec().widgets()) {
+                var d = catalog.find(w.metric()).orElseThrow();
+                assertThat(catalog.dimensions(d)).as(q + " " + w.metric()).contains(w.dimension());
+            }
+        }
+    }
+
+    /** The wider set of numbers (outcomes, eligibility, interviews, companies, tests, AI practice, NOC, team) is reached by plain questions. */
+    @Test
+    void rulesCoverTheWiderMetrics() {
+        when(ai.json(anyString(), anyString(), anyDouble())).thenReturn(Optional.empty());
+        String[][] cases = {
+            {"what is the offer joining rate", "offer_joining_rate/NONE"},
+            {"how many accepted offers actually joined", "offer_joining_rate/NONE"},
+            {"joining rate by company", "offer_joining_rate/COMPANY"},
+            {"how many days from offer to joining", "offer_joining_days/NONE"},
+            {"what share of offers have the offer letter uploaded", "offer_letter_rate/NONE"},
+            {"how many students have linkedin or github", "linkedin_github_rate/NONE"},
+            {"average stipend offered in drives", "avg_drive_stipend/NONE"},
+            {"how many drives have a service bond", "drives_with_bond/NONE"},
+            {"average bond length in months", "avg_bond_months/NONE"},
+            {"how many students are eligible for drives", "drive_eligible_students/NONE"},
+            {"eligible seats by drive", "drive_eligible_students/DRIVE"},
+            {"eligible students by branch", "drive_eligible_students/BRANCH"},
+            {"what is the drive apply rate", "drive_apply_rate/NONE"},
+            {"eligible but not applied by company", "drive_not_applied/COMPANY"},
+            {"how many eligibility overrides were done", "eligibility_overrides/NONE"},
+            {"overrides included or excluded", "eligibility_overrides/ACTION"},
+            {"what is the application withdrawal rate", "application_withdrawal_rate/NONE"},
+            {"how many days before the deadline do students apply", "apply_days_before_deadline/NONE"},
+            {"interview reschedule rate", "interview_reschedule_rate/NONE"},
+            {"interview no show rate", "interview_no_show_rate/NONE"},
+            {"interview reminder rate by month", "interview_reminder_rate/MONTH"},
+            {"technical rating of students in interviews", "interview_technical_rating/NONE"},
+            {"interviewer rating by company", "interview_technical_rating/COMPANY"},
+            {"communication rating by round", "interview_communication_rating/ROUND"},
+            {"company rating by company", "company_rating/COMPANY"},
+            {"how many repeat recruiters do we have", "repeat_companies/NONE"},
+            {"how many companies were added this year", "new_companies/NONE"},
+            {"how many mous are expiring soon", "mou_expiring_soon/NONE"},
+            {"company follow ups overdue", "follow_ups_overdue/NONE"},
+            {"how many companies have a contact person", "company_contact_coverage/NONE"},
+            {"average days to verify a document", "documents_verify_days/NONE"},
+            {"documents pending for more than a week", "documents_pending_over_week/NONE"},
+            {"how many test attempts were auto submitted", "test_auto_submits/NONE"},
+            {"auto submitted attempts by reason", "test_auto_submits/REASON"},
+            {"attempts given extra time", "attempts_with_extra_time/NONE"},
+            {"test reviews pending", "test_reviews_pending/NONE"},
+            {"share of test results released", "test_results_released_rate/NONE"},
+            {"how many tests were created", "college_tests/NONE"},
+            {"test participation rate", "test_participation_rate/NONE"},
+            {"what is the test participation rate by branch", "test_participation_rate/BRANCH"},
+            {"code practice days by month", "code_practice_days/MONTH"},
+            {"ai interview completion rate", "ai_interview_completion_rate/NONE"},
+            {"ai interview readiness", "ai_readiness/READINESS"},
+            {"voice answer rate in ai interviews", "ai_voice_answer_rate/NONE"},
+            {"average speaking pace in ai interviews", "ai_speaking_pace/NONE"},
+            {"how many interview credit purchases", "interview_purchases/NONE"},
+            {"noc requests", "noc_requests/NONE"},
+            {"noc approval rate", "noc_approval_rate/NONE"},
+            {"how many days to decide a noc", "noc_decision_days/NONE"},
+            {"how many team members have access", "team_members/NONE"},
+            {"inactive team members", "team_inactive_members/NONE"},
+            {"how many invites were sent", "team_invites/NONE"},
+            {"audit events by action", "audit_events/ACTION"},
+            {"data import error rate", "import_error_rate/NONE"},
+            {"how many scheduled reports", "scheduled_reports/NONE"},
+            {"how much storage are we using", "college_storage_mb/NONE"},
+            {"support tickets by status", "support_tickets/STATUS"},
+            {"hours to answer a support ticket", "support_reply_hours/NONE"},
+            {"students at risk", "at_risk_students/NONE"},
+            {"students at risk by branch", "at_risk_students/BRANCH"},
+            {"placement rate by engagement", "placement_rate/ENGAGEMENT"},
+            {"exam proctoring setup", "exam_proctoring_setup/PROCTOR"},
+            {"hours to approve an exam paper", "exam_paper_approval_hours/NONE"},
+            {"exam lab utilisation by lab", "exam_lab_utilisation/LAB"},
+            {"exam invigilation duty hours", "exam_duty_hours/NONE"},
+            {"exam notices with attachments", "exam_notices_with_files_rate/NONE"},
+            {"exam score band distribution", "exam_papers_written/SCORE_BAND"},
+            {"interviews by mode", "interviews/MODE"},
+            {"drives by location", "drives/LOCATION"},
+            {"recruiting companies by industry", "companies/INDUSTRY"},
+            {"applications by source", "applications/SOURCE"}};
+        List<String> bad = new java.util.ArrayList<>();
+        for (String[] c : cases) {
+            List<String> got = planner.plan(college, c[0], null, ref).spec().widgets().stream().map(x -> x.metric() + "/" + x.dimension()).toList();
+            if (!got.contains(c[1])) bad.add(c[0] + " -> expected " + c[1] + " got " + got);
+            for (var w : planner.plan(college, c[0], null, ref).spec().widgets()) {
+                var d = catalog.find(w.metric()).orElseThrow();
+                assertThat(catalog.dimensions(d)).as(c[0] + " " + w.metric()).contains(w.dimension());
+            }
+        }
+        assertThat(bad).as("questions the planner did not map").isEmpty();
+        // the branch scorecard compares branches on several numbers
+        assertThat(planner.plan(college, "branch scorecard", null, ref).spec().widgets()).hasSizeGreaterThanOrEqualTo(5).allMatch(w -> w.dimension() == Dimension.BRANCH);
+    }
+
+    /** A branch or recruiter that is not on record is never answered with the whole college's number. */
+    @Test
+    void unknownNamesAreNeverAnsweredWithATotal() {
+        when(ai.json(anyString(), anyString(), anyDouble())).thenReturn(Optional.empty());
+        for (String q : List.of("placement rate of ZZZ branch", "placement rate of branch ZZZ")) {
+            var spec = planner.plan(college, q, null, ref).spec();
+            assertThat(spec.widgets()).as(q).isEmpty();
+            assertThat(spec.summary()).as(q).contains("There is no ZZZ branch");
+        }
+        for (String q : List.of("placement rate of Googlex", "average cgpa of Googlex", "how many students applied to Googlex")) {
+            var spec = planner.plan(college, q, null, ref).spec();
+            // either nothing is shown (the number cannot be narrowed), or every widget carries the recruiter filter (0), never an unfiltered total
+            assertThat(spec.widgets()).as(q).allMatch(w -> w.filter(Dimension.COMPANY) != null);
+        }
+    }
+
+    /** A recruiter named without "from / by" ("Zeta vs Omega offers", a follow-up "only Zeta") still carries its filter, and ordinary words after only / just do not. */
+    @Test
+    void aRecruiterNamedWithoutAContextWordIsStillFiltered() {
+        when(ai.json(anyString(), anyString(), anyDouble())).thenReturn(Optional.empty());
+        assertThat(planner.plan(college, "Zeta vs Omega offers", null, ref).spec().widgets()).isNotEmpty().allMatch(w -> w.filter(Dimension.COMPANY) != null);
+        // alone, with nothing before it, "only Zeta" shows no total either
+        assertThat(planner.plan(college, "only Zeta", null, ref).spec().widgets()).allMatch(w -> w.filter(Dimension.COMPANY) != null);
+        for (String q : List.of("Only placed students", "just Verified documents")) {
+            var spec = planner.plan(college, q, null, ref).spec();
+            assertThat(spec.widgets()).as(q).noneMatch(w -> w.filter(Dimension.COMPANY) != null);
+        }
+    }
+
     @Test
     void theModelNeverAnswersLessThanTheQuestionAsks() throws Exception {
         // the model left out the split by level

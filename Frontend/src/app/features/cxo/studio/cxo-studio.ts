@@ -78,7 +78,7 @@ export class CxoStudio implements OnInit {
     const s = Math.max(0, Math.round((this.now() - t) / 1000));
     return s < 5 ? 'Updated just now' : s < 60 ? `Updated ${s}s ago` : `Updated ${Math.floor(s / 60)}m ago`;
   });
-  placeholder = computed(() => 'Ask AI about placements, packages, drives, tests, comparisons…');
+  placeholder = computed(() => 'Ask AI about placements, packages, drives, tests, exams, comparisons…');
 
   ngOnInit(): void {
     this.cxo.catalog().subscribe(c => this.catalog.set(c));

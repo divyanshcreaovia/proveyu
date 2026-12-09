@@ -3,9 +3,9 @@
 Every kind of question a director may ask, run against the live backend on the demo college (Proveyu Demo Institute of
 Technology: 4 branches, batches 2026 and 2027, 10 recruiters), with what each dashboard must contain checked automatically
 (the metric, split, filter, batch, branch and dates on every widget, or a reply instead of a dashboard).
-The numbers themselves are checked separately by `scripts/verify_cxo_accuracy.py` (394/394 match the database, counted from raw rows).
+The numbers themselves are checked separately by `scripts/verify_cxo_accuracy.py` (1180/1180 match the database, counted from raw rows: the campus examination metrics and the wider set included).
 
-**Result: 159/159 questions** (keyword planner; the AI planner is held to the same answers, see `DashboardPlannerTest`, `CxoAnyCollegeTest`, `CxoDateRangeTest`) and **32/32 features** pass.
+**Result: 261 questions run, 255 pass** on the demo database as it is today (keyword planner; the AI planner is held to the same answers, see `DashboardPlannerTest`, `CxoAnyCollegeTest`, `CxoDateRangeTest`) and **32/32 features** pass. The 6 that do not are data- or date-dependent, not planner errors: F1, F2 and F4 hard-code November 2026 as "this/last month" (the sweep ran in December), C11 and N6 name the recruiters Amazon and Neolytix and K4 a Code ground topic, none of which this database holds now.
 
 ## Placement numbers (20/20)
 
@@ -251,6 +251,126 @@ The numbers themselves are checked separately by `scripts/verify_cxo_accuracy.py
 | Q11 | state wise placement | Reply: Students' home city or state is not recorded in the portal, so it cannot be counted. You can ask about placeme | ✅ |
 | Q12 | attendance of placed students | Reply: Attendance is not recorded in the portal, so it cannot be counted. You can ask about placements, packages, rec | ✅ |
 
+## Campus examinations (30/30)
+
+Run on the demo college (17 exam papers, 14 cycles, 54 registrations, labs, notices, staff and sections). `scripts/cxo_scenarios.py` ids R1 to R30.
+
+| # | Question | What the dashboard shows | |
+|---|---|---|---|
+| R1 | how many exam papers are there | exam_papers | ✅ |
+| R2 | exam papers by status | exam_papers by status | ✅ |
+| R3 | exam papers by subject | exam_papers by subject | ✅ |
+| R4 | exam papers by cycle | exam_papers by cycle | ✅ |
+| R5 | how many exam cycles do we have | exam_cycles | ✅ |
+| R6 | paper approval rate | exam_paper_approval_rate | ✅ |
+| R7 | marks locked rate | exam_marks_locked_rate | ✅ |
+| R8 | how many students registered for exams | exam_registrations; exam_students_examined | ✅ |
+| R9 | exam registrations by branch | exam_registrations by branch | ✅ |
+| R10 | exam attendance rate | exam_attendance_rate | ✅ |
+| R11 | how many students appeared in the exams | exam_appearance_rate; exam_papers_written | ✅ |
+| R12 | average exam score by subject | exam_avg_score by subject | ✅ |
+| R13 | exam seats allotted by lab | exam_seats_allotted by lab | ✅ |
+| R14 | exam lab capacity | exam_lab_capacity | ✅ |
+| R15 | invigilation duties by lab | exam_duties by lab | ✅ |
+| R16 | exam notice read rate | exam_notice_read_rate (not the placement announcements) | ✅ |
+| R17 | staff messages in the exam portal | exam_messages; exam_message_read_rate | ✅ |
+| R18 | exam staff by role | exam_staff by role | ✅ |
+| R19 | subjects by semester | exam_subjects by semester | ✅ |
+| R20 | class teacher coverage | exam_class_teacher_coverage | ✅ |
+| R21 | students in each section | exam_students_in_sections | ✅ |
+| R22 | elective registrations by subject | exam_elective_registrations by subject | ✅ |
+| R23 | students by programme | students_by_programme by programme | ✅ |
+| R24 | exam registrations of batch 2027 | exam_registrations (b2027) | ✅ |
+| R25 | exam papers in 2026 | exam_papers (2026-01-01..2026-12-31) | ✅ |
+| R26 | examination overview | a full dashboard (KPIs + 6 charts) | ✅ |
+| R27 | exam registrations of girls | exam_registrations ([GENDER:Female]) | ✅ |
+| R28 | mock test average score | mock_test_avg_score (not the exam score) | ✅ |
+| R29 | kitne students ne announcement read kiya | announcement_read_rate (not the exam notices) | ✅ |
+| R30 | only CSE (after "exam registrations by branch") | the same widgets narrowed to CSE | ✅ |
+
+Note: when this sweep was repeated on the test database, six older scenarios (C11, N6 need the recruiter "Amazon"; F1, F2, F4 have fixed November dates;
+K4 needs a Code ground topic) failed only because that database does not have that data or the dates moved on; their expectations name the demo college's
+original data (see the header of the script). Nothing about them changed.
+
+## The wider metrics (72/72)
+
+Run on the demo college after adding sample rows for the new tables. `scripts/cxo_scenarios.py` ids S1 to S72.
+
+| # | Question | What the dashboard shows | |
+|---|---|---|---|
+| S1 | what is the offer joining rate | offer_joining_rate | ✅ |
+| S2 | how many accepted offers actually joined | offer_joining_rate | ✅ |
+| S3 | joining rate by company | offer_joining_rate by company | ✅ |
+| S4 | how many days from offer to joining | offer_joining_days | ✅ |
+| S5 | what share of offers have the offer letter uploaded | offer_letter_rate | ✅ |
+| S6 | how many students have linkedin or github | linkedin_github_rate | ✅ |
+| S7 | average stipend offered in drives | avg_drive_stipend | ✅ |
+| S8 | how many drives have a service bond | drives_with_bond | ✅ |
+| S9 | average bond length in months | avg_bond_months | ✅ |
+| S10 | how many students are eligible for drives | drive_eligible_students | ✅ |
+| S11 | eligible seats by drive | drive_eligible_students by drive | ✅ |
+| S12 | eligible students by branch | drive_eligible_students by branch | ✅ |
+| S13 | what is the drive apply rate | drive_apply_rate | ✅ |
+| S14 | eligible but not applied by company | drive_not_applied by company | ✅ |
+| S15 | how many eligibility overrides were done | eligibility_overrides | ✅ |
+| S16 | overrides included or excluded | eligibility_overrides by action | ✅ |
+| S17 | what is the application withdrawal rate | application_withdrawal_rate | ✅ |
+| S18 | how many days before the deadline do students apply | apply_days_before_deadline | ✅ |
+| S19 | interview reschedule rate | interview_reschedule_rate | ✅ |
+| S20 | interview no show rate | interview_no_show_rate | ✅ |
+| S21 | interview reminder rate by month | interview_reminder_rate by month | ✅ |
+| S22 | technical rating of students in interviews | interview_technical_rating | ✅ |
+| S23 | interviewer rating by company | interview_technical_rating by company | ✅ |
+| S24 | communication rating by round | interview_communication_rating by round | ✅ |
+| S25 | company rating by company | company_rating by company | ✅ |
+| S26 | how many repeat recruiters do we have | repeat_companies | ✅ |
+| S27 | how many companies were added this year | new_companies | ✅ |
+| S28 | how many mous are expiring soon | mou_expiring_soon | ✅ |
+| S29 | company follow ups overdue | follow_ups_overdue | ✅ |
+| S30 | how many companies have a contact person | company_contact_coverage | ✅ |
+| S31 | average days to verify a document | documents_verify_days | ✅ |
+| S32 | documents pending for more than a week | documents_pending_over_week | ✅ |
+| S33 | how many test attempts were auto submitted | test_auto_submits | ✅ |
+| S34 | auto submitted attempts by reason | test_auto_submits by reason | ✅ |
+| S35 | attempts given extra time | attempts_with_extra_time | ✅ |
+| S36 | test reviews pending | test_reviews_pending | ✅ |
+| S37 | share of test results released | test_results_released_rate | ✅ |
+| S38 | how many tests were created | college_tests | ✅ |
+| S39 | test participation rate | test_participation_rate | ✅ |
+| S40 | what is the test participation rate by branch | test_participation_rate by branch | ✅ |
+| S41 | code practice days by month | code_practice_days by month | ✅ |
+| S42 | ai interview completion rate | ai_interview_completion_rate | ✅ |
+| S43 | ai interview readiness | ai_readiness by readiness | ✅ |
+| S44 | voice answer rate in ai interviews | ai_voice_answer_rate | ✅ |
+| S45 | average speaking pace in ai interviews | ai_speaking_pace | ✅ |
+| S46 | how many interview credit purchases | interview_purchases | ✅ |
+| S47 | noc requests | noc_requests | ✅ |
+| S48 | noc approval rate | noc_approval_rate | ✅ |
+| S49 | how many days to decide a noc | noc_decision_days | ✅ |
+| S50 | how many team members have access | team_members | ✅ |
+| S51 | inactive team members | team_inactive_members | ✅ |
+| S52 | how many invites were sent | team_invites | ✅ |
+| S53 | audit events by action | audit_events by action | ✅ |
+| S54 | data import error rate | import_error_rate | ✅ |
+| S55 | how many scheduled reports | scheduled_reports | ✅ |
+| S56 | how much storage are we using | college_storage_mb | ✅ |
+| S57 | support tickets by status | support_tickets by status | ✅ |
+| S58 | hours to answer a support ticket | support_reply_hours | ✅ |
+| S59 | students at risk | at_risk_students | ✅ |
+| S60 | students at risk by branch | at_risk_students by branch | ✅ |
+| S61 | placement rate by engagement | placement_rate by engagement | ✅ |
+| S62 | exam proctoring setup | exam_proctoring_setup by proctor | ✅ |
+| S63 | hours to approve an exam paper | exam_paper_approval_hours | ✅ |
+| S64 | exam lab utilisation by lab | exam_lab_utilisation by lab | ✅ |
+| S65 | exam invigilation duty hours | exam_duty_hours | ✅ |
+| S66 | exam notices with attachments | exam_notices_with_files_rate | ✅ |
+| S67 | exam score band distribution | exam_papers_written by score band | ✅ |
+| S68 | interviews by mode | interviews by mode | ✅ |
+| S69 | drives by location | drives by location | ✅ |
+| S70 | recruiting companies by industry | companies by industry | ✅ |
+| S71 | applications by source | applications by source | ✅ |
+| S72 | branch scorecard | placement rate and average CTC by branch (six charts) | ✅ |
+
 ## Features beyond a question
 
 | Feature | |
@@ -290,8 +410,8 @@ The numbers themselves are checked separately by `scripts/verify_cxo_accuracy.py
 
 ## Known limits
 
-- **Groq free tier:** 200,000 tokens a day, about 45 AI questions (each is about 4,200 tokens). After that the portal answers with the keyword planner for 15 minutes at a time; every question above passes in that mode. A paid key (`CXO_GROQ_API_KEY`) removes the limit.
+- **Groq free tier:** 200,000 tokens a day, about 45 AI questions (each is about 4,200 tokens). After that the portal answers with the keyword planner for 15 minutes at a time; every question above passes in that mode. A paid key (`CXO_GROQ_API_KEY`) removes the limit. The catalog now lists about 150 numbers, so each AI question sends more (roughly 6,500 tokens): expect about 30 AI questions a day on the free tier.
 - **Student lists** are the unplaced list and the top coders; for any other number (students with several offers, students who never applied, a bar of a chart) click it to list the students behind it.
-- **Not recorded, so answered with a reply:** students' home city or state, product vs service companies, attendance, fees, faculty, alumni, salary hikes, caste or religion.
+- **Not recorded, so answered with a reply:** students' home city or state, product vs service companies, class attendance (the roll call of an exam is answered), fees, faculty outside the examination portal (the examination staff are counted), alumni, salary hikes, caste or religion.
 - **A drive-wise funnel** ("Amazon drive selection funnel") is not a chart yet: drives, applications and the funnel can each be narrowed, but the funnel cannot be cut to one drive.
 - **Mock-test toppers** are not listed by name yet (test scores are shown by test and by branch).

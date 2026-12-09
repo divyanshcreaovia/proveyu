@@ -221,6 +221,97 @@ describe('CameraProctor (AI proctoring)', () => {
     await cam.acquire();
     expect(getUserMedia).toHaveBeenLastCalledWith(expect.objectContaining({ video: expect.anything(), audio: false }));
   });
+
+  describe('models must be ready before the test starts', () => {
+    const makeCam = (engines: ProctorEngines) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: PrepService, useValue: { aiProctorEvent: send } },
+          { provide: PROCTOR_ENGINES, useValue: engines },
+          { provide: CAMERA_PROCTOR_CONFIG, useValue: { ...DEFAULT_CAMERA_PROCTOR_CONFIG, snapshotWidth: 0 } },
+        ],
+      });
+      const c = TestBed.inject(CameraProctor);
+      c.stream = new FakeStream([new FakeTrack('video'), new FakeTrack('audio')]) as unknown as MediaStream;
+      c.active.set(true);
+      return c;
+    };
+
+    it('is not ready until both the face and the voice model have loaded', async () => {
+      let releaseFace!: (f: FaceEngine) => void;
+      const faceFn = vi.fn(() => new Promise<FaceEngine>(r => { releaseFace = r; }));
+      const voiceFn = vi.fn(async () => ({ destroy: voiceDestroy }));
+      const c = makeCam({ face: faceFn, voice: voiceFn });
+      expect(c.models()).toBe('idle');
+      const done = c.prepareModels();
+      expect(c.models()).toBe('loading');
+      releaseFace(face);
+      await expect(done).resolves.toBe(true);
+      expect(c.models()).toBe('ready');
+      expect(faceFn).toHaveBeenCalledTimes(1);
+      expect(voiceFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('blocks the start when a model cannot load, and loads only what is missing on retry', async () => {
+      let fail = true;
+      const faceFn = vi.fn(async () => face);
+      const voiceFn = vi.fn(async () => { if (fail) throw new Error('no wasm'); return { destroy: voiceDestroy }; });
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const c = makeCam({ face: faceFn, voice: voiceFn });
+      await expect(c.prepareModels()).resolves.toBe(false);
+      expect(c.models()).toBe('error');
+      fail = false;
+      await expect(c.prepareModels()).resolves.toBe(true);
+      expect(c.models()).toBe('ready');
+      expect(faceFn).toHaveBeenCalledTimes(1); // the face model was kept
+      expect(voiceFn).toHaveBeenCalledTimes(2);
+    });
+
+    it('loads only the model the college turned on', async () => {
+      const faceFn = vi.fn(async () => face);
+      const voiceFn = vi.fn(async () => ({ destroy: voiceDestroy }));
+      const c = makeCam({ face: faceFn, voice: voiceFn });
+      c.use(true, false);
+      await c.prepareModels();
+      expect(faceFn).toHaveBeenCalledTimes(1);
+      expect(voiceFn).not.toHaveBeenCalled();
+    });
+
+    it('cannot get ready without a camera/microphone stream', async () => {
+      const c = makeCam({ face: async () => face, voice: async () => ({ destroy: voiceDestroy }) });
+      c.stream = null;
+      await expect(c.prepareModels()).resolves.toBe(false);
+      expect(c.models()).toBe('error');
+    });
+
+    it('begin() reuses the loaded models instead of loading them again', async () => {
+      const faceFn = vi.fn(async () => face);
+      const voiceFn = vi.fn(async (_s: MediaStream, _c: unknown, cb: (ms: number) => void) => { onSpeech = cb; return { destroy: voiceDestroy }; });
+      const c = makeCam({ face: faceFn, voice: voiceFn });
+      await c.prepareModels();
+      await c.begin('a1');
+      expect(faceFn).toHaveBeenCalledTimes(1);
+      expect(voiceFn).toHaveBeenCalledTimes(1);
+      expect(c.running()).toBe(true);
+      expect(c.degraded()).toBe(false);
+      // speech heard by the preloaded voice engine now reaches the test
+      const seen: string[] = [];
+      c.events$.subscribe(e => seen.push(e.kind));
+      onSpeech?.(2000);
+      expect(seen).toContain('VOICE_DETECTED');
+      c.stop();
+    });
+
+    it('closes the loaded models when the camera is turned off before the test', async () => {
+      const c = makeCam({ face: async () => face, voice: async () => ({ destroy: voiceDestroy }) });
+      await c.prepareModels();
+      c.stop();
+      expect(face.close).toHaveBeenCalled();
+      expect(voiceDestroy).toHaveBeenCalled();
+      expect(c.models()).toBe('idle');
+    });
+  });
 });
 
 describe('micVadFrom', () => {

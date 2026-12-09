@@ -151,7 +151,9 @@ public class InsightWriter {
                 if (hi < 0 || d.values().get(hi) <= 0) continue; // nothing is "highest" at zero
                 String line = w.title() + ": highest " + label(d.labels().get(hi), dim) + " (" + format(d.values().get(hi), d.unit()) + ")";
                 // "lowest" only where the chart lists every group (branches, topics, levels...), not the top of a longer list (companies, jobs)
-                boolean complete = dim != Dimension.COMPANY && dim != Dimension.JOB && dim != Dimension.ANNOUNCEMENT && dim != Dimension.TEST;
+                boolean complete = dim != Dimension.COMPANY && dim != Dimension.JOB && dim != Dimension.ANNOUNCEMENT && dim != Dimension.TEST
+                        && dim != Dimension.SUBJECT && dim != Dimension.NOTICE && dim != Dimension.DRIVE && dim != Dimension.PANEL && dim != Dimension.ACTOR
+                        && dim != Dimension.LOCATION && dim != Dimension.INDUSTRY;
                 if (complete && lo != hi && d.labels().size() >= 3) line += ", lowest " + label(d.labels().get(lo), dim) + " (" + format(d.values().get(lo), d.unit()) + ")";
                 bullets.add(line + ".");
             }

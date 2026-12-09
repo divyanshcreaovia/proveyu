@@ -20,7 +20,11 @@ public final class CxoModel {
 
     /** What a widget is grouped by. NONE = a single number. */
     public enum Dimension { NONE, BRANCH, BATCH, MONTH, COMPANY, STATUS, TYPE, TIER, CTC_BAND, TEST, DIFFICULTY, STAGE, ROUND, STUDENT, ANNOUNCEMENT, JOB, YEAR, LANGUAGE, GENDER, CGPA_BAND, TOPIC,
-        /** students with / without active backlogs */ BACKLOG, /** class 10 percentage bands */ TENTH_BAND, /** class 12 percentage bands */ TWELFTH_BAND }
+        /** students with / without active backlogs */ BACKLOG, /** class 10 percentage bands */ TENTH_BAND, /** class 12 percentage bands */ TWELFTH_BAND,
+        /** campus examination portal (V56-V63): an exam round */ CYCLE, SUBJECT, LAB, SECTION, SEMESTER, /** staff role */ ROLE, PROGRAMME, /** an exam notice */ NOTICE,
+        /** degree of the student */ DEGREE, /** gap years band */ GAP, /** a drive */ DRIVE, /** online / offline / hybrid */ MODE, LOCATION, /** where an application or credit came from */ SOURCE,
+        /** interview panel */ PANEL, INDUSTRY, /** why an attempt was auto-submitted */ REASON, /** AI interview readiness */ READINESS, ACTION, ACTOR,
+        /** exam score band */ SCORE_BAND, /** proctoring options of an exam paper */ PROCTOR, /** tests / code practice of a student */ ENGAGEMENT }
 
     public enum Unit { COUNT, PERCENT, LPA, SCORE, CGPA }
 

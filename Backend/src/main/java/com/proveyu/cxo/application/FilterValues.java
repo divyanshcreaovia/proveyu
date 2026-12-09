@@ -268,9 +268,16 @@ final class FilterValues {
     private static final Pattern RECRUITER_CONTEXT = Pattern.compile(
             "(?i:\\b(?:offers?|placements?|placed|hired|hiring|selected|selections?|packages?|ctc|drives?|recruited|joined|interviews?|students)\\s+"
             + "(?:from|by|at|in|with|of|for)\\s+(?:the\\s+)?)([A-Za-z][A-Za-z0-9&.\\-]*(?:\\s+[A-Z][A-Za-z0-9&.\\-]*){0,3})"
-            + "|\\b([A-Z][A-Za-z0-9&.\\-]+(?:\\s+[A-Z][A-Za-z0-9&.\\-]+){0,2})\\s+(?:ne|ke|ki|se)\\s+(?i:kitne|offers?|placements?|offer|students)");
+            + "|\\b([A-Z][A-Za-z0-9&.\\-]+(?:\\s+[A-Z][A-Za-z0-9&.\\-]+){0,2})\\s+(?:ne|ke|ki|se)\\s+(?i:kitne|offers?|placements?|offer|students)"
+            // "placement rate of Google", "average CGPA of Infosys", "students applied to Google": a capitalised name after a measure
+            + "|(?i:\\b(?:rate|average|avg|cgpa|score|count|number|total|applied|applications?)\\s+(?:of|for|at|in|to|by|from)\\s+(?:the\\s+)?)"
+            + "([A-Z][A-Za-z0-9&.\\-]*(?:\\s+[A-Z][A-Za-z0-9&.\\-]*){0,3})"
+            // "Amazon vs Neolytix offers" and "only Amazon" (a follow-up): a capitalised name set against another, or after only / just
+            + "|\\b([A-Z][A-Za-z0-9&.\\-]+)\\s+(?i:vs\\.?|versus)\\s+[A-Z][A-Za-z0-9&.\\-]+"
+            + "|(?i:\\b(?:only|just|sirf)\\s+)([A-Z][A-Za-z0-9&.\\-]+(?:\\s+[A-Z][A-Za-z0-9&.\\-]+){0,2})");
     /** Words that follow "offers from / in / by" without being a recruiter. */
-    private static final Set<String> NOT_A_RECRUITER = Set.copyOf(List.of("last", "this", "next", "previous", "each", "every", "all", "our", "the", "my", "which",
+    private static final Set<String> NOT_A_RECRUITER = Set.copyOf(List.of("last", "risk", "eligible", "eligibility", "override", "overrides", "bond", "stipend", "noc", "audit", "import", "storage", "tickets", "ticket", "team", "members", "invites",
+            "proctoring", "utilisation", "utilization", "readiness", "completion", "reschedule", "withdrawal", "engagement", "gap", "drive", "drives", "mode", "location", "source", "panel", "industry", "sector", "reason", "this", "next", "previous", "each", "every", "all", "our", "the", "my", "which",
             "any", "other", "different", "month", "months", "branch", "branches", "batch", "batches", "company", "companies", "recruiters", "recruiter",
             "tier", "tiers", "gender", "year", "years", "status", "type", "cgpa", "topic", "topics", "language", "week", "weeks", "day", "days",
             "total", "overall", "campus", "college", "colleges", "students", "student", "girls", "boys", "female", "male", "women", "men", "average",
@@ -282,13 +289,20 @@ final class FilterValues {
             // the name of a split or a field, said after "by" ("interviews by difficulty", "offers by package")
             "difficulty", "level", "levels", "package", "packages", "ctc", "salary", "role", "roles", "location", "city", "state", "mode", "round",
             "rounds", "score", "scores", "result", "results", "name", "date", "range", "band", "bands", "skill", "skills", "domain", "sector",
-            "category", "categories", "position", "designation", "source", "stage", "stages", "decision", "decisions", "outcome", "percentage"));
+            "category", "categories", "position", "designation", "source", "stage", "stages", "decision", "decisions", "outcome", "percentage",
+            // the splits of the examination portal ("exam papers by subject", "students by programme", "duties by lab")
+            "subject", "subjects", "cycle", "cycles", "lab", "labs", "section", "sections", "division", "divisions", "semester", "semesters", "programme",
+            "programmes", "program", "programs", "degree", "degrees", "notice", "notices", "seat", "seats", "duty", "duties", "staff", "paper", "papers",
+            "exam", "exams", "course", "courses", "elective", "electives", "teacher", "teachers", "member", "members",
+            // "only placed students", "just verified"
+            "placed", "unplaced", "selected", "active", "pending", "verified", "rejected", "accepted", "joined", "offered", "completed", "submitted", "open", "closed", "new", "old", "latest"));
 
     /** A recruiter the question names that is not one of the college's (and not a branch, month, tier, topic or common word), or null. */
     static String unknownCompany(String prompt, CollegeRef ref) {
         Matcher m = RECRUITER_CONTEXT.matcher(prompt);
         while (m.find()) {
-            String raw = (m.group(1) != null ? m.group(1) : m.group(2)).strip();
+            String raw = java.util.stream.Stream.of(m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)).filter(java.util.Objects::nonNull).findFirst().orElse("").strip();
+            if (raw.isEmpty()) continue;
             if (m.group(1) != null && Character.isLowerCase(raw.charAt(0))) {
                 // written in small letters: only a word that ends the phrase is a name ("offers from google"), not the start of one
                 // ("offers from data science students")

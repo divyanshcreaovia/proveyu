@@ -145,3 +145,127 @@ guide readers ;; - ;; code_guide_readers,code_guides_read
 sab kuch dikhao ;; - ;; placement_rate,placed_students
 batch 2027 offers between 1 Jan 2026 and 31 Oct 2026 ;; Y2027 ;; offers
 offers from 15/09/2026 to 25/11/2026 ;; - ;; offers
+# campus examination portal (V56-V63)
+how many exam papers are approved ;; - ;; exam_paper_approval_rate
+exam papers awaiting upload ;; - ;; exam_paper_approval_rate,exam_papers
+how many exam papers were scheduled in 2026 ;; Y2026 ;; exam_papers
+exam papers by status ;; - ;; exam_papers
+exam papers by subject ;; - ;; exam_papers
+exam papers by cycle ;; - ;; exam_papers
+how many exam cycles do we have ;; - ;; exam_cycles
+sessional exams overview ;; - ;; exam_papers,exam_registrations
+marks locked rate ;; - ;; exam_marks_locked_rate
+how many exam marks are locked ;; - ;; exam_marks_locked_rate
+exam seat lists sent to students ;; - ;; exam_seats_told_rate
+exam reminders sent ;; - ;; exam_reminders_sent
+how many students registered for exams ;; - ;; exam_registrations,exam_students_examined
+exam registrations by branch ;; - ;; exam_registrations
+exam registrations of batch 2027 ;; Y2027 ;; exam_registrations
+exam attendance rate ;; - ;; exam_attendance_rate
+exam attendance by branch ;; - ;; exam_attendance_rate
+how many students were absent in exams ;; - ;; exam_rollcall,exam_attendance_rate
+exam appearance rate ;; - ;; exam_appearance_rate,exam_papers_written
+how many students appeared in the exams ;; - ;; exam_appearance_rate,exam_papers_written
+average exam score ;; - ;; exam_avg_score
+exam results by subject ;; - ;; exam_avg_score
+exam marks by branch ;; - ;; exam_avg_score
+exam score of batch 2026 ;; Y2026 ;; exam_avg_score
+exam seats allotted by lab ;; - ;; exam_seats_allotted
+how many labs do we have for exams ;; - ;; exam_labs,exam_lab_capacity
+exam lab capacity ;; - ;; exam_lab_capacity
+how many invigilation duties are assigned ;; - ;; exam_duties,exam_invigilators
+staff on duty in exam labs ;; - ;; exam_invigilators,exam_duties
+exam duties by lab ;; - ;; exam_duties
+exam notices sent ;; - ;; exam_notices,exam_notice_read_rate
+exam notice read rate ;; - ;; exam_notice_read_rate
+exam notices per month ;; - ;; exam_notices
+staff messages in exam portal ;; - ;; exam_messages,exam_message_read_rate
+how many help requests from invigilators ;; - ;; exam_messages,exam_message_read_rate
+how many examination staff accounts ;; - ;; exam_staff
+exam staff by role ;; - ;; exam_staff
+how many subjects are set up ;; - ;; exam_subjects
+subjects by semester ;; - ;; exam_subjects
+how many sections are there ;; - ;; exam_sections,exam_class_teacher_coverage
+class teacher coverage ;; - ;; exam_class_teacher_coverage
+sections without class teacher ;; - ;; exam_class_teacher_coverage,exam_sections
+students in each section ;; - ;; exam_students_in_sections
+elective registrations by subject ;; - ;; exam_elective_registrations
+how many students took electives ;; - ;; exam_elective_registrations
+how many programmes does the college have ;; - ;; programmes,students_by_programme
+course length of each programme ;; - ;; programme_course_years
+students by programme ;; - ;; students_by_programme
+examination department overview ;; - ;; exam_papers,exam_registrations
+exam dashboard 2026 ;; Y2026 ;; exam_papers,exam_registrations
+paper approval rate ;; - ;; exam_paper_approval_rate
+how many question papers are uploaded ;; - ;; exam_paper_approval_rate,exam_papers
+what is the offer joining rate ;; - ;; offer_joining_rate
+how many accepted offers actually joined ;; - ;; offer_joining_rate
+joining rate by company ;; - ;; offer_joining_rate
+how many days from offer to joining ;; - ;; offer_joining_days
+what share of offers have the offer letter uploaded ;; - ;; offer_letter_rate
+how many students have linkedin or github ;; - ;; linkedin_github_rate
+average stipend offered in drives ;; - ;; avg_drive_stipend
+how many drives have a service bond ;; - ;; drives_with_bond
+average bond length in months ;; - ;; avg_bond_months
+how many students are eligible for drives ;; - ;; drive_eligible_students
+eligible seats by drive ;; - ;; drive_eligible_students
+eligible students by branch ;; - ;; drive_eligible_students
+what is the drive apply rate ;; - ;; drive_apply_rate
+eligible but not applied by company ;; - ;; drive_not_applied
+how many eligibility overrides were done ;; - ;; eligibility_overrides
+overrides included or excluded ;; - ;; eligibility_overrides
+what is the application withdrawal rate ;; - ;; application_withdrawal_rate
+how many days before the deadline do students apply ;; - ;; apply_days_before_deadline
+interview reschedule rate ;; - ;; interview_reschedule_rate
+interview no show rate ;; - ;; interview_no_show_rate
+interview reminder rate by month ;; - ;; interview_reminder_rate
+technical rating of students in interviews ;; - ;; interview_technical_rating
+interviewer rating by company ;; - ;; interview_technical_rating
+communication rating by round ;; - ;; interview_communication_rating
+company rating by company ;; - ;; company_rating
+how many repeat recruiters do we have ;; - ;; repeat_companies
+how many companies were added this year ;; - ;; new_companies
+how many mous are expiring soon ;; - ;; mou_expiring_soon
+company follow ups overdue ;; - ;; follow_ups_overdue
+how many companies have a contact person ;; - ;; company_contact_coverage
+average days to verify a document ;; - ;; documents_verify_days
+documents pending for more than a week ;; - ;; documents_pending_over_week
+how many test attempts were auto submitted ;; - ;; test_auto_submits
+auto submitted attempts by reason ;; - ;; test_auto_submits
+attempts given extra time ;; - ;; attempts_with_extra_time
+test reviews pending ;; - ;; test_reviews_pending
+share of test results released ;; - ;; test_results_released_rate
+how many tests were created ;; - ;; college_tests
+test participation rate ;; - ;; test_participation_rate
+what is the test participation rate by branch ;; - ;; test_participation_rate
+code practice days by month ;; - ;; code_practice_days
+ai interview completion rate ;; - ;; ai_interview_completion_rate
+ai interview readiness ;; - ;; ai_readiness
+voice answer rate in ai interviews ;; - ;; ai_voice_answer_rate
+average speaking pace in ai interviews ;; - ;; ai_speaking_pace
+how many interview credit purchases ;; - ;; interview_purchases
+noc requests ;; - ;; noc_requests
+noc approval rate ;; - ;; noc_approval_rate
+how many days to decide a noc ;; - ;; noc_decision_days
+how many team members have access ;; - ;; team_members
+inactive team members ;; - ;; team_inactive_members
+how many invites were sent ;; - ;; team_invites
+audit events by action ;; - ;; audit_events
+data import error rate ;; - ;; import_error_rate
+how many scheduled reports ;; - ;; scheduled_reports
+how much storage are we using ;; - ;; college_storage_mb
+support tickets by status ;; - ;; support_tickets
+hours to answer a support ticket ;; - ;; support_reply_hours
+students at risk ;; - ;; at_risk_students
+students at risk by branch ;; - ;; at_risk_students
+placement rate by engagement ;; - ;; placement_rate
+exam proctoring setup ;; - ;; exam_proctoring_setup
+hours to approve an exam paper ;; - ;; exam_paper_approval_hours
+exam lab utilisation by lab ;; - ;; exam_lab_utilisation
+exam invigilation duty hours ;; - ;; exam_duty_hours
+exam notices with attachments ;; - ;; exam_notices_with_files_rate
+exam score band distribution ;; - ;; exam_papers_written
+interviews by mode ;; - ;; interviews
+drives by location ;; - ;; drives
+recruiting companies by industry ;; - ;; companies
+applications by source ;; - ;; applications

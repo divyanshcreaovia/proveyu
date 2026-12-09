@@ -3,7 +3,7 @@ batch, branch, dates, or a reply). The expectations name the demo college's data
 recruiters Amazon, Neolytix, TechNova): edit them for another college.
   BASE=http://localhost:8080 CXO_EMAIL=... CXO_PASSWORD=... python3 scripts/cxo_scenarios.py OUT.json [pause_seconds] [only_ids]
 """
-import json, os, sys, time, urllib.request
+import datetime, json, os, sys, time, urllib.request
 
 B = os.environ.get("BASE", "http://localhost:8080") + "/api/v1"
 OUT = sys.argv[1]
@@ -18,6 +18,16 @@ def call(path, body, tok=None):
 
 
 TOK = json.load(call("/auth/login", {"email": os.environ["CXO_EMAIL"], "password": os.environ["CXO_PASSWORD"]}))["data"]["token"]
+
+# "this month / last month / this week" follow today's date (a week is Monday to Sunday)
+_T = datetime.date.today()
+_M0 = _T.replace(day=1)
+_LM1 = _M0 - datetime.timedelta(days=1)
+_nm = (_M0 + datetime.timedelta(days=32)).replace(day=1)
+_W0 = _T - datetime.timedelta(days=_T.weekday())
+THIS_MONTH = (_M0.isoformat(), (_nm - datetime.timedelta(days=1)).isoformat())
+LAST_MONTH = (_LM1.replace(day=1).isoformat(), _LM1.isoformat())
+THIS_WEEK = (_W0.isoformat(), (_W0 + datetime.timedelta(days=6)).isoformat())
 
 # (id, category, question, expectations, follow-up-of)
 # m: metrics that must appear ("a|b" = either); no: metrics that must not; dim: splits that must appear; f: {dim: value} on every widget
@@ -99,10 +109,10 @@ S = [
     ("E7", "Years", "all batches placement rate", dict(dim=["BATCH"])),
     ("E8", "Years", "placement in 2027", dict(batch=2027)),
     # F. dates
-    ("F1", "Dates", "offers this month", dict(m=["offers"], dates=("2026-11-01", "2026-11-30"))),
-    ("F2", "Dates", "offers last month", dict(m=["offers"], dates=("2026-10-01", "2026-10-31"))),
+    ("F1", "Dates", "offers this month", dict(m=["offers"], dates=THIS_MONTH)),
+    ("F2", "Dates", "offers last month", dict(m=["offers"], dates=LAST_MONTH)),
     ("F3", "Dates", "applications in last 30 days", dict(m=["applications"])),
-    ("F4", "Dates", "offers this week", dict(m=["offers"], dates=("2026-11-30", "2026-12-06"))),
+    ("F4", "Dates", "offers this week", dict(m=["offers"], dates=THIS_WEEK)),
     ("F5", "Dates", "batch 2027 offers between 19 Nov 2026 and 24 Nov 2026", dict(m=["offers"], batch=2027, dates=("2026-11-19", "2026-11-24"))),
     ("F6", "Dates", "offers from 15/09/2026 to 25/11/2026", dict(m=["offers"], dates=("2026-09-15", "2026-11-25"))),
     ("F7", "Dates", "1 nov 2026 se 20 nov 2026 tak applications", dict(m=["applications"], dates=("2026-11-01", "2026-11-20"))),
@@ -142,7 +152,7 @@ S = [
     ("K1", "Code ground", "code ground practice", dict(m=["code_submissions|code_problems_solved|code_active_coders"])),
     ("K2", "Code ground", "how many problems solved", dict(m=["code_problems_solved"])),
     ("K3", "Code ground", "python submissions", dict(m=["code_submissions"], f={"LANGUAGE": "python"})),
-    ("K4", "Code ground", "graphs topic practice", dict(f={"TOPIC": ""})),
+    ("K4", "Code ground", "graphs topic practice", dict(reply=True, say="I can answer")),  # the demo college has no Code ground topics; with one, this adds a TOPIC filter
     ("K5", "Code ground", "coding acceptance rate", dict(m=["code_accept_rate"])),
     ("K6", "Code ground", "active coders", dict(m=["code_active_coders"])),
     ("K7", "Code ground", "guide readers", dict(m=["code_guide_readers|code_guides_read"])),
@@ -200,6 +210,109 @@ S = [
     ("Q10", "New filters", "girls with backlogs placement rate in 2027 batch", dict(m=["placement_rate"], batch=2027, f={"GENDER": "Female", "BACKLOG": "With backlogs"})),
     ("Q11", "New filters", "state wise placement", dict(reply=True, say="not recorded")),
     ("Q12", "New filters", "attendance of placed students", dict(reply=True, say="not recorded")),
+    # R. campus examination portal (V56-V63): exam cycles and papers, registrations, roll call, results, labs and seats, duties, notices, staff, programmes
+    ("R1", "Exams", "how many exam papers are there", dict(m=["exam_papers"])),
+    ("R2", "Exams", "exam papers by status", dict(m=["exam_papers"], dim=["STATUS"])),
+    ("R3", "Exams", "exam papers by subject", dict(m=["exam_papers"], dim=["SUBJECT"])),
+    ("R4", "Exams", "exam papers by cycle", dict(m=["exam_papers"], dim=["CYCLE"])),
+    ("R5", "Exams", "how many exam cycles do we have", dict(m=["exam_cycles"])),
+    ("R6", "Exams", "paper approval rate", dict(m=["exam_paper_approval_rate"])),
+    ("R7", "Exams", "marks locked rate", dict(m=["exam_marks_locked_rate"])),
+    ("R8", "Exams", "how many students registered for exams", dict(m=["exam_registrations|exam_students_examined"])),
+    ("R9", "Exams", "exam registrations by branch", dict(m=["exam_registrations"], dim=["BRANCH"])),
+    ("R10", "Exams", "exam attendance rate", dict(m=["exam_attendance_rate"])),
+    ("R11", "Exams", "how many students appeared in the exams", dict(m=["exam_appearance_rate|exam_papers_written"])),
+    ("R12", "Exams", "average exam score by subject", dict(m=["exam_avg_score"], dim=["SUBJECT"])),
+    ("R13", "Exams", "exam seats allotted by lab", dict(m=["exam_seats_allotted"], dim=["LAB"])),
+    ("R14", "Exams", "exam lab capacity", dict(m=["exam_lab_capacity"])),
+    ("R15", "Exams", "invigilation duties by lab", dict(m=["exam_duties"], dim=["LAB"])),
+    ("R16", "Exams", "exam notice read rate", dict(m=["exam_notice_read_rate"], no=["announcement_read_rate"])),
+    ("R17", "Exams", "staff messages in the exam portal", dict(m=["exam_messages|exam_message_read_rate"])),
+    ("R18", "Exams", "exam staff by role", dict(m=["exam_staff"], dim=["ROLE"])),
+    ("R19", "Exams", "subjects by semester", dict(m=["exam_subjects"], dim=["SEMESTER"])),
+    ("R20", "Exams", "class teacher coverage", dict(m=["exam_class_teacher_coverage"])),
+    ("R21", "Exams", "students in each section", dict(m=["exam_students_in_sections"])),
+    ("R22", "Exams", "elective registrations by subject", dict(m=["exam_elective_registrations"], dim=["SUBJECT"])),
+    ("R23", "Exams", "students by programme", dict(m=["students_by_programme"], dim=["PROGRAMME"])),
+    ("R24", "Exams", "exam registrations of batch 2027", dict(m=["exam_registrations"], batch=2027)),
+    ("R25", "Exams", "exam papers in 2026", dict(m=["exam_papers"], dates=("2026-01-01", "2026-12-31"))),
+    ("R26", "Exams", "examination overview", dict(m=["exam_papers"], broad=True)),
+    ("R27", "Exams", "exam registrations of girls", dict(m=["exam_registrations"], f={"GENDER": "Female"})),
+    ("R28", "Exams", "mock test average score", dict(m=["mock_test_avg_score"], no=["exam_avg_score"])),
+    ("R29", "Exams", "kitne students ne announcement read kiya", dict(m=["announcement_read_rate"], no=["exam_notice_read_rate"])),
+    ("R30", "Exams", "only CSE", dict(branch="CSE"), "exam registrations by branch"),
+    ("S1", "Wider", "what is the offer joining rate", dict(m=["offer_joining_rate"])),
+    ("S2", "Wider", "how many accepted offers actually joined", dict(m=["offer_joining_rate"])),
+    ("S3", "Wider", "joining rate by company", dict(m=["offer_joining_rate"], dim=["COMPANY"])),
+    ("S4", "Wider", "how many days from offer to joining", dict(m=["offer_joining_days"])),
+    ("S5", "Wider", "what share of offers have the offer letter uploaded", dict(m=["offer_letter_rate"])),
+    ("S6", "Wider", "how many students have linkedin or github", dict(m=["linkedin_github_rate"])),
+    ("S7", "Wider", "average stipend offered in drives", dict(m=["avg_drive_stipend"])),
+    ("S8", "Wider", "how many drives have a service bond", dict(m=["drives_with_bond"])),
+    ("S9", "Wider", "average bond length in months", dict(m=["avg_bond_months"])),
+    ("S10", "Wider", "how many students are eligible for drives", dict(m=["drive_eligible_students"])),
+    ("S11", "Wider", "eligible seats by drive", dict(m=["drive_eligible_students"], dim=["DRIVE"])),
+    ("S12", "Wider", "eligible students by branch", dict(m=["drive_eligible_students"], dim=["BRANCH"])),
+    ("S13", "Wider", "what is the drive apply rate", dict(m=["drive_apply_rate"])),
+    ("S14", "Wider", "eligible but not applied by company", dict(m=["drive_not_applied"], dim=["COMPANY"])),
+    ("S15", "Wider", "how many eligibility overrides were done", dict(m=["eligibility_overrides"])),
+    ("S16", "Wider", "overrides included or excluded", dict(m=["eligibility_overrides"], dim=["ACTION"])),
+    ("S17", "Wider", "what is the application withdrawal rate", dict(m=["application_withdrawal_rate"])),
+    ("S18", "Wider", "how many days before the deadline do students apply", dict(m=["apply_days_before_deadline"])),
+    ("S19", "Wider", "interview reschedule rate", dict(m=["interview_reschedule_rate"])),
+    ("S20", "Wider", "interview no show rate", dict(m=["interview_no_show_rate"])),
+    ("S21", "Wider", "interview reminder rate by month", dict(m=["interview_reminder_rate"], dim=["MONTH"])),
+    ("S22", "Wider", "technical rating of students in interviews", dict(m=["interview_technical_rating"])),
+    ("S23", "Wider", "interviewer rating by company", dict(m=["interview_technical_rating"], dim=["COMPANY"])),
+    ("S24", "Wider", "communication rating by round", dict(m=["interview_communication_rating"], dim=["ROUND"])),
+    ("S25", "Wider", "company rating by company", dict(m=["company_rating"], dim=["COMPANY"])),
+    ("S26", "Wider", "how many repeat recruiters do we have", dict(m=["repeat_companies"])),
+    ("S27", "Wider", "how many companies were added this year", dict(m=["new_companies"])),
+    ("S28", "Wider", "how many mous are expiring soon", dict(m=["mou_expiring_soon"])),
+    ("S29", "Wider", "company follow ups overdue", dict(m=["follow_ups_overdue"])),
+    ("S30", "Wider", "how many companies have a contact person", dict(m=["company_contact_coverage"])),
+    ("S31", "Wider", "average days to verify a document", dict(m=["documents_verify_days"])),
+    ("S32", "Wider", "documents pending for more than a week", dict(m=["documents_pending_over_week"])),
+    ("S33", "Wider", "how many test attempts were auto submitted", dict(m=["test_auto_submits"])),
+    ("S34", "Wider", "auto submitted attempts by reason", dict(m=["test_auto_submits"], dim=["REASON"])),
+    ("S35", "Wider", "attempts given extra time", dict(m=["attempts_with_extra_time"])),
+    ("S36", "Wider", "test reviews pending", dict(m=["test_reviews_pending"])),
+    ("S37", "Wider", "share of test results released", dict(m=["test_results_released_rate"])),
+    ("S38", "Wider", "how many tests were created", dict(m=["college_tests"])),
+    ("S39", "Wider", "test participation rate", dict(m=["test_participation_rate"])),
+    ("S40", "Wider", "what is the test participation rate by branch", dict(m=["test_participation_rate"], dim=["BRANCH"])),
+    ("S41", "Wider", "code practice days by month", dict(m=["code_practice_days"], dim=["MONTH"])),
+    ("S42", "Wider", "ai interview completion rate", dict(m=["ai_interview_completion_rate"])),
+    ("S43", "Wider", "ai interview readiness", dict(m=["ai_readiness"], dim=["READINESS"])),
+    ("S44", "Wider", "voice answer rate in ai interviews", dict(m=["ai_voice_answer_rate"])),
+    ("S45", "Wider", "average speaking pace in ai interviews", dict(m=["ai_speaking_pace"])),
+    ("S46", "Wider", "how many interview credit purchases", dict(m=["interview_purchases"])),
+    ("S47", "Wider", "noc requests", dict(m=["noc_requests"])),
+    ("S48", "Wider", "noc approval rate", dict(m=["noc_approval_rate"])),
+    ("S49", "Wider", "how many days to decide a noc", dict(m=["noc_decision_days"])),
+    ("S50", "Wider", "how many team members have access", dict(m=["team_members"])),
+    ("S51", "Wider", "inactive team members", dict(m=["team_inactive_members"])),
+    ("S52", "Wider", "how many invites were sent", dict(m=["team_invites"])),
+    ("S53", "Wider", "audit events by action", dict(m=["audit_events"], dim=["ACTION"])),
+    ("S54", "Wider", "data import error rate", dict(m=["import_error_rate"])),
+    ("S55", "Wider", "how many scheduled reports", dict(m=["scheduled_reports"])),
+    ("S56", "Wider", "how much storage are we using", dict(m=["college_storage_mb"])),
+    ("S57", "Wider", "support tickets by status", dict(m=["support_tickets"], dim=["STATUS"])),
+    ("S58", "Wider", "hours to answer a support ticket", dict(m=["support_reply_hours"])),
+    ("S59", "Wider", "students at risk", dict(m=["at_risk_students"])),
+    ("S60", "Wider", "students at risk by branch", dict(m=["at_risk_students"], dim=["BRANCH"])),
+    ("S61", "Wider", "placement rate by engagement", dict(m=["placement_rate"], dim=["ENGAGEMENT"])),
+    ("S62", "Wider", "exam proctoring setup", dict(m=["exam_proctoring_setup"], dim=["PROCTOR"])),
+    ("S63", "Wider", "hours to approve an exam paper", dict(m=["exam_paper_approval_hours"])),
+    ("S64", "Wider", "exam lab utilisation by lab", dict(m=["exam_lab_utilisation"], dim=["LAB"])),
+    ("S65", "Wider", "exam invigilation duty hours", dict(m=["exam_duty_hours"])),
+    ("S66", "Wider", "exam notices with attachments", dict(m=["exam_notices_with_files_rate"])),
+    ("S67", "Wider", "exam score band distribution", dict(m=["exam_papers_written"], dim=["SCORE_BAND"])),
+    ("S68", "Wider", "interviews by mode", dict(m=["interviews"], dim=["MODE"])),
+    ("S69", "Wider", "drives by location", dict(m=["drives"], dim=["LOCATION"])),
+    ("S70", "Wider", "recruiting companies by industry", dict(m=["companies"], dim=["INDUSTRY"])),
+    ("S71", "Wider", "applications by source", dict(m=["applications"], dim=["SOURCE"])),
+    ("S72", "Wider", "branch scorecard", dict(m=["placement_rate", "avg_ctc"], dim=["BRANCH"])),
 ]
 
 

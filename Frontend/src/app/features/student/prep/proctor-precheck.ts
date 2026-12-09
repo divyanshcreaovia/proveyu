@@ -35,6 +35,18 @@ import { CAMERA_PROBLEM_TEXT, CameraProblem, CameraProctor } from './camera-proc
         </div>
         }
 
+        @if (ok()) {
+          @if (camera.models() === 'ready') {
+            <div class="small text-success mb-2" role="status"><i class="bi bi-check-circle me-1"></i>{{ modelsWhat() }} ready on this computer.</div>
+          } @else if (camera.models() === 'error') {
+            <div class="alert alert-danger small py-2" role="alert">The proctoring models could not be loaded on this computer, so the test cannot start.
+              Check your internet connection and try again; if it keeps failing, use the latest Chrome or Edge.</div>
+            <button class="btn btn-outline-primary btn-sm mb-3" (click)="loadModels()"><i class="bi bi-arrow-repeat me-1"></i>Load again</button>
+          } @else {
+            <div class="small text-body-secondary mb-2" role="status"><span class="spinner-border spinner-border-sm me-2"></span>Setting up {{ modelsWhat() }} on this computer… the test starts after this.</div>
+          }
+        }
+
         @if (problem(); as p) {
           <div class="alert alert-danger small py-2" role="alert">{{ text[p] }}</div>
           <button class="btn btn-outline-primary btn-sm mb-3" (click)="turnOn()" [disabled]="busy()"><i class="bi bi-arrow-repeat me-1"></i>Try again</button>
@@ -55,7 +67,7 @@ import { CAMERA_PROBLEM_TEXT, CameraProblem, CameraProctor } from './camera-proc
             and that photos of flagged moments are kept for my placement cell' : '' }}.</label>
         </div>
 
-        <button class="btn btn-primary w-100 mb-2" [disabled]="!ok() || !agreed() || starting()" (click)="confirm()">
+        <button class="btn btn-primary w-100 mb-2" [disabled]="!ok() || camera.models() !== 'ready' || !agreed() || starting()" (click)="confirm()">
           @if (starting()) { <span class="spinner-border spinner-border-sm me-1"></span> } {{ startLabel() }}</button>
         <button class="btn btn-link btn-sm w-100 text-body-secondary" (click)="cancelled.emit()">Cancel</button>
       </div>
@@ -79,6 +91,7 @@ export class ProctorPrecheck implements OnInit, OnDestroy {
   stayOn = () => this.camera.wantsCamera && this.camera.wantsVoice ? 'Your camera and microphone stay on during the test.'
     : this.camera.wantsCamera ? 'Your camera stays on during the test.' : 'Your microphone stays on during the test.';
   what = () => this.camera.wantsCamera && this.camera.wantsVoice ? 'camera and microphone are' : this.camera.wantsCamera ? 'camera is' : 'microphone is';
+  modelsWhat = () => this.camera.wantsCamera && this.camera.wantsVoice ? 'Face and voice checks' : this.camera.wantsCamera ? 'Face check' : 'Voice check';
   /** The student already consented for this attempt (test page after a reload): the box starts ticked. */
   consented = input(false);
   starting = input(false);
@@ -110,6 +123,7 @@ export class ProctorPrecheck implements OnInit, OnDestroy {
       if (v) { v.srcObject = s; void v.play().catch(() => undefined); }
       this.meter(s);
       this.ok.set(true);
+      void this.loadModels();
     } catch (p) {
       this.ok.set(false);
       this.problem.set((p as CameraProblem) in CAMERA_PROBLEM_TEXT ? p as CameraProblem : 'DENIED');
@@ -118,8 +132,13 @@ export class ProctorPrecheck implements OnInit, OnDestroy {
     }
   }
 
+  /** Loads the face and voice models here, before the test; Start stays disabled until they are ready. */
+  async loadModels(): Promise<void> {
+    await this.camera.prepareModels();
+  }
+
   confirm(): void {
-    if (this.ok() && this.agreed()) this.confirmed.emit();
+    if (this.ok() && this.camera.models() === 'ready' && this.agreed()) this.confirmed.emit();
   }
 
   /** Microphone level for the meter (only shown here; nothing is recorded). */

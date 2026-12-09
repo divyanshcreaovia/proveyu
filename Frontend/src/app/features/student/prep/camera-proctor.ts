@@ -165,6 +165,14 @@ export class CameraProctor {
   readonly notice = signal<ProctorNotice | null>(null);
   /** Checks whose model could not load; the test goes on without them. */
   private readonly failed = signal<readonly ('Face' | 'Voice')[]>([]);
+  /**
+   * The face and voice models on this computer: idle -> loading -> ready | error. The check screen loads them before the test can start
+   * ({@link prepareModels}); the test only starts when this is 'ready'.
+   */
+  readonly models = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  private ready: { face?: FaceEngine; voice?: VoiceEngine } = {};
+  private preparing: Promise<boolean> | null = null;
+  private speech: (ms: number) => void = () => undefined;
   readonly degraded = computed(() => this.failed().length > 0);
   /** What the test page tells the student about the checks that are off. */
   readonly degradedText = computed(() => {
@@ -218,6 +226,40 @@ export class CameraProctor {
     return this.stream;
   }
 
+  /**
+   * Loads the face model (when the test uses the camera) and the voice model (when it uses the microphone) in this browser, so the test
+   * never starts without them. Needs the stream from {@link acquire}. Resolves true when everything needed is loaded; false (and
+   * `models` = 'error') when something could not load: call it again to retry, only what is missing is loaded again.
+   */
+  prepareModels(): Promise<boolean> {
+    if (this.models() === 'ready') return Promise.resolve(true);
+    return this.preparing ??= this.loadModels().finally(() => { this.preparing = null; });
+  }
+
+  private async loadModels(): Promise<boolean> {
+    const stream = this.stream;
+    if (!stream) { this.models.set('error'); return false; }
+    this.models.set('loading');
+    try {
+      if (this.want.camera && !this.ready.face) this.ready.face = await this.engines.face(this.cfg);
+      if (this.want.voice && !this.ready.voice) this.ready.voice = await this.engines.voice(stream, this.cfg, ms => this.speech(ms));
+    } catch (e) {
+      console.error('AI proctoring: the models could not be loaded on this computer', e);
+      if (this.stream === stream) this.models.set('error');
+      return false;
+    }
+    if (this.stream !== stream) { this.disposeReady(); return false; } // the camera was turned off or replaced meanwhile
+    this.models.set('ready');
+    return true;
+  }
+
+  private disposeReady(): void {
+    try { this.ready.face?.close(); } catch { /* already closed */ }
+    void Promise.resolve(this.ready.voice?.destroy()).catch(() => undefined);
+    this.ready = {};
+    this.models.set('idle');
+  }
+
   /** Both together failed with "not found": tell the student whether the camera or the microphone is missing. */
   private async whichIsMissing(): Promise<CameraProblem> {
     try {
@@ -244,6 +286,12 @@ export class CameraProctor {
     this.running.set(true);
     stream.getVideoTracks().forEach(t => t.addEventListener('ended', this.trackEnded));
     stream.getAudioTracks().forEach(t => t.addEventListener('ended', this.trackEnded));
+    this.speech = ms => { if (ms >= this.cfg.voiceMinMs) this.raise('VOICE_DETECTED', Date.now(), { speechMs: ms }); };
+    // models loaded on the check screen are used as they are; the test starts without waiting for them
+    this.face = this.ready.face ?? null;
+    this.voice = this.ready.voice ?? null;
+    this.ready = {};
+    if (this.models() === 'ready') this.models.set('idle');
 
     if (this.want.camera) {
       const v = document.createElement('video');
@@ -253,18 +301,18 @@ export class CameraProctor {
       this.video = v;
       try { await v.play(); } catch { /* autoplay refused: frames still arrive for the checks */ }
 
-      try {
-        this.face = await this.engines.face(this.cfg);
-      } catch (e) {
-        this.fail('Face', e);
+      if (!this.face) {
+        try {
+          this.face = await this.engines.face(this.cfg);
+        } catch (e) {
+          this.fail('Face', e);
+        }
       }
     }
     if (!this.running()) { this.face?.close(); this.face = null; return; } // stopped while loading
-    if (this.want.voice) {
+    if (this.want.voice && !this.voice) {
       try {
-        this.voice = await this.engines.voice(stream, this.cfg, ms => {
-          if (ms >= this.cfg.voiceMinMs) this.raise('VOICE_DETECTED', Date.now(), { speechMs: ms });
-        });
+        this.voice = await this.engines.voice(stream, this.cfg, ms => this.speech(ms));
       } catch (e) {
         this.fail('Voice', e);
       }
@@ -410,6 +458,7 @@ export class CameraProctor {
   }
 
   private release(): void {
+    this.disposeReady();
     this.stream?.getTracks().forEach(t => t.stop());
     this.stream = null;
     this.active.set(false);

@@ -32,7 +32,7 @@ public class SpecSanitizer {
 
     static final int MAX_WIDGETS = 12;
     private static final Set<Dimension> FEW_CATEGORIES = Set.of(STATUS, TYPE, CTC_BAND, DIFFICULTY, STAGE, TIER, ROUND, LANGUAGE, GENDER, CGPA_BAND,
-            BACKLOG, TENTH_BAND, TWELFTH_BAND);
+            BACKLOG, TENTH_BAND, TWELFTH_BAND, ROLE, SEMESTER, GAP, MODE, SOURCE, REASON, READINESS, ACTION, ENGAGEMENT, SCORE_BAND, PROCTOR);
 
     private final MetricCatalog catalog;
 

@@ -39,7 +39,40 @@ Placement and students, offers and CTC (average, highest, lowest, bands, compani
 selection rounds, interviews, recruiters, mock tests, AI interviews, off-campus, announcements, proctoring, average CGPA, and
 offer decisions (accepted / declined / open), and **Code ground** (`code_submissions`, `code_accept_rate`, `code_active_coders`,
 `code_problems_solved` with top coders, `code_guides_read`, `code_guide_readers`).
-Splits: branch, batch, year, month, company, status, type, tier, package band, CGPA band, test, level, stage, round, language, gender, topic.
+
+**Campus examinations (V56 to V63), 32 metrics**, defined in `MetricCatalog.examMetrics()` and in `CXO_DEFINITIONS.md`:
+rounds and papers (`exam_cycles`, `exam_papers`, `exam_paper_approval_rate`, `exam_marks_locked_rate`, `exam_seats_told_rate`, `exam_reminders_sent`),
+students and exams (`exam_registrations`, `exam_students_examined`, `exam_appearance_rate`, `exam_papers_written`, `exam_avg_score`, `exam_rollcall`,
+`exam_attendance_rate`), labs, seats and duties (`exam_seats_allotted`, `exam_labs`, `exam_lab_capacity`, `exam_duties`, `exam_invigilators`),
+notices and messages (`exam_notices`, `exam_notice_read_rate`, `exam_messages`, `exam_message_read_rate`), staff, subjects, sections (`exam_staff`,
+`exam_subjects`, `exam_sections`, `exam_class_teacher_coverage`, `exam_students_in_sections`), electives (`exam_elective_registrations`,
+`exam_registration_changes`) and programmes (`programmes`, `programme_course_years`, `students_by_programme`).
+They follow the same year rule as the placement numbers (student rows take the batch, dated rows the calendar year, staff / labs / programmes no year), take the
+student filters (gender, CGPA...) where their rows are students, and have no pass rate because the data has no pass mark.
+The keyword planner reaches them through the topic `exams` (`DashboardPlanner.exams`): its words (exam cycle, sessional, roll call, invigilator, seats, elective,
+class teacher, programme, ...) take the question away from the placement tests, notices and rounds, which keep theirs ("mock test", "announcement", "selection
+round"). "Attendance" and "teachers" are answered when the question is about exams and still refused (not recorded) when it is about classes.
+
+**The wider set (61 more metrics)**, defined in `MetricCatalog.moreMetrics()` / `examExtras()` and in `CXO_DEFINITIONS.md`: after an offer is made
+(`offer_joining_rate`, `offer_joining_days`, `offer_letter_rate`), drives (`avg_drive_stipend`, `drives_with_bond`, `avg_bond_months`), **who could apply**
+(`drive_eligible_students`, `drive_apply_rate`, `drive_not_applied`, `eligibility_overrides`, `application_withdrawal_rate`, `apply_days_before_deadline`), interviews
+(`interview_reschedule_rate`, `interview_no_show_rate`, `interview_reminder_rate`, `interview_technical_rating`, `interview_communication_rating`,
+`interview_attitude_rating`), companies (`new_companies`, `mou_expiring_soon`, `follow_ups_overdue`, `company_contact_coverage`, `repeat_companies`, `company_rating`,
+`company_feedback_count`), documents (`documents_verify_days`, `documents_pending_over_week`), tests and Code ground (`test_auto_submits`, `attempts_with_extra_time`,
+`test_reviews_pending`, `college_tests`, `test_results_released_rate`, `test_participation_rate`, `code_practice_days`), AI practice (`ai_interview_completion_rate`,
+`ai_readiness`, `ai_voice_answer_rate`, `ai_speaking_pace`, `interview_purchases`, `interview_purchase_amount`), off-campus NOC (`noc_requests`, `noc_approval_rate`,
+`noc_decision_days`), the placement team and its activity (`team_members`, `team_inactive_members`, `team_invites`, `audit_events`, `import_jobs`, `import_error_rate`,
+`scheduled_reports`, `college_storage_mb`, `support_tickets`, `support_reply_hours`), students needing attention (`at_risk_students`, `linkedin_github_rate`) and
+more examination numbers (`exam_proctoring_setup`, `exam_paper_approval_hours`, `exam_duty_hours`, `exam_lab_utilisation`, `exam_notices_with_files_rate`,
+`exam_message_read_hours`). Existing numbers also gained splits: students by `DEGREE`, `GAP` (gap years) and `ENGAGEMENT` (tests / Code ground / both / neither, so
+"placement rate by engagement" works); offers and applications by `DRIVE`; applications by `SOURCE`; drives by `MODE` and `LOCATION`; interviews by `MODE` and `PANEL`;
+companies by `INDUSTRY` and `LOCATION`; tests by `MODE`; AI interviews by `SOURCE`; off-campus applications by `TYPE` and `MODE`; exam papers written by `SCORE_BAND`.
+The keyword planner reaches them through the ordered list `DashboardPlanner.MORE` (the first entry whose words appear answers; "branch scorecard" /
+"compare branches" builds a six-chart branch comparison). Typing "offer" is read as "offers" by its typo reader, so those phrases are compared on the singular.
+
+Splits: branch, batch, year, month, company, status, type, tier, package band, CGPA band, test, level, stage, round, language, gender, topic; and for the
+examinations exam cycle (`CYCLE`), `SUBJECT`, `LAB`, `SECTION`, `SEMESTER`, staff `ROLE`, `PROGRAMME`, exam `NOTICE`; and `DEGREE`, `GAP`, `DRIVE`, `MODE`,
+`LOCATION`, `SOURCE`, `PANEL`, `INDUSTRY`, `REASON`, `READINESS`, `ACTION`, `ACTOR`, `SCORE_BAND`, `PROCTOR`, `ENGAGEMENT`.
 
 ## Any college, no code change
 
@@ -117,7 +150,11 @@ describe the numbers shown.
   tiers: branches by name, missing branches, recruiters by initials, one gender / level / cut-off as a filter, the model held to the question.
 - `CxoIsolationIT`: also filters on real MySQL counted by hand (genders typed four ways, CGPA bounds, a recruiter not on record = 0)
   and the drill-down of a filtered number.
-- `scripts/verify_cxo_accuracy.py`: every metric × split and every metric × filter it takes, recomputed from raw rows.
+- `CxoIsolationIT.alphaExamNumbersAreExactlyWhatWeSeeded`: every exam metric with its splits counted by hand from a seeded college (a deleted student, a revoked
+  account, an inactive subject, a future paper and a paper without a test are all in the data on purpose); the same college's numbers and student lists must not change
+  when other colleges with random exam data exist (every campus exam table is seeded for them).
+- `DashboardPlannerTest.rulesCoverTheCampusExaminationPortal`: the exam words reach the exam metrics, the placement ones keep theirs, every split picked is allowed.
+- `scripts/verify_cxo_accuracy.py`: every metric × split and every metric × filter it takes, recomputed from raw rows (the exam tables included).
 
 ## Beyond dashboards
 
@@ -133,7 +170,7 @@ describe the numbers shown.
 
 ## Regression set
 
-`src/test/resources/cxo/questions.txt` has 135 questions (English and Hinglish) with what each must produce: which years, which metrics, or `EMPTY` for a reply without a dashboard.
+`src/test/resources/cxo/questions.txt` has 196 questions (English and Hinglish) with what each must produce: which years, which metrics, or `EMPTY` for a reply without a dashboard.
 `CxoYearScopeIT.theQuestionSetKeepsWorking` plans and runs every one against known data. To cover a new kind of question, add a line and run it.
 
 ## Final check across two colleges

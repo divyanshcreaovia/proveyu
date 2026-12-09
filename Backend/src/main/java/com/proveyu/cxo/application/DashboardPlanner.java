@@ -67,6 +67,8 @@ public class DashboardPlanner {
         // a branch the college does not have: say so, never answer with the whole college's numbers under its name
         String missing = BranchNames.missing(prompt, ref);
         if (missing != null) return new Plan(new DashboardSpec("", noSuchBranch(missing, ref), List.of()), "RULES", false);
+        String unknown = unknownBranch(prompt, ref);
+        if (unknown != null) return new Plan(new DashboardSpec("", noSuchBranch(unknown, ref), List.of()), "RULES", false);
         // something the portal does not record (a student's home city, product vs service companies, fees): say so, never a nearby total
         String untracked = untracked(prompt);
         if (untracked != null) return new Plan(new DashboardSpec("", untrackedReply(untracked), List.of()), "RULES", false);
@@ -335,6 +337,12 @@ public class DashboardPlanner {
                   never for rates, averages or the funnel.
                   BAR for rankings (COMPANY, BRANCH, TEST, JOB, ANNOUNCEMENT, TOPIC); size lg for wide charts, md otherwise. TABLE when the user asks
                   for a list; names of students only with dimension STUDENT (unplaced_list, or code_problems_solved for top coders), type TABLE, and only when asked for names, a list or top students.
+                - Campus examination questions (exam cycles, papers, registrations, roll call and attendance, seats and labs, duties, results and
+                  scores, exam notices and staff messages, subjects, sections, class teachers, electives, programmes) use the exam_* metrics and
+                  programmes / programme_course_years / students_by_programme. Exam metrics counted over students take a batchYear, the others a
+                  date range (a calendar year); exam_staff, exam_subjects, exam_labs, exam_lab_capacity and the programmes have no year. There is no pass
+                  mark in the data: never invent a pass rate (use exam_avg_score). CYCLE = an exam cycle, SUBJECT, LAB, SECTION, SEMESTER, ROLE
+                  (staff role), PROGRAMME, NOTICE are splits: BAR (DONUT for ROLE and SEMESTER counts).
                 - A MONTH chart covers at most the last 24 months; leave from/to empty unless the user names a period.
                 - Filters only when the user asks: batchYear is the graduating year the user names (use it even when it is not one of %s: the system then shows no data),
                   branchCode one of the college's branches: %s (people say a branch by its name or another college's code: use the code above
@@ -359,8 +367,8 @@ public class DashboardPlanner {
                   comparison of two metrics ("X vs Y").
                 - Year on year: a KPI with batchYear (or a date range of up to a year) automatically shows the change against the previous
                   batch (or the same period last year). For "this year vs last year" use such KPIs plus charts by BATCH (side by side).
-                - Greetings, questions that are not about this college's placements, students, drives, tests, interviews or Code ground
-                  practice, questions about one named student, or requests for other colleges' data: {"title": "", "summary": one polite sentence
+                - Greetings, questions that are not about this college's placements, students, drives, tests, interviews, Code ground
+                  practice or its campus examinations (exam cycles, papers, roll call, seating, results, notices, staff, programmes), questions about one named student, or requests for other colleges' data: {"title": "", "summary": one polite sentence
                   saying what this portal can answer, "widgets": []}.
                 - If something cannot be answered with these metrics, build the closest useful widgets and say what is missing in summary.
                 - When a current dashboard is given, change it as asked and keep the rest. At most 12 widgets: when adding to a full
@@ -461,13 +469,33 @@ public class DashboardPlanner {
     /** What the question asks to count that the portal does not record, or null. */
     static String untracked(String prompt) {
         String p = prompt == null ? "" : prompt.toLowerCase(Locale.ROOT);
-        for (Map.Entry<Pattern, String> e : UNTRACKED) if (e.getKey().matcher(p).find()) return e.getValue();
+        boolean exam = exams(" " + p + " "); // the examination portal records attendance (roll call) and its staff: those are not "untracked" there
+        for (Map.Entry<Pattern, String> e : UNTRACKED) {
+            if (exam && (e.getValue().equals("Attendance") || e.getValue().equals("Hostel and faculty data"))) continue;
+            if (e.getKey().matcher(p).find()) return e.getValue();
+        }
         return null;
     }
 
     static String untrackedReply(String what) {
         return what + " is not recorded in the portal, so it cannot be counted. You can ask about placements, packages, recruiters, branches, batches, "
-                + "CGPA, 10th / 12th marks, backlogs, internships, drives, tests, AI interviews and Code ground practice.";
+                + "CGPA, 10th / 12th marks, backlogs, internships, drives, tests, AI interviews, Code ground practice and campus examinations.";
+    }
+
+    /** "ZZZ branch", "branch ZZZ": a capitalised code written next to the word branch that is none of the college's branches (never answered with a total). */
+    private static final Pattern BRANCH_CODE = Pattern.compile("\\b([A-Z][A-Z&]{1,5})\\s+(?:branch|department|dept|stream)\\b|\\b(?:branch|department|dept|stream)\\s+(?:of\\s+)?([A-Z][A-Z&]{1,5})\\b");
+    private static final Set<String> NOT_BRANCH_CODES = Set.of("AI", "CXO", "TPO", "NOC", "CTC", "LPA", "CGPA", "ALL", "AND", "THE", "FOR", "VS", "MOU", "DB", "NAAC", "NIRF", "NBA");
+
+    static String unknownBranch(String prompt, CollegeRef ref) {
+        if (prompt == null) return null;
+        Matcher m = BRANCH_CODE.matcher(prompt);
+        while (m.find()) {
+            String code = m.group(1) != null ? m.group(1) : m.group(2);
+            if (NOT_BRANCH_CODES.contains(code) || BranchNames.find(code, ref) != null) continue;
+            if (ref.branches().stream().anyMatch(b -> b.equalsIgnoreCase(code))) continue;
+            return code;
+        }
+        return null;
     }
 
     static String noSuchBranch(String kind, CollegeRef ref) {
@@ -519,15 +547,24 @@ public class DashboardPlanner {
         }
         String primary = primary(topics);
         // a year, a branch or a comparison is about this college's numbers too: "compare 2025 and 2026", "this year vs last year"
-        boolean onTopic = !topics.isEmpty() || batch != null || branch != null || YEAR.matcher(p).find() || timeCompare(prompt)
+        boolean onTopic = !topics.isEmpty() || more(p) || branchScorecard(p) || batch != null || branch != null || YEAR.matcher(p).find() || timeCompare(prompt)
                 || has(p, "placement", "placed", "student", "offer", "college", "batch", "overview", "summary", "dashboard", "performance", "report",
                 "kpi", "progress", "status", "naukri", "job", "data", "numbers", "season", "year", "saal", "compare", "comparison", " vs ", "versus",
                 "sab kuch", "everything", "show all", "sab dikhao", "pura data", "all data");
         if (!onTopic) return new DashboardSpec("", OFF_TOPIC, List.of());
         if (has(p, "naac", "nirf", " nba ", "accreditation")) return withPeriod(naac(ref, branch), period);
 
+        if (branchScorecard(p)) {
+            return withPeriod(new DashboardSpec("Branch scorecard" + scope(batch, null), EXACT, List.of(
+                    chart("Placement rate by branch", BAR, "placement_rate", BRANCH, batch, null, "md"),
+                    chart("Unplaced students by branch", BAR, "unplaced_students", BRANCH, batch, null, "md"),
+                    chart("Offers by branch", BAR, "offers", BRANCH, batch, null, "md"),
+                    chart("Average CTC by branch", BAR, "avg_ctc", BRANCH, batch, null, "md"),
+                    chart("Average CGPA by branch", BAR, "avg_cgpa", BRANCH, batch, null, "md"),
+                    chart("Students at risk by branch", BAR, "at_risk_students", BRANCH, batch, null, "md"))), period);
+        }
         List<WidgetSpec> exact = exact(p, topics, batch, branch, top);
-        if (!exact.isEmpty() && !broad(p)) {
+        if (!exact.isEmpty() && (!broad(p) || more(p))) {
             return withPeriod(new DashboardSpec(title(topics, exact) + scope(batch, branch), EXACT, exact), period);
         }
 
@@ -571,6 +608,11 @@ public class DashboardPlanner {
             w.add(kpi("Package on offer", "avg_drive_ctc", null, null));
             w.add(kpi("Applications", "applications", batch, branch));
             w.add(kpi("Selection rate", "selection_rate", batch, branch));
+        } else if (topics.contains("exams")) {
+            w.add(kpi("Exam papers", "exam_papers", null, null));
+            w.add(kpi("Exam registrations", "exam_registrations", batch, branch));
+            w.add(kpi("Exam attendance rate", "exam_attendance_rate", batch, branch));
+            w.add(kpi("Average exam score", "exam_avg_score", batch, branch));
         } else if (topics.contains("proctoring")) {
             w.add(kpi("Proctoring flags", "proctoring_flags", batch, branch));
             w.add(kpi("Flagged attempts", "flagged_attempts", batch, branch));
@@ -712,6 +754,14 @@ public class DashboardPlanner {
             w.add(chart("Read rate by branch", BAR, "announcement_read_rate", BRANCH, batch, branch, "md"));
             w.add(chart("Announcements per month", COLUMN, "announcements", MONTH, null, null, "md"));
         }
+        if (topics.contains("exams")) {
+            w.add(chart("Exam papers by status", DONUT, "exam_papers", STATUS, null, null, "md"));
+            w.add(chart("Exam papers by cycle", BAR, "exam_papers", CYCLE, null, null, "md"));
+            w.add(chart("Average exam score by subject", BAR, "exam_avg_score", SUBJECT, batch, branch, "lg"));
+            w.add(chart("Exam attendance rate by branch", BAR, "exam_attendance_rate", BRANCH, batch, branch, "md"));
+            w.add(chart("Exam appearance rate by subject", BAR, "exam_appearance_rate", SUBJECT, batch, branch, "md"));
+            w.add(chart("Marks locked rate by cycle", BAR, "exam_marks_locked_rate", CYCLE, null, null, "md"));
+        }
         if (topics.contains("proctoring")) {
             w.add(chart("Flags by type", DONUT, "proctoring_flags", TYPE, batch, branch, "md"));
             w.add(chart("Flags by test", BAR, "proctoring_flags", TEST, batch, branch, "md"));
@@ -757,7 +807,7 @@ public class DashboardPlanner {
     private static String primary(Set<String> topics) {
         // the most specific subject first: "flags in tests" is about proctoring, "never applied to a drive" about applications,
         // "unplaced students with CGPA above 8" about the unplaced
-        for (String t : List.of("proctoring", "rounds", "noApply", "multiOffer", "newPlaced", "unplaced", "acceptance", "selection", "partners",
+        for (String t : List.of("exams", "proctoring", "rounds", "noApply", "multiOffer", "newPlaced", "unplaced", "acceptance", "selection", "partners",
                 "documents", "offcampus", "announcements", "code", "ai", "tests", "interviews", "drive", "cgpa", "gender", "ctc", "funnel")) {
             if (topics.contains(t)) return t;
         }
@@ -793,7 +843,26 @@ public class DashboardPlanner {
         if (has(p, "never applied", "not applied", "no application", "zero application", "haven't applied", "have not applied", "applied nahi", "apply nahi")) topics.add("noApply");
         if (has(p, "document", "verification", "verified")) topics.add("documents");
         if (has(p, "gender") || has(p, "female", "women", "girls") && has(p, " male ", "boys", " men ")) topics.add("gender"); // one gender is a filter
+        if (exams(p)) { // the college's own examination portal: its words mean no placement test, notice, round or acceptance
+            topics.removeAll(List.of("tests", "announcements", "rounds", "acceptance", "selection", "interviews", "ai", "partners", "funnel", "drive", "ctc"));
+            topics.add("exams");
+        }
         return topics;
+    }
+
+    /**
+     * The campus examination portal (V56-V63): exam cycles and papers, roll call, seating, invigilation, results, notices, electives, class
+     * teachers, programmes. "mock exam" / "test" alone stay the placement tests.
+     */
+    static boolean exams(String p) {
+        if (has(p, "exam cycle", "exam round", "exam proctoring", "proctoring setup", "sessional", "mid sem", "mid-sem", "midsem", "end sem", "end-sem", "endsem", "semester exam", "question paper",
+                "invigilat", "roll call", "rollcall", "hall ticket", "seating", "exam seat", "exam lab", " labs", " lab ", "elective", "class teacher", "marks locked",
+                "marks lock", "exam notice", "exam message", "exam staff", "exam duty", "exam duties", " duties", " duty", "examination", "exam portal", "exam head",
+                "exam coordinator", "exam paper", "paper approval", "papers approved", "paper approved", "papers awaiting", "paper upload", "papers uploaded", "papers pending", "papers submitted", "exam attendance", "exam registration", "exam result", "exam score", "exam marks", "exam reminder", "papers ",
+                "programme", "course length", "course duration", " sections", " section", "by semester", "per semester", "section wise", "semester wise", "subject wise", "by subject", " subjects")) return true;
+        if (has(p, "exam") && !has(p, "mock", "aptitude", "assessment") && broad(p)) return true; // "exam dashboard", "exams overview"
+        return has(p, "exam") && has(p, "paper", "seat", "attendance", "absent", "present", "appear", "registration", "registered", "schedule", "approval", "approved",
+                "locked", "result", "marks", "score", "notice", "staff", "duty", "lab", "reminder", "hall", "teacher", "subject", "section", "semester", "held", "conducted");
     }
 
     /** Code ground practice (not the coding round of a drive). */
@@ -844,6 +913,28 @@ public class DashboardPlanner {
         add.accept(JOB, new String[]{"by job", "job wise", "per job"});
         add.accept(TYPE, new String[]{"by type", "type wise", "type-wise", "which type", "what type", "kind of", "kis type"});
         add.accept(ANNOUNCEMENT, new String[]{"by announcement", "each announcement", "which announcement", "per announcement", "announcement wise"});
+        add.accept(CYCLE, new String[]{"by cycle", "cycle wise", "cycle-wise", "per cycle", "each cycle", "which cycle", "exam cycle wise", "by exam cycle", "each exam round"});
+        add.accept(SUBJECT, new String[]{"by subject", "subject wise", "subject-wise", "per subject", "each subject", "which subject", "subjects"});
+        add.accept(LAB, new String[]{"by lab", "lab wise", "lab-wise", "per lab", "each lab", "which lab"});
+        add.accept(SECTION, new String[]{"by section", "section wise", "section-wise", "per section", "each section", "which section"});
+        add.accept(SEMESTER, new String[]{"by semester", "semester wise", "semester-wise", "per semester", "each semester"});
+        add.accept(ROLE, new String[]{"by role", "role wise", "role-wise", "per role", "by designation"});
+        add.accept(PROGRAMME, new String[]{"by programme", "programme wise", "programme-wise", "per programme", "each programme", "by degree", "degree wise"});
+        add.accept(NOTICE, new String[]{"by notice", "each notice", "which notice", "per notice", "notice wise"});
+        add.accept(GAP, new String[]{"by gap", "gap wise", "gap-wise", "gap year", "gap years", "with and without gap"});
+        add.accept(DRIVE, new String[]{"by drive", "drive wise", "drive-wise", "per drive", "each drive", "which drive"});
+        add.accept(MODE, new String[]{"by mode", "mode wise", "mode-wise", "online vs", "online and offline", "online or offline", "online and in person", "online vs in person", "voice vs text", "voice and text"});
+        add.accept(LOCATION, new String[]{"by location", "location wise", "location-wise", "which location", "by hq", "per location"});
+        add.accept(SOURCE, new String[]{"by source", "source wise", "source-wise", "which source", "per source"});
+        add.accept(PANEL, new String[]{"by panel", "panel wise", "panel-wise", "each panel", "per panel", "which panel"});
+        add.accept(INDUSTRY, new String[]{"by industry", "industry wise", "industry-wise", "which industry", "by sector", "sector wise", "sector-wise", "which sector"});
+        add.accept(REASON, new String[]{"by reason", "reason wise", "reason-wise", "which reason"});
+        add.accept(ACTION, new String[]{"by action", "action wise", "which action", "included or excluded", "included vs excluded"});
+        add.accept(ACTOR, new String[]{"by user", "user wise", "who did", "which user", "by actor", "per user", "by person"});
+        add.accept(SCORE_BAND, new String[]{"score band", "marks band", "score distribution", "marks distribution", "by score range", "by marks range"});
+        add.accept(PROCTOR, new String[]{"by proctoring", "proctoring wise", "proctoring settings"});
+        add.accept(ENGAGEMENT, new String[]{"by engagement", "engagement wise", "practice vs", "practised vs", "practicing vs", "who practise", "who practice", "tests and code", "practice habit"});
+        add.accept(READINESS, new String[]{"by readiness", "readiness wise", "readiness level"});
         add.accept(STUDENT, new String[]{"list", "names", "naam", "which students", "who are", "who is", "top coders", "best coders", "top students",
                 "kaun se students", "kaunse students"});
         return out;
@@ -858,6 +949,43 @@ public class DashboardPlanner {
     }
 
     private static final List<Ask> ASKS = List.of(
+            // campus examination portal: the first one that matches answers (see exact)
+            new Ask(new String[]{"hours to approve", "approval time", "time to approve", "approval hours", "approve a paper", "approved in"}, "exams", List.of("exam_paper_approval_hours"), null),
+            new Ask(new String[]{"proctoring", "camera", "tab switch", "proctor"}, "exams", List.of("exam_proctoring_setup"), null),
+            new Ask(new String[]{"duty hours", "invigilation hours", "hours of duty", "hours on duty"}, "exams", List.of("exam_duty_hours"), "exam_duties"),
+            new Ask(new String[]{"utilisation", "utilization", "how full", "lab usage", "lab occupancy", "occupancy"}, "exams", List.of("exam_lab_utilisation"), "exam_lab_capacity"),
+            new Ask(new String[]{"notices with", "notices carry", "attachment", "attached file", "with files"}, "exams", List.of("exam_notices_with_files_rate"), "exam_notices"),
+            new Ask(new String[]{"hours to read", "time to read", "read a message", "message read time"}, "exams", List.of("exam_message_read_hours"), null),
+            new Ask(new String[]{"score band", "marks band", "score distribution", "marks distribution", "failed", "below 40"}, "exams", List.of("exam_papers_written"), null),
+            new Ask(new String[]{"approval", "approved", "awaiting", "yet to upload", "not uploaded", "pending paper", "papers pending"}, "exams", List.of("exam_paper_approval_rate"), "exam_papers"),
+            new Ask(new String[]{"lock"}, "exams", List.of("exam_marks_locked_rate"), null),
+            new Ask(new String[]{"seat list", "seats sent", "seat sent", "seats told"}, "exams", List.of("exam_seats_told_rate"), null),
+            new Ask(new String[]{"remind"}, "exams", List.of("exam_reminders_sent"), null),
+            new Ask(new String[]{"lab capacity", "capacity", "lab seats"}, "exams", List.of("exam_lab_capacity"), "exam_labs"),
+            new Ask(new String[]{"seat", "seating"}, "exams", List.of("exam_seats_allotted"), null),
+            new Ask(new String[]{"message", "help request"}, "exams", List.of("exam_message_read_rate", "exam_messages"), null),
+            new Ask(new String[]{"invigilator", "staff on duty", "who is on duty", "on duty"}, "exams", List.of("exam_invigilators"), "exam_duties"),
+            new Ask(new String[]{"duty", "duties"}, "exams", List.of("exam_duties"), "exam_invigilators"),
+            new Ask(new String[]{" lab"}, "exams", List.of("exam_labs"), "exam_lab_capacity"),
+            new Ask(new String[]{"read rate", " read ", "opened", "reach"}, "exams", List.of("exam_notice_read_rate"), "exam_notices"),
+            new Ask(new String[]{"notice"}, "exams", List.of("exam_notices", "exam_notice_read_rate"), null),
+            new Ask(new String[]{"absent", "absentee"}, "exams", List.of("exam_rollcall", "exam_attendance_rate"), null),
+            new Ask(new String[]{"attendance", "present", "roll call", "rollcall"}, "exams", List.of("exam_attendance_rate"), "exam_rollcall"),
+            new Ask(new String[]{"appearance", "appeared", "turnout", "turned up", "wrote", "written", "sat for", "appear"}, "exams", List.of("exam_appearance_rate", "exam_papers_written"), null),
+            new Ask(new String[]{"score", "marks", "result", "performance", "average", "topper"}, "exams", List.of("exam_avg_score"), "exam_papers_written"),
+            new Ask(new String[]{"elective"}, "exams", List.of("exam_elective_registrations"), null),
+            new Ask(new String[]{"registration", "registered", "enrolled", "published to", "students have exams", "students with exams"}, "exams", List.of("exam_registrations", "exam_students_examined"), null),
+            new Ask(new String[]{"class teacher"}, "exams", List.of("exam_class_teacher_coverage"), "exam_sections"),
+            new Ask(new String[]{"students in section", "students in each section", "students in a section", "students per section", "section wise students", "semester wise students"}, "exams", List.of("exam_students_in_sections"), null),
+            new Ask(new String[]{"section", "division"}, "exams", List.of("exam_sections"), "exam_class_teacher_coverage"),
+            new Ask(new String[]{"course length", "course duration", "how long", "years long", "duration"}, "exams", List.of("programme_course_years"), "programmes"),
+            new Ask(new String[]{"students by programme", "students per programme", "programme wise students", "students in each programme", "degree wise"}, "exams", List.of("students_by_programme"), null),
+            new Ask(new String[]{"programme", "degree"}, "exams", List.of("programmes", "students_by_programme"), null),
+            new Ask(new String[]{"paper", "how many exams", "exams scheduled", "exams held", "exams conducted", "exam schedule"}, "exams", List.of("exam_papers"), "exam_cycles"),
+            new Ask(new String[]{"staff", "teachers", "hod", "coordinator", "dean", "faculty"}, "exams", List.of("exam_staff"), null),
+            new Ask(new String[]{"subject", "course"}, "exams", List.of("exam_subjects"), null),
+            new Ask(new String[]{"cycle", "sessional", "mid sem", "end sem", "exam round"}, "exams", List.of("exam_cycles"), "exam_papers"),
+            new Ask(new String[]{"exam"}, "exams", List.of("exam_papers"), "exam_cycles"),
             // Code ground
             new Ask(new String[]{"top coder", "best coder", "top students", "most problems", "leaderboard", "who solved", "top performers"}, "code", List.of("code_problems_solved"), null),
             new Ask(new String[]{"weak", "weakest", "struggl", "kamzor", "difficult topic", "strong topic", "strongest", "topic"}, "code", List.of("code_accept_rate", "code_problems_solved"), null),
@@ -911,6 +1039,98 @@ public class DashboardPlanner {
             new Ask(new String[]{"off campus", "off-campus", "offcampus"}, "offcampus", List.of("offcampus_applications"), null),
             new Ask(new String[]{"mou", "partner", "tie-up", "tie up"}, "partners", List.of("companies"), null));
 
+
+    /**
+     * Wider questions (offers after acceptance, eligibility, interview quality, companies, tests, AI practice, NOC, the team and its activity).
+     * The first entry whose words appear in the question answers it; specific phrases come before general ones.
+     */
+    private static final List<Ask> MORE = List.of(
+            new Ask(new String[]{"offer to joining", "days to join", "time to join", "joining days", "days before joining"}, "more", List.of("offer_joining_days"), null),
+            new Ask(new String[]{"joining rate", "join rate", "actually joined", "joined after", "not joined", "how many joined", "yet to join", "joined the company"}, "more", List.of("offer_joining_rate"), null),
+            new Ask(new String[]{"offer letter", "letters uploaded", "letter on file"}, "more", List.of("offer_letter_rate"), null),
+            new Ask(new String[]{"linkedin", "github"}, "more", List.of("linkedin_github_rate"), null),
+            new Ask(new String[]{"stipend"}, "more", List.of("avg_drive_stipend"), null),
+            new Ask(new String[]{"average bond", "bond length", "bond months", "bond period", "bond duration"}, "more", List.of("avg_bond_months", "drives_with_bond"), null),
+            new Ask(new String[]{" bond"}, "more", List.of("drives_with_bond", "avg_bond_months"), null),
+            new Ask(new String[]{"override"}, "more", List.of("eligibility_overrides"), null),
+            new Ask(new String[]{"eligible but not", "eligible not applied", "eligible and not applied", "eligible students who did not", "eligible students who have not", "eligible students who haven't",
+                    "eligible students not applied", "eligible yet to apply"}, "more", List.of("drive_not_applied", "drive_apply_rate"), null),
+            new Ask(new String[]{"apply rate", "applied out of eligible", "eligible students applied", "eligible and applied", "eligible students who applied"}, "more", List.of("drive_apply_rate", "drive_eligible_students"), null),
+            new Ask(new String[]{"eligible for", "eligibility", "eligible seats", "eligible students", "drive eligib", "who is eligible", "students are eligible", "students eligible"}, "more", List.of("drive_eligible_students", "drive_apply_rate"), null),
+            new Ask(new String[]{"withdraw", "withdrew", "pulled out"}, "more", List.of("application_withdrawal_rate"), null),
+            new Ask(new String[]{"before the deadline", "before deadline", "before the last date", "apply early", "early applicant", "registration deadline"}, "more", List.of("apply_days_before_deadline"), null),
+            new Ask(new String[]{"reschedul"}, "more", List.of("interview_reschedule_rate"), null),
+            new Ask(new String[]{"no-show", "no show", "noshow"}, "more", List.of("interview_no_show_rate"), null),
+            new Ask(new String[]{"interview reminder", "reminders for interview", "reminded for interview"}, "more", List.of("interview_reminder_rate"), null),
+            new Ask(new String[]{"technical rating", "technical skill rating"}, "more", List.of("interview_technical_rating"), null),
+            new Ask(new String[]{"communication rating"}, "more", List.of("interview_communication_rating"), null),
+            new Ask(new String[]{"attitude rating"}, "more", List.of("interview_attitude_rating"), null),
+            new Ask(new String[]{"interviewer rating", "interview rating", "scorecard", "interviewer score", "ratings of students", "interview feedback"}, "more",
+                    List.of("interview_technical_rating", "interview_communication_rating", "interview_attitude_rating"), null),
+            new Ask(new String[]{"company rating", "rated compan", "company feedback", "rating of compan", "recruiter rating", "recruiter feedback", "companies rated", "rating of recruiters"}, "more",
+                    List.of("company_rating", "company_feedback_count"), null),
+            new Ask(new String[]{"repeat compan", "repeat recruiter", "returning compan", "hired in more than one", "multiple batches", "hired again", "hired in two", "hired every year"}, "more", List.of("repeat_companies"), null),
+            new Ask(new String[]{"new compan", "companies added", "added compan", "new recruiter", "recruiters added", "companies were added", "recruiters were added", "companies got added"}, "more", List.of("new_companies"), null),
+            new Ask(new String[]{"mou expir", "expiring mou", "mou ending", "mou renewal", "mou due", "mous expir", "mou will expire", "mou ends", "mous are expiring", "expiring soon", "will expire soon", "mou is expiring"}, "more", List.of("mou_expiring_soon"), null),
+            new Ask(new String[]{"companies by industry", "recruiters by industry", "by industry", "industry wise", "industry-wise", "by sector", "sector wise", "which industr",
+                    "companies by location", "recruiters by location", "companies by hq"}, "more", List.of("companies"), null),
+            new Ask(new String[]{"follow-up", "follow up", "followup"}, "more", List.of("follow_ups_overdue"), null),
+            new Ask(new String[]{"contact person", "company contact", "have a contact", "contacts saved", "contact details of compan"}, "more", List.of("company_contact_coverage"), null),
+            new Ask(new String[]{"verify time", "verification time", "time to verify", "days to verify", "how long to verify", "verification turnaround", "verified in"}, "more", List.of("documents_verify_days"), null),
+            new Ask(new String[]{"over a week", "more than a week", "older than a week", "than 7 days", "over 7 days"}, "more", List.of("documents_pending_over_week"), null),
+            new Ask(new String[]{"auto-submit", "auto submit", "autosubmit", "auto submitted", "auto-submitted"}, "more", List.of("test_auto_submits"), null),
+            new Ask(new String[]{"extra time", "extra minutes"}, "more", List.of("attempts_with_extra_time"), null),
+            new Ask(new String[]{"review pending", "reviews pending", "pending review", "waiting for review", "to be reviewed", "manual review", "yet to be reviewed"}, "more", List.of("test_reviews_pending"), null),
+            new Ask(new String[]{"results released", "released results", "result release", "released to students", "released the results"}, "more", List.of("test_results_released_rate"), null),
+            new Ask(new String[]{"tests created", "number of tests", "how many tests", "tests conducted", "tests made", "tests scheduled", "tests did"}, "more", List.of("college_tests"), null),
+            new Ask(new String[]{"test participation", "took a test", "taken a test", "attempted a test", "took any test", "taken any test", "attempted any test", "students took tests"}, "more", List.of("test_participation_rate"), null),
+            new Ask(new String[]{"practice days", "practise days", "days practis", "active days", "coding days", "streak"}, "more", List.of("code_practice_days"), null),
+            new Ask(new String[]{"ai interview completion", "ai interviews completed", "ai interview finish", "completed ai", "finished ai", "ai completion", "ai interviews finished"}, "more", List.of("ai_interview_completion_rate"), null),
+            new Ask(new String[]{"readiness", "interview ready", "ready for interview", "almost ready", "needs practice", "placement ready", "job ready"}, "more", List.of("ai_readiness"), null),
+            new Ask(new String[]{"voice answer", "answered by voice", "voice vs text", "typed vs voice", "spoken answers", "voice or text"}, "more", List.of("ai_voice_answer_rate"), null),
+            new Ask(new String[]{"speaking pace", "words per minute", "wpm", "speaking speed"}, "more", List.of("ai_speaking_pace"), null),
+            new Ask(new String[]{"credit purchase", "bought credits", "purchased credits", "interview credits", "buy credits", "credits bought", "paid credits"}, "more", List.of("interview_purchases", "interview_purchase_amount"), null),
+            new Ask(new String[]{"noc approval", "noc approved", "approval rate of noc"}, "more", List.of("noc_approval_rate"), null),
+            new Ask(new String[]{"noc decision", "noc turnaround", "noc time", "days to decide", "noc delay"}, "more", List.of("noc_decision_days"), null),
+            new Ask(new String[]{" noc"}, "more", List.of("noc_requests", "noc_approval_rate"), null),
+            new Ask(new String[]{"inactive member", "not logged in", "haven't logged in", "inactive user", "never logged", "inactive team"}, "more", List.of("team_inactive_members"), null),
+            new Ask(new String[]{"team member", "who has access", "portal users", "placement team", "team size", "our team"}, "more", List.of("team_members", "team_inactive_members"), null),
+            new Ask(new String[]{"invite"}, "more", List.of("team_invites"), null),
+            new Ask(new String[]{"audit"}, "more", List.of("audit_events"), null),
+            new Ask(new String[]{"import error", "failed rows", "import failure", "import fail"}, "more", List.of("import_error_rate"), null),
+            new Ask(new String[]{"import"}, "more", List.of("import_jobs", "import_error_rate"), null),
+            new Ask(new String[]{"scheduled report", "report schedule", "emailed report", "auto report"}, "more", List.of("scheduled_reports"), null),
+            new Ask(new String[]{"storage", "space used", "disk", "file size"}, "more", List.of("college_storage_mb"), null),
+            new Ask(new String[]{"ticket reply", "reply time", "hours to answer", "answer a ticket", "tickets answered", "support reply"}, "more", List.of("support_reply_hours"), null),
+            new Ask(new String[]{"support ticket", "tickets", "helpdesk", "support request"}, "more", List.of("support_tickets", "support_reply_hours"), null),
+            new Ask(new String[]{"at risk", "at-risk", "need attention", "needs attention", "disengaged", "not engaged", "inactive students"}, "more", List.of("at_risk_students"), null));
+
+    /** Whether the question is one of the wider kind in {@link #MORE} (and not about the examination portal, which has its own words). */
+    static boolean more(String p) {
+        if (exams(p)) return false;
+        for (Ask a : MORE) if (hasMore(p, a.words())) return true;
+        return false;
+    }
+
+    private static final Map<String, Dimension> DEFAULT_SPLIT = Map.ofEntries(
+            Map.entry("ai_readiness", READINESS), Map.entry("test_auto_submits", REASON), Map.entry("eligibility_overrides", ACTION),
+            Map.entry("exam_proctoring_setup", PROCTOR), Map.entry("team_invites", STATUS), Map.entry("team_members", ROLE),
+            Map.entry("interview_purchases", STATUS), Map.entry("support_tickets", STATUS), Map.entry("noc_requests", STATUS),
+            Map.entry("team_inactive_members", ROLE));
+
+    /** As {@link #has}, but "offer" and "offers" are the same word (the typo reader turns "offer" into "offers"). */
+    private static boolean hasMore(String p, String... words) {
+        String q = p.replace("offers", "offer");
+        for (String w : words) if (q.contains(w.replace("offers", "offer"))) return true;
+        return false;
+    }
+
+    /** A dashboard comparing every branch on the main numbers. */
+    static boolean branchScorecard(String p) {
+        return has(p, "branch scorecard", "branch comparison", "compare branches", "compare all branches", "compare the branches", "branch wise comparison", "branch-wise comparison",
+                "branch report card", "branch performance", "branches compared");
+    }
+
     /**
      * The widgets that answer an exact question: a KPI for each thing asked (plus its context number), and one chart per split asked
      * ("branch wise", "which company", "top 5"). Empty when the question names nothing exact, so the subject's full dashboard is shown.
@@ -919,12 +1139,21 @@ public class DashboardPlanner {
         List<String> metrics = new ArrayList<>();
         List<String> context = new ArrayList<>();
         List<String> weak = new ArrayList<>();
-        for (Ask a : ASKS) {
-            boolean topicOk = a.topic() == null ? !topics.contains("code") && !topics.contains("tests") && !topics.contains("ai")
+        if (!topics.contains("exams")) {
+            for (Ask a : MORE) {
+                if (!hasMore(p, a.words())) continue;
+                metrics.addAll(a.metrics());
+                if (a.context() != null) context.add(a.context());
+                break;
+            }
+        }
+        for (Ask a : metrics.isEmpty() ? ASKS : List.<Ask>of()) {
+            boolean topicOk = a.topic() == null ? !topics.contains("code") && !topics.contains("tests") && !topics.contains("ai") && !topics.contains("exams")
                     : topics.contains(a.topic()) || (a.topic().equals("ctc") && topics.contains("ctc"));
             if (!topicOk || !has(p, a.words())) continue;
             if (a.topic() != null && !a.topic().equals(primary(topics)) && !(a.topic().equals("ctc") && topics.contains("ctc"))) continue;
             if (a.weak()) { a.metrics().forEach(m -> { if (!weak.contains(m)) weak.add(m); }); continue; }
+            if ("exams".equals(a.topic()) && !metrics.isEmpty()) continue; // one examination subject answers the question (the most specific ask is first)
             for (String m : a.metrics()) if (!metrics.contains(m) && metrics.size() < 3) metrics.add(m);
             if (a.context() != null && !context.contains(a.context())) context.add(a.context());
             if (metrics.size() >= 3) break;
@@ -965,7 +1194,19 @@ public class DashboardPlanner {
         if (topics.contains("code") && has(p, "top coder", "best coder", "top students", "leaderboard", "who solved", "top performers") && !splits.contains(STUDENT)) splits.add(STUDENT);
         if (topics.contains("code") && has(p, "weak", "struggl", "kamzor", "strong", "difficult topic") && !splits.contains(TOPIC)) splits.add(TOPIC);
         if (topics.contains("unplaced") && topics.contains("unplacedList") && !splits.contains(STUDENT)) splits.add(STUDENT);
+        if (topics.contains("exams")) { // "by round" means the exam cycle here; "which subject / lab" is a ranking
+            if (splits.remove(ROUND) && !splits.contains(CYCLE)) splits.add(CYCLE);
+            if (!splits.contains(SUBJECT) && has(p, "which subject", "top subject", "subject with", "subjects with")) splits.add(SUBJECT);
+            if (!splits.contains(LAB) && has(p, "which lab", "busiest lab", "lab with")) splits.add(LAB);
+        }
 
+        // a number that is mostly read as a breakdown shows it without being asked ("how many AI interviews are ready?")
+        if (splits.isEmpty()) {
+            for (String m : metrics) {
+                Dimension dflt = DEFAULT_SPLIT.get(m);
+                if (dflt != null) { splits.add(dflt); break; }
+            }
+        }
         List<WidgetSpec> w = new ArrayList<>();
         boolean listOnly = splits.contains(STUDENT);
         for (String m : metrics) {
@@ -1022,10 +1263,11 @@ public class DashboardPlanner {
         boolean count = d.unit() == com.proveyu.cxo.domain.CxoModel.Unit.COUNT;
         WidgetType type = dim == STUDENT ? TABLE : dim == MONTH ? (count ? COLUMN : LINE) : dim == BATCH || dim == CGPA_BAND ? COLUMN
                 : dim == TENTH_BAND || dim == TWELFTH_BAND ? COLUMN
-                : count && java.util.Set.of(STATUS, TYPE, CTC_BAND, DIFFICULTY, TIER, LANGUAGE, GENDER, BACKLOG).contains(dim) ? DONUT : BAR;
+                : count && java.util.Set.of(STATUS, TYPE, CTC_BAND, DIFFICULTY, TIER, LANGUAGE, GENDER, BACKLOG, ROLE, SEMESTER, GAP, MODE, SOURCE, REASON, READINESS, ACTION, ENGAGEMENT, PROCTOR).contains(dim) ? DONUT
+                : dim == SCORE_BAND ? COLUMN : BAR;
         String title = dim == STUDENT ? (d.key().equals("code_problems_solved") ? "Top coders by problems solved" : "Unplaced students (highest CGPA first)")
                 : d.label() + " by " + dimName(dim);
-        Integer limit = top != null && java.util.Set.of(COMPANY, BRANCH, TEST, STUDENT, TOPIC, JOB, ANNOUNCEMENT, ROUND).contains(dim) ? top
+        Integer limit = top != null && java.util.Set.of(COMPANY, BRANCH, TEST, STUDENT, TOPIC, JOB, ANNOUNCEMENT, ROUND, SUBJECT, NOTICE).contains(dim) ? top
                 : dim == STUDENT && d.key().equals("code_problems_solved") ? 10 : null;
         String size = dim == STUDENT || dim == MONTH || dim == TOPIC || dim == COMPANY ? "lg" : "md";
         return new WidgetSpec(null, title, type, d.key(), dim, batch, branch, null, null, limit, size);
@@ -1040,6 +1282,8 @@ public class DashboardPlanner {
             case TENTH_BAND -> "10th percentage";
             case TWELFTH_BAND -> "12th percentage";
             case TYPE -> "type";
+            case SCORE_BAND -> "score band";
+            case GAP -> "gap years";
             default -> d.name().toLowerCase(Locale.ROOT);
         };
     }
@@ -1104,7 +1348,8 @@ public class DashboardPlanner {
             "salary", "drives", "problems", "submissions", "announcement", "documents", "gender", "female", "monthly", "acceptance");
     /** Real words near a known word that must stay as written. */
     private static final Set<String> NOT_TYPOS = Set.of("compare", "compares", "compared", "places", "coming", "drivers", "studied", "branched",
-            "placing", "average", "packed", "officer", "offered", "offerings", "medium", "selected", "selects", "gendered");
+            "placing", "average", "packed", "officer", "offered", "offerings", "medium", "selected", "selects", "gendered", "section", "sections", "papers",
+            "paper");
 
     /** Each longer word one letter away from a known word (two for long words, same first letter) is read as that word. */
     static String typos(String p) {
@@ -1163,7 +1408,7 @@ public class DashboardPlanner {
     /** The ranking charts of a dashboard cut to the "top N" asked for. */
     private static List<WidgetSpec> ranked(List<WidgetSpec> w, Integer top) {
         if (top == null) return w;
-        return w.stream().map(x -> java.util.Set.of(COMPANY, BRANCH, TEST, STUDENT, TOPIC, JOB, ANNOUNCEMENT).contains(x.dimension())
+        return w.stream().map(x -> java.util.Set.of(COMPANY, BRANCH, TEST, STUDENT, TOPIC, JOB, ANNOUNCEMENT, SUBJECT, NOTICE).contains(x.dimension())
                 ? x.withLimit(top)
                 : x).toList();
     }
@@ -1196,7 +1441,7 @@ public class DashboardPlanner {
             return first.title() == null ? "Your answer" : first.title();
         }
         return topics.size() == 1 && topics.contains("branch") ? "Branch-wise placement" : topics.size() == 1 && topics.contains("company") ? "Top recruiters" : topics.contains("newPlaced") ? "Placements so far" : topics.contains("multiOffer") ? "Students with several offers" : topics.contains("noApply") ? "Students who never applied" : topics.contains("documents") ? "Document verification" : topics.contains("unplaced") ? "Unplaced students" : topics.contains("code") ? "Code ground practice" : topics.contains("cgpa") ? "Academic profile" : topics.contains("gender") ? "Placement by gender"
-                : topics.contains("rounds") ? "Selection rounds" : topics.contains("proctoring") ? "Test integrity"
+                : topics.contains("rounds") ? "Selection rounds" : topics.contains("exams") ? "Examinations" : topics.contains("proctoring") ? "Test integrity"
                 : topics.contains("announcements") ? "Announcement reach" : topics.contains("acceptance") ? "Offer acceptance"
                 : topics.contains("unplacedList") ? "Unplaced students" : topics.contains("ctc") ? "Packages and CTC" : topics.contains("tests") ? "Test performance"
                 : topics.contains("ai") ? "AI interview practice" : topics.contains("drive") ? "Drives overview" : topics.contains("interviews") ? "Interviews"

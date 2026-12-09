@@ -316,7 +316,9 @@ export class CxoWidget {
     const abs = Math.abs(diff);
     const text = d.unit === 'PERCENT' ? `${Math.round(abs * 10) / 10} pts`
       : d.previous === 0 ? fmt(abs, d.unit) : `${Math.round((abs / Math.abs(d.previous)) * 1000) / 10}%`;
-    const riseIsBad = ['unplaced_students', 'unplaced_list', 'proctoring_flags', 'flagged_attempts'].includes(this.spec().metric);
+    const riseIsBad = ['unplaced_students', 'unplaced_list', 'proctoring_flags', 'flagged_attempts', 'at_risk_students', 'application_withdrawal_rate', 'interview_no_show_rate', 'interview_reschedule_rate', 'follow_ups_overdue',
+      'documents_pending_over_week', 'test_auto_submits', 'test_reviews_pending', 'drive_not_applied', 'team_inactive_members', 'exam_proctoring_flags', 'import_error_rate',
+      'support_tickets'].includes(this.spec().metric);
     return { arrow: diff > 0 ? '▲' : diff < 0 ? '▼' : '=', text: diff === 0 ? 'no change' : text, vs: d.previousLabel, prev: fmt(d.previous, d.unit),
       good: diff === 0 ? null : (diff > 0) !== riseIsBad };
   });
@@ -329,7 +331,10 @@ export class CxoWidget {
     const noun: Record<string, string> = { BRANCH: 'branches', BATCH: 'batches', MONTH: 'months', COMPANY: 'companies', STATUS: 'statuses',
       TYPE: 'types', TIER: 'tiers', CTC_BAND: 'package bands', TEST: 'tests', DIFFICULTY: 'levels', STAGE: 'stages', ROUND: 'rounds',
       STUDENT: 'students', ANNOUNCEMENT: 'announcements', JOB: 'jobs', YEAR: 'years', LANGUAGE: 'languages', GENDER: 'groups', CGPA_BAND: 'CGPA bands', TOPIC: 'topics',
-      BACKLOG: 'groups', TENTH_BAND: '10th bands', TWELFTH_BAND: '12th bands' };
+      BACKLOG: 'groups', TENTH_BAND: '10th bands', TWELFTH_BAND: '12th bands',
+      CYCLE: 'exam rounds', SUBJECT: 'subjects', LAB: 'labs', SECTION: 'sections', SEMESTER: 'semesters', ROLE: 'roles', PROGRAMME: 'programmes', NOTICE: 'notices',
+      DEGREE: 'degrees', GAP: 'groups', DRIVE: 'drives', MODE: 'modes', LOCATION: 'locations', SOURCE: 'sources', PANEL: 'panels', INDUSTRY: 'industries', REASON: 'reasons',
+      READINESS: 'levels', ACTION: 'actions', ACTOR: 'people', SCORE_BAND: 'score bands', PROCTOR: 'settings', ENGAGEMENT: 'groups' };
     if (!this.data()) return 'Loading';
     if (s.dimension === 'MONTH') return n ? `${n} month${n === 1 ? '' : 's'}` : 'Monthly';
     if (s.dimension === 'STAGE') return 'Eligible to placed';

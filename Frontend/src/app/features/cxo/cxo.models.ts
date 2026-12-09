@@ -2,7 +2,9 @@
 
 export type WidgetType = 'KPI' | 'BAR' | 'COLUMN' | 'LINE' | 'AREA' | 'DONUT' | 'TABLE';
 export type Dimension = 'NONE' | 'BRANCH' | 'BATCH' | 'MONTH' | 'COMPANY' | 'STATUS' | 'TYPE' | 'TIER' | 'CTC_BAND' | 'TEST' | 'DIFFICULTY' | 'STAGE'
-  | 'ROUND' | 'STUDENT' | 'ANNOUNCEMENT' | 'JOB' | 'YEAR' | 'LANGUAGE' | 'GENDER' | 'CGPA_BAND' | 'TOPIC' | 'BACKLOG' | 'TENTH_BAND' | 'TWELFTH_BAND';
+  | 'ROUND' | 'STUDENT' | 'ANNOUNCEMENT' | 'JOB' | 'YEAR' | 'LANGUAGE' | 'GENDER' | 'CGPA_BAND' | 'TOPIC' | 'BACKLOG' | 'TENTH_BAND' | 'TWELFTH_BAND'
+  | 'CYCLE' | 'SUBJECT' | 'LAB' | 'SECTION' | 'SEMESTER' | 'ROLE' | 'PROGRAMME' | 'NOTICE'
+  | 'DEGREE' | 'GAP' | 'DRIVE' | 'MODE' | 'LOCATION' | 'SOURCE' | 'PANEL' | 'INDUSTRY' | 'REASON' | 'READINESS' | 'ACTION' | 'ACTOR' | 'SCORE_BAND' | 'PROCTOR' | 'ENGAGEMENT';
 export type Unit = 'COUNT' | 'PERCENT' | 'LPA' | 'SCORE' | 'CGPA';
 export type WidgetSize = 'sm' | 'md' | 'lg';
 

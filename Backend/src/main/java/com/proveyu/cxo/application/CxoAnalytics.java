@@ -51,6 +51,7 @@ public class CxoAnalytics {
             new Object[]{"mock_test_attempts", "Mock test attempts", true}, new Object[]{"ai_interviews", "AI interviews", true},
             new Object[]{"code_submissions", "Code ground submissions", true}, new Object[]{"code_active_coders", "Students practising code", true},
             new Object[]{"offcampus_applications", "Off-campus applications", true}, new Object[]{"announcements", "Announcements sent", true},
+            new Object[]{"exam_papers_written", "Exam papers written", true}, new Object[]{"exam_notices", "Exam notices", true},
             new Object[]{"proctoring_flags", "Proctoring flags", false});
 
     public ChangeReport changes(UUID collegeId, int days) {
