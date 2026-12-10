@@ -1,7 +1,7 @@
 -- =====================================================================================================
 -- finaluseddbschema.sql : ProveYu database (MySQL 8, utf8mb4): SCHEMA ONLY (no data)
--- Flyway version 63 (V1..V63 applied). 92 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=63;
--- Flyway then runs only newer migrations (V64, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
+-- Flyway version 64 (V1..V64 applied). 93 tables. Load into an EMPTY database and set SPRING_FLYWAY_BASELINE_VERSION=64;
+-- Flyway then runs only newer migrations (V65, ...) on start. The platform admin is created by ADMIN_BOOTSTRAP_* on the first start.
 --
 -- The same schema with complete showcase data (20 platform mock tests and the LTCE college with batches 2025, 2026 and 2027)
 -- is in 25nov/finaluseddbschema.sql.
@@ -1481,6 +1481,25 @@ CREATE TABLE `skills` (
   `category` varchar(60) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_skills_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `student_resumes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `student_resumes` (
+  `id` char(36) NOT NULL,
+  `user_id` char(36) NOT NULL,
+  `title` varchar(120) NOT NULL,
+  `template_key` varchar(30) NOT NULL DEFAULT 'classic',
+  `theme` mediumtext NOT NULL,
+  `data` mediumtext NOT NULL,
+  `ats_score` tinyint unsigned DEFAULT NULL,
+  `ats_report` mediumtext,
+  `ats_checked_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_student_resume_user` (`user_id`,`updated_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `support_tickets`;
