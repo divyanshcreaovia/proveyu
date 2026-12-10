@@ -88,6 +88,8 @@ export const routes: Routes = [
       { path: 'announcements', title: 'Announcements', loadComponent: () => import('./features/student/portal/announcements').then(m => m.StudentAnnouncements) },
       { path: 'chat', title: 'Chat with placement cell', loadComponent: () => import('./features/student/portal/chat').then(m => m.StudentChat) },
       { path: 'documents', title: 'Document locker', loadComponent: () => import('./features/student/portal/documents').then(m => m.StudentDocuments) },
+      { path: 'resume', title: 'Resume builder', loadComponent: () => import('./features/student/resume/resume-list').then(m => m.ResumeList) },
+      { path: 'resume/:id', title: 'Resume editor', loadComponent: () => import('./features/student/resume/resume-editor').then(m => m.ResumeEditor) },
       { path: 'profile', title: 'My profile', loadComponent: () => import('./features/student/portal/profile').then(m => m.StudentProfile) },
       { path: 'prep', title: 'Preparation', loadComponent: () => import('./features/student/prep/prep-home').then(m => m.PrepHome) },
       { path: 'college-tests', redirectTo: 'placement-tests', pathMatch: 'full' }, // the old address of this page

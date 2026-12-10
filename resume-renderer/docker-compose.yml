@@ -1,0 +1,15 @@
+# PDF renderer for the student resume builder.   docker compose up -d --build
+# The backend reads it from resume.renderer.url (default http://127.0.0.1:3100); the port is only open on this machine.
+name: proveyu-resume
+services:
+  renderer:
+    build: .
+    container_name: proveyu-resume-renderer
+    image: proveyu-resume-renderer:1
+    ports: ["127.0.0.1:3100:3100"]
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0              # a 2 vCPU server must keep CPU for the backend; raise it on a bigger one
+    environment:
+      MAX_PARALLEL: "2"    # prints at the same time (one per CPU is plenty; each takes ~0.3 s)
+    shm_size: 256m

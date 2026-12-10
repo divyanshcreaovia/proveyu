@@ -1,0 +1,42 @@
+// Fonts of the resume builder. They get their own family names (RS ...) so they never change the look of the rest of the app.
+// resume-renderer/fonts.js inlines the very same files for the PDF, so preview and PDF are laid out identically.
+@font-face { font-family: 'RS Inter'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Inter'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/inter/files/inter-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Inter'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Inter'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/inter/files/inter-latin-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Lato'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/lato/files/lato-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Lato'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/lato/files/lato-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Lato'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/lato/files/lato-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Lato'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/lato/files/lato-latin-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Roboto'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/roboto/files/roboto-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Roboto'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/roboto/files/roboto-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Roboto'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/roboto/files/roboto-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Roboto'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/roboto/files/roboto-latin-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Open Sans'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/open-sans/files/open-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Open Sans'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/open-sans/files/open-sans-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Open Sans'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/open-sans/files/open-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Open Sans'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/open-sans/files/open-sans-latin-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Tinos'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/tinos/files/tinos-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Tinos'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/tinos/files/tinos-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'RS Tinos'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/tinos/files/tinos-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'RS Tinos'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url('../../../../../node_modules/@fontsource/tinos/files/tinos-latin-700-italic.woff2') format('woff2'); }

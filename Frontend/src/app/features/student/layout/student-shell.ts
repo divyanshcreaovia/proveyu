@@ -43,6 +43,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
   },
   {
     section: 'Me', items: [
+      { label: 'Resume builder', icon: 'bi-file-earmark-person', route: '/student/resume' },
       { label: 'Document locker', icon: 'bi-folder2-open', route: '/student/documents' },
       { label: 'My profile', icon: 'bi-person-circle', route: '/student/profile' },
     ]
@@ -51,6 +52,8 @@ const NAV: { section: string; items: NavItem[] }[] = [
 
 /** Student portal layout: same look and theme tokens as the college shell. */
 const FULL_WIDTH = '/student/code-ground';
+/** The resume editor needs the room too: the menu folds to icons there (but the theme stays as it is). */
+const isFullWidth = (url: string): boolean => url === FULL_WIDTH || /^\/student\/resume\/[^/]+$/.test(url);
 const DESKTOP = 992; // below this the menu is a slide-over drawer with labels
 
 @Component({
@@ -193,6 +196,8 @@ const DESKTOP = 992; // below this the menu is a slide-over drawer with labels
     .pm-shell-icon:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
     .pm-shell-content { flex: 1; overflow-y: auto; padding: 0 1rem 1.5rem; }
     @media (min-width: 768px) { .pm-shell-content { padding: 0 1.5rem 2rem; } }
+    /* The resume editor fills the space under the title and scrolls inside its own panels, so the page itself has no scrollbar. */
+    @media (min-width: 992px) { .pm-shell-content:has(> pm-resume-editor) { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 1rem; } }
     .pm-shell-user { all: unset; display: flex; align-items: center; gap: .55rem; cursor: pointer; padding: .3rem .9rem .3rem .3rem; border-radius: 50px;
       background: var(--pm-card-bg); box-shadow: 0 2px 8px rgba(15, 23, 42, .06); }
     .pm-shell-user:focus-visible { outline: 2px solid #2563eb; }
@@ -284,7 +289,7 @@ export class StudentShell implements OnInit {
 
   /** Code ground needs the room: the menu folds to icons on the way in and comes back as it was on the way out. Desktop only. */
   private fitMenu(): void {
-    const there = this.router.url.split('?')[0] === FULL_WIDTH;
+    const there = isFullWidth(this.router.url.split('?')[0]);
     if (there && this.beforeFullWidth === null && window.innerWidth >= DESKTOP) {
       this.beforeFullWidth = this.collapsed();
       this.collapsed.set(true);

@@ -116,6 +116,12 @@ college:
     max-file-size-bytes: ${COLLEGE_MAX_FILE_SIZE:10485760}
     allowed-extensions: ${COLLEGE_ALLOWED_EXTENSIONS:.pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx,.xls,.csv}
 
+# Resume builder (student portal). The PDF is made by the resume-renderer service (headless Chromium): cd resume-renderer && docker compose up -d --build
+# Without it the editor, autosave and the ATS check still work; only "Download PDF" and "Save to locker" answer 503 (the editor then offers the browser's print dialog).
+resume:
+  renderer:
+    url: ${RESUME_RENDERER_URL:http://127.0.0.1:3100}
+
 # AI mock interview (Preparation > AI interview). Services start with: cd ai-services && docker compose up -d
 interview:
   # Cloud AI (OpenAI-compatible; Groq by default). On only when GROQ_API_KEY is set (Backend/.env,
